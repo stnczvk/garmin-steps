@@ -1,0 +1,46 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dziwne połączenia</title>
+<script>let t='dark';try{t=localStorage.getItem('motyw')||'dark'}catch(e){}if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
+<link rel="stylesheet" href="/glass.css"><link rel="stylesheet" href="/v3.css" media="all" id="v3css"><script src="/glass.js"></script>
+<style>
+html,body{min-height:100%;color:var(--ink);font:14px/1.45 Geist,system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:18px 16px 80px}
+h1{font-size:26px;margin:0 0 14px}.sub{color:var(--mut);font-size:13px;margin:4px 0 6px}
+.c{padding:18px 20px;border-radius:22px;margin-bottom:14px}
+.hero b{font-size:20px;display:block;margin:4px 0 12px}
+.btn.big{width:100%;height:48px;font-size:15px}
+.d{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.d .n{width:46px;flex:none;font-weight:800;color:#9d8cf0}.d .n small{display:block;font-weight:500;color:var(--mut);font-size:11px}
+.d input{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font:inherit;font-weight:600;padding:4px 0}
+.st{font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--soft);white-space:nowrap}
+.ok{background:rgba(111,195,223,.16);color:#6fc3df}.err{background:rgba(255,107,122,.15);color:#ff6b7a}.run{background:rgba(157,140,240,.18);color:#c9bdff}
+.d a{color:#9d8cf0;font-size:12px}.d label{cursor:pointer;color:#9d8cf0;font-size:12px;font-weight:600}
+.d.now{background:rgba(157,140,240,.07);border-radius:12px;padding-left:8px}
+.muted{color:var(--mut);font-size:13px}
+</style>
+<body class="lg"><div class="lg-bg" aria-hidden="true"></div><div class="wrap">
+<p class="sub">Seria · nagrywasz dziś, wychodzi jutro o 18:00</p><h1>Dziwne połączenia</h1>
+<div class="c card hero" id="hero"></div>
+<div class="c card"><div class="muted" style="margin-bottom:6px">Plan · nazwę możesz zmienić, kliknij w nią</div><div id="l"></div></div>
+<input type="file" accept="video/*" id="fi" hidden>
+<script>
+const api=(u,o)=>fetch(u,o).then(r=>r.json());const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+let S,cel=0;const fi=document.getElementById('fi');
+const stc=s=>s==='zaplanowany'?'ok':s==='błąd'?'err':s?'run':'';
+async function load(){S=await api('/api/polaczenia');const N=S.nastepny,x=S.dni.find(d=>d.n===N)||{};
+document.getElementById('hero').innerHTML=`<span class="muted">Do nagrania dziś · dzień ${N} (wychodzi ${esc(x.data)} o ${S.godz}:00)</span><b>${esc(x.nazwa)}</b>
+${x.status?`<p class="muted">Status: <span class="st ${stc(x.status)}">${esc(x.status)}</span> ${esc(x.pub)}</p>`:''}
+<button class="btn pri big" data-up="${N}">${x.status?'Podmień film':'Wrzuć nagranie'}</button>`;
+document.getElementById('l').innerHTML=S.dni.map(d=>`<div class="d ${d.n===N?'now':''}"><div class="n">${d.n}<small>${esc(d.data)}</small></div>
+<input value="${esc(d.nazwa)}" data-nm="${d.n}" placeholder="wpisz połączenie">
+${d.status?`<span class="st ${stc(d.status)}" title="${esc(d.err)}">${esc(d.status)}${d.pub?' · '+esc(d.pub):''}</span>`:''}
+${d.plik?`<a href="/api/polaczenia/${d.n}/film" target="_blank">podgląd</a>`:''}<label data-up="${d.n}">${d.status?'podmień':'wrzuć'}</label></div>`).join('');
+if(S.dni.some(d=>d.status==='montuje się'))setTimeout(load,5000);}
+document.addEventListener('click',e=>{const u=e.target.closest('[data-up]');if(u){cel=+u.dataset.up;fi.click();}});
+fi.onchange=async()=>{const f=fi.files[0];if(!f||!cel)return;const b=document.querySelector('.hero .btn');if(b){b.disabled=true;b.textContent='Wysyłam…';}
+const r=await fetch(`/api/polaczenia/${cel}/plik`,{method:'PUT',body:f}).then(r=>r.json()).catch(()=>({error:'błąd wysyłki'}));fi.value='';if(r.error)alert(r.error);load();};
+document.addEventListener('change',async e=>{const i=e.target.closest('[data-nm]');if(!i)return;
+await api(`/api/polaczenia/${i.dataset.nm}/nazwa`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nazwa:i.value})});load();});
+load();
+</script></div></body></html>
