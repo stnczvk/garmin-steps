@@ -145,7 +145,7 @@ def _petla():
             now = datetime.now(TZ)
             jutro = (now + timedelta(days=1)).date()
             n = (jutro - START).days + 1
-            if now.hour == 20 and last != now.date() and 1 <= n <= 60 and str(n) not in _S()["dni"]:
+            if now.hour == 20 and last != now.date() and 1 <= n <= len(PLAN) and str(n) not in _S()["dni"]:
                 from extra import push_all
                 push_all("🍫 Dziwne połączenia", f"Nagraj dzień {n}: {nazwa(n)}. Wychodzi jutro o 15:00", "/polaczenia")
                 last = now.date()
