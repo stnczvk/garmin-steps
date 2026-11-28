@@ -578,7 +578,7 @@ function k2(D,PL,G){
  $('k2tl').innerHTML=h||'<p class="empty">Dziś nic nie jest zaplanowane.</p>';
  // projekty
  const gs=G?.guardians||[],st=n=>{const g=gs.find(x=>(x.name||'').toLowerCase().includes(n));return g?g.status:'ok'};
- const P=[['Osiedle Tłumaczy','Kanał AI · długie + shorty','wt i pt','#9d8cf0','osiedle','kanaly-yt'],['Teoria w 30 sekund','Faceless · quiz prawo jazdy','codz. 17:00','#6fc3df','teoria','faceless'],['Rekrutacja bez Stresu','Faceless · rozmowy o pracę','codz. 19:00','#f0a3c4','rekrut','faceless'],['Dziwne połączenia','Seria · nagrywasz dziś, wychodzi jutro','codz. 14:30','#f0a3c4','polacz','polaczenia'],['Skaner OKX','Sygnały, boty, Telegram','na żywo','#3ddc84','skaner','skaner']];
+ const P=[['Osiedle Tłumaczy','Kanał AI · długie + shorty','wt i pt','#9d8cf0','osiedle','kanaly-yt'],['Teoria w 30 sekund','Faceless · quiz prawo jazdy','codz. 17:00','#6fc3df','teoria','faceless'],['Rekrutacja bez Stresu','Faceless · rozmowy o pracę','codz. 19:00','#f0a3c4','rekrut','faceless'],['Dziwne połączenia','Seria · nagrywasz dziś, wychodzi jutro','codz. 15:00','#f0a3c4','polacz','polaczenia'],['Skaner OKX','Sygnały, boty, Telegram','na żywo','#3ddc84','skaner','skaner']];
  $('k2pj').innerHTML=P.map(([n,d,w,c,key,go])=>{const s=st(key),lab={ok:'działa',warn:'uwaga',fail:'problem',idle:'wstrzymany'}[s]||'działa',col={ok:'#3ddc84',warn:'#ffc24b',fail:'#ff6b7a',idle:'#6e6a88'}[s]||'#3ddc84';
   return `<section class="t k2-pjc" data-go="${go}"><div class="k2-h"><i class="k2-ic" style="background:${c}22;box-shadow:inset 0 0 0 1px ${c}55"></i><span class="k2-st"><i style="background:${col}"></i>${lab}</span></div><b>${n}</b><small>${d}</small><span class="k2-w" style="color:${c}">${w}</span></section>`}).join('');
 }
