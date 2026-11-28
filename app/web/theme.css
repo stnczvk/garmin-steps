@@ -174,3 +174,14 @@ html:not([data-theme=light]) .lg .btn.qb{background:linear-gradient(165deg,rgba(
 html:not([data-theme=light]) .lg .btn.qb:hover{border-color:rgba(157,140,240,.5)!important;background:rgba(157,140,240,.12)!important}
 html:not([data-theme=light]) .lg .btn.qb>i{box-shadow:0 0 14px color-mix(in srgb,var(--c,#9d8cf0) 45%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--c,#9d8cf0) 35%,transparent)!important}
 html:not([data-theme=light]){--tt:#9d8cf0!important;--yt:#6fc3df!important;--ig:#f0a3c4!important}
+
+/* K2 mobile: nic nie wychodzi poza ekran */
+@media(max-width:640px){
+html,body{overflow-x:hidden}
+.sg,.seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none}.sg::-webkit-scrollbar,.seg::-webkit-scrollbar{display:none}
+.sg>*,.seg>*{flex:none}
+table{display:block;max-width:100%;overflow-x:auto}
+img,video,canvas,svg{max-width:100%}
+.card,.glass,section.t{min-width:0;max-width:100%}
+h1,h2,h3{overflow-wrap:anywhere}
+}
