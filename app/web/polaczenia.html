@@ -20,7 +20,7 @@ h1{font-size:26px;margin:0 0 14px}.sub{color:var(--mut);font-size:13px;margin:4p
 .muted{color:var(--mut);font-size:13px}
 </style>
 <body class="lg"><div class="lg-bg" aria-hidden="true"></div><div class="wrap">
-<p class="sub">Seria · nagrywasz dziś, wychodzi jutro o 18:00</p><h1>Dziwne połączenia</h1>
+<p class="sub">Seria · nagrywasz dziś, wychodzi jutro o 14:30</p><h1>Dziwne połączenia</h1>
 <div class="c card hero" id="hero"></div>
 <div class="c card"><div class="muted" style="margin-bottom:6px">Plan · nazwę możesz zmienić, kliknij w nią</div><div id="l"></div></div>
 <input type="file" accept="video/*" id="fi" hidden>
@@ -29,7 +29,7 @@ const api=(u,o)=>fetch(u,o).then(r=>r.json());const esc=s=>String(s??'').replace
 let S,cel=0;const fi=document.getElementById('fi');
 const stc=s=>s==='zaplanowany'?'ok':s==='błąd'?'err':s?'run':'';
 async function load(){S=await api('/api/polaczenia');const N=S.nastepny,x=S.dni.find(d=>d.n===N)||{};
-document.getElementById('hero').innerHTML=`<span class="muted">Do nagrania dziś · dzień ${N} (wychodzi ${esc(x.data)} o ${S.godz}:00)</span><b>${esc(x.nazwa)}</b>
+document.getElementById('hero').innerHTML=`<span class="muted">Do nagrania dziś · dzień ${N} (wychodzi ${esc(x.data)} o ${S.godz})</span><b>${esc(x.nazwa)}</b>
 ${x.status?`<p class="muted">Status: <span class="st ${stc(x.status)}">${esc(x.status)}</span> ${esc(x.pub)}</p>`:''}
 <button class="btn pri big" data-up="${N}">${x.status?'Podmień film':'Wrzuć nagranie'}</button>`;
 document.getElementById('l').innerHTML=S.dni.map(d=>`<div class="d ${d.n===N?'now':''}"><div class="n">${d.n}<small>${esc(d.data)}</small></div>

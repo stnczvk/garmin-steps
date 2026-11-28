@@ -1,4 +1,4 @@
-"""Seria „Dziwne połączenia”: Bartłomiej nagrywa codziennie, wrzuca plik, a film wychodzi następnego dnia o 18:00
+"""Seria „Dziwne połączenia”: Bartłomiej nagrywa codziennie, wrzuca plik, a film wychodzi następnego dnia o 14:30
 z licznikiem dnia i nazwą połączenia na ekranie."""
 import json, subprocess, threading, time
 from datetime import datetime, timedelta, date
@@ -16,7 +16,7 @@ DIR.mkdir(parents=True, exist_ok=True)
 SF = DIR / "stan.json"
 FONT = Path(__file__).parent / "faceless_fonts" / "Inter-Black.otf"
 START = date(2026, 12, 1)
-GODZ = 18
+GODZ, MIN = 14, 30
 router = APIRouter()
 _lock = threading.Lock()
 
@@ -45,10 +45,10 @@ def nazwa(n, S=None):
 
 def _pub(n):
     """Dzień n wychodzi w dniu START+n-1 o 18:00; jeśli to już minęło, najbliższa wolna 18:00."""
-    w = datetime.combine(START + timedelta(days=n - 1), datetime.min.time(), TZ).replace(hour=GODZ)
+    w = datetime.combine(START + timedelta(days=n - 1), datetime.min.time(), TZ).replace(hour=GODZ, minute=MIN)
     now = datetime.now(TZ)
     if w <= now + timedelta(minutes=20):
-        w = now.replace(hour=GODZ, minute=0, second=0, microsecond=0)
+        w = now.replace(hour=GODZ, minute=MIN, second=0, microsecond=0)
         if w <= now + timedelta(minutes=20):
             w += timedelta(days=1)
     return w
@@ -147,7 +147,7 @@ def _petla():
             n = (jutro - START).days + 1
             if now.hour == 20 and last != now.date() and 1 <= n <= 60 and str(n) not in _S()["dni"]:
                 from extra import push_all
-                push_all("🍫 Dziwne połączenia", f"Nagraj dzień {n}: {nazwa(n)}. Wychodzi jutro o 18:00", "/polaczenia")
+                push_all("🍫 Dziwne połączenia", f"Nagraj dzień {n}: {nazwa(n)}. Wychodzi jutro o 14:30", "/polaczenia")
                 last = now.date()
         except Exception:
             pass
@@ -168,7 +168,7 @@ def stan():
         x = S["dni"].get(str(n), {})
         dni.append({"n": n, "data": (START + timedelta(days=n - 1)).strftime("%d.%m"), "nazwa": nazwa(n, S),
                     "status": x.get("status", ""), "pub": x.get("pub", ""), "err": x.get("err", ""), "plik": (DIR / f"dzien{n}.mp4").exists()})
-    return {"dni": dni, "nastepny": nast, "godz": GODZ}
+    return {"dni": dni, "nastepny": nast, "godz": f"{GODZ}:{MIN:02d}"}
 
 
 @router.post("/api/polaczenia/{n}/nazwa")
