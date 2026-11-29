@@ -162,6 +162,8 @@ def stan():
     S = _S()
     dzis = datetime.now(TZ).date()
     nast = max(1, (dzis - START).days + 2)
+    while str(nast) in S["dni"] and S["dni"][str(nast)].get("status") != "błąd":
+        nast += 1
     ile = max(len(PLAN), max([int(k) for k in S["dni"]] + [0]) + 3, nast + 2)
     dni = []
     for n in range(1, ile + 1):
