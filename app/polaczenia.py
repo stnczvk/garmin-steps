@@ -1,7 +1,8 @@
-"""Seria „Dziwne połączenia”: Bartłomiej nagrywa codziennie, wrzuca plik, a film wychodzi następnego dnia o 15:00
+"""Seria „Dziwne połączenia”: 2 odcinki w tygodniu (wt i pt 15:00). Bartłomiej wrzuca nagranie, a odcinek trafia
+w najbliższy wolny termin, zawsze dopiero następnego dnia lub później
 z licznikiem dnia i nazwą połączenia na ekranie."""
 import json, subprocess, threading, time
-from datetime import datetime, timedelta, date
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -15,7 +16,8 @@ DIR = ROOT / "polaczenia"
 DIR.mkdir(parents=True, exist_ok=True)
 SF = DIR / "stan.json"
 FONT = Path(__file__).parent / "faceless_fonts" / "Inter-Black.otf"
-START = date(2026, 12, 1)
+DNI = (1, 4)  # wtorek, piątek
+NAZWY_DNI = "wt i pt"
 GODZ, MIN = 15, 0
 router = APIRouter()
 _lock = threading.Lock()
@@ -43,20 +45,21 @@ def nazwa(n, S=None):
     return S["wlasne"].get(str(n)) or (PLAN[n - 1] if n <= len(PLAN) else "")
 
 
-def _pub(n):
-    """Dzień n wychodzi w dniu START+n-1 o GODZ:MIN; jeśli to minęło, najbliższy wolny termin."""
-    w = datetime.combine(START + timedelta(days=n - 1), datetime.min.time(), TZ).replace(hour=GODZ, minute=MIN)
-    now = datetime.now(TZ)
-    if w <= now + timedelta(minutes=20):
-        w = now.replace(hour=GODZ, minute=MIN, second=0, microsecond=0)
-        if w <= now + timedelta(minutes=20):
-            w += timedelta(days=1)
-    return w
+def _pub(n, S=None):
+    """Najbliższy wtorek/piątek GODZ:MIN od jutra, którego nie zajmuje inny odcinek."""
+    S = S or _S()
+    zajete = {x.get("pub_ts") for k, x in S["dni"].items() if k != str(n) and x.get("status") == "zaplanowany"}
+    d = datetime.now(TZ).date() + timedelta(days=1)
+    while True:
+        w = datetime.combine(d, datetime.min.time(), TZ).replace(hour=GODZ, minute=MIN)
+        if d.weekday() in DNI and w.timestamp() not in zajete:
+            return w
+        d += timedelta(days=1)
 
 
 def _opis(n, nz, w):
     tagi = "#dziwnepolaczenia #jedzenie #foodtok" + (" #vlogmas" if w.month == 12 and w.day <= 24 else "")
-    return f"Dzień {n}. {nz}. Zjadłbyś to? Napisz, co mam połączyć następnym razem 👇\n{tagi}"
+    return f"Dziwne połączenia #{n}. {nz}. Zjadłbyś to? Napisz, co mam połączyć następnym razem 👇\n{tagi}"
 
 
 def _nakladka(n, nz, out):
@@ -64,7 +67,7 @@ def _nakladka(n, nz, out):
     im = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     f1 = ImageFont.truetype(str(FONT), 60)
-    t1 = f"DZIEŃ {n}"
+    t1 = f"#{n}"
     w1 = d.textlength(t1, font=f1)
     d.rounded_rectangle(((1080 - w1) / 2 - 34, 160, (1080 + w1) / 2 + 34, 262), 51, fill=(157, 140, 240, 235))
     d.text((540, 211), t1, font=f1, fill="white", anchor="mm")
@@ -111,7 +114,7 @@ def _do(n, src):
         src_id = f"dp:{n}:{int(time.time())}"
         it = planer._add({"src": src_id, "kind": "film", "series": "polaczenia", "group": "prywatne", "label": f"Dziwne połączenia {n}: {nz}",
                           "file": str(out), "when": w.timestamp(), "platforms": planer._film_pl(), "caption": opis, "tiktok": opis,
-                          "yt_title": f"{nz} 😳 Dzień {n} #shorts"[:90], "yt_desc": opis})
+                          "yt_title": f"{nz} 😳 Dziwne połączenia #{n} #shorts"[:90], "yt_desc": opis})
         if it:
             with planer._lock:
                 P = planer.plan()
@@ -123,7 +126,7 @@ def _do(n, src):
                 planer.save(P)
         with _lock:
             S = _S()
-            S["dni"][str(n)].update(status="zaplanowany", pub=w.strftime("%d.%m %H:%M"), pid=it and it["id"])
+            S["dni"][str(n)].update(status="zaplanowany", pub=w.strftime("%d.%m %H:%M"), pub_ts=w.timestamp(), pid=it and it["id"])
             _save(S)
     except Exception as e:
         with _lock:
@@ -138,20 +141,29 @@ def _do(n, src):
 
 
 def _petla():
-    """O 20:00 przypomnienie, jeśli jutrzejszy odcinek nie jest jeszcze wrzucony."""
+    """O 10:00 w dzień przed wtorkiem/piątkiem przypomnienie, jeśli na jutro nie ma odcinka."""
     last = None
     while True:
         try:
             now = datetime.now(TZ)
             jutro = (now + timedelta(days=1)).date()
-            n = (jutro - START).days + 1
-            if now.hour == 20 and last != now.date() and 1 <= n <= len(PLAN) and str(n) not in _S()["dni"]:
-                from extra import push_all
-                push_all("🍫 Dziwne połączenia", f"Nagraj dzień {n}: {nazwa(n)}. Wychodzi jutro o 15:00", "/polaczenia")
+            if now.hour == 10 and last != now.date() and jutro.weekday() in DNI:
+                S = _S()
+                if not any(x.get("pub_ts") and datetime.fromtimestamp(x["pub_ts"], TZ).date() == jutro for x in S["dni"].values()):
+                    n = _nast(S)
+                    from extra import push_all
+                    push_all("🍫 Dziwne połączenia", f"Nagraj dziś #{n}: {nazwa(n, S)}. Wychodzi jutro o {GODZ}:{MIN:02d}", "/polaczenia")
                 last = now.date()
         except Exception:
             pass
         time.sleep(600)
+
+
+def _nast(S):
+    n = 1
+    while str(n) in S["dni"] and S["dni"][str(n)].get("status") != "błąd":
+        n += 1
+    return n
 
 
 threading.Thread(target=_petla, daemon=True).start()
@@ -160,17 +172,14 @@ threading.Thread(target=_petla, daemon=True).start()
 @router.get("/api/polaczenia")
 def stan():
     S = _S()
-    dzis = datetime.now(TZ).date()
-    nast = max(1, (dzis - START).days + 2)
-    while str(nast) in S["dni"] and S["dni"][str(nast)].get("status") != "błąd":
-        nast += 1
+    nast = _nast(S)
     ile = max(len(PLAN), max([int(k) for k in S["dni"]] + [0]) + 3, nast + 2)
     dni = []
     for n in range(1, ile + 1):
         x = S["dni"].get(str(n), {})
-        dni.append({"n": n, "data": (START + timedelta(days=n - 1)).strftime("%d.%m"), "nazwa": nazwa(n, S),
+        dni.append({"n": n, "nazwa": nazwa(n, S),
                     "status": x.get("status", ""), "pub": x.get("pub", ""), "err": x.get("err", ""), "plik": (DIR / f"dzien{n}.mp4").exists()})
-    return {"dni": dni, "nastepny": nast, "godz": f"{GODZ}:{MIN:02d}"}
+    return {"dni": dni, "nastepny": nast, "godz": f"{GODZ}:{MIN:02d}", "dni_tyg": NAZWY_DNI, "kiedy": _pub(nast, S).strftime("%d.%m")}
 
 
 @router.post("/api/polaczenia/{n}/nazwa")
