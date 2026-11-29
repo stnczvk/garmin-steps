@@ -18,6 +18,7 @@ SF = DIR / "stan.json"
 FONT = Path(__file__).parent / "faceless_fonts" / "Inter-Black.otf"
 DNI = (1, 4)  # wtorek, piątek
 NAZWY_DNI = "wt i pt"
+PRZYP_OD = datetime(2027, 1, 1, tzinfo=TZ)  # przypomnienia dopiero od startu serii
 GODZ, MIN = 15, 0
 router = APIRouter()
 _lock = threading.Lock()
@@ -147,7 +148,7 @@ def _petla():
         try:
             now = datetime.now(TZ)
             jutro = (now + timedelta(days=1)).date()
-            if now.hour == 10 and last != now.date() and jutro.weekday() in DNI:
+            if now >= PRZYP_OD and now.hour == 10 and last != now.date() and jutro.weekday() in DNI:
                 S = _S()
                 if not any(x.get("pub_ts") and datetime.fromtimestamp(x["pub_ts"], TZ).date() == jutro for x in S["dni"].values()):
                     n = _nast(S)
