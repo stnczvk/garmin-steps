@@ -38,6 +38,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:#9d8cf0}
 .st.run{background:rgba(157,140,240,.18);color:#c9bdff}
 .kl{padding:14px 18px}.kl summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;list-style:none}.kl summary::-webkit-details-marker{display:none}
 @media(max-width:640px){.vg{grid-template-columns:1fr}}
+.pk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.pk i{font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--soft)}.pk i.ok{background:rgba(111,195,223,.16);color:#6fc3df}.pk i.err{background:rgba(255,107,122,.15);color:#ff6b7a}.btn.sm{height:26px;padding:0 10px;font-size:12px}
 </style>
 <body class="lg"><div class="lg-bg" aria-hidden="true"></div><div class="wrap">
 <p class="sub">Kanały faceless · codziennie jeden short na kanał</p><h1>Teoria i Rekrutacja</h1>
@@ -56,11 +57,13 @@ document.getElementById('k').innerHTML=Object.entries(s.kanaly).map(([k,c])=>`<d
 const today=new Date().toISOString().slice(0,10),T=s.items.filter(x=>x.date===today);document.getElementById('lsum').textContent=T.length?`dziś ${T.length} ${T.length===1?'próba':'prób'}, ${T.filter(x=>x.status==='gotowe').length} gotowe`:'';
 document.getElementById('l').innerHTML=s.items.filter(x=>x.why!=='test').slice(0,12).map(x=>{const col=COL[x.ch]||'#9d8cf0',ok=x.status==='gotowe',bad=x.status==='błąd';
 return `<div class="c card vi">${ok?`<a class="th" href="/api/faceless/plik/${x.id}" target="_blank" title="Otwórz film"><video src="/api/faceless/plik/${x.id}#t=1" preload="metadata" muted playsinline></video><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></a>`:`<div class="th ph"><span style="background:${col}33;color:${col}">${x.ch==='teoria'?'TEORIA':'REKRUTACJA'}</span></div>`}
-<div class="vb"><span class="vch" style="color:${col}">${esc(x.name)}</span><b>${esc(x.title||(x.status==='robi się'?'Generuję film…':x.name))}</b><span class="muted">${esc(x.date)} · ${esc(x.why||'')}${x.status==='robi się'&&x.krok?' · '+esc(x.krok):''}</span>${x.err?`<span class="muted er">${esc(x.err)}</span>`:''}</div>
+<div class="vb"><span class="vch" style="color:${col}">${esc(x.name)}</span><b>${esc(x.title||(x.status==='robi się'?'Generuję film…':x.name))}</b><span class="muted">${esc(x.date)} · ${esc(x.why||'')}${x.status==='robi się'&&x.krok?' · '+esc(x.krok):''}</span>${x.err?`<span class="muted er">${esc(x.err)}</span>`:''}${x.pl?`<span class="pk">${Object.entries(x.pl.kan).map(([k,v])=>`<i class="${v==='ok'?'ok':v==='błąd'?'err':''}" title="${esc(x.pl.err[k]||'')}">${k==='youtube'?'YT':k==='instagram'?'IG':'TT'} ${v==='ok'?'✓':v==='błąd'?'✕':'…'}</i>`).join('')}${x.pl.status==='error'?`<button class="btn g sm" data-retry="${x.pid}">Ponów na pozostałych</button>`:''}</span>`:''}</div>
 <span class="st ${ok?'ok':bad?'err':'run'}">${esc(x.status)}</span></div>`}).join('')||'<div class="muted">Jeszcze nic.</div>';}
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.k)return;await api(`/api/faceless/${t.dataset.k}/cfg`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({[t.dataset.f]:t.checked})});load();});
 document.addEventListener('click',async e=>{const k=e.target.dataset.run;if(!k)return;e.target.disabled=true;await api(`/api/faceless/${k}/run`,{method:'POST'});setTimeout(load,1500);});
 async function kl(){const r=await api('/api/faceless/klucz');document.getElementById('kls').textContent=r.jest?'zapisany':'brak';}
 document.getElementById('klb').onclick=async()=>{const v=document.getElementById('kli').value.trim();const r=await fetch('/api/faceless/klucz',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:v})}).then(r=>r.json());document.getElementById('kli').value='';if(r.error)alert(r.error);kl();};
 load();kl();setInterval(load,20000);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-retry]');if(!b)return;b.disabled=true;b.textContent='Ponawiam…';
+await fetch(`/api/planer/${b.dataset.retry}/retry`,{method:'POST'});setTimeout(load,3000);});
 </script></html>

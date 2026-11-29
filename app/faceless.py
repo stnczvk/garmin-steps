@@ -478,7 +478,20 @@ def _pub(S):
 @router.get("/api/faceless")
 def api_state():
     S = _S()
-    return {"kanaly": {k: {"name": v["name"], **cfg(k), "pub": v["pub"], "busy": k in _busy} for k, v in CH.items()}, "items": _pub(S)}
+    items = _pub(S)
+    try:
+        import planer
+        P = {x["id"]: x for x in planer.plan()}
+        for x in items:
+            p = P.get(x.get("pid"))
+            if p:
+                res = p.get("results") or {}
+                x["pl"] = {"status": p["status"], "when": p.get("when"),
+                           "kan": {k: ("ok" if (res.get(k) or {}).get("ok") else ("błąd" if res.get(k) else "czeka")) for k in p.get("platforms", [])},
+                           "err": {k: (v.get("error") or "")[:160] for k, v in res.items() if not v.get("ok")}}
+    except Exception as e:
+        print("faceless pl:", e, flush=True)
+    return {"kanaly": {k: {"name": v["name"], **cfg(k), "pub": v["pub"], "busy": k in _busy} for k, v in CH.items()}, "items": items}
 
 
 @router.post("/api/faceless/{ch}/run")
