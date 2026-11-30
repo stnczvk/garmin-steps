@@ -311,7 +311,7 @@ def ig_callback(req: Request, code: str = "", state: str = "", error: str = "", 
 
 
 FB = "https://graph.facebook.com/v21.0"
-FB_SCOPES = "pages_show_list,pages_read_engagement,pages_manage_posts,publish_video"
+FB_SCOPES = "pages_show_list,pages_read_engagement,pages_manage_posts"
 
 
 @router.get("/api/social/facebook/connect")
