@@ -311,7 +311,7 @@ def ig_callback(req: Request, code: str = "", state: str = "", error: str = "", 
 
 
 FB = "https://graph.facebook.com/v21.0"
-FB_SCOPES = "pages_show_list,pages_read_engagement,pages_manage_posts"
+FB_SCOPES = "pages_show_list,pages_read_engagement,pages_manage_posts,business_management"
 
 
 @router.get("/api/social/facebook/connect")
@@ -353,7 +353,11 @@ def fb_callback(req: Request, code: str = "", state: str = "", error: str = "", 
             no = ", ".join(p["permission"] for p in perms if p.get("status") != "granted")
         except Exception:
             ok = no = "?"
-        return RedirectResponse("/?blad=" + urllib.parse.quote(f"Facebook nie dał dostępu do żadnej strony. Przyznane: {ok or 'brak'}. Odrzucone: {no or 'brak'}. "
+        try:
+            kto = httpx.get(f"{FB}/me", params={"fields": "id,name", "access_token": utok}, timeout=30).json().get("name", "?")
+        except Exception:
+            kto = "?"
+        return RedirectResponse("/?blad=" + urllib.parse.quote(f"Facebook nie dał dostępu do żadnej strony (zalogowany jako: {kto}). Przyznane: {ok or 'brak'}. Odrzucone: {no or 'brak'}. "
                                 "Połącz jeszcze raz i na ekranie zgód kliknij Edytuj dostęp, zaznacz swoją stronę."))
     for p in L:   # token strony z długiego tokenu użytkownika nie wygasa
         _save_account("fb:" + str(p["id"]), {"platform": "facebook", "name": p["name"], "group": st[1], "token": p["access_token"],
