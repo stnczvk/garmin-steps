@@ -1080,6 +1080,21 @@ def publish(pid):
         it["status"], it["step"] = "publishing", "publikuję…"
         save(P)
     res, errs = dict(it.get("results") or {}), []
+    src = str(it.get("src") or "")
+    if src.startswith(("food:", "karu:")) and not (it.get("caption") or "").strip():   # brak opisu (np. AI padło przy tworzeniu) → dorób teraz
+        try:
+            o = _opis("karuzela" if src.startswith("karu:") else "jedzenie", src.split(":", 1)[1])
+            if o.get("ok") and o.get("instagram"):
+                it["caption"] = o["instagram"]
+                it["tiktok"] = it.get("tiktok") or o.get("tiktok", "")
+                with _lock:
+                    P = plan()
+                    for x in P:
+                        if x["id"] == it["id"]:
+                            x["caption"], x["tiktok"] = it["caption"], it["tiktok"]
+                    save(P)
+        except Exception as e:
+            print("opis przed publikacją:", e, flush=True)
     if res.get("tiktok", {}).get("pre") and not res["tiktok"].get("told"):
         res["tiktok"]["told"] = True
         try:

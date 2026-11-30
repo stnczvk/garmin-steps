@@ -1730,8 +1730,7 @@ async def mont_opis(req: Request):
     if key in cache and not force:
         return {"ok": True, **{k: (human(v) if k in ("tiktok", "instagram") else v) for k, v in cache[key].items()}}
     from agency import ai_ready, claude, as_json
-    if not ai_ready():
-        return {"ok": False, "error": "AI niedostępne"}
+    fb = None   # opis awaryjny bez AI (jedzenie/karuzela), żeby post nigdy nie wyszedł bez opisu
     if kind in ("jedzenie", "karuzela"):
         d = JOBS / jid
         if not d.is_dir():
@@ -1765,6 +1764,15 @@ async def mont_opis(req: Request):
         if kind != "karuzela":
             ctx += (f"\nOSTATNIE ZDANIE opisu (TikTok i Instagram, przed hashtagami) to pytanie do widzów, żeby pisali komentarze – "
                     f"użyj tego pytania, możesz lekko zmienić słowa, ale bez myślnika: „{_q}”")
+        _tag = "#redukcja #cojemwciagudnia #dieta #fit #jedzenie #odchudzanie"
+        _l1 = (f"Redukcja dzień {dn.group(1)}" + (f", {_kc} kcal" if _kc else "")) if dn else "Co jem w ciągu dnia na redukcji"
+        if kind == "karuzela":
+            _ig = f"{_l1}\n\nCo zjadłem w jeden dzień na redukcji. Przesuń do końca i zapisz, jak szukasz pomysłów na posiłki.\nKtóry posiłek wybierasz? 👇\n\n{_tag}"
+            _tk = f"{_l1}. Który posiłek wybierasz? {_tag}"
+        else:
+            _ig = f"{_l1}\n\nTyle jem w ciągu dnia na redukcji przy 163 cm wzrostu.\n{_q} 👇\n\n{_tag}"
+            _tk = f"{_l1}. Tyle jem na redukcji przy 163 cm wzrostu. {_q} {_tag}"
+        fb = {"ok": True, "tiktok": _tk, "instagram": _ig, "awaryjny": True}
         if kind == "karuzela":
             ctx = ("KARUZELA na Instagram (osobny post, NIE film): slajd 1 okładka „Co zjadłem w jeden dzień na redukcji?”, potem po 1 zdjęciu "
                    "każdego posiłku z kartą kcal i wszystkimi produktami, plansza z makro dnia, na końcu pytanie „Który posiłek wybierasz?”.\n"
@@ -1779,15 +1787,18 @@ async def mont_opis(req: Request):
         log_txt = j.get("log_full") or "\n".join(j.get("lines") or [])
         ctx = (f"Seria: {seria}. Odcinek #{j.get('ep')}, data {j.get('date')}.\n"
                f"Napisy z filmu (co mówię): {(j.get('napisy') or '')[:3000]}\nLog montażu (liczby z planszy, hook): {log_txt[-1500:]}")
+    if not ai_ready():
+        return fb or {"ok": False, "error": "AI niedostępne"}
     try:
         what = "karuzeli zdjęć (Instagram + TikTok foto)" if kind == "karuzela" else "krótkiego filmu (TikTok i Instagram Reels)"
         res = as_json(claude(f"Napisz opis do publikacji {what} (autor: Bartłomiej – natural bodybuilding, redukcja, codzienne jedzenie i trening).\n\n{ctx}\n\n{OPIS_RULES}",
                              max_tokens=700, system=__import__("skills").sk("caption", "seo", "slop"))) or {}
     except Exception as e:
-        return {"ok": False, "error": str(e)[:120]}
+        print("mont_opis AI:", str(e)[:200], flush=True)
+        return fb or {"ok": False, "error": str(e)[:120]}
     out = {"tiktok": human(str(res.get("tiktok") or "")), "instagram": human(str(res.get("instagram") or "").replace("\\n", "\n")), "at": time.time()}
     if not out["tiktok"]:
-        return {"ok": False, "error": "AI nie zwróciło opisu"}
+        return fb or {"ok": False, "error": "AI nie zwróciło opisu"}
     cache[key] = out
     _wr("mont_opis.json", dict(list(cache.items())[-80:]))
     return {"ok": True, **out}
