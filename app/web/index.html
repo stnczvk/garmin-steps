@@ -1096,7 +1096,7 @@ function buildSeries(accs, plat) {
 
 function drawChart(accs) {
   const box = $('#chart');
-  const plats = ['youtube', 'instagram', 'tiktok'].filter(p => accs.some(([, a]) => a.platform === p));
+  const plats = ['youtube', 'instagram', 'tiktok', 'facebook'].filter(p => accs.some(([, a]) => a.platform === p));
   if (!plats.length) {
     box.innerHTML = `<div class="card-h"><h2>Wyświetlenia dziennie</h2></div><div class="chart-empty"><div><b style="color:var(--ink)">Brak kont w tej grupie</b></div></div>`;
     return;

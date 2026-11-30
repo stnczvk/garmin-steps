@@ -367,11 +367,46 @@ def fb_callback(req: Request, code: str = "", state: str = "", error: str = "", 
 
 
 def fetch_facebook(a):
-    pid = a.get("id") or ""
-    r = httpx.get(f"{FB}/me", params={"fields": "id,name,followers_count,fan_count", "access_token": a["token"]}, timeout=30).json()
-    if "id" not in r:
-        raise RuntimeError("Facebook: " + str(r.get("error", {}).get("message") or r)[:160])
-    return {"followers": r.get("followers_count") or r.get("fan_count") or 0, "posts": []}
+    tok = a["token"]
+    me = httpx.get(f"{FB}/me", params={"fields": "id,name,followers_count,fan_count", "access_token": tok}, timeout=30).json()
+    if "id" not in me:
+        raise RuntimeError("Facebook: " + str((me.get("error") or {}).get("message") or me)[:160] + " – połącz stronę ponownie")
+    raw = httpx.get(f"{FB}/me/published_posts", params={
+        "fields": "id,message,created_time,permalink_url,full_picture,shares,reactions.summary(total_count).limit(0),"
+                  "comments.summary(total_count).limit(0),attachments{media_type,target{id}}",
+        "limit": 25, "access_token": tok}, timeout=30).json().get("data", [])
+    posts = []
+    for m in raw:
+        att = ((m.get("attachments") or {}).get("data") or [{}])[0]
+        typ = (att.get("media_type") or "").lower()
+        views = 0
+        if "video" in typ and (att.get("target") or {}).get("id"):
+            vid = att["target"]["id"]
+            for met in ("blue_reels_play_count", "total_video_views"):
+                try:
+                    r = httpx.get(f"{FB}/{vid}/video_insights", params={"metric": met, "access_token": tok}, timeout=20).json()
+                    v = ((r.get("data") or [{}])[0].get("values") or [{}])[0].get("value")
+                    if v:
+                        views = int(v)
+                        break
+                except Exception:
+                    pass
+        if not views:   # bez danych o wyświetleniach – choć interakcje, żeby post nie wisiał na zerze
+            try:
+                r = httpx.get(f"{FB}/{m['id']}/insights", params={"metric": "post_impressions_unique", "access_token": tok}, timeout=20).json()
+                views = int(((r.get("data") or [{}])[0].get("values") or [{}])[0].get("value") or 0)
+            except Exception:
+                pass
+        ts = m.get("created_time", "")
+        posts.append({"id": m["id"], "title": (m.get("message") or "").split("\n")[0][:90], "date": ts[:10], "ts": ts,
+                      "url": m.get("permalink_url", ""), "thumb": m.get("full_picture", ""),
+                      "type": "REELS" if "video" in typ else ("CAROUSEL_ALBUM" if "album" in typ else "IMAGE"),
+                      "views": views, "likes": ((m.get("reactions") or {}).get("summary") or {}).get("total_count", 0),
+                      "comments": ((m.get("comments") or {}).get("summary") or {}).get("total_count", 0),
+                      "shares": (m.get("shares") or {}).get("count", 0)})
+    cut = (date.today() - timedelta(days=28)).isoformat()
+    return {"followers": me.get("followers_count") or me.get("fan_count") or 0, "followers_label": "obserwujący",
+            "media_count": len(posts), "views_28d": sum(p["views"] for p in posts if p["date"] >= cut), "daily": [], "posts": posts}
 
 
 def _ig_token(key, acc):
