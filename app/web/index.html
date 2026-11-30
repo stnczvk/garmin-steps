@@ -992,9 +992,10 @@ addEventListener('DOMContentLoaded',()=>{const nav=document.getElementById('snav
 
 <script>
 const $ = s => document.querySelector(s);
-const NAMES = {youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok'};
-const VAR = {youtube: 'yt', instagram: 'ig', tiktok: 'tt'};
+const NAMES = {youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook'};
+const VAR = {youtube: 'yt', instagram: 'ig', tiktok: 'tt', facebook: 'fb'};
 const ICON = {
+  facebook: '<svg viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5H16.7V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21z"/></svg>',
   youtube: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>',
   instagram: '<svg viewBox="0 0 24 24"><path d="M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4zm5 5a4 4 0 100 8 4 4 0 000-8zm0 2a2 2 0 110 4 2 2 0 010-4zm5-3.2a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/></svg>',
   tiktok: '<svg viewBox="0 0 24 24"><path d="M15 3c.4 2.3 1.9 3.9 4.5 4.1v3.1c-1.6 0-3.1-.5-4.4-1.4v6.4A5.7 5.7 0 119.4 9.5v3.2a2.6 2.6 0 102.5 2.6V3H15z"/></svg>'
@@ -1345,7 +1346,7 @@ function seg(box, attr, apply, rerender = true) {
   };
 }
 // ---------- panel szczegółów posta ----------
-const PLAT_OPEN = {youtube: 'Otwórz na YouTube', instagram: 'Otwórz na Instagramie', tiktok: 'Otwórz na TikToku'};
+const PLAT_OPEN = {youtube: 'Otwórz na YouTube', instagram: 'Otwórz na Instagramie', tiktok: 'Otwórz na TikToku', facebook: 'Otwórz na Facebooku'};
 let lastFocus = null;
 const mmss = sec => { sec = Math.round(sec || 0); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
 function median(a) { a = a.filter(x => x > 0).sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : 0; }

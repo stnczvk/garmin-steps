@@ -1396,7 +1396,7 @@ def api_plan(group: str = ""):
     except Exception:
         tt = False
     P = [{**x, "file_ok": bool(x.get("file") and os.path.isfile(x["file"]))} if x.get("kind") == "film" else x for x in P[-400:]]
-    return {"items": P, "d0": d0, "cfg": cfg(), "tiktok": tt, "tt_mode": tiktok_pub.mode() if tt else "",
+    return {"items": P, "d0": d0, "cfg": cfg(), "tiktok": tt, "facebook": bool(_acc("facebook", "prywatne")[0]), "tt_mode": tiktok_pub.mode() if tt else "",
             "public": bool(_public())}
 
 

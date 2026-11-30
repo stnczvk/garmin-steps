@@ -197,3 +197,5 @@ h1,h2,h3{overflow-wrap:anywhere}
 .subt-in{-webkit-mask:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
 .vb .er{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 }
+
+:root{--fb:#7aa2f7}
