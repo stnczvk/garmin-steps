@@ -196,6 +196,24 @@ def claude(prompt, model=FAST, max_tokens=1500, system="", web=False):
     return _claude_api(prompt, model, max_tokens, system, web)
 
 
+def claude_first(prompt, model=FAST, max_tokens=1500, system="", web=False):
+    """Konto prywatne (montaż, opisy daily/karuzeli/vloga): najpierw Claude (Anthropic), przy błędzie zwykła kolejka claude()."""
+    if _ai_key()[0]:
+        try:
+            _guard()
+            m = MODELS["claude"][0 if model == SMART else 1] if model in (SMART, FAST) else (model if str(model).startswith("claude") else MODELS["claude"][1])
+            t = _claude_api(prompt, m, max_tokens, system, web)
+            if t.strip():
+                return t
+        except Exception as e:
+            print("claude_first:", str(e)[:160], flush=True)
+    return claude(prompt, model, max_tokens, system, web)
+
+
+def ai_ready_any():
+    return bool(_ai_key()[0]) or ai_ready()
+
+
 def _claude_api(prompt, model, max_tokens, system="", web=False):
     key, url = _ai_key()
     if not key:

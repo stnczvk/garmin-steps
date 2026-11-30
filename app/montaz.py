@@ -789,7 +789,7 @@ async def hook_vlogyt_pakiet(req: Request):
     """Mac: transkrypcja gotowego vloga YT → tytuł, opis z rozdziałami, tagi, napis i kadr na miniaturę."""
     if not _tok(req):
         return JSONResponse({"error": "token"}, status_code=401)
-    from agency import claude, as_json
+    from agency import claude_first as claude, as_json
     import asyncio
     b = await req.json()
     tr, name, dur = (b.get("transkrypcja") or "")[:60000], b.get("name") or "", float(b.get("dur") or 0)
@@ -846,7 +846,7 @@ async def hook_memy_wybor(req: Request):
     """Memy z vloga: krótka puenta (całe zdania po numerach) + sytuacja memowa na górze („Kiedy ziomek pyta, jak ci idzie redukcja”)."""
     if not _tok(req):
         return JSONResponse({"error": "token"}, status_code=401)
-    from agency import claude, as_json
+    from agency import claude_first as claude, as_json
     import asyncio
     b = await req.json()
     zd, name = (b.get("zdania") or "")[:70000], b.get("name") or ""
@@ -979,7 +979,7 @@ async def hook_klipy_wybor(req: Request):
     z kilku momentów vloga (nie jeden pocięty kawałek): hook, rozwinięcie, puenta, zaproszenie na cały odcinek."""
     if not _tok(req):
         return JSONResponse({"error": "token"}, status_code=401)
-    from agency import claude, as_json
+    from agency import claude_first as claude, as_json
     import asyncio
     b = await req.json()
     zd = b.get("zdania") or ""   # numerowane zdania: AI wybiera numery, Mac zamienia je na dokładne czasy (bez urwanych zdań)
@@ -1169,7 +1169,7 @@ def vlog_check(jid):
         dur, probs, warns = 0, [], [f"nie udało się sprawdzić podglądu ({str(e)[:60]})"]
     res = {"at": time.time(), "duration": round(dur), "problems": probs, "warnings": warns, "ok": not probs, "review": "", "fix": ""}
     try:
-        from agency import ai_ready, claude, as_json
+        from agency import ai_ready_any as ai_ready, claude_first as claude, as_json
         if ai_ready() and (j.get("raport") or j.get("napisy")):
             txt = claude("Jesteś strażnikiem montażu vloga „Daily WNBF” (codzienny vlog fit po polsku: posiłki, trening, kardio, "
                          "na końcu podsumowanie dnia z planszą liczb). Dostajesz raport automatycznego montażu: które zdania zostały, "
@@ -1267,7 +1267,7 @@ def check(jid):
     rap = (day / "raport.txt").read_text(encoding="utf-8")[:3000] if day and (day / "raport.txt").exists() else ""
     tr = (day / "transkrypcja.txt").read_text(encoding="utf-8")[:3000] if day and (day / "transkrypcja.txt").exists() else ""
     try:
-        from agency import ai_ready, claude, as_json
+        from agency import ai_ready_any as ai_ready, claude_first as claude, as_json
         if ai_ready() and (rap or tr):
             txt = claude("Jesteś strażnikiem montażu krótkich filmów „daily jedzenie” (TikTok/Reels, po polsku). "
                          "Dostajesz raport automatycznych cięć i transkrypcję klipów. Sprawdź: czy nie zostały powtórzone zdania, "
@@ -1729,7 +1729,7 @@ async def mont_opis(req: Request):
     key = ("k:" + jid) if kind == "karuzela" else jid  # karuzela ma własny opis, niezależny od filmu
     if key in cache and not force:
         return {"ok": True, **{k: (human(v) if k in ("tiktok", "instagram") else v) for k, v in cache[key].items()}}
-    from agency import ai_ready, claude, as_json
+    from agency import ai_ready_any as ai_ready, claude_first as claude, as_json
     fb = None   # opis awaryjny bez AI (jedzenie/karuzela), żeby post nigdy nie wyszedł bez opisu
     if kind in ("jedzenie", "karuzela"):
         d = JOBS / jid
@@ -1852,7 +1852,7 @@ async def hook_straznik(req: Request):
     if not _tok(req):
         return JSONResponse({"error": "token"}, status_code=401)
     b = await req.json()
-    from agency import ai_ready, claude, as_json, SMART
+    from agency import ai_ready_any as ai_ready, claude_first as claude, as_json, SMART
     if not ai_ready():
         return {"ok": False, "error": "AI niedostępne"}
     kind = str(b.get("kind") or "vlog")
@@ -2054,7 +2054,7 @@ async def mont_hooki(req: Request):
     co, extra = str(b.get("co", ""))[:300], str(b.get("extra", ""))[:300]
     if not co.strip():
         return JSONResponse({"error": "napisz, co jesz"}, status_code=400)
-    from agency import claude, as_json, SMART
+    from agency import claude_first as claude, as_json, SMART
     from skills import sk
     p = f"""Wymyśl hooki (pierwsze zdanie wypowiedziane do kamery w pierwszych 2 s) do mojego krótkiego filmu z wyzwania jedzeniowego na TikTok/IG/Shorts.
 Wyzwanie: {co}
