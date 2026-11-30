@@ -319,7 +319,7 @@ def fb_connect(req: Request, group: str = "prywatne"):
     if not cfg("FB_APP_ID"):
         return RedirectResponse("/?blad=" + urllib.parse.quote("Najpierw wklej Facebook App ID i Secret w ustawieniach."))
     q = {"client_id": cfg("FB_APP_ID"), "redirect_uri": f"{base_url(req)}/api/social/facebook/callback",
-         "response_type": "code", "scope": FB_SCOPES, "state": _new_state("facebook", group)}
+         "response_type": "code", "scope": FB_SCOPES, "state": _new_state("facebook", group), "auth_type": "rerequest"}
     return RedirectResponse("https://www.facebook.com/v21.0/dialog/oauth?" + urllib.parse.urlencode(q))
 
 
@@ -337,8 +337,24 @@ def fb_callback(req: Request, code: str = "", state: str = "", error: str = "", 
     utok = long.get("access_token", short["access_token"])
     pages = httpx.get(f"{FB}/me/accounts", params={"fields": "id,name,access_token", "limit": 50, "access_token": utok}, timeout=30).json()
     L = pages.get("data") or []
+    if not L:   # strona w portfolio biznesowym – szukamy przez firmy
+        try:
+            bz = httpx.get(f"{FB}/me/businesses", params={"fields": "owned_pages{id,name,access_token},client_pages{id,name,access_token}",
+                           "access_token": utok}, timeout=30).json()
+            for b in bz.get("data") or []:
+                for kk in ("owned_pages", "client_pages"):
+                    L += [p for p in (b.get(kk) or {}).get("data", []) if p.get("access_token")]
+        except Exception:
+            pass
     if not L:
-        return RedirectResponse("/?blad=" + urllib.parse.quote("Facebook: nie widzę żadnej strony – przy logowaniu zaznacz swoją stronę. " + str(pages)[:150]))
+        try:
+            perms = httpx.get(f"{FB}/me/permissions", params={"access_token": utok}, timeout=30).json().get("data") or []
+            ok = ", ".join(p["permission"] for p in perms if p.get("status") == "granted")
+            no = ", ".join(p["permission"] for p in perms if p.get("status") != "granted")
+        except Exception:
+            ok = no = "?"
+        return RedirectResponse("/?blad=" + urllib.parse.quote(f"Facebook nie dał dostępu do żadnej strony. Przyznane: {ok or 'brak'}. Odrzucone: {no or 'brak'}. "
+                                "Połącz jeszcze raz i na ekranie zgód kliknij Edytuj dostęp, zaznacz swoją stronę."))
     for p in L:   # token strony z długiego tokenu użytkownika nie wygasa
         _save_account("fb:" + str(p["id"]), {"platform": "facebook", "name": p["name"], "group": st[1], "token": p["access_token"],
                                             "token_at": time.time()})
