@@ -595,6 +595,13 @@ def main():
             shots[v], meals[v], how[v] = img, meals[v] or meal_key, "wg godziny nagrania – sprawdź"
             free.pop(meal_key, None)
             last_t = times[v][0]
+        # przekąska zawsze przed kolacją (nawet gdy nagrana później)
+        kol = [i for i, v in enumerate(videos) if meals.get(v) == "kolacja"]
+        if kol:
+            przek = [v for v in videos[kol[0]:] if meals.get(v) == "przekaska"]
+            if przek:
+                videos = videos[:kol[0]] + przek + [v for v in videos[kol[0]:] if v not in przek]
+                rep.append("Kolejność: przekąska przesunięta przed kolację")
         for v in videos:
             info = dict(trans.get(v.name, {}))
             info["silences"], info["dur"] = audio_silences(v)
