@@ -18,8 +18,8 @@ router = APIRouter()
 _lock = threading.Lock()
 _states = {}          # state OAuth -> (dostawca, grupa, czas)
 
-CFG_KEYS = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "IG_APP_ID", "IG_APP_SECRET", "APIFY_TOKEN", "TIKTOK_PROFILES", "TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET"]
-SECRET_KEYS = {"GOOGLE_CLIENT_SECRET", "IG_APP_SECRET", "APIFY_TOKEN", "TIKTOK_CLIENT_SECRET"}
+CFG_KEYS = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "IG_APP_ID", "IG_APP_SECRET", "FB_APP_ID", "FB_APP_SECRET", "APIFY_TOKEN", "TIKTOK_PROFILES", "TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET"]
+SECRET_KEYS = {"GOOGLE_CLIENT_SECRET", "IG_APP_SECRET", "FB_APP_SECRET", "APIFY_TOKEN", "TIKTOK_CLIENT_SECRET"}
 GROUPS = {"prywatne": "Prywatne", "osiedle": "Osiedle Tłumaczy", "teoria": "Teoria w 30 sekund", "rekrutacja": "Rekrutacja bez Stresu"}
 OFF = {"strimy", "pozaskala", "zdrowie", "historia"}   # kanały wstrzymane (11.2026) – konta zostają w tokens.json, ale centrum ich nie używa   # Strimy w Pigułce usunięte (11.2026)
 
@@ -310,6 +310,50 @@ def ig_callback(req: Request, code: str = "", state: str = "", error: str = "", 
     return RedirectResponse("/?ok=instagram")
 
 
+FB = "https://graph.facebook.com/v21.0"
+FB_SCOPES = "pages_show_list,pages_read_engagement,pages_manage_posts,publish_video"
+
+
+@router.get("/api/social/facebook/connect")
+def fb_connect(req: Request, group: str = "prywatne"):
+    if not cfg("FB_APP_ID"):
+        return RedirectResponse("/?blad=" + urllib.parse.quote("Najpierw wklej Facebook App ID i Secret w ustawieniach."))
+    q = {"client_id": cfg("FB_APP_ID"), "redirect_uri": f"{base_url(req)}/api/social/facebook/callback",
+         "response_type": "code", "scope": FB_SCOPES, "state": _new_state("facebook", group)}
+    return RedirectResponse("https://www.facebook.com/v21.0/dialog/oauth?" + urllib.parse.urlencode(q))
+
+
+@router.get("/api/social/facebook/callback")
+def fb_callback(req: Request, code: str = "", state: str = "", error: str = "", error_description: str = ""):
+    st = _states.pop(state, None)
+    if error or not code or not st:
+        return RedirectResponse("/?blad=" + urllib.parse.quote(error_description or error or "logowanie przerwane"))
+    short = httpx.get(f"{FB}/oauth/access_token", params={"client_id": cfg("FB_APP_ID"), "client_secret": cfg("FB_APP_SECRET"),
+                      "redirect_uri": f"{base_url(req)}/api/social/facebook/callback", "code": code}, timeout=30).json()
+    if "access_token" not in short:
+        return RedirectResponse("/?blad=" + urllib.parse.quote("Facebook: " + str(short)[:200]))
+    long = httpx.get(f"{FB}/oauth/access_token", params={"grant_type": "fb_exchange_token", "client_id": cfg("FB_APP_ID"),
+                     "client_secret": cfg("FB_APP_SECRET"), "fb_exchange_token": short["access_token"]}, timeout=30).json()
+    utok = long.get("access_token", short["access_token"])
+    pages = httpx.get(f"{FB}/me/accounts", params={"fields": "id,name,access_token", "limit": 50, "access_token": utok}, timeout=30).json()
+    L = pages.get("data") or []
+    if not L:
+        return RedirectResponse("/?blad=" + urllib.parse.quote("Facebook: nie widzę żadnej strony – przy logowaniu zaznacz swoją stronę. " + str(pages)[:150]))
+    for p in L:   # token strony z długiego tokenu użytkownika nie wygasa
+        _save_account("fb:" + str(p["id"]), {"platform": "facebook", "name": p["name"], "group": st[1], "token": p["access_token"],
+                                            "token_at": time.time()})
+    threading.Thread(target=refresh_all, daemon=True).start()
+    return RedirectResponse("/?ok=facebook")
+
+
+def fetch_facebook(a):
+    pid = a.get("id") or ""
+    r = httpx.get(f"{FB}/me", params={"fields": "id,name,followers_count,fan_count", "access_token": a["token"]}, timeout=30).json()
+    if "id" not in r:
+        raise RuntimeError("Facebook: " + str(r.get("error", {}).get("message") or r)[:160])
+    return {"followers": r.get("followers_count") or r.get("fan_count") or 0, "posts": []}
+
+
 def _ig_token(key, acc):
     # token ważny 60 dni – odświeżamy, gdy ma ponad 20 dni
     if time.time() - acc.get("token_at", 0) > 20 * 86400:
@@ -476,6 +520,8 @@ def refresh_all(tiktok=True):
                     d = fetch_youtube(a)
                 elif a["platform"] == "instagram":
                     d = fetch_instagram(k, a)
+                elif a["platform"] == "facebook":
+                    d = fetch_facebook(a)
                 else:
                     d = fetch_tiktok(a["handle"])
                 prev = out.get(k, {})

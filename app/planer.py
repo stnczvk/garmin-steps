@@ -240,6 +240,9 @@ def _add(item):
         if any(x["src"] == item["src"] for x in P):
             return None
         item.update(id=secrets.token_hex(4), status="draft", created=time.time())
+        g = item.get("group") or "prywatne"
+        if item.get("kind") in ("film", "karuzela") and "facebook" not in item.get("platforms", []) and _acc("facebook", g)[0]:
+            item["platforms"] = list(item.get("platforms") or []) + ["facebook"]   # strona FB dostaje to samo co reszta kont
         P.append(item)
         save(P)
     try:
@@ -965,6 +968,52 @@ def _ig_err(r):
     return "Instagram: " + (m or json.dumps(r)[:150])
 
 
+def pub_facebook(it):
+    """Strona na Facebooku: film ≤90 s pionowy jako Reels, dłuższy jako zwykły film, karuzela jako post ze zdjęciami."""
+    key, acc = _acc("facebook", it.get("group") or "prywatne")
+    if not acc:
+        raise RuntimeError(f"brak połączonej strony Facebook w grupie {it.get('group') or 'prywatne'}")
+    FBG, tok, page = "https://graph.facebook.com/v21.0", acc["token"], key.split(":", 1)[1]
+    cap = (it.get("caption") or "")[:5000]
+    def chk(r, co):
+        if r.get("error") or not (r.get("id") or r.get("success") or r.get("video_id") or r.get("post_id")):
+            raise RuntimeError(f"Facebook ({co}): " + str((r.get("error") or {}).get("message") or r)[:200])
+        return r
+    if it["kind"] == "film":
+        f = it["file"]
+        try:
+            pr = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration",
+                                            "-of", "json", f], capture_output=True, text=True, timeout=60).stdout or "{}")
+            dur = float(pr.get("format", {}).get("duration") or 0)
+            w, h = (pr.get("streams") or [{}])[0].get("width", 0), (pr.get("streams") or [{}])[0].get("height", 0)
+        except Exception:
+            dur, w, h = 0, 0, 0
+        url = _pub_url(it, f)
+        if 3 <= dur <= 90 and h > w:
+            st = chk(httpx.post(f"{FBG}/{page}/video_reels", data={"upload_phase": "start", "access_token": tok}, timeout=60).json(), "start")
+            vid = st["video_id"]
+            up = httpx.post(st.get("upload_url") or f"https://rupload.facebook.com/video-upload/v21.0/{vid}",
+                            headers={"Authorization": f"OAuth {tok}", "file_url": url}, timeout=600).json()
+            if not up.get("success"):
+                raise RuntimeError("Facebook (wysyłka filmu): " + str(up)[:200])
+            chk(httpx.post(f"{FBG}/{page}/video_reels", data={"upload_phase": "finish", "video_id": vid, "video_state": "PUBLISHED",
+                                                             "description": cap, "access_token": tok}, timeout=120).json(), "publikacja")
+            return vid
+        r = chk(httpx.post(f"https://graph-video.facebook.com/v21.0/{page}/videos", data={"file_url": url, "description": cap,
+                           "title": (it.get("yt_title") or it.get("label") or "")[:250], "access_token": tok}, timeout=900).json(), "film")
+        return r["id"]
+    ids = []
+    for f in (it.get("files") or [])[:10]:
+        r = chk(httpx.post(f"{FBG}/{page}/photos", data={"url": _pub_url(it, f), "published": "false", "access_token": tok}, timeout=120).json(), "zdjęcie")
+        ids.append(r["id"])
+    if not ids:
+        raise RuntimeError("Facebook: karuzela bez zdjęć")
+    data = {"message": cap, "access_token": tok}
+    for i, x in enumerate(ids):
+        data[f"attached_media[{i}]"] = json.dumps({"media_fbid": x})
+    return chk(httpx.post(f"{FBG}/{page}/feed", data=data, timeout=120).json(), "post")["id"]
+
+
 def pub_instagram(it):
     from social import _ig_token
     key, acc = _acc("instagram", it.get("group") or "prywatne")
@@ -1124,7 +1173,7 @@ def publish(pid):
                     except Exception:
                         pass
                 continue
-            mid = pub_instagram(it) if p == "instagram" else pub_youtube(it) if p == "youtube" else None
+            mid = pub_instagram(it) if p == "instagram" else pub_youtube(it) if p == "youtube" else pub_facebook(it) if p == "facebook" else None
             res[p] = {"ok": True, "id": mid, "at": time.time()}
             with _lock:   # wynik zapisany od razu – restart w trakcie nie wrzuci tej platformy drugi raz
                 P2 = plan()

@@ -959,6 +959,7 @@ addEventListener('DOMContentLoaded',()=>{const nav=document.getElementById('snav
         <span class="when" id="grp-l" style="margin:0">Nowe konto trafi do:</span><select id="grp" title="Do której grupy (kanału) podpiąć nowe konto"><option value="pozaskala">PozaSkala</option></select>
         <button id="add-yt">Dodaj kanał YouTube</button>
         <button id="add-ig">Dodaj konto Instagram</button>
+        <button id="add-fb">Dodaj stronę Facebook</button>
       </div>
       <div class="line" id="ttpub" style="flex-wrap:wrap;gap:8px"><b style="margin-right:auto">🎵 Publikacja na TikToka</b><span class="when" id="tt-st">…</span>
         <select id="tt-mode" title="Jak wysyłać"><option value="szkic">Do skrzynki TikToka (publikujesz 1 kliknięciem)</option><option value="bezposrednio">Bezpośrednio (do audytu TikToka – tylko prywatnie)</option></select>
@@ -970,6 +971,8 @@ addEventListener('DOMContentLoaded',()=>{const nav=document.getElementById('snav
         <div><label for="GOOGLE_CLIENT_SECRET">Google Client Secret</label><input id="GOOGLE_CLIENT_SECRET" autocomplete="off"></div>
         <div><label for="IG_APP_ID">Instagram App ID</label><input id="IG_APP_ID" autocomplete="off"></div>
         <div><label for="IG_APP_SECRET">Instagram App Secret</label><input id="IG_APP_SECRET" autocomplete="off"></div>
+        <div><label for="FB_APP_ID">Facebook App ID (strona FB)</label><input id="FB_APP_ID" autocomplete="off"></div>
+        <div><label for="FB_APP_SECRET">Facebook App Secret</label><input id="FB_APP_SECRET" autocomplete="off"></div>
         <div><label for="APIFY_TOKEN">Token Apify (opcjonalnie – bez niego TikTok liczy się za darmo)</label><input id="APIFY_TOKEN" autocomplete="off"></div>
         <div><label for="TIKTOK_PROFILES">Profile TikTok, po przecinku</label><input id="TIKTOK_PROFILES" autocomplete="off" placeholder="np. st4nczuk_"></div>
         <div><label for="TIKTOK_CLIENT_KEY">TikTok Client key (publikacja)</label><input id="TIKTOK_CLIENT_KEY" autocomplete="off"></div>
@@ -1686,12 +1689,13 @@ try{document.querySelector('#app .intro-r').appendChild($('#refresh'))}catch(e){
 $('#refresh').onclick = async () => { await api('/api/social/refresh', {method: 'POST'}); setTimeout(load, 600); };
 $('#save').onclick = async () => {
   const body = {};
-  for (const key of ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'IG_APP_ID', 'IG_APP_SECRET', 'APIFY_TOKEN', 'TIKTOK_PROFILES', 'TIKTOK_CLIENT_KEY', 'TIKTOK_CLIENT_SECRET']) body[key] = $('#' + key).value;
+  for (const key of ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'IG_APP_ID', 'IG_APP_SECRET', 'FB_APP_ID', 'FB_APP_SECRET', 'APIFY_TOKEN', 'TIKTOK_PROFILES', 'TIKTOK_CLIENT_KEY', 'TIKTOK_CLIENT_SECRET']) body[key] = $('#' + key).value;
   await api('/api/social/config', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
   $('#saved').textContent = 'Klucze zapisane'; setTimeout(() => $('#saved').textContent = '', 2500); loadSettings();
 };
 $('#add-yt').onclick = () => location.href = '/api/social/google/connect?group=' + $('#grp').value;
 $('#add-ig').onclick = () => location.href = '/api/social/instagram/connect?group=' + $('#grp').value;
+$('#add-fb').onclick = () => location.href = '/api/social/facebook/connect?group=' + $('#grp').value;
 
 // ================= nowe karty =================
 const WAW = new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Warsaw', weekday: 'short', hour: 'numeric', hourCycle: 'h23'});
