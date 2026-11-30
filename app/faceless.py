@@ -208,7 +208,18 @@ def gemini(prompt, temp=0.9):
         if n404 == len(combos):
             _OK["vx_off"] = time.time()
             err.append("Google Cloud: brak dostępu do Gemini")
-    # 3) OpenAI
+    # 3) Claude (Anthropic)
+    try:
+        import agency
+        if agency._ai_key()[0]:
+            t = agency._claude_api(prompt + "\n\nOdpowiedz WYŁĄCZNIE poprawnym JSON-em, bez komentarzy i bez ```.", agency.MODELS["claude"][0], 4000)
+            j = agency.as_json(t)
+            if j:
+                return j
+            err.append("Claude: brak JSON")
+    except Exception as e:
+        err.append(f"Claude: {str(e)[:120]}")
+    # 4) OpenAI
     ok = os.environ.get("OPENAI_API_KEY", "")
     if ok:
         try:

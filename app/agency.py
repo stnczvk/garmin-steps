@@ -186,8 +186,17 @@ def claude(prompt, model=FAST, max_tokens=1500, system="", web=False):
         except Exception as e:
             if not re.search(r"credit|quota|billing|insufficient|rate limit|429|exceeded", str(e), re.I):
                 raise
-            import faceless   # zapas: Gemini, gdy OpenAI nie ma kredytów
+            if _ai_key()[0]:   # zapas 1: Claude (Anthropic), gdy OpenAI nie ma kredytów
+                try:
+                    return _claude_api(prompt, MODELS["claude"][0 if model == MODELS["openai"][0] else 1], max_tokens, system, web)
+                except Exception as e2:
+                    print("Claude zapas:", str(e2)[:160], flush=True)
+            import faceless   # zapas 2: Gemini
             return faceless.gemini_text(prompt, system, max_tokens)
+    return _claude_api(prompt, model, max_tokens, system, web)
+
+
+def _claude_api(prompt, model, max_tokens, system="", web=False):
     key, url = _ai_key()
     if not key:
         raise RuntimeError("Brak ANTHROPIC_API_KEY (dziennik/.env albo social/.env)")
@@ -200,9 +209,9 @@ def claude(prompt, model=FAST, max_tokens=1500, system="", web=False):
     j = http("POST", url, headers=h, json=body).json()
     if j.get("type") == "error":
         if web:  # bez wyszukiwania
-            return claude(prompt, model, max_tokens, system, web=False)
+            return _claude_api(prompt, model, max_tokens, system, web=False)
         if model != FALLBACK:
-            return claude(prompt, FALLBACK, max_tokens, system)
+            return _claude_api(prompt, FALLBACK, max_tokens, system)
         raise RuntimeError(j["error"].get("message", str(j))[:200])
     u = j.get("usage") or {}
     _spend(model, u.get("input_tokens", 0), u.get("output_tokens", 0), (u.get("server_tool_use") or {}).get("web_search_requests", 0))
