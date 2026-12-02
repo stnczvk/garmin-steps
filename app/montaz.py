@@ -1755,12 +1755,12 @@ async def mont_opis(req: Request):
         except Exception:
             _kc = 0
         _ml = []
-        for _m in (_sum.get("karty") or {}).values():
+        for _m in (_sum.get("posilki") or list((_sum.get("karty") or {}).values())):   # posiłki z Fitatu (jeśli zaimportowane), inaczej z dziennika
             if not isinstance(_m, dict):
                 continue
             _it = [str(x.get("name") if isinstance(x, dict) else x) for x in (_m.get("items") or [])][:4]
             _ml.append(f"- {_m.get('name') or 'posiłek'}: {round(float(_m.get('kcal') or 0))} kcal" + (f" ({', '.join(_it)})" if _it else ""))
-        _posilki = (f"POSIŁKI TEGO DNIA (dokładnie {len(_ml)}, z dziennika):\n" + "\n".join(_ml) + "\n"
+        _posilki = (f"POSIŁKI TEGO DNIA (dokładnie {len(_ml)}, z {'Fitatu' if _sum.get('src') == 'fitatu' else 'dziennika'}):\n" + "\n".join(_ml) + "\n"
                     f"Jeśli podajesz liczbę posiłków, to TYLKO {len(_ml)}. Nie wymyślaj posiłków ani produktów spoza tej listy.\n") if _ml else \
                    "Nie podawaj liczby posiłków (brak danych z dziennika) i nie wymyślaj konkretnych dań.\n"
         _stare = sorted((v for k, v in cache.items() if isinstance(v, dict) and v.get("instagram")), key=lambda v: v.get("at", 0))[-4:]
