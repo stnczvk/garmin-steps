@@ -628,6 +628,7 @@ def main():
     nazwa = f"dzien_{n}" if (n is not None and title and str(n) in title[0]) else day.name
     summ = day_summary(day_date, n, title)
     if summ:
+        summ["posilki"] = [{k: m.get(k) for k in ("name", "kcal", "items")} for m in summ["meals"].values()]   # pełna lista z Fitatu/dziennika (do opisów)
         karty = counter_plan(ko, summ.pop("meals"), trans)
         summ["licznik"] = {c: m["kcal"] for c, m in karty.items()}
         summ["karty"] = {c: {k: m.get(k) for k in ("name", "kcal", "p", "c", "f", "items")} for c, m in karty.items()}
