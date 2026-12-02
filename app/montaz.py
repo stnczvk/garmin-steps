@@ -1746,17 +1746,34 @@ async def mont_opis(req: Request):
             _tt = rd('title.json', 300)
         dn = re.search(r"dzie[nń]\D{0,3}(\d+)", _tt, re.I)
         try:   # kcal TYLKO z dziennika – bez danych AI nie może wymyślać liczby
-            _kc = int(float((json.loads(rd("podsumowanie.json", 20000) or "{}").get("kcal") or 0)))
+            _sum = json.loads(rd("podsumowanie.json", 200000) or "{}")
+        except Exception:
+            _sum = {}
+        try:
+            _kc = int(float(_sum.get("kcal") or 0))
         except Exception:
             _kc = 0
+        _ml = []
+        for _m in (_sum.get("karty") or {}).values():
+            if not isinstance(_m, dict):
+                continue
+            _it = [str(x.get("name") if isinstance(x, dict) else x) for x in (_m.get("items") or [])][:4]
+            _ml.append(f"- {_m.get('name') or 'posiłek'}: {round(float(_m.get('kcal') or 0))} kcal" + (f" ({', '.join(_it)})" if _it else ""))
+        _posilki = (f"POSIŁKI TEGO DNIA (dokładnie {len(_ml)}, z dziennika):\n" + "\n".join(_ml) + "\n"
+                    f"Jeśli podajesz liczbę posiłków, to TYLKO {len(_ml)}. Nie wymyślaj posiłków ani produktów spoza tej listy.\n") if _ml else \
+                   "Nie podawaj liczby posiłków (brak danych z dziennika) i nie wymyślaj konkretnych dań.\n"
+        _stare = sorted((v for k, v in cache.items() if isinstance(v, dict) and v.get("instagram")), key=lambda v: v.get("at", 0))[-4:]
+        _powt = ("\nOSTATNIE OPISY (nie powtarzaj ich zdań, pierwszego zdania po tytule ani schematu; napisz wyraźnie inaczej, "
+                 "oprzyj się na KONKRETNYCH posiłkach z tego dnia):\n" + "\n---\n".join(v["instagram"][:400] for v in _stare)) if _stare else ""
         ctx = (f"Seria: Daily jedzenie – film „co jem w ciągu dnia na redukcji” (posiłki z kartami kcal i makro).\n"
                + ((f"TYTUŁ SERII (obowiązkowo): opis na TikToku i pierwsza linijka na Instagramie ZACZYNAJĄ SIĘ dokładnie od „Redukcja dzień {dn.group(1)}, {_kc} kcal”, potem reszta.\n"
                    if _kc else f"TYTUŁ SERII (obowiązkowo): opis na TikToku i pierwsza linijka na Instagramie ZACZYNAJĄ SIĘ od „Redukcja dzień {dn.group(1)}”. "
                    "Dziennik nie ma jeszcze kalorii z tego dnia – NIE podawaj żadnej liczby kcal ani makro w opisie.\n") if dn else "")
                + ("" if _kc else "Nie wpisuj żadnych liczb kcal/makro, których nie ma w danych poniżej.\n")
                + 
-               f"Tytuł na filmie: {rd('title.json', 300)}\nPodsumowanie dnia (dane z dziennika): {rd('podsumowanie.json')}\n"
-               f"Co mówię w filmie / raport montażu: {rd('raport.txt', 2000)}")
+               f"Tytuł na filmie: {rd('title.json', 300)}\n" + _posilki
+               + (f"Makro dnia: {_kc} kcal, białko {_sum.get('p')} g, węgle {_sum.get('c')} g, tłuszcz {_sum.get('f')} g\n" if _kc else "")
+               + f"Co mówię w filmie / raport montażu: {rd('raport.txt', 2000)}" + _powt)
         _pyt = ["Który posiłek z tego dnia zjadłbyś najchętniej?", "Co byś zmienił w tym dniu jedzenia?",
                 "Zgadniesz, który posiłek miał najwięcej białka?", "Jaki posiłek mam pokazać jutro?",
                 "Ile posiłków dziennie jesz na redukcji?", "Który posiłek był według ciebie najsłabszy?"]
