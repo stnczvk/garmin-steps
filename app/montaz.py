@@ -1702,6 +1702,7 @@ NIE dawaj hashtagów z nazwy konta ani skrótów, których widz nie szuka i któ
 INSTAGRAM: pierwsza linijka to hook (do 125 znaków – tyle widać przed „…więcej”), potem 2–3 krótkie linijki konkretu (liczby z filmu),
 potem PYTANIE do widzów, na które łatwo odpowiedzieć w komentarzu (nie „co myślicie?”), na końcu 3–5 hashtagów.
 Głos: Bartłomiej, luźno, po polsku, jak do kumpla, bez korpo i bez wykrzykników co zdanie. Nie wymyślaj liczb, których nie ma w danych.
+NIE WYMYŚLAJ FAKTÓW: pisz tylko o posiłkach, produktach i rzeczach, które są w danych (lista posiłków, to co mówię w filmie). Nie dopisuj przekąsek, słodyczy, deserów, cheatów, treningu, kroków ani samopoczucia, jeśli nie ma ich w danych.
 PISZ JAK CZŁOWIEK, NIE JAK AI: żadnych myślników (– — -) jako przerywników w zdaniach; zamiast nich przecinek, kropka albo nowe zdanie.
 Bez dwukropków typu „Efekt:”, „Wynik:”, bez wyliczanek ze strzałkami, bez „Oto…”, „Sprawdź…”, „Gotowi?”. Krótkie, proste zdania, jak w zwykłym poście.
 STAŁE HASZTAGI dla jedzenia i redukcji: zawsze #redukcja #cojemwciągudnia #dietaredukcyjna #odchudzanie + max 1 pasujący do filmu
