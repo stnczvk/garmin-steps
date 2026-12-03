@@ -68,6 +68,7 @@ HOOK_NA_START = True       # pod tytułem: dni parzyste pozowanie, nieparzyste n
 HOOK_POZA_SECONDS = 3.0    # ile sekund pozowania na starcie
 HOOK_JEDZENIE = False      # True = najpierw ładne jedzenie na wstępie; False = zawsze pozowanie/siłownia
 HOOK_MAX_POZ = 4           # po tylu pozowaniach z rzędu na starcie wchodzi klip z siłowni
+HOOK_SILOWNIA = False      # klipy z siłowni na start (2026-12-03 wyłączone: pozowanie daje więcej wyświetleń)
 HOOK_MIN_OCENA = 6         # danie poniżej tej oceny AI (1-10) -> na start siłownia/pozowanie
 HOOK_GLOS_DB = -3.0       # głos na wstępie trochę ciszej niż reszta filmu (skompresowany głos brzmi głośniej)
 HOOK_TLO_GLOS = 0.25       # dźwięk siłowni pod Twoim głosem (0-1)
@@ -996,7 +997,7 @@ def wybierz_hook(plan, day, n, licz, dl=TITLE_SECONDS):
             chce_silke = ost[0] == "pozowanie"
         else:
             chce_silke = random.Random(n * 7919).random() < 0.38
-        silka = bool(silka_l) and (not pozy_l or chce_silke)
+        silka = bool(silka_l) and (not pozy_l or (HOOK_SILOWNIA and chce_silke))
         L = silka_l if silka else pozy_l
         src = "silownia" if silka else "pozowanie"
         uzyte = sum(1 for k, v in hist.items() if v == src and int(k) < n)
