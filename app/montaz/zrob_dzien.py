@@ -92,7 +92,8 @@ def read_plan(path):
 
 
 # Serie daily po redukcji: (od kiedy, klucz, linijka tytułu). Każda seria liczy dni od 1. Nowa seria = nowa linijka.
-SERIE = [(dt.date(2026, 12, 7), "wychodzenie", "Tyle jem wychodząc z redukcji")]
+SERIE = [(dt.date(2026, 12, 7), "wychodzenie", "Tyle jem wychodząc z redukcji"),
+         (dt.date(2026, 12, 20), "swieta", "Jem co chcę w domu rodzinnym", "edycja świąteczna")]
 #        np. (dt.date(2027, 1, 5), "utrzymanie", "Tyle jem na utrzymaniu"), (dt.date(2027, 2, 1), "masa", "Epicka masa, tyle jem")
 UTRZYMANIE_OD = SERIE[0][0]   # koniec serii z redukcją
 
@@ -100,7 +101,7 @@ UTRZYMANIE_OD = SERIE[0][0]   # koniec serii z redukcją
 def seria_dnia(day_date):
     """(klucz, start, linijka tytułu) serii obowiązującej w dniu albo None (redukcja)."""
     akt = [x for x in SERIE if day_date >= x[0]]
-    return (akt[-1][1], akt[-1][0], akt[-1][2]) if akt else None
+    return (akt[-1][1], akt[-1][0], akt[-1][2], (akt[-1][3] if len(akt[-1]) > 3 else "przy 163 cm wzrostu")) if akt else None
 # cel kcal na karuzeli/filmie od utrzymania – ten sam każdego dnia; zmiana = nowa linijka (od kiedy, ile)
 CEL_UTRZYMANIE = [(dt.date(2026, 12, 7), 2250), (dt.date(2026, 12, 14), 2400), (dt.date(2026, 12, 21), 2550)]
 
@@ -154,7 +155,7 @@ def title_for(plan, day_date, rep=None):
     rep.append(f"Dzień treningowy: {'TAK' if trening else 'NIE'} (źródło: {zrodlo})")
     # hook zamiast kcal w tytule (kcal i makro są w podsumowaniu na końcu)
     lines = [f"Dzień {n}", ser[2] if ser else "Tyle jem na " + ("masie" if str(plan['nazwa']).lower().startswith("mas") else "redukcji"),
-             "przy 163 cm wzrostu"]
+             ser[3] if ser else "przy 163 cm wzrostu"]
     return n, lines
 
 
