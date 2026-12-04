@@ -92,6 +92,8 @@ def read_plan(path):
 
 
 UTRZYMANIE_OD = dt.date(2026, 12, 7)   # koniec serii z redukcją, start serii „Utrzymanie formy”
+# cel kcal na karuzeli/filmie od utrzymania – ten sam każdego dnia; zmiana = nowa linijka (od kiedy, ile)
+CEL_UTRZYMANIE = [(dt.date(2026, 12, 7), 2250), (dt.date(2026, 12, 14), 2400), (dt.date(2026, 12, 21), 2550)]
 
 
 def title_for(plan, day_date, rep=None):
@@ -440,7 +442,10 @@ def day_summary(day_date, n, title):
         return None
     if not d or not (d.get("total") or {}).get("kcal"):
         return None
-    t, g = d["total"], d.get("goal") or {}
+    t, g = d["total"], dict(d.get("goal") or {})
+    cel_u = [k for od, k in CEL_UTRZYMANIE if day_date >= od]
+    if cel_u:   # od utrzymania cel kcal z planu poniżej (posiłki i tak liczone w Fitatu)
+        g["kcal"] = cel_u[-1]
     m = re.search(r"dzie[nń]\s*(\d+)", (title or [""])[0], re.I)
     label = f"DZIEŃ {m.group(1) if m else n}" if (m or n is not None) else day_date.strftime("%d.%m")
     return {"label": label, "kcal": t["kcal"], "p": t.get("p", 0), "c": t.get("c", 0), "f": t.get("f", 0),
