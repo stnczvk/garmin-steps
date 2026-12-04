@@ -410,6 +410,7 @@ from zoneinfo import ZoneInfo
 CLIP, CARD = {".mov", ".mp4", ".m4v"}, {".png", ".jpg", ".jpeg"}
 DZ_APP = DZ / "src" / "app"
 START_DAY = os.environ.get("MONTAZ_START", "2026-09-08")
+UTRZYMANIE_OD = date(2026, 12, 7)   # od tego dnia seria „Utrzymanie formy”, liczona od dnia 1
 
 
 def _env():
@@ -443,8 +444,11 @@ def suggest(d: str = ""):
     except ValueError:
         day = datetime.now(ZoneInfo("Europe/Warsaw")).date()
     n = (day - date.fromisoformat(START_DAY)).days + 1
+    utrz = day >= UTRZYMANIE_OD
+    if utrz:
+        n = (day - UTRZYMANIE_OD).days + 1
     return {"date": day.isoformat(), "n": n, "dziennik": DZ_URL,
-            "title": [f"Dzień {n}", "Tyle jem na redukcji", "przy 163 cm wzrostu"]}
+            "title": [f"Dzień {n}", "Tyle jem na utrzymaniu" if utrz else "Tyle jem na redukcji", "przy 163 cm wzrostu"]}
 
 
 @router.post("/api/mont-new")
@@ -1705,7 +1709,7 @@ Głos: Bartłomiej, luźno, po polsku, jak do kumpla, bez korpo i bez wykrzyknik
 NIE WYMYŚLAJ FAKTÓW: pisz tylko o posiłkach, produktach i rzeczach, które są w danych (lista posiłków, to co mówię w filmie). Nie dopisuj przekąsek, słodyczy, deserów, cheatów, treningu, kroków ani samopoczucia, jeśli nie ma ich w danych.
 PISZ JAK CZŁOWIEK, NIE JAK AI: żadnych myślników (– — -) jako przerywników w zdaniach; zamiast nich przecinek, kropka albo nowe zdanie.
 Bez dwukropków typu „Efekt:”, „Wynik:”, bez wyliczanek ze strzałkami, bez „Oto…”, „Sprawdź…”, „Gotowi?”. Krótkie, proste zdania, jak w zwykłym poście.
-STAŁE HASZTAGI dla jedzenia i redukcji: zawsze #redukcja #cojemwciągudnia #dietaredukcyjna #odchudzanie + max 1 pasujący do filmu
+STAŁE HASZTAGI dla jedzenia na redukcji (gdy seria to utrzymanie, użyj tych podanych wyżej w danych): zawsze #redukcja #cojemwciągudnia #dietaredukcyjna #odchudzanie + max 1 pasujący do filmu
 (np. #cheatmeal, #siłownia). Nigdy #dc, #fyp, #gym ani oznaczeń marek/kont.
 Zwróć TYLKO JSON: {"tiktok": "...", "instagram": "..."} (w instagramie nowe linie jako \\n)."""
 
@@ -1750,6 +1754,7 @@ async def mont_opis(req: Request):
             _sum = json.loads(rd("podsumowanie.json", 200000) or "{}")
         except Exception:
             _sum = {}
+        _utrz = _sum.get("seria") == "utrzymanie"
         try:
             _kc = int(float(_sum.get("kcal") or 0))
         except Exception:
@@ -1766,9 +1771,12 @@ async def mont_opis(req: Request):
         _stare = sorted((v for k, v in cache.items() if isinstance(v, dict) and v.get("instagram")), key=lambda v: v.get("at", 0))[-4:]
         _powt = ("\nOSTATNIE OPISY (nie powtarzaj ich zdań, pierwszego zdania po tytule ani schematu; napisz wyraźnie inaczej, "
                  "oprzyj się na KONKRETNYCH posiłkach z tego dnia):\n" + "\n---\n".join(v["instagram"][:400] for v in _stare)) if _stare else ""
-        ctx = (f"Seria: Daily jedzenie – film „co jem w ciągu dnia na redukcji” (posiłki z kartami kcal i makro).\n"
-               + ((f"TYTUŁ SERII (obowiązkowo): opis na TikToku i pierwsza linijka na Instagramie ZACZYNAJĄ SIĘ dokładnie od „Redukcja dzień {dn.group(1)}, {_kc} kcal”, potem reszta.\n"
-                   if _kc else f"TYTUŁ SERII (obowiązkowo): opis na TikToku i pierwsza linijka na Instagramie ZACZYNAJĄ SIĘ od „Redukcja dzień {dn.group(1)}”. "
+        _ser = "Utrzymanie formy, dzień" if _utrz else "Redukcja dzień"
+        ctx = (f"Seria: Daily jedzenie – film „co jem w ciągu dnia na {'utrzymaniu formy (koniec redukcji, wychodzę z niej i trzymam formę)' if _utrz else 'redukcji'}” (posiłki z kartami kcal i makro).\n"
+               + ("UWAGA: redukcja się skończyła, teraz utrzymanie. NIE pisz, że jestem na redukcji. Zamiast #redukcja #dietaredukcyjna #odchudzanie "
+                  "daj #utrzymaniewagi #poredukcji #cojemwciągudnia i ewentualnie 1 pasujący do posiłków.\n" if _utrz else "")
+               + ((f"TYTUŁ SERII (obowiązkowo): opis na TikToku i pierwsza linijka na Instagramie ZACZYNAJĄ SIĘ dokładnie od „{_ser} {dn.group(1)}, {_kc} kcal”, potem reszta.\n"
+                   if _kc else f"TYTUŁ SERII (obowiązkowo): opis na TikToku i pierwsza linijka na Instagramie ZACZYNAJĄ SIĘ od „{_ser} {dn.group(1)}”. "
                    "Dziennik nie ma jeszcze kalorii z tego dnia – NIE podawaj żadnej liczby kcal ani makro w opisie.\n") if dn else "")
                + ("" if _kc else "Nie wpisuj żadnych liczb kcal/makro, których nie ma w danych poniżej.\n")
                + 
@@ -1777,22 +1785,23 @@ async def mont_opis(req: Request):
                + f"Co mówię w filmie / raport montażu: {rd('raport.txt', 2000)}" + _powt)
         _pyt = ["Który posiłek z tego dnia zjadłbyś najchętniej?", "Co byś zmienił w tym dniu jedzenia?",
                 "Zgadniesz, który posiłek miał najwięcej białka?", "Jaki posiłek mam pokazać jutro?",
-                "Ile posiłków dziennie jesz na redukcji?", "Który posiłek był według ciebie najsłabszy?"]
+                ("Ile kcal jesz na co dzień?" if _utrz else "Ile posiłków dziennie jesz na redukcji?"), "Który posiłek był według ciebie najsłabszy?"]
         _q = _pyt[int(dn.group(1)) % len(_pyt)] if dn else _pyt[0]
         if kind != "karuzela":
             ctx += (f"\nOSTATNIE ZDANIE opisu (TikTok i Instagram, przed hashtagami) to pytanie do widzów, żeby pisali komentarze – "
                     f"użyj tego pytania, możesz lekko zmienić słowa, ale bez myślnika: „{_q}”")
-        _tag = "#redukcja #cojemwciagudnia #dieta #fit #jedzenie #odchudzanie"
-        _l1 = (f"Redukcja dzień {dn.group(1)}" + (f", {_kc} kcal" if _kc else "")) if dn else "Co jem w ciągu dnia na redukcji"
+        _tag = "#utrzymaniewagi #poredukcji #cojemwciagudnia #dieta #fit #jedzenie" if _utrz else "#redukcja #cojemwciagudnia #dieta #fit #jedzenie #odchudzanie"
+        _na = "na utrzymaniu" if _utrz else "na redukcji"
+        _l1 = (f"{_ser} {dn.group(1)}" + (f", {_kc} kcal" if _kc else "")) if dn else f"Co jem w ciągu dnia {_na}"
         if kind == "karuzela":
-            _ig = f"{_l1}\n\nCo zjadłem w jeden dzień na redukcji. Przesuń do końca i zapisz, jak szukasz pomysłów na posiłki.\nKtóry posiłek wybierasz? 👇\n\n{_tag}"
+            _ig = f"{_l1}\n\nCo zjadłem w jeden dzień {_na}. Przesuń do końca i zapisz, jak szukasz pomysłów na posiłki.\nKtóry posiłek wybierasz? 👇\n\n{_tag}"
             _tk = f"{_l1}. Który posiłek wybierasz? {_tag}"
         else:
-            _ig = f"{_l1}\n\nTyle jem w ciągu dnia na redukcji przy 163 cm wzrostu.\n{_q} 👇\n\n{_tag}"
-            _tk = f"{_l1}. Tyle jem na redukcji przy 163 cm wzrostu. {_q} {_tag}"
+            _ig = f"{_l1}\n\nTyle jem w ciągu dnia {_na} przy 163 cm wzrostu.\n{_q} 👇\n\n{_tag}"
+            _tk = f"{_l1}. Tyle jem {_na} przy 163 cm wzrostu. {_q} {_tag}"
         fb = {"ok": True, "tiktok": _tk, "instagram": _ig, "awaryjny": True}
         if kind == "karuzela":
-            ctx = ("KARUZELA na Instagram (osobny post, NIE film): slajd 1 okładka „Co zjadłem w jeden dzień na redukcji?”, potem po 1 zdjęciu "
+            ctx = (f"KARUZELA na Instagram (osobny post, NIE film): slajd 1 okładka „Co zjadłem w jeden dzień {_na}?”, potem po 1 zdjęciu "
                    "każdego posiłku z kartą kcal i wszystkimi produktami, plansza z makro dnia, na końcu pytanie „Który posiłek wybierasz?”.\n"
                    + ctx + "\nOpis ma zachęcać do przesunięcia do końca i ZAPISANIA posta (pomysły na posiłki), inny niż opis filmu – "
                    "nie pisz „w filmie”/„obejrzyj”. Pole tiktok = krótka wersja do karuzeli zdjęciowej na TikToku.")
