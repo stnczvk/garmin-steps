@@ -479,8 +479,9 @@ def main():
     od.rounded_rectangle([60, 380, W - 60, 960], radius=44, fill=(12, 12, 14, 175))
     s.alpha_composite(ov)
     d = ImageDraw.Draw(s)
-    pill(d, 60, 80, f"{summ.get('label', 'DZIEŃ')} · REDUKCJA", font(34))
-    for i, line in enumerate(["Co zjadłem", "w jeden dzień", "na redukcji?"]):
+    utrz = summ.get("seria") == "utrzymanie"
+    pill(d, 60, 80, f"{summ.get('label', 'DZIEŃ')} · {'UTRZYMANIE' if utrz else 'REDUKCJA'}", font(34))
+    for i, line in enumerate(["Co zjadłem", "w jeden dzień", "na utrzymaniu?" if utrz else "na redukcji?"]):
         center_text(d, 440 + i * 122, line, font(96, 850))
     kc = f"{summ['kcal']:,}".replace(",", " ")
     center_text(d, 860, f"{kc} kcal  ·  {summ.get('p', 0)} g białka", font(46), YEL)
