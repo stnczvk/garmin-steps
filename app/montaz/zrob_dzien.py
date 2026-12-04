@@ -93,7 +93,8 @@ def read_plan(path):
 
 # Serie daily po redukcji: (od kiedy, klucz, linijka tytułu). Każda seria liczy dni od 1. Nowa seria = nowa linijka.
 SERIE = [(dt.date(2026, 12, 7), "wychodzenie", "Tyle jem wychodząc z redukcji"),
-         (dt.date(2026, 12, 20), "swieta", "Jem co chcę w domu rodzinnym", "edycja świąteczna")]
+         (dt.date(2026, 12, 20), "swieta", "Jem co chcę w domu rodzinnym", "edycja świąteczna"),
+         (dt.date(2027, 1, 1), "utrzymanie", "Tyle jem na utrzymaniu")]   # z konkursem Zjadai: ("masa", "Epicka masa, tyle jem")
 #        np. (dt.date(2027, 1, 5), "utrzymanie", "Tyle jem na utrzymaniu"), (dt.date(2027, 2, 1), "masa", "Epicka masa, tyle jem")
 UTRZYMANIE_OD = SERIE[0][0]   # koniec serii z redukcją
 
