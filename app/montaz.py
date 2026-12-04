@@ -411,12 +411,16 @@ CLIP, CARD = {".mov", ".mp4", ".m4v"}, {".png", ".jpg", ".jpeg"}
 DZ_APP = DZ / "src" / "app"
 START_DAY = os.environ.get("MONTAZ_START", "2026-09-08")
 # serie daily po redukcji (jak w Dzienniku, zrob_dzien.SERIE): od kiedy, klucz, linijka tytułu; każda liczy dni od 1
-SERIE = [(date(2026, 12, 7), "wychodzenie", "Tyle jem wychodząc z redukcji")]
+SERIE = [(date(2026, 12, 7), "wychodzenie", "Tyle jem wychodząc z redukcji"),
+         (date(2026, 12, 20), "swieta", "Jem co chcę w domu rodzinnym", "edycja świąteczna")]
 SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, hasztagi)
     "wychodzenie": ("Wychodzę z redukcji, dzień", "po redukcji", "wychodzenie z redukcji: redukcja się skończyła, stopniowo podnoszę kalorie i pilnuję formy",
                     "#poredukcji #reversediet #cojemwciagudnia #dieta #fit #jedzenie"),
     "utrzymanie": ("Utrzymanie formy, dzień", "na utrzymaniu", "utrzymanie formy po redukcji, jem na zero",
                    "#utrzymaniewagi #poredukcji #cojemwciagudnia #dieta #fit #jedzenie"),
+    "swieta": ("Jem co chcę w domu rodzinnym, dzień", "w domu rodzinnym na Święta",
+               "edycja świąteczna: Święta w domu rodzinnym, jem co chcę i pokazuję uczciwie, ile to kcal",
+               "#swieta #jedzenie #cojemwciagudnia #wigilia #domrodzinny #fit"),
     "masa": ("Epicka masa, dzień", "na masie", "epicka masa: jem na nadwyżce, budowanie mięśni",
              "#masa #nadwyzkakaloryczna #cojemwciagudnia #silownia #fit #jedzenie"),
 }
@@ -462,7 +466,7 @@ def suggest(d: str = ""):
     if ser:
         n = (day - ser[0]).days + 1
     return {"date": day.isoformat(), "n": n, "dziennik": DZ_URL,
-            "title": [f"Dzień {n}", ser[2] if ser else "Tyle jem na redukcji", "przy 163 cm wzrostu"]}
+            "title": [f"Dzień {n}", ser[2] if ser else "Tyle jem na redukcji", ser[3] if ser and len(ser) > 3 else "przy 163 cm wzrostu"]}
 
 
 @router.post("/api/mont-new")
