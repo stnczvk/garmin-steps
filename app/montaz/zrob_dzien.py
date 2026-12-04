@@ -91,7 +91,16 @@ def read_plan(path):
     return plan
 
 
-UTRZYMANIE_OD = dt.date(2026, 12, 7)   # koniec serii z redukcją, start serii „Utrzymanie formy”
+# Serie daily po redukcji: (od kiedy, klucz, linijka tytułu). Każda seria liczy dni od 1. Nowa seria = nowa linijka.
+SERIE = [(dt.date(2026, 12, 7), "wychodzenie", "Tyle jem wychodząc z redukcji")]
+#        np. (dt.date(2027, 1, 5), "utrzymanie", "Tyle jem na utrzymaniu"), (dt.date(2027, 2, 1), "masa", "Epicka masa, tyle jem")
+UTRZYMANIE_OD = SERIE[0][0]   # koniec serii z redukcją
+
+
+def seria_dnia(day_date):
+    """(klucz, start, linijka tytułu) serii obowiązującej w dniu albo None (redukcja)."""
+    akt = [x for x in SERIE if day_date >= x[0]]
+    return (akt[-1][1], akt[-1][0], akt[-1][2]) if akt else None
 # cel kcal na karuzeli/filmie od utrzymania – ten sam każdego dnia; zmiana = nowa linijka (od kiedy, ile)
 CEL_UTRZYMANIE = [(dt.date(2026, 12, 7), 2250), (dt.date(2026, 12, 14), 2400), (dt.date(2026, 12, 21), 2550)]
 
@@ -102,8 +111,9 @@ def title_for(plan, day_date, rep=None):
     if plan["start"] is None:
         return None, None
     n = (day_date - plan["start"]).days + 1
-    if day_date >= UTRZYMANIE_OD:   # od 7.12.2026 nowa seria „Utrzymanie formy”, liczona od dnia 1
-        n = (day_date - UTRZYMANIE_OD).days + 1
+    ser = seria_dnia(day_date)
+    if ser:   # seria po redukcji liczona od dnia 1
+        n = (day_date - ser[1]).days + 1
     trening = day_date.weekday() in plan["dni_treningowe"]
     zrodlo = "planer (stały grafik)"
     kcal = None
@@ -143,7 +153,7 @@ def title_for(plan, day_date, rep=None):
         zrodlo = "grafik + brak treningu w dzienniku"
     rep.append(f"Dzień treningowy: {'TAK' if trening else 'NIE'} (źródło: {zrodlo})")
     # hook zamiast kcal w tytule (kcal i makro są w podsumowaniu na końcu)
-    lines = [f"Dzień {n}", "Tyle jem na " + ("utrzymaniu" if day_date >= UTRZYMANIE_OD else "masie" if str(plan['nazwa']).lower().startswith("mas") else "redukcji"),
+    lines = [f"Dzień {n}", ser[2] if ser else "Tyle jem na " + ("masie" if str(plan['nazwa']).lower().startswith("mas") else "redukcji"),
              "przy 163 cm wzrostu"]
     return n, lines
 
@@ -639,7 +649,7 @@ def main():
     nazwa = f"dzien_{n}" if (n is not None and title and str(n) in title[0]) else day.name
     summ = day_summary(day_date, n, title)
     if summ:
-        summ["seria"] = "utrzymanie" if day_date >= UTRZYMANIE_OD else "redukcja"
+        summ["seria"] = (seria_dnia(day_date) or ("redukcja",))[0]
         summ["posilki"] = [{k: m.get(k) for k in ("name", "kcal", "items")} for m in summ["meals"].values()]   # pełna lista z Fitatu/dziennika (do opisów)
         karty = counter_plan(ko, summ.pop("meals"), trans)
         summ["licznik"] = {c: m["kcal"] for c, m in karty.items()}
