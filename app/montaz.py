@@ -410,7 +410,21 @@ from zoneinfo import ZoneInfo
 CLIP, CARD = {".mov", ".mp4", ".m4v"}, {".png", ".jpg", ".jpeg"}
 DZ_APP = DZ / "src" / "app"
 START_DAY = os.environ.get("MONTAZ_START", "2026-09-08")
-UTRZYMANIE_OD = date(2026, 12, 7)   # od tego dnia seria „Utrzymanie formy”, liczona od dnia 1
+# serie daily po redukcji (jak w Dzienniku, zrob_dzien.SERIE): od kiedy, klucz, linijka tytułu; każda liczy dni od 1
+SERIE = [(date(2026, 12, 7), "wychodzenie", "Tyle jem wychodząc z redukcji")]
+SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, hasztagi)
+    "wychodzenie": ("Wychodzę z redukcji, dzień", "po redukcji", "wychodzenie z redukcji: redukcja się skończyła, stopniowo podnoszę kalorie i pilnuję formy",
+                    "#poredukcji #reversediet #cojemwciagudnia #dieta #fit #jedzenie"),
+    "utrzymanie": ("Utrzymanie formy, dzień", "na utrzymaniu", "utrzymanie formy po redukcji, jem na zero",
+                   "#utrzymaniewagi #poredukcji #cojemwciagudnia #dieta #fit #jedzenie"),
+    "masa": ("Epicka masa, dzień", "na masie", "epicka masa: jem na nadwyżce, budowanie mięśni",
+             "#masa #nadwyzkakaloryczna #cojemwciagudnia #silownia #fit #jedzenie"),
+}
+
+
+def _seria(day):
+    akt = [x for x in SERIE if day >= x[0]]
+    return akt[-1] if akt else None
 
 
 def _env():
@@ -444,11 +458,11 @@ def suggest(d: str = ""):
     except ValueError:
         day = datetime.now(ZoneInfo("Europe/Warsaw")).date()
     n = (day - date.fromisoformat(START_DAY)).days + 1
-    utrz = day >= UTRZYMANIE_OD
-    if utrz:
-        n = (day - UTRZYMANIE_OD).days + 1
+    ser = _seria(day)
+    if ser:
+        n = (day - ser[0]).days + 1
     return {"date": day.isoformat(), "n": n, "dziennik": DZ_URL,
-            "title": [f"Dzień {n}", "Tyle jem na utrzymaniu" if utrz else "Tyle jem na redukcji", "przy 163 cm wzrostu"]}
+            "title": [f"Dzień {n}", ser[2] if ser else "Tyle jem na redukcji", "przy 163 cm wzrostu"]}
 
 
 @router.post("/api/mont-new")
@@ -1754,7 +1768,8 @@ async def mont_opis(req: Request):
             _sum = json.loads(rd("podsumowanie.json", 200000) or "{}")
         except Exception:
             _sum = {}
-        _utrz = _sum.get("seria") == "utrzymanie"
+        _so = SERIA_OPIS.get(_sum.get("seria") or "")
+        _utrz = bool(_so)
         try:
             _kc = int(float(_sum.get("kcal") or 0))
         except Exception:
@@ -1771,10 +1786,9 @@ async def mont_opis(req: Request):
         _stare = sorted((v for k, v in cache.items() if isinstance(v, dict) and v.get("instagram")), key=lambda v: v.get("at", 0))[-4:]
         _powt = ("\nOSTATNIE OPISY (nie powtarzaj ich zdań, pierwszego zdania po tytule ani schematu; napisz wyraźnie inaczej, "
                  "oprzyj się na KONKRETNYCH posiłkach z tego dnia):\n" + "\n---\n".join(v["instagram"][:400] for v in _stare)) if _stare else ""
-        _ser = "Utrzymanie formy, dzień" if _utrz else "Redukcja dzień"
-        ctx = (f"Seria: Daily jedzenie – film „co jem w ciągu dnia na {'utrzymaniu formy (koniec redukcji, wychodzę z niej i trzymam formę)' if _utrz else 'redukcji'}” (posiłki z kartami kcal i makro).\n"
-               + ("UWAGA: redukcja się skończyła, teraz utrzymanie. NIE pisz, że jestem na redukcji. Zamiast #redukcja #dietaredukcyjna #odchudzanie "
-                  "daj #utrzymaniewagi #poredukcji #cojemwciągudnia i ewentualnie 1 pasujący do posiłków.\n" if _utrz else "")
+        _ser = _so[0] if _so else "Redukcja dzień"
+        ctx = (f"Seria: Daily jedzenie – film „co jem w ciągu dnia {_so[1] + ' (' + _so[2] + ')' if _so else 'na redukcji'}” (posiłki z kartami kcal i makro).\n"
+               + (f"UWAGA: redukcja się skończyła. NIE pisz, że jestem na redukcji. Hasztagi zamiast #redukcja #dietaredukcyjna #odchudzanie: {_so[3]}\n" if _so else "")
                + ((f"TYTUŁ SERII (obowiązkowo): opis na TikToku i pierwsza linijka na Instagramie ZACZYNAJĄ SIĘ dokładnie od „{_ser} {dn.group(1)}, {_kc} kcal”, potem reszta.\n"
                    if _kc else f"TYTUŁ SERII (obowiązkowo): opis na TikToku i pierwsza linijka na Instagramie ZACZYNAJĄ SIĘ od „{_ser} {dn.group(1)}”. "
                    "Dziennik nie ma jeszcze kalorii z tego dnia – NIE podawaj żadnej liczby kcal ani makro w opisie.\n") if dn else "")
@@ -1790,8 +1804,8 @@ async def mont_opis(req: Request):
         if kind != "karuzela":
             ctx += (f"\nOSTATNIE ZDANIE opisu (TikTok i Instagram, przed hashtagami) to pytanie do widzów, żeby pisali komentarze – "
                     f"użyj tego pytania, możesz lekko zmienić słowa, ale bez myślnika: „{_q}”")
-        _tag = "#utrzymaniewagi #poredukcji #cojemwciagudnia #dieta #fit #jedzenie" if _utrz else "#redukcja #cojemwciagudnia #dieta #fit #jedzenie #odchudzanie"
-        _na = "na utrzymaniu" if _utrz else "na redukcji"
+        _tag = _so[3] if _so else "#redukcja #cojemwciagudnia #dieta #fit #jedzenie #odchudzanie"
+        _na = _so[1] if _so else "na redukcji"
         _l1 = (f"{_ser} {dn.group(1)}" + (f", {_kc} kcal" if _kc else "")) if dn else f"Co jem w ciągu dnia {_na}"
         if kind == "karuzela":
             _ig = f"{_l1}\n\nCo zjadłem w jeden dzień {_na}. Przesuń do końca i zapisz, jak szukasz pomysłów na posiłki.\nKtóry posiłek wybierasz? 👇\n\n{_tag}"
