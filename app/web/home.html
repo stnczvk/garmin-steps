@@ -585,7 +585,7 @@ function k2(D,PL,G){
 // ---------- social ----------
 const PL={instagram:['IG','#9B66E8'],tiktok:['TT','#14A898'],youtube:['YT','#E8504A']};
 function social(D){
- const accs=Object.values(D?.accounts||{}).filter(a=>!a.error);
+ let accs=Object.values(D?.accounts||{}).filter(a=>!a.error);const _pr=accs.filter(a=>(a.group||'prywatne')==='prywatne');if(_pr.length)accs=_pr;   // tylko konto prywatne
  if(!accs.length){$('soc').innerHTML='<p class="empty">Brak połączonych kont – dodasz je w Statystykach.</p>';return}
  const fol=accs.reduce((s,a)=>s+(a.followers||0),0),f28=accs.reduce((s,a)=>s+(a.followers_28d||0),0);
  $('f28').innerHTML=`<span class="chip ${f28>=0?'ok':'bad'}">${f28>=0?'+':''}${fmt(f28)} w 28 dni</span>`;
@@ -664,7 +664,7 @@ function summary(now,napr,S){
 // ---------- pasek liczb z wykresikami ----------
 function spk(pts,c){return pts&&pts.length>1?area(pts,c,44,200).replace('class="ch"','class="ch" ').replace('style="height:44px"','style="height:44px;margin:0"'):''}
 function kpis(D,S,EQ,napr,A){
- const acc=Object.values(D?.accounts||{}).filter(a=>!a.error);
+ let acc=Object.values(D?.accounts||{}).filter(a=>!a.error);const _pr=acc.filter(a=>(a.group||'prywatne')==='prywatne');if(_pr.length)acc=_pr;   // tylko konto prywatne
  // obserwujący: suma historii kont (ostatnie 30 dni)
  const by={};acc.forEach(a=>(a.history||[]).forEach(h=>{by[h.date]=(by[h.date]||0)+(h.followers||0)}));const fd=Object.keys(by).sort().slice(-30);
  const fol=acc.reduce((s,a)=>s+(a.followers||0),0),f28=acc.reduce((s,a)=>s+(a.followers_28d||0),0);
