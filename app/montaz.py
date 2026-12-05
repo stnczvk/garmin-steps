@@ -412,7 +412,7 @@ DZ_APP = DZ / "src" / "app"
 START_DAY = os.environ.get("MONTAZ_START", "2026-09-08")
 # serie daily po redukcji (jak w Dzienniku, zrob_dzien.SERIE): od kiedy, klucz, linijka tytułu; każda liczy dni od 1
 SERIE = [(date(2026, 12, 20), "swieta", "Jem co chcę w domu rodzinnym", "edycja świąteczna"),
-         (date(2027, 1, 1), "utrzymanie", "Tyle jem na utrzymaniu")]
+         (date(2027, 1, 1), "powrot", "Wracam do formy po Świętach")]
 SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, hasztagi)
     "wychodzenie": ("Wychodzę z redukcji, dzień", "po redukcji", "wychodzenie z redukcji: redukcja się skończyła, stopniowo podnoszę kalorie i pilnuję formy",
                     "#poredukcji #reversediet #cojemwciagudnia #dieta #fit #jedzenie"),
@@ -421,6 +421,9 @@ SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, has
     "swieta": ("Jem co chcę w domu rodzinnym, dzień", "w domu rodzinnym na Święta",
                "edycja świąteczna: Święta w domu rodzinnym, jem co chcę i pokazuję uczciwie, ile to kcal",
                "#swieta #jedzenie #cojemwciagudnia #wigilia #domrodzinny #fit"),
+    "powrot": ("Wracam do formy po Świętach, dzień", "po Świętach",
+               "powrót do formy po Świętach: wracam do liczenia kalorii, treningów i formy sprzed Świąt",
+               "#powrotdoformy #poswietach #cojemwciagudnia #dieta #fit #jedzenie"),
     "masa": ("Epicka masa, dzień", "na masie", "epicka masa: jem na nadwyżce, budowanie mięśni",
              "#masa #nadwyzkakaloryczna #cojemwciagudnia #silownia #fit #jedzenie"),
 }
