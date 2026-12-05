@@ -411,8 +411,7 @@ CLIP, CARD = {".mov", ".mp4", ".m4v"}, {".png", ".jpg", ".jpeg"}
 DZ_APP = DZ / "src" / "app"
 START_DAY = os.environ.get("MONTAZ_START", "2026-09-08")
 # serie daily po redukcji (jak w Dzienniku, zrob_dzien.SERIE): od kiedy, klucz, linijka tytułu; każda liczy dni od 1
-SERIE = [(date(2026, 12, 7), "wychodzenie", "Tyle jem wychodząc z redukcji"),
-         (date(2026, 12, 20), "swieta", "Jem co chcę w domu rodzinnym", "edycja świąteczna"),
+SERIE = [(date(2026, 12, 20), "swieta", "Jem co chcę w domu rodzinnym", "edycja świąteczna"),
          (date(2027, 1, 1), "utrzymanie", "Tyle jem na utrzymaniu")]
 SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, hasztagi)
     "wychodzenie": ("Wychodzę z redukcji, dzień", "po redukcji", "wychodzenie z redukcji: redukcja się skończyła, stopniowo podnoszę kalorie i pilnuję formy",
