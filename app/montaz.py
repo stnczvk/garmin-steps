@@ -469,7 +469,7 @@ def suggest(d: str = ""):
         day = datetime.now(ZoneInfo("Europe/Warsaw")).date()
     n = (day - date.fromisoformat(START_DAY)).days + 1
     ser = _seria(day)
-    if ser:
+    if ser and ser[1] != "docinka":   # docinka = dalszy ciąg redukcji, numeracja leci dalej
         n = (day - ser[0]).days + 1
     return {"date": day.isoformat(), "n": n, "dziennik": DZ_URL,
             "title": [f"Dzień {n}", ser[2] if ser else "Tyle jem na redukcji", ser[3] if ser and len(ser) > 3 else "przy 163 cm wzrostu"]}
