@@ -411,9 +411,12 @@ CLIP, CARD = {".mov", ".mp4", ".m4v"}, {".png", ".jpg", ".jpeg"}
 DZ_APP = DZ / "src" / "app"
 START_DAY = os.environ.get("MONTAZ_START", "2026-09-08")
 # serie daily po redukcji (jak w Dzienniku, zrob_dzien.SERIE): od kiedy, klucz, linijka tytułu; każda liczy dni od 1
-SERIE = [  # seria świąteczna: data do ustalenia → (date(2026, 12, DD), "swieta", "Jem co chcę w domu rodzinnym", "edycja świąteczna"),
+SERIE = [(date(2026, 12, 8), "docinka", "Docinka przedświąteczna"),
+         # seria świąteczna: data do ustalenia → (date(2026, 12, DD), "swieta", "Jem co chcę w domu rodzinnym", "edycja świąteczna"),
          (date(2027, 1, 1), "powrot", "Wracam do formy po Świętach")]
 SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, hasztagi)
+    "docinka": ("Docinka przedświąteczna, dzień", "na docince przed Świętami", "docinka przed Świętami: ostatnie tygodnie redukcji, docinam formę przed Świętami",
+                "#redukcja #cojemwciagudnia #dietaredukcyjna #odchudzanie #docinka"),
     "wychodzenie": ("Wychodzę z redukcji, dzień", "po redukcji", "wychodzenie z redukcji: redukcja się skończyła, stopniowo podnoszę kalorie i pilnuję formy",
                     "#poredukcji #reversediet #cojemwciagudnia #dieta #fit #jedzenie"),
     "utrzymanie": ("Utrzymanie formy, dzień", "na utrzymaniu", "utrzymanie formy po redukcji, jem na zero",
@@ -1776,7 +1779,7 @@ async def mont_opis(req: Request):
         except Exception:
             _sum = {}
         _so = SERIA_OPIS.get(_sum.get("seria") or "")
-        _utrz = bool(_so)
+        _utrz = bool(_so) and _sum.get("seria") != "docinka"   # docinka = nadal redukcja
         try:
             _kc = int(float(_sum.get("kcal") or 0))
         except Exception:
@@ -1795,7 +1798,7 @@ async def mont_opis(req: Request):
                  "oprzyj się na KONKRETNYCH posiłkach z tego dnia):\n" + "\n---\n".join(v["instagram"][:400] for v in _stare)) if _stare else ""
         _ser = _so[0] if _so else "Redukcja dzień"
         ctx = (f"Seria: Daily jedzenie – film „co jem w ciągu dnia {_so[1] + ' (' + _so[2] + ')' if _so else 'na redukcji'}” (posiłki z kartami kcal i makro).\n"
-               + (f"UWAGA: redukcja się skończyła. NIE pisz, że jestem na redukcji. Hasztagi zamiast #redukcja #dietaredukcyjna #odchudzanie: {_so[3]}\n" if _so else "")
+               + (f"UWAGA: redukcja się skończyła. NIE pisz, że jestem na redukcji. Hasztagi zamiast #redukcja #dietaredukcyjna #odchudzanie: {_so[3]}\n" if _utrz else "")
                + ((f"TYTUŁ SERII (obowiązkowo): opis na TikToku i pierwsza linijka na Instagramie ZACZYNAJĄ SIĘ dokładnie od „{_ser} {dn.group(1)}, {_kc} kcal”, potem reszta.\n"
                    if _kc else f"TYTUŁ SERII (obowiązkowo): opis na TikToku i pierwsza linijka na Instagramie ZACZYNAJĄ SIĘ od „{_ser} {dn.group(1)}”. "
                    "Dziennik nie ma jeszcze kalorii z tego dnia – NIE podawaj żadnej liczby kcal ani makro w opisie.\n") if dn else "")
