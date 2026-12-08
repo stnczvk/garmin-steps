@@ -115,7 +115,7 @@ def title_for(plan, day_date, rep=None):
         return None, None
     n = (day_date - plan["start"]).days + 1
     ser = seria_dnia(day_date)
-    if ser:   # seria po redukcji liczona od dnia 1
+    if ser and ser[0] != "docinka":   # seria po redukcji liczona od dnia 1 (docinka: numeracja redukcji leci dalej)
         n = (day_date - ser[1]).days + 1
     trening = day_date.weekday() in plan["dni_treningowe"]
     zrodlo = "planer (stały grafik)"
