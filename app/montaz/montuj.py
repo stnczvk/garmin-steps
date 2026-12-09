@@ -1210,7 +1210,7 @@ def tytul_z_glosu(title, tekst):
         print(f"[hook] tytuł bez zmian (tekst głosu: {tekst!r})", flush=True)
         return title
     # tylko domyślny tytuł (nowy „Tyle jem…” albo stary „… dzień N / 2100 kcal / dzień treningowy”) – własny zostaje
-    dom = lambda l: bool(re.match(r"^(tyle jem|docinka|jem co chcę|edycja świąteczna$|wracam do formy|\d[\d\s]*kcal$|dzień (nie)?treningowy$|przy \d+ ?cm( wzrostu)?$)", l.strip().lower()))
+    dom = lambda l: bool(re.match(r"^(tyle jem|jem co chcę|edycja świąteczna$|wracam do formy|\d[\d\s]*kcal$|dzień (nie)?treningowy$|przy \d+ ?cm( wzrostu)?$)", l.strip().lower()))
     if not all(dom(l) for l in title[1:]):
         return title
     m = re.search(r"dzie[nń]\s*(\d+)", title[0], re.I)
