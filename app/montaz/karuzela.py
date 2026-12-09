@@ -479,7 +479,7 @@ def main():
     od.rounded_rectangle([60, 380, W - 60, 960], radius=44, fill=(12, 12, 14, 175))
     s.alpha_composite(ov)
     d = ImageDraw.Draw(s)
-    ser = {"docinka": ("DOCINKA", "przed Świętami?"), "wychodzenie": ("PO REDUKCJI", "po redukcji?"), "utrzymanie": ("UTRZYMANIE", "na utrzymaniu?"),
+    ser = {"docinka": ("DOCINKA PRZED ŚWIĘTAMI", "na docince?"), "wychodzenie": ("PO REDUKCJI", "po redukcji?"), "utrzymanie": ("UTRZYMANIE", "na utrzymaniu?"),
            "masa": ("EPICKA MASA", "na masie?"), "swieta": ("ŚWIĘTA", "w domu na Święta?"),
            "powrot": ("POWRÓT DO FORMY", "po Świętach?")}.get(summ.get("seria") or "", ("REDUKCJA", "na redukcji?"))
     pill(d, 60, 80, f"{summ.get('label', 'DZIEŃ')} · {ser[0]}", font(34))
