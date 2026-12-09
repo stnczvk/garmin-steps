@@ -243,6 +243,20 @@ def karu_kand_img(jid: str, name: str):
     return FileResponse(f, media_type="image/jpeg") if f and f.is_file() else JSONResponse({"error": "nie ma"}, status_code=404)
 
 
+@router.post("/api/mont/{jid}/karu-nowa")
+async def karu_nowa(jid: str):
+    """Karuzela od nowa z aktualnym wyglądem (np. po zmianie serii) – zostają ręcznie wybrane zdjęcia."""
+    d = _job(jid)
+    if not d:
+        return JSONResponse({"error": "nie ma"}, status_code=404)
+    import asyncio
+    try:
+        out = await asyncio.to_thread(_karu_run, d)
+    except Exception as e:
+        return JSONResponse({"error": str(e)[:300]}, status_code=500)
+    return {"ok": True, "log": out[-400:]}
+
+
 @router.post("/api/mont/{jid}/karu-wybor")
 async def karu_wybor(jid: str, req: Request):
     """Ręczny wybór zdjęcia do slajdu posiłku → karuzela robi się od nowa (ten sam folder, te same nazwy plików)."""

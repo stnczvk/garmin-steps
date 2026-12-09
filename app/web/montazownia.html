@@ -441,8 +441,9 @@ async function karuLoad(id,force){const el=$('karu');if(!el)return;let r;try{r=a
  clearTimeout(window._karuT);
  if(!S.length){el.innerHTML=r.busy?'<p class="mut" style="font-size:12.5px;margin:10px 0">🖼 Karuzela się robi… (kilka minut)</p>':'';if(r.busy)window._karuT=setTimeout(()=>karuLoad(id),15000);return}
  el.innerHTML=`<details class="karu" open><summary>🖼 Karuzela na Instagram (${S.length} slajdów)</summary><div class="ks">${S.map((n,i)=>`<img src="/api/mont/${id}/karuzela/${n}?v=${V[i]||0}" loading="lazy" alt="">`).join('')}</div>
-  <div class="row"><button class="btn pri" id="ksave">📲 Zapisz na telefon</button><button class="btn" id="kpick">🖼 Zmień zdjęcia</button></div>
+  <div class="row"><button class="btn pri" id="ksave">📲 Zapisz na telefon</button><button class="btn" id="kpick">🖼 Zmień zdjęcia</button><button class="btn" id="knew">🔄 Zrób od nowa</button></div>
   ${(r.info||[]).length?`<p class="mut" style="font-size:11.5px;margin-top:6px">${r.info.map(x=>esc(x.replace('karuzela: ',''))).join('<br>')}</p>`:''}<div id="kpk"></div><p class="mut" style="font-size:12px;margin-top:6px">Wrzuć jako osobny post (najlepiej następnego dnia rano) – z osobnym opisem poniżej.</p>${opisBox('karuzela',id).replace('📝 Opis do publikacji','📝 Opis do karuzeli')}</details>`;
+ $('knew').onclick=async()=>{const b=$('knew');b.disabled=true;b.textContent='Robię… (kilka minut)';try{const x=await (await fetch(`/api/mont/${id}/karu-nowa`,{method:'POST'})).json();if(x.error)throw new Error(x.error)}catch(e){alert('Nie wyszło: '+e.message)}karuLoad(id,true)};
  $('ksave').onclick=async()=>{const b=$('ksave');b.disabled=true;b.textContent='Przygotowuję…';
   try{const fs=await Promise.all(S.map(async n=>new File([await (await fetch(`/api/mont/${id}/karuzela/${n}`)).blob()],`karuzela_${n}`,{type:'image/jpeg'})));
    if(navigator.canShare&&navigator.canShare({files:fs}))await navigator.share({files:fs});
