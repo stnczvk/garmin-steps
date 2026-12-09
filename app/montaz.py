@@ -425,12 +425,9 @@ CLIP, CARD = {".mov", ".mp4", ".m4v"}, {".png", ".jpg", ".jpeg"}
 DZ_APP = DZ / "src" / "app"
 START_DAY = os.environ.get("MONTAZ_START", "2026-09-08")
 # serie daily po redukcji (jak w Dzienniku, zrob_dzien.SERIE): od kiedy, klucz, linijka tytułu; każda liczy dni od 1
-SERIE = [(date(2026, 12, 8), "docinka", "Docinka przedświąteczna"),
-         # seria świąteczna: data do ustalenia → (date(2026, 12, DD), "swieta", "Jem co chcę w domu rodzinnym", "edycja świąteczna"),
+SERIE = [  # seria świąteczna: data do ustalenia → (date(2026, 12, DD), "swieta", "Jem co chcę w domu rodzinnym", "edycja świąteczna"),
          (date(2027, 1, 1), "powrot", "Wracam do formy po Świętach")]
 SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, hasztagi)
-    "docinka": ("Docinka przedświąteczna, dzień", "na docince przed Świętami", "docinka przed Świętami: ostatnie tygodnie redukcji, docinam formę przed Świętami",
-                "#redukcja #cojemwciagudnia #dietaredukcyjna #odchudzanie #docinka"),
     "wychodzenie": ("Wychodzę z redukcji, dzień", "po redukcji", "wychodzenie z redukcji: redukcja się skończyła, stopniowo podnoszę kalorie i pilnuję formy",
                     "#poredukcji #reversediet #cojemwciagudnia #dieta #fit #jedzenie"),
     "utrzymanie": ("Utrzymanie formy, dzień", "na utrzymaniu", "utrzymanie formy po redukcji, jem na zero",
@@ -483,7 +480,7 @@ def suggest(d: str = ""):
         day = datetime.now(ZoneInfo("Europe/Warsaw")).date()
     n = (day - date.fromisoformat(START_DAY)).days + 1
     ser = _seria(day)
-    if ser and ser[1] != "docinka":   # docinka = dalszy ciąg redukcji, numeracja leci dalej
+    if ser:
         n = (day - ser[0]).days + 1
     return {"date": day.isoformat(), "n": n, "dziennik": DZ_URL,
             "title": [f"Dzień {n}", ser[2] if ser else "Tyle jem na redukcji", ser[3] if ser and len(ser) > 3 else "przy 163 cm wzrostu"]}
@@ -1793,7 +1790,7 @@ async def mont_opis(req: Request):
         except Exception:
             _sum = {}
         _so = SERIA_OPIS.get(_sum.get("seria") or "")
-        _utrz = bool(_so) and _sum.get("seria") != "docinka"   # docinka = nadal redukcja
+        _utrz = bool(_so)
         try:
             _kc = int(float(_sum.get("kcal") or 0))
         except Exception:
