@@ -425,7 +425,12 @@ CLIP, CARD = {".mov", ".mp4", ".m4v"}, {".png", ".jpg", ".jpeg"}
 DZ_APP = DZ / "src" / "app"
 START_DAY = os.environ.get("MONTAZ_START", "2026-09-08")
 # serie daily po redukcji (jak w Dzienniku, zrob_dzien.SERIE): od kiedy, klucz, linijka tytułu; każda liczy dni od 1
-SERIE = [(date(2026, 12, 11), "masa", "Epicka masa")]   # konkurs Zjadai, 100 dni
+SERIE = [(date(2026, 12, 11), "masa", "Start epickiej masy"),        # konkurs Zjadai: 100 dni (decyzja 10.12), tytuł „Dzień N/100”
+         (date(2026, 12, 12), "masa", "Początki epickiej masy"),     # ten sam klucz = dni liczone dalej od 11.12
+         (date(2026, 12, 20), "masa", "Epicka masa", "w domu przed Świętami"),
+         (date(2026, 12, 24), "masa", "Epicka masa", "edycja świąteczna"),
+         (date(2026, 12, 27), "masa", "Epicka masa", "wracam do liczenia kcal"),
+         (date(2027, 1, 3), "masa", "Epicka masa")]
 SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, hasztagi)
     "wychodzenie": ("Wychodzę z redukcji, dzień", "po redukcji", "wychodzenie z redukcji: redukcja się skończyła, stopniowo podnoszę kalorie i pilnuję formy",
                     "#poredukcji #reversediet #cojemwciagudnia #dieta #fit #jedzenie"),
@@ -444,7 +449,10 @@ SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, has
 
 def _seria(day):
     akt = [x for x in SERIE if day >= x[0]]
-    return akt[-1] if akt else None
+    if not akt:
+        return None
+    x = akt[-1]   # etapy tej samej serii liczą dni od jej pierwszego dnia
+    return (min(y[0] for y in SERIE if y[1] == x[1]),) + tuple(x[1:])
 
 
 def _env():
