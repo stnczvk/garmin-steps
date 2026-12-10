@@ -425,12 +425,12 @@ CLIP, CARD = {".mov", ".mp4", ".m4v"}, {".png", ".jpg", ".jpeg"}
 DZ_APP = DZ / "src" / "app"
 START_DAY = os.environ.get("MONTAZ_START", "2026-09-08")
 # serie daily po redukcji (jak w Dzienniku, zrob_dzien.SERIE): od kiedy, klucz, linijka tytułu; każda liczy dni od 1
-SERIE = [(date(2026, 12, 11), "masa", "Start epickiej masy"),        # konkurs Zjadai: 100 dni (decyzja 10.12), tytuł „Dzień N/100”
-         (date(2026, 12, 12), "masa", "Początki epickiej masy"),     # ten sam klucz = dni liczone dalej od 11.12
-         (date(2026, 12, 20), "masa", "Epicka masa", "w domu przed Świętami"),
-         (date(2026, 12, 24), "masa", "Epicka masa", "edycja świąteczna"),
-         (date(2026, 12, 27), "masa", "Epicka masa", "wracam do liczenia kcal"),
-         (date(2027, 1, 3), "masa", "Epicka masa")]
+SERIE = [(date(2026, 12, 11), "masa", "100 dni na masie"),          # konkurs Zjadai (decyzja 10.12); etapy = ten sam klucz, dni liczone dalej
+         (date(2026, 12, 12), "masa", "100 dni na masie", "pierwszy tydzień"),
+         (date(2026, 12, 20), "masa", "100 dni na masie", "w domu przed Świętami"),
+         (date(2026, 12, 24), "masa", "100 dni na masie", "edycja świąteczna"),
+         (date(2026, 12, 27), "masa", "100 dni na masie", "wracam do liczenia kcal"),
+         (date(2027, 1, 3), "masa", "100 dni na masie")]
 SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, hasztagi)
     "wychodzenie": ("Wychodzę z redukcji, dzień", "po redukcji", "wychodzenie z redukcji: redukcja się skończyła, stopniowo podnoszę kalorie i pilnuję formy",
                     "#poredukcji #reversediet #cojemwciagudnia #dieta #fit #jedzenie"),
@@ -442,7 +442,7 @@ SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, has
     "powrot": ("Wracam do formy po Świętach, dzień", "po Świętach",
                "powrót do formy po Świętach: wracam do liczenia kalorii, treningów i formy sprzed Świąt",
                "#powrotdoformy #poswietach #cojemwciagudnia #dieta #fit #jedzenie"),
-    "masa": ("Epicka masa, dzień", "na masie", "epicka masa: 100 dni budowania sylwetki w konkursie aplikacji Zjadai, jem na nadwyżce",
+    "masa": ("100 dni na masie, dzień", "na masie", "100 dni na masie: 100 dni budowania sylwetki w konkursie aplikacji Zjadai, jem na nadwyżce",
              "#zjadaichallenge #masa #nadwyzkakaloryczna #cojemwciagudnia #silownia #fit"),
 }
 
@@ -490,7 +490,7 @@ def suggest(d: str = ""):
     if ser:
         n = (day - ser[0]).days + 1
     return {"date": day.isoformat(), "n": n, "dziennik": DZ_URL,
-            "title": [f"Dzień {n}" + ("/100" if ser and ser[1] == "masa" else ""), ser[2] if ser else "Tyle jem na redukcji", ser[3] if ser and len(ser) > 3 else "przy 163 cm wzrostu"]}
+            "title": [f"Dzień {n}", ser[2] if ser else "Tyle jem na redukcji", ser[3] if ser and len(ser) > 3 else "przy 163 cm wzrostu"]}
 
 
 @router.post("/api/mont-new")
