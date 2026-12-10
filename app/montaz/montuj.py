@@ -1595,6 +1595,8 @@ def main():
         _t = " ".join(title).lower() if title else ""
         forma_start = bool(re.match(r"dzie[nń] 1/100$", (title[0] if title else "").strip(), re.I)) or \
             ("redukcji" in _t and _dt.date(2026, 12, 11) <= _dt.date.today() <= _dt.date(2026, 12, 12))   # ostatni film z redukcji (10.12) też
+        if forma_start and "redukcji" in _t:   # film z 10.12: ostatni dzień redukcji
+            title = [title[0], "Ostatni dzień", "przed epicką masą"]
         glos = przygotuj_glos(int(m_n0.group(1)) if m_n0 else 0, work, start=forma_start) if HOOK_NA_START else None
         # „przy 163 cm” -> „przy 163 cm wzrostu” (starszy domyślny tytuł), także gdy przepisanie głosu się nie uda
         title = [re.sub(r"^(przy \d+ ?cm)$", r"\1 wzrostu", l.strip(), flags=re.I) for l in title]
