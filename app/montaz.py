@@ -1791,7 +1791,7 @@ async def mont_opis(req: Request):
             _sum = {}
         _so = SERIA_OPIS.get(_sum.get("seria") or "")
         _utrz = bool(_so)
-        _zj = (_sum.get("seria") == "masa")
+        _zj = kind == "jedzenie" and (_sum.get("seria") == "masa" or date.today() >= date(2026, 12, 11))   # od 11.12 każdy daily = konkurs Zjadai
         try:
             _kc = int(float(_sum.get("kcal") or 0))
         except Exception:
