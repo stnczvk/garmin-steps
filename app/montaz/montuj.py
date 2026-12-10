@@ -1093,13 +1093,26 @@ def wybierz_hook(plan, day, n, licz, dl=TITLE_SECONDS, forma_start=False):
     return plan[i][0], s0, min(b, s0 + dl), "jedzenie"
 
 
-def przygotuj_glos(n, work):
+def przygotuj_glos(n, work, start=False):
     """Twoje nagranie zdania z tytułem (rotacja po dniach): bez ciszy na początku/końcu, wyrównana głośność.
     Zwraca (plik wav, długość) albo None."""
     gd = Path(os.environ.get("MONTAZ_GLOS", "") or "/nonexistent")
     lista = sorted(f for f in gd.glob("glos_*") if not f.name.endswith((".part", ".txt"))) if gd.is_dir() else []
     if not lista:
         return None
+    sf = gd / "glos_start_nazwa.txt"   # nagranie „forma przed startem masy” – tylko na start, poza rotacją
+    try:
+        start_nazwa = sf.read_text(encoding="utf-8").strip()
+    except Exception:
+        start_nazwa = ""
+    if start:
+        if not start_nazwa:   # pierwszy raz: bierzemy najnowsze nagranie i zapamiętujemy je jako startowe
+            start_nazwa = max(lista, key=lambda f: f.stat().st_mtime).name
+            try:
+                sf.write_text(start_nazwa, encoding="utf-8")
+            except Exception:
+                pass
+    lista = [f for f in lista if (f.name == start_nazwa) == bool(start)] or lista
     # rotacja po historii: ten sam dzień = to samo nagranie (ponowny montaż), nowy dzień = najdawniej użyte,
     # nigdy to samo co dzień wcześniej (dawniej n % liczba nagrań – po dodaniu nagrania potrafiło się powtórzyć)
     hf = gd / "historia_glosu.json"
@@ -1108,7 +1121,9 @@ def przygotuj_glos(n, work):
     except Exception:
         hist = {}
     nazwy = [f.name for f in lista]
-    if hist.get(str(n)) in nazwy:
+    if start:
+        src = lista[0]
+    elif hist.get(str(n)) in nazwy:
         src = gd / hist[str(n)]
     else:
         ostatnio = {}
@@ -1576,7 +1591,11 @@ def main():
     work = Path(tempfile.mkdtemp(prefix="montuj_"))
     try:
         m_n0 = re.search(r"dzie[nń]\s*(\d+)", " ".join(title), re.I)
-        glos = przygotuj_glos(int(m_n0.group(1)) if m_n0 else 0, work) if HOOK_NA_START else None
+        import datetime as _dt
+        _t = " ".join(title).lower() if title else ""
+        forma_start = bool(re.match(r"dzie[nń] 1/100$", (title[0] if title else "").strip(), re.I)) or \
+            ("redukcji" in _t and _dt.date(2026, 12, 11) <= _dt.date.today() <= _dt.date(2026, 12, 12))   # ostatni film z redukcji (10.12) też
+        glos = przygotuj_glos(int(m_n0.group(1)) if m_n0 else 0, work, start=forma_start) if HOOK_NA_START else None
         # „przy 163 cm” -> „przy 163 cm wzrostu” (starszy domyślny tytuł), także gdy przepisanie głosu się nie uda
         title = [re.sub(r"^(przy \d+ ?cm)$", r"\1 wzrostu", l.strip(), flags=re.I) for l in title]
         if glos:   # tytuł zostaje na ekranie, dopóki mówisz zdanie
@@ -1645,7 +1664,7 @@ def main():
         if HOOK_NA_START:
             nr = int(m_n.group(1)) if m_n else 0
             dl = TITLE_SECONDS   # wstęp tak długi jak zdanie
-            hk = wybierz_hook(plan, day, nr, licz, dl, forma_start=bool(re.match(r"dzie[nń] 1/100$", (title[0] if title else "").strip(), re.I)))
+            hk = wybierz_hook(plan, day, nr, licz, dl, forma_start=forma_start)
             if hk:
                 v, a, b, src = hk
                 ja = src in ("pozowanie", "silownia")    # siłownia/pozowanie: oryginalny dźwięk zostaje; jedzenie: Twój głos z klipu wyciszony
