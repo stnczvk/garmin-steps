@@ -92,7 +92,12 @@ def read_plan(path):
 
 
 # Serie daily po redukcji: (od kiedy, klucz, linijka tytułu). Każda seria liczy dni od 1. Nowa seria = nowa linijka.
-SERIE = [(dt.date(2026, 12, 11), "masa", "Epicka masa")]   # konkurs Zjadai: 100 dni zmiany sylwetki (decyzja 10.12), tytuł „Dzień N/100”   # z konkursem Zjadai: ("masa", "Epicka masa, tyle jem")
+SERIE = [(dt.date(2026, 12, 11), "masa", "Start epickiej masy"),        # konkurs Zjadai: 100 dni (decyzja 10.12), tytuł „Dzień N/100”
+         (dt.date(2026, 12, 12), "masa", "Początki epickiej masy"),     # ten sam klucz = dni liczone dalej od 11.12
+         (dt.date(2026, 12, 20), "masa", "Epicka masa", "w domu przed Świętami"),
+         (dt.date(2026, 12, 24), "masa", "Epicka masa", "edycja świąteczna"),
+         (dt.date(2026, 12, 27), "masa", "Epicka masa", "wracam do liczenia kcal"),
+         (dt.date(2027, 1, 3), "masa", "Epicka masa")]   # z konkursem Zjadai: ("masa", "Epicka masa, tyle jem")
 # redukcja przedłużona do 19.12 (decyzja 5.12); seria „wychodzenie” ("Tyle jem wychodząc z redukcji") odłożona
 #        np. (dt.date(2027, 1, 5), "utrzymanie", "Tyle jem na utrzymaniu"), (dt.date(2027, 2, 1), "masa", "Epicka masa, tyle jem")
 UTRZYMANIE_OD = SERIE[0][0]   # koniec serii z redukcją
@@ -101,7 +106,11 @@ UTRZYMANIE_OD = SERIE[0][0]   # koniec serii z redukcją
 def seria_dnia(day_date):
     """(klucz, start, linijka tytułu) serii obowiązującej w dniu albo None (redukcja)."""
     akt = [x for x in SERIE if day_date >= x[0]]
-    return (akt[-1][1], akt[-1][0], akt[-1][2], (akt[-1][3] if len(akt[-1]) > 3 else "przy 163 cm wzrostu")) if akt else None
+    if not akt:
+        return None
+    x = akt[-1]
+    start = min(y[0] for y in SERIE if y[1] == x[1])   # kolejne etapy tej samej serii liczą dni dalej
+    return (x[1], start, x[2], (x[3] if len(x) > 3 else "przy 163 cm wzrostu"))
 # cel kcal na karuzeli/filmie od utrzymania – ten sam każdego dnia; zmiana = nowa linijka (od kiedy, ile)
 CEL_UTRZYMANIE = [(dt.date(2026, 12, 11), 2300), (dt.date(2026, 12, 18), 2500)]   # masa: wejście stopniowe (decyzja 10.12), dalej wg wagi
 
