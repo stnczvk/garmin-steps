@@ -438,7 +438,7 @@ SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, has
                "powrót do formy po Świętach: wracam do liczenia kalorii, treningów i formy sprzed Świąt",
                "#powrotdoformy #poswietach #cojemwciagudnia #dieta #fit #jedzenie"),
     "masa": ("Epicka masa, dzień", "na masie", "epicka masa: 100 dni budowania sylwetki w konkursie aplikacji Zjadai, jem na nadwyżce",
-             "#masa #nadwyzkakaloryczna #cojemwciagudnia #silownia #fit #jedzenie"),
+             "#zjadaichallenge #masa #nadwyzkakaloryczna #cojemwciagudnia #silownia #fit"),
 }
 
 
@@ -1769,6 +1769,7 @@ async def mont_opis(req: Request):
     if key in cache and not force:
         return {"ok": True, **{k: (human(v) if k in ("tiktok", "instagram") else v) for k, v in cache[key].items()}}
     from agency import ai_ready_any as ai_ready, claude_first as claude, as_json
+    _zj = False   # daily z serii masa = konkurs Zjadai → #zjadaichallenge obowiązkowo
     fb = None   # opis awaryjny bez AI (jedzenie/karuzela), żeby post nigdy nie wyszedł bez opisu
     if kind in ("jedzenie", "karuzela"):
         d = JOBS / jid
@@ -1790,6 +1791,7 @@ async def mont_opis(req: Request):
             _sum = {}
         _so = SERIA_OPIS.get(_sum.get("seria") or "")
         _utrz = bool(_so)
+        _zj = (_sum.get("seria") == "masa")
         try:
             _kc = int(float(_sum.get("kcal") or 0))
         except Exception:
@@ -1824,6 +1826,11 @@ async def mont_opis(req: Request):
         if kind != "karuzela":
             ctx += (f"\nOSTATNIE ZDANIE opisu (TikTok i Instagram, przed hashtagami) to pytanie do widzów, żeby pisali komentarze – "
                     f"użyj tego pytania, możesz lekko zmienić słowa, ale bez myślnika: „{_q}”")
+        if _zj and dn and dn.group(1) == "1":
+            ctx += ("\nTo PIERWSZY dzień konkursu aplikacji Zjadai (#zjadaichallenge): 100 dni zmiany sylwetki. W opisie napisz krótko, "
+                    "że startuję w 100 dniach epickiej masy i pokazuję formę startową, a za 100 dni porównamy.")
+        if _zj:
+            ctx += "\nW hashtagach OBOWIĄZKOWO #zjadaichallenge (konkurs Zjadai)."
         _tag = _so[3] if _so else "#redukcja #cojemwciagudnia #dieta #fit #jedzenie #odchudzanie"
         _na = _so[1] if _so else "na redukcji"
         _l1 = (f"{_ser} {dn.group(1)}" + (f", {_kc} kcal" if _kc else "")) if dn else f"Co jem w ciągu dnia {_na}"
@@ -1860,6 +1867,10 @@ async def mont_opis(req: Request):
     out = {"tiktok": human(str(res.get("tiktok") or "")), "instagram": human(str(res.get("instagram") or "").replace("\\n", "\n")), "at": time.time()}
     if not out["tiktok"]:
         return fb or {"ok": False, "error": "AI nie zwróciło opisu"}
+    if _zj:   # hashtag konkursu zawsze, nawet gdy AI go pominie
+        for _k in ("tiktok", "instagram"):
+            if isinstance(out.get(_k), str) and "#zjadaichallenge" not in out[_k].lower():
+                out[_k] = out[_k].rstrip() + " #zjadaichallenge"
     cache[key] = out
     _wr("mont_opis.json", dict(list(cache.items())[-80:]))
     return {"ok": True, **out}
