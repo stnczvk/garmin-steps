@@ -1144,7 +1144,7 @@ def publish(pid):
                     save(P)
         except Exception as e:
             print("opis przed publikacją:", e, flush=True)
-    if src.startswith("food:") and time.time() >= 1765407600:   # od 11.12.2026: każdy daily jedzenie to konkurs Zjadai
+    if src.startswith("food:") and time.time() >= 1796943600:   # od 11.12.2026: każdy daily jedzenie to konkurs Zjadai
         for _k in ("caption", "tiktok"):
             if (it.get(_k) or "").strip() and "#zjadaichallenge" not in it[_k].lower():
                 it[_k] = it[_k].rstrip() + " #zjadaichallenge"
