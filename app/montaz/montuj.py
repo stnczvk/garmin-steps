@@ -1093,7 +1093,7 @@ def wybierz_hook(plan, day, n, licz, dl=TITLE_SECONDS, forma_start=False):
     return plan[i][0], s0, min(b, s0 + dl), "jedzenie"
 
 
-def przygotuj_glos(n, work, tryb=None):
+def przygotuj_glos(n, work, tryb=None, faza=None):
     """Twoje nagranie zdania z tytułem (rotacja po dniach): bez ciszy na początku/końcu, wyrównana głośność.
     Zwraca (plik wav, długość) albo None."""
     gd = Path(os.environ.get("MONTAZ_GLOS", "") or "/nonexistent")
@@ -1125,6 +1125,12 @@ def przygotuj_glos(n, work, tryb=None):
         lista = spec[-1:] or [f for f in lista if not rodzaj[f.name]] or lista
     else:
         lista = [f for f in lista if not rodzaj[f.name]] or lista
+        if faza:   # etap serii (np. początki masy): tylko pasujące nagrania, nigdy stare z redukcji
+            ok = lambda f, r: re.search(r, _txt(f), re.I) and not re.search(r"redukc", _txt(f), re.I)
+            lista = [f for f in lista if ok(f, faza)] or [f for f in lista if ok(f, r"\bmas")]
+            if not lista:
+                print(f"[hook] brak głosówki do etapu ({faza}) – wstęp bez głosu", flush=True)
+                return None
     # rotacja po historii: ten sam dzień = to samo nagranie (ponowny montaż), nowy dzień = najdawniej użyte,
     # nigdy to samo co dzień wcześniej (dawniej n % liczba nagrań – po dodaniu nagrania potrafiło się powtórzyć)
     hf = gd / "historia_glosu.json"
@@ -1610,7 +1616,10 @@ def main():
         _tryb = ("ostatni" if "redukcji" in _t else "start") if forma_start else None
         if _tryb == "ostatni":   # film z 10.12: ostatni dzień redukcji
             title = [title[0], "Ostatni dzień redukcji", "jutro start masy"]
-        glos = przygotuj_glos(int(m_n0.group(1)) if m_n0 else 0, work, tryb=_tryb) if HOOK_NA_START else None
+        _faza = (r"początk|pierwsz" if "początki" in _t else r"przed święt|rodzin" if "przed świętami" in _t
+                 else r"święt" if "świąteczna" in _t else r"liczeni|po święt" if "liczenia" in _t
+                 else r"\bmas" if "masa" in _t else None)
+        glos = przygotuj_glos(int(m_n0.group(1)) if m_n0 else 0, work, tryb=_tryb, faza=_faza) if HOOK_NA_START else None
         # „przy 163 cm” -> „przy 163 cm wzrostu” (starszy domyślny tytuł), także gdy przepisanie głosu się nie uda
         title = [re.sub(r"^(przy \d+ ?cm)$", r"\1 wzrostu", l.strip(), flags=re.I) for l in title]
         if glos:   # tytuł zostaje na ekranie, dopóki mówisz zdanie
