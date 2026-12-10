@@ -92,12 +92,12 @@ def read_plan(path):
 
 
 # Serie daily po redukcji: (od kiedy, klucz, linijka tytułu). Każda seria liczy dni od 1. Nowa seria = nowa linijka.
-SERIE = [(dt.date(2026, 12, 11), "masa", "Start epickiej masy"),        # konkurs Zjadai: 100 dni (decyzja 10.12), tytuł „Dzień N/100”
-         (dt.date(2026, 12, 12), "masa", "Początki epickiej masy"),     # ten sam klucz = dni liczone dalej od 11.12
-         (dt.date(2026, 12, 20), "masa", "Epicka masa", "w domu przed Świętami"),
-         (dt.date(2026, 12, 24), "masa", "Epicka masa", "edycja świąteczna"),
-         (dt.date(2026, 12, 27), "masa", "Epicka masa", "wracam do liczenia kcal"),
-         (dt.date(2027, 1, 3), "masa", "Epicka masa")]   # z konkursem Zjadai: ("masa", "Epicka masa, tyle jem")
+SERIE = [(dt.date(2026, 12, 11), "masa", "100 dni na masie"),          # konkurs Zjadai (decyzja 10.12); etapy = ten sam klucz, dni liczone dalej
+         (dt.date(2026, 12, 12), "masa", "100 dni na masie", "pierwszy tydzień"),
+         (dt.date(2026, 12, 20), "masa", "100 dni na masie", "w domu przed Świętami"),
+         (dt.date(2026, 12, 24), "masa", "100 dni na masie", "edycja świąteczna"),
+         (dt.date(2026, 12, 27), "masa", "100 dni na masie", "wracam do liczenia kcal"),
+         (dt.date(2027, 1, 3), "masa", "100 dni na masie")]   # z konkursem Zjadai: ("masa", "Epicka masa, tyle jem")
 # redukcja przedłużona do 19.12 (decyzja 5.12); seria „wychodzenie” ("Tyle jem wychodząc z redukcji") odłożona
 #        np. (dt.date(2027, 1, 5), "utrzymanie", "Tyle jem na utrzymaniu"), (dt.date(2027, 2, 1), "masa", "Epicka masa, tyle jem")
 UTRZYMANIE_OD = SERIE[0][0]   # koniec serii z redukcją
@@ -163,7 +163,7 @@ def title_for(plan, day_date, rep=None):
         zrodlo = "grafik + brak treningu w dzienniku"
     rep.append(f"Dzień treningowy: {'TAK' if trening else 'NIE'} (źródło: {zrodlo})")
     # hook zamiast kcal w tytule (kcal i makro są w podsumowaniu na końcu)
-    lines = [f"Dzień {n}" + ("/100" if ser and ser[0] == "masa" else ""), ser[2] if ser else "Tyle jem na " + ("masie" if str(plan['nazwa']).lower().startswith("mas") and day_date < dt.date(2026, 9, 1) else "redukcji"),
+    lines = [f"Dzień {n}", ser[2] if ser else "Tyle jem na " + ("masie" if str(plan['nazwa']).lower().startswith("mas") and day_date < dt.date(2026, 9, 1) else "redukcji"),
              ser[3] if ser else "przy 163 cm wzrostu"]
     return n, lines
 

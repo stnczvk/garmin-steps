@@ -480,7 +480,7 @@ def main():
     s.alpha_composite(ov)
     d = ImageDraw.Draw(s)
     ser = {"wychodzenie": ("PO REDUKCJI", "po redukcji?"), "utrzymanie": ("UTRZYMANIE", "na utrzymaniu?"),
-           "masa": ("EPICKA MASA", "na masie?"), "swieta": ("ŚWIĘTA", "w domu na Święta?"),
+           "masa": ("100 DNI NA MASIE", "na masie?"), "swieta": ("ŚWIĘTA", "w domu na Święta?"),
            "powrot": ("POWRÓT DO FORMY", "po Świętach?")}.get(summ.get("seria") or "", ("REDUKCJA", "na redukcji?"))
     pill(d, 60, 80, f"{summ.get('label', 'DZIEŃ')} · {ser[0]}", font(34))
     for i, line in enumerate(["Co zjadłem", "w jeden dzień", ser[1]]):

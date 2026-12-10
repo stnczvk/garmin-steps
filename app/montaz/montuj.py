@@ -1611,14 +1611,14 @@ def main():
         m_n0 = re.search(r"dzie[nń]\s*(\d+)", " ".join(title), re.I)
         import datetime as _dt
         _t = " ".join(title).lower() if title else ""
-        forma_start = bool(re.match(r"dzie[nń] 1/100$", (title[0] if title else "").strip(), re.I)) or \
+        forma_start = ("100 dni na masie" in _t and bool(re.match(r"dzie[nń] 1$", (title[0] if title else "").strip(), re.I))) or \
             ("redukcji" in _t and _dt.date(2026, 12, 11) <= _dt.date.today() <= _dt.date(2026, 12, 12))   # ostatni film z redukcji (10.12) też
         _tryb = ("ostatni" if "redukcji" in _t else "start") if forma_start else None
         if _tryb == "ostatni":   # film z 10.12: ostatni dzień redukcji
             title = [title[0], "Ostatni dzień redukcji", "jutro start masy"]
-        _faza = (r"początk|pierwsz" if "początki" in _t else r"przed święt|rodzin" if "przed świętami" in _t
+        _faza = (r"początk|pierwsz" if "pierwszy tydzień" in _t else r"przed święt|rodzin" if "przed świętami" in _t
                  else r"święt" if "świąteczna" in _t else r"liczeni|po święt" if "liczenia" in _t
-                 else r"\bmas" if "masa" in _t else None)
+                 else r"^(?!.*(początk|pierwsz|święt|liczeni)).*\bmas" if "masie" in _t else None)
         glos = przygotuj_glos(int(m_n0.group(1)) if m_n0 else 0, work, tryb=_tryb, faza=_faza) if HOOK_NA_START else None
         # „przy 163 cm” -> „przy 163 cm wzrostu” (starszy domyślny tytuł), także gdy przepisanie głosu się nie uda
         title = [re.sub(r"^(przy \d+ ?cm)$", r"\1 wzrostu", l.strip(), flags=re.I) for l in title]
