@@ -103,7 +103,7 @@ def seria_dnia(day_date):
     akt = [x for x in SERIE if day_date >= x[0]]
     return (akt[-1][1], akt[-1][0], akt[-1][2], (akt[-1][3] if len(akt[-1]) > 3 else "przy 163 cm wzrostu")) if akt else None
 # cel kcal na karuzeli/filmie od utrzymania – ten sam każdego dnia; zmiana = nowa linijka (od kiedy, ile)
-CEL_UTRZYMANIE = []   # np. [(dt.date(2027, 1, 1), 2400)] – do 19.12 cel z Dziennika (redukcja)
+CEL_UTRZYMANIE = [(dt.date(2026, 12, 11), 2300), (dt.date(2026, 12, 18), 2500)]   # masa: wejście stopniowe (decyzja 10.12), dalej wg wagi
 
 
 def title_for(plan, day_date, rep=None):
