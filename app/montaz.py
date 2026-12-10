@@ -425,8 +425,7 @@ CLIP, CARD = {".mov", ".mp4", ".m4v"}, {".png", ".jpg", ".jpeg"}
 DZ_APP = DZ / "src" / "app"
 START_DAY = os.environ.get("MONTAZ_START", "2026-09-08")
 # serie daily po redukcji (jak w Dzienniku, zrob_dzien.SERIE): od kiedy, klucz, linijka tytułu; każda liczy dni od 1
-SERIE = [  # seria świąteczna: data do ustalenia → (date(2026, 12, DD), "swieta", "Jem co chcę w domu rodzinnym", "edycja świąteczna"),
-         (date(2027, 1, 1), "powrot", "Wracam do formy po Świętach")]
+SERIE = [(date(2026, 12, 11), "masa", "Epicka masa")]   # konkurs Zjadai, 100 dni
 SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, hasztagi)
     "wychodzenie": ("Wychodzę z redukcji, dzień", "po redukcji", "wychodzenie z redukcji: redukcja się skończyła, stopniowo podnoszę kalorie i pilnuję formy",
                     "#poredukcji #reversediet #cojemwciagudnia #dieta #fit #jedzenie"),
@@ -438,7 +437,7 @@ SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, has
     "powrot": ("Wracam do formy po Świętach, dzień", "po Świętach",
                "powrót do formy po Świętach: wracam do liczenia kalorii, treningów i formy sprzed Świąt",
                "#powrotdoformy #poswietach #cojemwciagudnia #dieta #fit #jedzenie"),
-    "masa": ("Epicka masa, dzień", "na masie", "epicka masa: jem na nadwyżce, budowanie mięśni",
+    "masa": ("Epicka masa, dzień", "na masie", "epicka masa: 100 dni budowania sylwetki w konkursie aplikacji Zjadai, jem na nadwyżce",
              "#masa #nadwyzkakaloryczna #cojemwciagudnia #silownia #fit #jedzenie"),
 }
 
@@ -483,7 +482,7 @@ def suggest(d: str = ""):
     if ser:
         n = (day - ser[0]).days + 1
     return {"date": day.isoformat(), "n": n, "dziennik": DZ_URL,
-            "title": [f"Dzień {n}", ser[2] if ser else "Tyle jem na redukcji", ser[3] if ser and len(ser) > 3 else "przy 163 cm wzrostu"]}
+            "title": [f"Dzień {n}" + ("/100" if ser and ser[1] == "masa" else ""), ser[2] if ser else "Tyle jem na redukcji", ser[3] if ser and len(ser) > 3 else "przy 163 cm wzrostu"]}
 
 
 @router.post("/api/mont-new")
