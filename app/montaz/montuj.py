@@ -969,7 +969,7 @@ def okno_bez_ruchu(v, dl, wariant=0):
         return a, min(dur, a + dl)
 
 
-def wybierz_hook(plan, day, n, licz, dl=TITLE_SECONDS):
+def wybierz_hook(plan, day, n, licz, dl=TITLE_SECONDS, forma_start=False):
     """Hook pod tytułem: najładniejszy posiłek wg AI; gdy żaden nie jest ładny – pozowanie,
     a po HOOK_MAX_POZ pozowaniach z rzędu klip z siłowni.
     Zwraca (plik, start, koniec, źródło) albo None (tytuł zostaje na pierwszym klipie)."""
@@ -1005,6 +1005,11 @@ def wybierz_hook(plan, day, n, licz, dl=TITLE_SECONDS):
         a, b = okno_bez_ruchu(v, max(dl, HOOK_POZA_SECONDS), uzyte // len(L) + n)   # inny fragment nagrania każdego dnia
         zapisz(src)
         return v, a, b, src
+    if forma_start and pozy_l:   # dzień 1/100 (konkurs Zjadai): forma startowa = najnowsze nagranie pozowania
+        v = max(pozy_l, key=lambda f: f.stat().st_mtime)
+        a, b = okno_bez_ruchu(v, max(dl, HOOK_POZA_SECONDS), 0)
+        print(f"[hook] dzień 1/100 – forma startowa z {v.name}", flush=True)
+        return v, a, b, "pozowanie"
     if not HOOK_JEDZENIE and wszystkie:      # wstęp zawsze z Tobą: pozowanie, co 5. dzień siłownia
         return ja()
     if len(plan) < 2:
@@ -1640,7 +1645,7 @@ def main():
         if HOOK_NA_START:
             nr = int(m_n.group(1)) if m_n else 0
             dl = TITLE_SECONDS   # wstęp tak długi jak zdanie
-            hk = wybierz_hook(plan, day, nr, licz, dl)
+            hk = wybierz_hook(plan, day, nr, licz, dl, forma_start=bool(re.match(r"dzie[nń] 1/100$", (title[0] if title else "").strip(), re.I)))
             if hk:
                 v, a, b, src = hk
                 ja = src in ("pozowanie", "silownia")    # siłownia/pozowanie: oryginalny dźwięk zostaje; jedzenie: Twój głos z klipu wyciszony
