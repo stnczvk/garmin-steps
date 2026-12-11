@@ -1838,7 +1838,7 @@ async def mont_opis(req: Request):
             ctx += ("\nTo PIERWSZY dzień konkursu aplikacji Zjadai (#zjadaichallenge): 100 dni zmiany sylwetki. W opisie napisz krótko, "
                     "że startuję w 100 dniach epickiej masy i pokazuję formę startową, a za 100 dni porównamy.")
         if _zj:
-            ctx += "\nW hashtagach OBOWIĄZKOWO #zjadaichallenge (konkurs Zjadai)."
+            ctx += "\nW hashtagach OBOWIĄZKOWO #zjadaichallenge i oznaczenie @zjadai (konkurs Zjadai)."
         _tag = _so[3] if _so else "#redukcja #cojemwciagudnia #dieta #fit #jedzenie #odchudzanie"
         _na = _so[1] if _so else "na redukcji"
         _l1 = (f"{_ser} {dn.group(1)}" + (f", {_kc} kcal" if _kc else "")) if dn else f"Co jem w ciągu dnia {_na}"
@@ -1877,8 +1877,9 @@ async def mont_opis(req: Request):
         return fb or {"ok": False, "error": "AI nie zwróciło opisu"}
     if _zj:   # hashtag konkursu zawsze, nawet gdy AI go pominie
         for _k in ("tiktok", "instagram"):
-            if isinstance(out.get(_k), str) and "#zjadaichallenge" not in out[_k].lower():
-                out[_k] = out[_k].rstrip() + " #zjadaichallenge"
+            for _t in ("#zjadaichallenge", "@zjadai"):   # regulamin konkursu: hashtag + oznaczenie
+                if isinstance(out.get(_k), str) and not re.search(_t + r"(?![\w.])", out[_k], re.I):
+                    out[_k] = out[_k].rstrip() + " " + _t
     cache[key] = out
     _wr("mont_opis.json", dict(list(cache.items())[-80:]))
     return {"ok": True, **out}
