@@ -464,8 +464,17 @@ def day_summary(day_date, n, title):
         return None
     t, g = d["total"], dict(d.get("goal") or {})
     cel_u = [k for od, k in CEL_UTRZYMANIE if day_date >= od]
-    if cel_u:   # od utrzymania cel kcal z planu poniżej (posiłki i tak liczone w Fitatu)
+    if cel_u:   # cel kcal z planu (CEL_UTRZYMANIE) – makro dopasowane: białko bez zmian, węgle i tłuszcz w proporcji
+        stary = g.get("kcal") or 0
         g["kcal"] = cel_u[-1]
+        if stary and g.get("p") and stary != g["kcal"]:
+            reszta_st = stary - 4 * g["p"]
+            reszta_nw = g["kcal"] - 4 * g["p"]
+            if reszta_st > 0 and reszta_nw > 0:
+                k = reszta_nw / reszta_st
+                for x in ("c", "f"):
+                    if g.get(x):
+                        g[x] = round(g[x] * k)
     m = re.search(r"dzie[nń]\s*(\d+)", (title or [""])[0], re.I)
     label = f"DZIEŃ {m.group(1) if m else n}" if (m or n is not None) else day_date.strftime("%d.%m")
     return {"label": label, "kcal": t["kcal"], "p": t.get("p", 0), "c": t.get("c", 0), "f": t.get("f", 0),
