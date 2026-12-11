@@ -1688,6 +1688,8 @@ def main():
         if HOOK_NA_START:
             nr = int(m_n.group(1)) if m_n else 0
             dl = TITLE_SECONDS   # wstęp tak długi jak zdanie
+            if forma_start and glos:   # start masy / ostatni dzień redukcji: pozowanie trwa całą dłuższą wypowiedź
+                dl = max(dl, glos[1] + 0.6)
             hk = wybierz_hook(plan, day, nr, licz, dl, forma_start=forma_start)
             if hk:
                 v, a, b, src = hk
