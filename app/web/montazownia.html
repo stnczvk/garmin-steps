@@ -238,7 +238,7 @@ $('hkq').onkeydown=e=>{if(e.key==='Enter')$('hkb').click()}})();
    <label>Tytuł – linia 1<input id="t1"></label><label>Linia 2 (hook)<input id="t2" placeholder="np. Tyle jem na redukcji"></label><label>Linia 3<input id="t3"></label>
   </div>
   <div class="nf2">
-   <label class="drop" id="dropc"><input type="file" id="fc" accept="video/*,.mov,.mp4,.m4v" multiple hidden><b>🎞 Wybierz klipy</b><span id="fcl">każdy posiłek = osobny klip, kolejność ustali się po godzinie nagrania</span></label>
+   <label class="drop" id="dropc"><input type="file" id="fc" accept="video/*,image/*,.mov,.mp4,.m4v,.png,.jpg,.jpeg" multiple hidden><b>🎞 Wybierz klipy (i zrzuty z Zjadai)</b><span id="fcl">każdy posiłek = osobny klip; zrzut ekranu zrobiony po posiłku trafi do niego sam</span></label>
    <label class="drop" id="dropf"><input type="file" id="ff" accept=".csv,text/csv,text/comma-separated-values" hidden><b>📊 Plik z Fitatu (CSV)</b><span id="ffl">eksport „Jadłospis” z tego dnia – z niego są karty posiłków i podsumowanie</span></label>
   </div>
   <div class="row"><button class="btn pri" id="go" disabled>✂️ Zmontuj</button><button class="btn" id="cancel">Anuluj</button><span class="mut" id="up"></span></div>
@@ -398,7 +398,7 @@ async function qualityNote(files,el){const r=(await Promise.all(files.map(vq))).
  const bad=minS<1000||minB<8;
  el.innerHTML=`<span style="display:block;margin-top:4px;font-weight:600;color:${bad?'var(--fail,#ff7b70)':'var(--ok,#5bd68a)'}">${bad?'⚠️':'✓'} jakość: ${lbl} · min. ${minB.toFixed(0)} Mb/s</span>`+
   (bad?'<span style="display:block;font-size:12px">Telefon skompresował klipy. Wybierz je jeszcze raz: w Galerii stuknij „Opcje” u góry → „Bieżący” (oryginał), albo zapisz klipy do aplikacji Pliki i wybierz stamtąd.</span>':'')}
-$('fc').onchange=e=>{FC=[...e.target.files];$('fcl').textContent=FC.length?`${FC.length} klip(y) · ${mb(FC.reduce((s,f)=>s+f.size,0))}`:'';$('dropc').classList.toggle('has',!!FC.length);$('go').disabled=!FC.length;if(FC.length){const q=document.createElement('span');$('fcl').appendChild(q);qualityNote(FC,q)}};
+$('fc').onchange=e=>{FC=[...e.target.files];$('fcl').textContent=FC.length?`${FC.length} klip(y) · ${mb(FC.reduce((s,f)=>s+f.size,0))}`:'';$('dropc').classList.toggle('has',!!FC.length);$('go').disabled=!FC.some(f=>!/^image\//.test(f.type)&&!/\.(png|jpe?g|heic|webp)$/i.test(f.name));if(FC.length){const q=document.createElement('span');$('fcl').appendChild(q);qualityNote(FC,q)}};
 let FF=null;$('ff').onchange=e=>{FF=e.target.files[0]||null;$('ffl').textContent=FF?`${FF.name} – karty z Fitatu`:'eksport „Jadłospis” z tego dnia';$('dropf').classList.toggle('has',!!FF)};
 let DZU='',DIRTY=false;['t1','t2','t3'].forEach(id=>$(id).addEventListener('input',()=>DIRTY=true));
 function put(url,file,onp){return new Promise((ok,bad)=>{const x=new XMLHttpRequest();x.open('PUT',url);x.upload.onprogress=e=>onp(e.loaded/e.total);x.onload=()=>x.status<300?ok(JSON.parse(x.responseText)):bad(new Error((JSON.parse(x.responseText||'{}').error)||('HTTP '+x.status)));x.onerror=()=>bad(new Error('przerwane połączenie'));x.send(file)})}
@@ -407,13 +407,13 @@ $('go').onclick=async()=>{const title=[$('t1').value,$('t2').value,$('t3').value
    const dn=$('nd').value;if(dn&&fr.dni&&!(dn in fr.dni))return $('up').textContent=`Plik z Fitatu jest z dnia ${Object.keys(fr.dni).join(', ')}, a montaż z ${dn} – wybierz właściwy plik albo datę.`;
    toast(`Fitatu: ${Object.entries(fr.dni||{}).map(([d,k])=>d+' – '+k+' kcal').join(', ')}`)}catch(e){return $('up').textContent='Fitatu: '+e.message}}
  const kd=false;let win=null;   // karta Dziennika otwiera się dopiero po wysłaniu, na Twoje kliknięcie (bez pustego okna)
- window.BUSY=true;$('go').disabled=true;const all=FC.map(f=>['clip',f]),tot=all.reduce((s,[,f])=>s+f.size,0);let done=0;
+ window.BUSY=true;$('go').disabled=true;const all=FC.map(f=>[/^image\//.test(f.type)||/\.(png|jpe?g|heic|webp)$/i.test(f.name)?'card':'clip',f]),tot=all.reduce((s,[,f])=>s+f.size,0);let done=0;
  $('up').innerHTML='Zakładam montaż…<div class="bar"><i id="pb"></i></div>';
  try{const r=await (await fetch('/api/mont-new',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,n:+($('nd').dataset.n||0),date:$('nd').value,autotitle:kd&&!DIRTY})})).json();if(!r.id)throw new Error(r.error||'nie wyszło');
   let wl=null;try{wl=await navigator.wakeLock?.request('screen')}catch(x){}
   $('up').insertAdjacentHTML('beforeend','<small class="mut" id="fsp"></small><small class="mut" style="display:block">Nie zamykaj tej karty i nie wygaszaj ekranu, dopóki się nie wyśle.</small>');const t0=Date.now(),MB=x=>(x/1048576).toFixed(0);
   try{for(let i=0;i<all.length;i++){const [k,f]=all[i];$('up').firstChild.textContent=`Wysyłam ${k==='clip'?'klip':'kartę'} ${i+1}/${all.length}: ${f.name}`;
-   for(let a=1;;a++){try{await put(`/api/mont/${r.id}/file?kind=${k}&i=${i+1}&name=${encodeURIComponent(f.name)}`,f,p=>{const sent=done+p*f.size,sp=sent/Math.max((Date.now()-t0)/1000,1);
+   for(let a=1;;a++){try{await put(`/api/mont/${r.id}/file?kind=${k}&i=${i+1}&name=${encodeURIComponent(f.name)}&ts=${Math.round((f.lastModified||0)/1000)}`,f,p=>{const sent=done+p*f.size,sp=sent/Math.max((Date.now()-t0)/1000,1);
      $('pb').style.width=(sent/tot*100)+'%';$('fsp').textContent=`${MB(sent)} z ${MB(tot)} MB · ${(sp*8/1e6).toFixed(1)} Mb/s · zostało ok. ${Math.max(1,Math.round((tot-sent)/sp/60))} min`});break}
     catch(x){if(a>=3)throw x;$('up').firstChild.textContent=`Połączenie przerwane – ponawiam ${f.name} (${a}/3)…`;await new Promise(z=>setTimeout(z,4000))}}
    done+=f.size}}finally{try{wl&&wl.release()}catch(x){}}

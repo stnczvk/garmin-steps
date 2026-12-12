@@ -519,7 +519,7 @@ async def new(req: Request):
 
 
 @router.put("/api/mont/{jid}/file")
-async def upload(jid: str, req: Request, kind: str = "clip", i: int = 0, name: str = ""):
+async def upload(jid: str, req: Request, kind: str = "clip", i: int = 0, name: str = "", ts: int = 0):
     d = _job(jid)
     if not d:
         return JSONResponse({"error": "nie ma"}, status_code=404)
@@ -533,6 +533,8 @@ async def upload(jid: str, req: Request, kind: str = "clip", i: int = 0, name: s
         async for chunk in req.stream():
             f.write(chunk)
     tmp.replace(day / fn)
+    if kind != "clip" and ts > 1_600_000_000:   # godzina zrobienia zrzutu – po niej zrzut trafia do posiłku nagranego tuż przed nim
+        os.utime(day / fn, (ts, ts))
     return {"ok": True, "name": fn, "size": (day / fn).stat().st_size}
 
 
