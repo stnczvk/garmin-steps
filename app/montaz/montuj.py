@@ -237,6 +237,8 @@ def prepare_screenshot(src, out):
     canvas.save(out)
     x = (W - canvas.width) // 2
     y = (H - canvas.height) // 2
+    if Path(src).name.startswith(".zj_"):   # karta z Zjadai: nad napisami (jak karta z danych) – napisy lecą dalej
+        y = max(140, NAPISY_Y - 175 - canvas.height)
     return x, y
 
 
@@ -1805,7 +1807,8 @@ def main():
                     adds.append((total + card_at + 0.3, licz[video.name]))
             if prepared and EFEKTY_DZWIEKOWE:
                 sfx_at.append((total + card_at, "whoosh"))
-            if prepared and not str(prepared[0][0]).endswith("_dane.png"):   # karta z danych stoi nad napisami – napisy zostają
+            if prepared and not str(prepared[0][0]).endswith("_dane.png") \
+                    and not (shots and all(Path(x).name.startswith(".zj_") for x in shots)):   # karta z danych / z Zjadai stoi nad napisami – napisy zostają
                 hide.append((total + card_at, total + card_at + len(prepared) * SHOT_SECONDS))
             try:   # prawdziwa długość pliku (tak skleja go ffmpeg) – inaczej napisy z każdym klipem rozjeżdżały się z obrazem i głosem
                 d_real = probe(seg)[0]
