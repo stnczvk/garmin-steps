@@ -1730,7 +1730,7 @@ def main():
                     seg, d, *_ = render_segment(v, [], title_png, work, 999, [(a, b)],
                                                 tail=max(0.0, dl - (b - a)), mute=not ja)
                     if forma_start and glos:   # montaż przyspiesza ujęcia – wstęp musi zmieścić całą dłuższą głosówkę
-                        chce = glos[1] + 0.7
+                        chce = glos[1] + 0.35
                         for _ in range(2):
                             d_r = probe(seg)[0]
                             if d_r >= chce - 0.05:
@@ -1739,6 +1739,11 @@ def main():
                             b = min(probe(v)[0], a + dl)
                             seg, d, *_ = render_segment(v, [], title_png, work, 999, [(a, b)],
                                                         tail=max(0.0, dl - (b - a)), mute=not ja)
+                        if probe(seg)[0] > chce + 0.25:   # bez ciszy na końcu: wstęp kończy się razem z głosówką
+                            krotszy = work / "seg_hook_dl.mp4"
+                            run(["ffmpeg", "-y", "-i", str(seg), "-t", f"{chce:.2f}", "-c:v", "libx264", "-preset", "veryfast",
+                                 "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", str(krotszy)])
+                            seg = krotszy
                 except (SystemExit, Exception) as e:
                     print(f"[hook] wstęp pominięty ({e})", flush=True)
                     seg = None
