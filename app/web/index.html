@@ -978,33 +978,30 @@ const PLANS={
     {id:"abs", name:"Allahy", sets:3, lo:12, hi:12, inc:5}
   ]
 },main:[["press","Suwnica"],["ohpmach","Barki (maszyna)"],["row","Wiosłowanie"],["cgbench","Wyciskanie wąsko"]],next:{A:"B",B:"A"},protein:2.2},
-  masa:{label:"Masa",sub:"Masa · FBW A/B/C · 3 dni w tygodniu",plan:{
+  masa:{label:"Masa",sub:"Masa · FBW A/B/C · siła + mięśnie · 3 dni w tygodniu",plan:{
   A: [
-    {id:"squat", name:"Przysiad", sets:4, lo:5, hi:6, inc:5},
-    {id:"bench", name:"Wyciskanie leżąc", sets:4, lo:6, hi:8, inc:2.5},
-    {id:"row", name:"Wiosłowanie sztangą", sets:3, lo:8, hi:10, inc:2.5},
-    {id:"latA", name:"Wznosy bokiem", sets:3, lo:12, hi:15, inc:1, perHand:true, note:"Wpisujesz ciężar jednej hantli. Gdy nie ma mniejszego skoku, najpierw dobijaj powtórzenia."},
-    {id:"curl", name:"Uginanie ze sztangą", sets:3, lo:10, hi:12, inc:2.5},
-    {id:"calfA", name:"Łydki", sets:3, lo:10, hi:15, inc:5}
+    {id:"press", name:"Suwnica", sets:4, lo:6, hi:8, inc:10, note:"Ćwiczenie na siłę: ciężko, 6–8 powtórzeń, przerwa 2–3 min. Na suwnicy skok 10 kg (po 5 kg na stronę)."},
+    {id:"incl", name:"Wyciskanie hantli na skosie", sets:3, lo:8, hi:12, inc:2, perHand:true, note:"Wpisujesz ciężar jednej hantli. Ławka ok. 30°, górna klatka mocno poprawia sylwetkę."},
+    {id:"fly", name:"Rozpiętki na maszynie", sets:3, lo:12, hi:15, inc:2.5},
+    {id:"latA", name:"Wznosy bokiem", sets:3, lo:12, hi:20, inc:1, perHand:true, note:"Wpisujesz ciężar jednej hantli. Szerokie barki = lepsza sylwetka, więc robisz je 2× w tygodniu."},
+    {id:"triA", name:"Triceps na wyciągu", sets:3, lo:10, hi:15, inc:2.5}
   ],
   B: [
-    {id:"dead", name:"Martwy ciąg klasyczny", sets:3, lo:4, hi:5, inc:5},
-    {id:"ohpmach", name:"Wyciskanie na barki na maszynie (siedząc)", sets:4, lo:6, hi:8, inc:2.5},
-    {id:"pull", name:"Podciąganie", sets:4, lo:6, hi:10, inc:2.5, note:"Wpisz dodatkowy ciężar. 0 = sama masa ciała."},
-    {id:"incl", name:"Wyciskanie hantli na skosie", sets:3, lo:10, hi:12, inc:2, perHand:true, note:"Wpisujesz ciężar jednej hantli."},
-    {id:"french", name:"Wyciskanie francuskie", sets:3, lo:10, hi:12, inc:2.5},
+    {id:"row", name:"Wiosłowanie", sets:4, lo:6, hi:8, inc:2.5, note:"Ćwiczenie na siłę: ciężko, 6–8 powtórzeń, przerwa 2–3 min."},
+    {id:"pulldown", name:"Ściąganie drążka", sets:4, lo:8, hi:12, inc:2.5},
+    {id:"legcurl", name:"Uginanie nóg na maszynie", sets:3, lo:10, hi:15, inc:5},
+    {id:"curlA", name:"Biceps na wyciągu (dolny)", sets:3, lo:10, hi:12, inc:2.5, note:"Wpisujesz ciężar ze stosu wyciągu."},
     {id:"abs", name:"Allahy", sets:3, lo:12, hi:15, inc:5}
   ],
   C: [
-    {id:"legs", name:"Suwnica / przysiad bułgarski", sets:3, lo:8, hi:10, inc:5, note:"Wybierz jedno ćwiczenie i trzymaj się go przez cały cykl."},
-    {id:"rdl", name:"Rumuński martwy ciąg", sets:3, lo:8, hi:10, inc:5},
-    {id:"dips", name:"Pompki na poręczach", sets:3, lo:8, hi:12, inc:2.5, note:"Wpisz dodatkowy ciężar. 0 = sama masa ciała."},
-    {id:"row2", name:"Wiosło hantlem / ściąganie drążka", sets:3, lo:10, hi:12, inc:2.5},
-    {id:"latC", name:"Wznosy bokiem", sets:4, lo:15, hi:20, inc:1, perHand:true, note:"Wpisujesz ciężar jednej hantli."},
-    {id:"face", name:"Face pull", sets:3, lo:15, hi:20, inc:2.5},
-    {id:"hammer", name:"Młotki", sets:3, lo:10, hi:12, inc:2, perHand:true, note:"Wpisujesz ciężar jednej hantli."}
+    {id:"ohpmach", name:"Wyciskanie na barki na maszynie (siedząc)", sets:4, lo:6, hi:8, inc:2.5, note:"Ćwiczenie na siłę: ciężko, 6–8 powtórzeń, przerwa 2–3 min."},
+    {id:"legext", name:"Wyprosty nóg na maszynie", sets:3, lo:12, hi:15, inc:5, note:"Superseria z uginaniem: seria wyprostów, od razu seria uginania, potem 60–90 s przerwy."},
+    {id:"legcurlC", name:"Uginanie nóg na maszynie (superseria)", sets:3, lo:12, hi:15, inc:5, note:"Robisz zaraz po serii wyprostów, bez przerwy."},
+    {id:"cgbench", name:"Wyciskanie wąsko", sets:3, lo:8, hi:12, inc:2.5},
+    {id:"curlB", name:"Biceps z hantlami z supinacją", sets:3, lo:10, hi:12, inc:2, perHand:true, note:"Wpisujesz ciężar jednej hantli."},
+    {id:"latA", name:"Wznosy bokiem", sets:3, lo:12, hi:20, inc:1, perHand:true, note:"Wpisujesz ciężar jednej hantli."}
   ]
-},main:[["squat","Przysiad"],["bench","Wyciskanie leżąc"],["dead","Martwy ciąg"],["ohpmach","Barki (maszyna)"]],next:{A:"B",B:"C",C:"A"},protein:1.8}
+},main:[["press","Suwnica"],["row","Wiosłowanie"],["ohpmach","Barki (maszyna)"],["incl","Skos hantle"]],next:{A:"B",B:"C",C:"A"},protein:1.8}
 };
 let MODE="red", PLAN=PLANS.red.plan, NEXT=PLANS.red.next, MAIN=PLANS.red.main;
 const LSM="sila-5x5-mode";
@@ -1181,7 +1178,7 @@ function swapOptions(slot){
   return out;
 }
 /* przerwa i zapas powtórzeń */
-const HEAVY_MASA=new Set(["squat","bench","dead","ohpmach","row","pull","incl","legs","rdl","dips","row2"]), SUPERSET=new Set(["legext","legcurl","curlA","triA"]);
+const HEAVY_MASA=new Set(["press","squat","bench","dead","ohpmach","row","pull","incl","legs","rdl","dips","row2"]), SUPERSET=new Set(["legext","legcurl","curlA","triA"]);
 function restOf(ex){const id=ex.slot||ex.id;if(ex.time)return "60 s";if(MODE==="red"){if(ex.sets===5&&ex.hi<=5)return "3–5 min";if(id==="pulldown")return "2 min";return SUPERSET.has(id)?"60–90 s po superserii":"60–90 s"}return HEAVY_MASA.has(id)?"2–3 min":"60–90 s"}
 function rirOf(ex){const id=ex.slot||ex.id;if(ex.time)return "trzymaj do dobrej techniki";if(MODE==="red")return "kończ 1–2 powt. przed upadkiem";return HEAVY_MASA.has(id)?"kończ 1–2 powt. przed upadkiem":"ostatnia seria może być do upadku"}
 function effEx(slot){
@@ -1517,12 +1514,12 @@ function renderPlanMasa(){
   const wk=[["Pon","A"],["Wt",""],["Śr","B"],["Czw",""],["Pt",""],["Sob","C"],["Nd",""]];
   document.getElementById("view-plan").innerHTML=`
   <div><h2>Tydzień</h2><div class="week">${wk.map(([n,d])=>`<div class="${d}">${n}<b>${d||"–"}</b></div>`).join("")}</div>
-  <p class="note">Zawsze kolejność A → B → C. Gdy wypadnie dzień, robisz po prostu następny trening z kolejki. Jeden trening to około 60–75 minut.</p></div>
+  <p class="note">Zawsze kolejność A → B → C. Gdy wypadnie dzień, robisz po prostu następny trening z kolejki. Jeden trening to około 50–60 minut. Pierwsze ćwiczenie każdego dnia buduje siłę (ciężko, 6–8 powtórzeń), reszta buduje mięśnie i sylwetkę.</p></div>
   <div class="plan-grid">${card("A")}${card("B")}${card("C")}</div>
   <div class="rules"><h2 style="margin-bottom:14px">Zasady</h2><dl>
-    <dt>Progresja</dt><dd>Gdy we wszystkich seriach zrobisz górną granicę powtórzeń, następnym razem dokładasz ciężar: 2,5 kg na górę ciała, 5 kg na nogi i martwy ciąg. Zakładka Trening liczy to za Ciebie.</dd>
+    <dt>Progresja</dt><dd>Gdy we wszystkich seriach zrobisz górną granicę powtórzeń, następnym razem dokładasz ciężar: 2,5 kg na górę ciała, 5 kg na maszynach na nogi, 10 kg na suwnicy. Zakładka Trening liczy to za Ciebie.</dd>
     <dt>Intensywność</dt><dd>Boje kończ 1–2 powtórzenia przed upadkiem. Na izolacjach (wznosy, biceps, triceps, łydki) możesz dojść do upadku w ostatniej serii.</dd>
-    <dt>Przerwy</dt><dd>2–3 minuty na przysiadzie, wyciskaniach, martwym i wiosłowaniu. 60–90 sekund na reszcie.</dd>
+    <dt>Przerwy</dt><dd>2–3 minuty na pierwszym ćwiczeniu dnia (suwnica, wiosłowanie, barki – to ćwiczenia na siłę, 6–8 powtórzeń) i na skosie. 60–90 sekund na reszcie.</dd>
     <dt>Rozgrzewka</dt><dd>Przed pierwszym bojem 2–3 serie dochodzące z rosnącym ciężarem, np. 40%, 60%, 80% ciężaru roboczego.</dd>
     <dt>Deload</dt><dd>Co 7. tydzień (po 6 tygodniach pracy) robisz te same treningi na około 60% ciężaru. Pasek u góry pokazuje, który to tydzień.</dd>
     <dt>Dieta</dt><dd>Nadwyżka około 300 kcal ponad utrzymanie i 1,6–2 g białka na kg masy ciała. Cel to przyrost 0,25–0,5 kg tygodniowo. Waż się rano i wpisuj wagę w Podsumowanie → Waga, a dziennik pokaże tempo.</dd>
