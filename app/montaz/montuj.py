@@ -402,7 +402,7 @@ def ai_fix_words(trans, day):
     znane = ("Znane, wcześniej poprawione błędy (stosuj tak samo): "
              + "; ".join(f"„{k['z']}” → „{k['na']}”" for k in known[-80:]) + "\n") if known else ""
     if fixes is None:
-        prompt = znane + ("Napisy do polskiego filmu o jedzeniu na redukcji (posiłki, kalorie, makro). Automatyczne rozpoznawanie mowy "
+        prompt = znane + ("Napisy do polskiego filmu o jedzeniu na masie i redukcji (posiłki, kalorie, makro, fast food). Automatyczne rozpoznawanie mowy "
                   "przekręca słowa. Popraw TYLKO słowa źle rozpoznane (np. „owszanymi” → „owsianymi”, „rozdzika” → „z dzika”, "
                   "„kaszę mannow” → „kasza manna”, „orki” → „orkisz”), "
                   "biorąc pod uwagę sens zdania. Poprawiaj też złe końcówki (przypadek), które rozpoznawanie myli z podobnie brzmiącymi, "
@@ -1316,7 +1316,7 @@ def tytul_z_glosu(title, tekst):
         print(f"[hook] tytuł bez zmian (tekst głosu: {tekst!r})", flush=True)
         return title
     # tylko domyślny tytuł (nowy „Tyle jem…” albo stary „… dzień N / 2100 kcal / dzień treningowy”) – własny zostaje
-    dom = lambda l: bool(re.match(r"^(tyle jem|jem co chcę|edycja świąteczna$|wracam do formy|\d[\d\s]*kcal$|dzień (nie)?treningowy$|przy \d+ ?cm( wzrostu)?$)", l.strip().lower()))
+    dom = lambda l: bool(re.match(r"^(tyle jem|jem co chcę|edycja świąteczna$|wracam do formy|100 dni na masie$|pierwszy tydzień$|w domu przed świętami$|wracam do liczenia kcal$|\d[\d\s]*kcal$|dzień (nie)?treningowy$|przy \d+ ?cm( wzrostu)?$)", l.strip().lower()))
     if not all(dom(l) for l in title[1:]):
         return title
     m = re.search(r"dzie[nń]\s*(\d+)", title[0], re.I)
@@ -1690,7 +1690,9 @@ def main():
         glos = przygotuj_glos(int(m_n0.group(1)) if m_n0 else 0, work, tryb=_tryb, faza=_faza) if HOOK_NA_START else None
         # „przy 163 cm” -> „przy 163 cm wzrostu” (starszy domyślny tytuł), także gdy przepisanie głosu się nie uda
         title = [re.sub(r"^(przy \d+ ?cm)$", r"\1 wzrostu", l.strip(), flags=re.I) for l in title]
-        if glos:   # tytuł zostaje na ekranie, dopóki mówisz zdanie
+        if glos and _tryb:   # start masy / ostatni dzień: tytuł zostaje ustawiony, a nie z długiej wypowiedzi
+            globals()["TITLE_SECONDS"] = min(7.5, max(TITLE_SECONDS, glos[1] + 0.5))
+        elif glos:   # tytuł zostaje na ekranie, dopóki mówisz zdanie
             globals()["TITLE_SECONDS"] = min(7.5, max(TITLE_SECONDS, glos[1] + 0.5))   # + chwila na doczytanie
             tg = tekst_glosu(glos)
             print(f"[hook] tekst głosu: {tg!r}", flush=True)
