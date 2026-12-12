@@ -483,7 +483,7 @@ def main():
            "masa": ("100 DNI NA MASIE", "na masie?"), "swieta": ("ŚWIĘTA", "w domu na Święta?"),
            "powrot": ("POWRÓT DO FORMY", "po Świętach?")}.get(summ.get("seria") or "", ("REDUKCJA", "na redukcji?"))
     pill(d, 60, 80, f"{summ.get('label', 'DZIEŃ')} · {ser[0]}", font(34))
-    for i, line in enumerate(["Co zjadłem", "w jeden dzień", ser[1]]):
+    for i, line in enumerate(["Ile zjadłem", "w jeden dzień", ser[1]]):
         center_text(d, 440 + i * 122, line, font(96, 850))
     kc = f"{summ['kcal']:,}".replace(",", " ")
     center_text(d, 860, f"{kc} kcal  ·  {summ.get('p', 0)} g białka", font(46), YEL)
