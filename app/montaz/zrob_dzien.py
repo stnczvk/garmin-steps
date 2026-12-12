@@ -600,13 +600,26 @@ def main():
         unnamed = [i for i in images if not meal_from_file(i.name)]
         lines = [f"# AUTO [{fh}] - plan przygotowany automatycznie; możesz go poprawić ręcznie", ""]
         meals, shots, how = {}, {}, {}
+        pre = {}   # zrzuty bez nazwy (np. z Zjadai) -> do klipu nagranego tuż przed zrobieniem zrzutu
+        for img in sorted(unnamed, key=lambda i: i.stat().st_mtime):
+            it = dt.datetime.fromtimestamp(img.stat().st_mtime, TZ)
+            cand = [v for v in videos if v not in pre and times[v][0] <= it + dt.timedelta(minutes=2)
+                    and it - times[v][0] <= dt.timedelta(hours=3)]
+            if cand:
+                pre[max(cand, key=lambda v: times[v][0])] = img
+        unnamed = [i for i in unnamed if i not in pre.values()]
         for v in videos:
             meals[v] = meal_from_speech(trans.get(v.name, {}).get("text", ""))
             shot = free.pop(meals[v], None) if meals[v] else None
+            if v in pre:
+                if shot is not None:
+                    free[meals[v]] = shot
+                shot = pre[v]
+                how[v] = "wg godziny zrzutu"
             if shot is None and meals[v] and meals[v] != "drugie" and unnamed:
                 shot = unnamed.pop(0)       # zrzuty bez nazwy posiłku -> po kolei
             shots[v] = shot
-            if shot:
+            if shot and v not in how:
                 how[v] = "z mowy"
         # karty ustawione ręcznie w aplikacji (karty.json) mają pierwszeństwo
         kj = day / "karty.json"
