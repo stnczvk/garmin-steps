@@ -152,6 +152,11 @@ def transcribe(audio_path, key):
     return _groq(audio_path, key)
 
 
+PROMPT = ("Kalorie, kcal, białko. Owsianka z płatkami owsianymi, skyr, twaróg, "
+          "sos z dzika, kurczak, ryż, omlet, serek kanapkowy, dżem z Łowicza, kasza manna, orkisz, borówki.")
+PROMPT_SLOWA = set(__import__("re").sub(r"[^\w\s]", " ", PROMPT.lower()).split())
+
+
 def _groq(audio_path, key):
     boundary = uuid.uuid4().hex
     fields = {
@@ -160,8 +165,7 @@ def _groq(audio_path, key):
         "response_format": "verbose_json",
         "temperature": "0",
         # słownictwo z filmów jedzeniowych – Whisper rzadziej przekręca te słowa
-        "prompt": "Redukcja, kalorie, kcal, białko. Owsianka z płatkami owsianymi, skyr, twaróg, "
-                  "sos z dzika, kurczak, ryż, omlet, serek kanapkowy, dżem z Łowicza, kasza manna, orkisz, borówki.",
+        "prompt": PROMPT,
     }
     body = b""
     for k, v in fields.items():
@@ -182,7 +186,14 @@ def _groq(audio_path, key):
     for attempt in range(6):
         try:
             with urllib.request.urlopen(req, timeout=120) as r:
-                return json.loads(r.read().decode("utf-8"))
+                d = json.loads(r.read().decode("utf-8"))
+            zle = [(sg.get("start", 0), sg.get("end", 0)) for sg in d.get("segments") or []
+                   if sg.get("no_speech_prob", 0) > 0.6 or sg.get("avg_logprob", 0) < -1.0]   # Whisper „dopowiada” na szumie
+            if zle:
+                d["words"] = [w for w in d.get("words") or []
+                              if not any(a0 - 0.05 <= w.get("start", 0) <= b0 + 0.05 for a0, b0 in zle)]
+                d["text"] = " ".join(w.get("word", "").strip() for w in d["words"])
+            return d
         except urllib.error.HTTPError as e:
             msg = e.read().decode("utf-8", "replace")[:500]
             if e.code in (429, 500, 502, 503) and attempt < 5:   # limit zapytań / chwilowy błąd
@@ -301,7 +312,9 @@ def main():
                 text = data.get("text", "").strip()
                 cw = [{"start": round(w["start"] + ps, 3), "end": round(w["end"] + ps, 3),
                        "word": w["word"].strip()} for w in data.get("words", [])]
-                szum = (not text) or (any(h in text.lower() for h in HALLUCINATIONS) and len(norm_words(text)) <= 4)
+                nw = norm_words(text)
+                z_promptu = nw and len(nw) <= 8 and sum(w in PROMPT_SLOWA for w in nw) >= max(2, len(nw) * 0.6)   # słowa „z podpowiedzi”, nie z Twojej mowy
+                szum = (not text) or z_promptu or (any(h in text.lower() for h in HALLUCINATIONS) and len(nw) <= 4)
                 chunks.append({"start": round(s0, 2), "end": round(e0, 2), "text": text, "szum": szum})
                 if not szum:
                     words += cw
