@@ -981,25 +981,30 @@ const PLANS={
   masa:{label:"Masa",sub:"Masa · FBW A/B/C · siła + mięśnie · 3 dni w tygodniu",plan:{
   A: [
     {id:"press", name:"Suwnica", sets:4, lo:6, hi:8, inc:10, note:"Ćwiczenie na siłę: ciężko, 6–8 powtórzeń, przerwa 2–3 min. Na suwnicy skok 10 kg (po 5 kg na stronę)."},
-    {id:"incl", name:"Wyciskanie hantli na skosie", sets:3, lo:8, hi:12, inc:2, perHand:true, note:"Wpisujesz ciężar jednej hantli. Ławka ok. 30°, górna klatka mocno poprawia sylwetkę."},
-    {id:"fly", name:"Rozpiętki na maszynie", sets:3, lo:12, hi:15, inc:2.5},
-    {id:"latA", name:"Wznosy bokiem", sets:3, lo:12, hi:20, inc:1, perHand:true, note:"Wpisujesz ciężar jednej hantli. Szerokie barki = lepsza sylwetka, więc robisz je 2× w tygodniu."},
-    {id:"triA", name:"Triceps na wyciągu", sets:3, lo:10, hi:15, inc:2.5}
+    {id:"incl", name:"Wyciskanie hantli na skosie", sets:3, lo:8, hi:12, inc:2, perHand:true, note:"Wpisujesz ciężar jednej hantli. Ławka ok. 30°."},
+    {id:"pulldown", name:"Ściąganie drążka", sets:3, lo:8, hi:12, inc:2.5},
+    {id:"latA", name:"Wznosy bokiem", sets:3, lo:10, hi:12, inc:1, perHand:true, note:"Wpisujesz ciężar jednej hantli."},
+    {id:"curlA", name:"Biceps na wyciągu (dolny)", sets:3, lo:10, hi:12, inc:2.5, note:"Robisz w parze z tricepsem (superseria). Wpisujesz ciężar ze stosu wyciągu."},
+    {id:"triA", name:"Triceps na wyciągu", sets:3, lo:10, hi:12, inc:2.5},
+    {id:"abs", name:"Allahy", sets:3, lo:10, hi:12, inc:5}
   ],
   B: [
     {id:"row", name:"Wiosłowanie", sets:4, lo:6, hi:8, inc:2.5, note:"Ćwiczenie na siłę: ciężko, 6–8 powtórzeń, przerwa 2–3 min."},
-    {id:"pulldown", name:"Ściąganie drążka", sets:4, lo:8, hi:12, inc:2.5},
-    {id:"legcurl", name:"Uginanie nóg na maszynie", sets:3, lo:10, hi:15, inc:5},
-    {id:"curlA", name:"Biceps na wyciągu (dolny)", sets:3, lo:10, hi:12, inc:2.5, note:"Wpisujesz ciężar ze stosu wyciągu."},
-    {id:"abs", name:"Allahy", sets:3, lo:12, hi:15, inc:5}
+    {id:"fly", name:"Rozpiętki na maszynie", sets:3, lo:10, hi:12, inc:2.5},
+    {id:"legext", name:"Wyprosty nóg na maszynie", sets:3, lo:10, hi:12, inc:5, note:"Superseria z uginaniem: seria wyprostów, od razu seria uginania, potem 60–90 s przerwy."},
+    {id:"legcurl", name:"Uginanie nóg na maszynie", sets:3, lo:10, hi:12, inc:5, note:"Robisz zaraz po serii wyprostów, bez przerwy."},
+    {id:"latA", name:"Wznosy bokiem", sets:3, lo:10, hi:12, inc:1, perHand:true, note:"Wpisujesz ciężar jednej hantli."},
+    {id:"cgbench", name:"Wyciskanie wąsko", sets:3, lo:8, hi:12, inc:2.5},
+    {id:"curlB", name:"Biceps z hantlami z supinacją", sets:3, lo:10, hi:12, inc:2, perHand:true, note:"Wpisujesz ciężar jednej hantli."}
   ],
   C: [
     {id:"ohpmach", name:"Wyciskanie na barki na maszynie (siedząc)", sets:4, lo:6, hi:8, inc:2.5, note:"Ćwiczenie na siłę: ciężko, 6–8 powtórzeń, przerwa 2–3 min."},
-    {id:"legext", name:"Wyprosty nóg na maszynie", sets:3, lo:12, hi:15, inc:5, note:"Superseria z uginaniem: seria wyprostów, od razu seria uginania, potem 60–90 s przerwy."},
-    {id:"legcurlC", name:"Uginanie nóg na maszynie (superseria)", sets:3, lo:12, hi:15, inc:5, note:"Robisz zaraz po serii wyprostów, bez przerwy."},
-    {id:"cgbench", name:"Wyciskanie wąsko", sets:3, lo:8, hi:12, inc:2.5},
-    {id:"curlB", name:"Biceps z hantlami z supinacją", sets:3, lo:10, hi:12, inc:2, perHand:true, note:"Wpisujesz ciężar jednej hantli."},
-    {id:"latA", name:"Wznosy bokiem", sets:3, lo:12, hi:20, inc:1, perHand:true, note:"Wpisujesz ciężar jednej hantli."}
+    {id:"incl", name:"Wyciskanie hantli na skosie", sets:3, lo:8, hi:12, inc:2, perHand:true, note:"Wpisujesz ciężar jednej hantli. Ławka ok. 30°."},
+    {id:"pulldown", name:"Ściąganie drążka", sets:3, lo:8, hi:12, inc:2.5},
+    {id:"pressC", name:"Suwnica (lżej)", sets:3, lo:10, hi:12, inc:10, note:"Lżejsza suwnica na objętość – osobny ciężar niż w treningu A."},
+    {id:"curlA", name:"Biceps na wyciągu (dolny)", sets:3, lo:10, hi:12, inc:2.5, note:"Robisz w parze z tricepsem (superseria). Wpisujesz ciężar ze stosu wyciągu."},
+    {id:"triA", name:"Triceps na wyciągu", sets:3, lo:10, hi:12, inc:2.5},
+    {id:"abs", name:"Allahy", sets:3, lo:10, hi:12, inc:5}
   ]
 },main:[["press","Suwnica"],["row","Wiosłowanie"],["ohpmach","Barki (maszyna)"],["incl","Skos hantle"]],next:{A:"B",B:"C",C:"A"},protein:1.8}
 };
@@ -1514,7 +1519,7 @@ function renderPlanMasa(){
   const wk=[["Pon","A"],["Wt",""],["Śr","B"],["Czw",""],["Pt",""],["Sob","C"],["Nd",""]];
   document.getElementById("view-plan").innerHTML=`
   <div><h2>Tydzień</h2><div class="week">${wk.map(([n,d])=>`<div class="${d}">${n}<b>${d||"–"}</b></div>`).join("")}</div>
-  <p class="note">Zawsze kolejność A → B → C. Gdy wypadnie dzień, robisz po prostu następny trening z kolejki. Jeden trening to około 50–60 minut. Pierwsze ćwiczenie każdego dnia buduje siłę (ciężko, 6–8 powtórzeń), reszta buduje mięśnie i sylwetkę.</p></div>
+  <p class="note">Zawsze kolejność A → B → C. Gdy wypadnie dzień, robisz po prostu następny trening z kolejki. Jeden trening to około 55–65 minut. Każdy trening to całe ciało (nogi, klatka, plecy, barki, ramiona). Pierwsze ćwiczenie dnia buduje siłę (ciężko, 6–8 powtórzeń), reszta buduje mięśnie (8–12).</p></div>
   <div class="plan-grid">${card("A")}${card("B")}${card("C")}</div>
   <div class="rules"><h2 style="margin-bottom:14px">Zasady</h2><dl>
     <dt>Progresja</dt><dd>Gdy we wszystkich seriach zrobisz górną granicę powtórzeń, następnym razem dokładasz ciężar: 2,5 kg na górę ciała, 5 kg na maszynach na nogi, 10 kg na suwnicy. Zakładka Trening liczy to za Ciebie.</dd>
