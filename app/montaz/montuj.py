@@ -1207,7 +1207,23 @@ def przygotuj_glos(n, work, tryb=None, faza=None):
              "acompressor=threshold=-18dB:ratio=3:attack=5:release=120:makeup=3,alimiter=limit=0.89,aresample=44100",
              "-ac", "2", "-t", "20" if tryb else "8", str(out)])   # specjalne (start masy itp.) są dłuższe
         dur = probe(out)[0]
-        if tryb and dur > 1.0:   # dłuższe nagranie (start masy): szum pokoju na końcu to nie mowa – koniec = ostatnie słowo + 0,3 s
+        if tryb and dur > 1.0:   # dłuższe nagranie (start masy): koniec = ostatnie słowo z transkrypcji + 0,3 s (szelest to nie mowa)
+            try:
+                sys.path.insert(0, str(Path(__file__).parent))
+                import transkrybuj
+                mp3 = work / "glos_hook_koniec.mp3"
+                run(["ffmpeg", "-y", "-i", str(out), "-ac", "1", "-b:a", "96k", str(mp3)])
+                ws = (transkrybuj.transcribe(mp3, transkrybuj.api_key()) or {}).get("words") or []
+                ost = max((float(w.get("end", 0)) for w in ws if str(w.get("word", "")).strip()), default=0.0)
+                if 1.0 < ost < dur - 0.4:
+                    cut = work / "glos_hook_cut.wav"
+                    k = ost + 0.3
+                    run(["ffmpeg", "-y", "-i", str(out), "-t", f"{k:.2f}", "-af", f"afade=t=out:st={max(0.0, k - 0.15):.2f}:d=0.15", str(cut)])
+                    out, dur = cut, probe(cut)[0]
+                    print(f"[hook] głosówka do ostatniego słowa: {dur:.1f}s", flush=True)
+            except (SystemExit, Exception) as e:
+                print(f"[hook] koniec głosówki z transkrypcji nieznany ({e})", flush=True)
+        if tryb and dur > 1.0:   # zapas: cisza/szum na końcu wg głośności
             try:
                 sd = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(out), "-af", "silencedetect=noise=-30dB:d=0.4",
                                      "-f", "null", "-"], capture_output=True, text=True, timeout=60).stderr

@@ -155,7 +155,7 @@ def _czytaj_karty(crops):
     return json.loads(m.group(0)) if m else None
 
 
-def zjadai_karty(day, ko, videos, times, rep):
+def zjadai_karty(day, ko, videos, times, rep, trans=None):
     """Każdy zrzut listy z Zjadai tniemy na karty posiłków; do klipu idzie karta jego posiłku (po nazwie albo godzinie)."""
     from PIL import Image
     imgs = sorted(p for p in day.iterdir() if p.suffix.lower() in IMAGE_EXT and not p.name.startswith("."))
@@ -201,23 +201,47 @@ def zjadai_karty(day, ko, videos, times, rep):
         m = re.match(r"(\d{1,2})[:.](\d{2})", str(t or ""))
         return int(m.group(1)) * 60 + int(m.group(2)) if m else None
     by_name = {v.name: v for v in videos}
-    nowe, uzyte = [], set()
+    zwarte = lambda t: re.sub(r"[^a-z0-9]", "", ascii_low(str(t)).replace("'s", "s"))
+    def mowa(v):
+        t = zwarte((trans or {}).get(v.name, {}).get("text", ""))
+        return t + "|" + t.replace("seven", "7").replace("siedem", "7")
+    wiersze = []
     for line in ko.read_text(encoding="utf-8").splitlines():
         body, _, kom = line.partition("#")
         tok = body.split()
         if not tok or tok[0] not in by_name or line.lstrip().startswith("#"):
-            nowe.append(line); continue
+            wiersze.append((line, None, None, None)); continue
         v = by_name[tok[0]]
         meal = next((w for w in ascii_low(kom).split() if w in MEAL_ORDER), None)
-        vm = times[v][0].hour * 60 + times[v][0].minute
-        wolne = [k for k in karty if k["plik"] not in uzyte]
-        k = next((k for k in wolne if meal and meal_from_file(k["nazwa"]) == meal), None)
-        if k is None:   # np. „7 DAY's” – po godzinie z karty, najbliżej nagrania klipu
-            cand = [k for k in wolne if minuty(k.get("godzina")) is not None and abs(minuty(k["godzina"]) - vm) <= 90]
+        wiersze.append((tok, v, meal, kom))
+    przydz, uzyte = {}, set()
+    # 1) karta, której nazwę mówisz w klipie (np. „7 Days”) 2) ta sama nazwa posiłku 3) godzina – tylko klip z posiłkiem
+    for k in karty:
+        nz = zwarte(k["nazwa"])
+        if len(nz) < 3 or meal_from_file(str(k["nazwa"])):
+            continue
+        for _, v, meal, _ in wiersze:
+            if v is not None and v not in przydz and nz in mowa(v):
+                przydz[v] = k; uzyte.add(k["plik"]); break
+    for _, v, meal, _ in wiersze:
+        if v is None or v in przydz or not meal:
+            continue
+        k = next((k for k in karty if k["plik"] not in uzyte and meal_from_file(str(k["nazwa"])) == meal), None)
+        if k is None:
+            vm = times[v][0].hour * 60 + times[v][0].minute
+            cand = [k for k in karty if k["plik"] not in uzyte and not meal_from_file(str(k["nazwa"]))
+                    and minuty(k.get("godzina")) is not None and abs(minuty(k["godzina"]) - vm) <= 90]
             k = min(cand, key=lambda k: abs(minuty(k["godzina"]) - vm)) if cand else None
-        tok = [t for t in tok if not (Path(t).suffix.lower() in IMAGE_EXT)]
         if k:
-            uzyte.add(k["plik"]); tok.insert(1, k["plik"])
+            przydz[v] = k; uzyte.add(k["plik"])
+    nowe = []
+    for tok, v, meal, kom in wiersze:
+        if v is None:
+            nowe.append(tok); continue
+        tok = [t for t in tok if not (Path(t).suffix.lower() in IMAGE_EXT)]
+        k = przydz.get(v)
+        if k:
+            tok.insert(1, k["plik"])
             rep.append(f"Zjadai: {v.name} -> karta „{k['nazwa']}” {k.get('godzina') or ''}")
         nowe.append(" ".join(tok) + (f"   #{kom}" if kom else ""))
     ko.write_text("\n".join(nowe) + "\n", encoding="utf-8")
@@ -799,7 +823,7 @@ def main():
     else:
         rep.append(ko.read_text(encoding="utf-8").strip())
     try:
-        zjadai_karty(day, ko, videos, times, rep)
+        zjadai_karty(day, ko, videos, times, rep, trans)
     except Exception as e:
         rep.append(f"Zjadai: karty pominięte ({e.__class__.__name__}: {e})")
 
