@@ -209,7 +209,8 @@ def prepare_screenshot(src, out):
     """Zrzut ekranu: skalowanie, zaokrąglone rogi, cień. Zwraca (x, y) pozycji."""
     im = Image.open(src).convert("RGBA")
     try:
-        im = wytnij_karte(im)   # zrzut listy z Zjadai: tylko karta ostatniego posiłku
+        if not Path(src).name.startswith(".zj_"):   # .zj_ = karta już wycięta przy przygotowaniu dnia
+            im = wytnij_karte(im)   # zrzut listy z Zjadai: tylko karta ostatniego posiłku
     except Exception:
         pass
     scale = SHOT_WIDTH / im.width

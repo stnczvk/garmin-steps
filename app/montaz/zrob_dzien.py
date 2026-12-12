@@ -103,6 +103,126 @@ SERIE = [(dt.date(2026, 12, 11), "masa", "100 dni na masie"),          # konkurs
 UTRZYMANIE_OD = SERIE[0][0]   # koniec serii z redukcją
 
 
+# ---------- zrzuty z Zjadai: lista posiłków -> osobna karta dla każdego posiłku ----------
+def _bloki_kart(im):
+    """Granice kart na zrzucie listy (jasny i ciemny motyw): grupy linijek tekstu rozdzielone dużą przerwą."""
+    import numpy as np
+    g = np.asarray(im.convert("L")).astype(int)
+    h, w = g.shape
+    srod = g[:, int(w * 0.1):int(w * 0.9)]
+    tlo = np.median(srod, axis=1, keepdims=True)
+    tusz = (np.abs(srod - tlo) > 45).sum(axis=1) > w * 0.004
+    y_top, y_bot = int(h * 0.055), int(h * 0.86)   # bez paska iPhone'a i dolnego menu aplikacji
+    linie, y0 = [], None
+    for y in range(y_top, y_bot + 1):
+        v = y < y_bot and tusz[y]
+        if v and y0 is None:
+            y0 = y
+        elif not v and y0 is not None:
+            linie.append((y0, y)); y0 = None
+    grupy = []
+    for a, b in linie:
+        if grupy and a - grupy[-1][1] < h * 0.045:
+            grupy[-1][1] = b
+        else:
+            grupy.append([a, b])
+    pad = int(h * 0.028)
+    pelne = [g2 for g2 in grupy if g2[0] > y_top + 3 and g2[1] < y_bot - 3]   # karty ucięte paskiem/menu – pomijamy
+    return [(max(int(h * 0.05), a - pad), min(h, b + pad)) for a, b in pelne if b - a > h * 0.05]
+
+
+def _czytaj_karty(crops):
+    """Claude odczytuje z każdej karty nazwę posiłku i godzinę. None = brak AI."""
+    import base64, io, urllib.request
+    key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    if not key or not crops:
+        return None
+    content = []
+    for j, c in enumerate(crops):
+        b = io.BytesIO(); c.convert("RGB").resize((540, int(540 * c.height / c.width))).save(b, "JPEG", quality=85)
+        content += [{"type": "text", "text": f"Karta {j}:"},
+                    {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(b.getvalue()).decode()}}]
+    content.append({"type": "text", "text": 'To karty posiłków z aplikacji do liczenia kalorii. Dla każdej karty podaj nazwę posiłku (pierwsza linijka), '
+                    'godzinę (prawy górny róg) i kalorie. Jeśli to nie jest pełna karta posiłku, daj "nazwa": null. '
+                    'Odpowiedz tylko JSON: [{"karta": 0, "nazwa": "obiad", "godzina": "21:04", "kcal": 675}, ...]'})
+    req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(
+        {"model": os.environ.get("MODEL_DEFAULT", "claude-sonnet-5"), "max_tokens": 800,
+         "messages": [{"role": "user", "content": content}]}).encode(),
+        headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+    with urllib.request.urlopen(req, timeout=90) as r:
+        t = "".join(x.get("text", "") for x in json.loads(r.read().decode()).get("content", []))
+    m = re.search(r"\[.*\]", t, re.S)
+    return json.loads(m.group(0)) if m else None
+
+
+def zjadai_karty(day, ko, videos, times, rep):
+    """Każdy zrzut listy z Zjadai tniemy na karty posiłków; do klipu idzie karta jego posiłku (po nazwie albo godzinie)."""
+    from PIL import Image
+    imgs = sorted(p for p in day.iterdir() if p.suffix.lower() in IMAGE_EXT and not p.name.startswith("."))
+    if not imgs or not ko.exists():
+        return
+    cache_f = day / "zjadai.json"
+    try:
+        cache = json.loads(cache_f.read_text(encoding="utf-8"))
+    except Exception:
+        cache = {}
+    karty = []   # (nazwa_ascii, minuty, plik)
+    for img in imgs:
+        sig = f"{img.name}:{img.stat().st_size}"
+        if sig not in cache:
+            try:
+                im = Image.open(img)
+                bl = _bloki_kart(im)
+                crops = [im.crop((int(im.width * 0.03), a, int(im.width * 0.97), b)) for a, b in bl]
+                info = _czytaj_karty(crops) if len(crops) >= 1 else None
+            except Exception as e:
+                rep.append(f"Zjadai: nie udało się odczytać {img.name} ({e.__class__.__name__})")
+                info = None
+            if info is None:
+                continue
+            wpisy = []
+            for k, c in enumerate(crops):
+                d = next((x for x in info if x.get("karta") == k), {})
+                if not d.get("nazwa"):
+                    continue
+                f = day / f".zj_{img.stem}_{k}.png"
+                c.save(f)
+                wpisy.append({"plik": f.name, "nazwa": d.get("nazwa"), "godzina": d.get("godzina"), "kcal": d.get("kcal")})
+            cache[sig] = wpisy
+        karty += cache.get(sig, [])
+    cache_f.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+    if not karty:
+        return
+    uniq = {}
+    for k in karty:   # ta sama karta na dwóch zrzutach – raz
+        uniq.setdefault((ascii_low(str(k["nazwa"])), k.get("godzina")), k)
+    karty = list(uniq.values())
+    def minuty(t):
+        m = re.match(r"(\d{1,2})[:.](\d{2})", str(t or ""))
+        return int(m.group(1)) * 60 + int(m.group(2)) if m else None
+    by_name = {v.name: v for v in videos}
+    nowe, uzyte = [], set()
+    for line in ko.read_text(encoding="utf-8").splitlines():
+        body, _, kom = line.partition("#")
+        tok = body.split()
+        if not tok or tok[0] not in by_name or line.lstrip().startswith("#"):
+            nowe.append(line); continue
+        v = by_name[tok[0]]
+        meal = next((w for w in ascii_low(kom).split() if w in MEAL_ORDER), None)
+        vm = times[v][0].hour * 60 + times[v][0].minute
+        wolne = [k for k in karty if k["plik"] not in uzyte]
+        k = next((k for k in wolne if meal and meal_from_file(k["nazwa"]) == meal), None)
+        if k is None:   # np. „7 DAY's” – po godzinie z karty, najbliżej nagrania klipu
+            cand = [k for k in wolne if minuty(k.get("godzina")) is not None and abs(minuty(k["godzina"]) - vm) <= 90]
+            k = min(cand, key=lambda k: abs(minuty(k["godzina"]) - vm)) if cand else None
+        tok = [t for t in tok if not (Path(t).suffix.lower() in IMAGE_EXT)]
+        if k:
+            uzyte.add(k["plik"]); tok.insert(1, k["plik"])
+            rep.append(f"Zjadai: {v.name} -> karta „{k['nazwa']}” {k.get('godzina') or ''}")
+        nowe.append(" ".join(tok) + (f"   #{kom}" if kom else ""))
+    ko.write_text("\n".join(nowe) + "\n", encoding="utf-8")
+
+
 def seria_dnia(day_date):
     """(klucz, start, linijka tytułu) serii obowiązującej w dniu albo None (redukcja)."""
     akt = [x for x in SERIE if day_date >= x[0]]
@@ -678,6 +798,10 @@ def main():
         ko.write_text("\n".join(lines) + "\n", encoding="utf-8")
     else:
         rep.append(ko.read_text(encoding="utf-8").strip())
+    try:
+        zjadai_karty(day, ko, videos, times, rep)
+    except Exception as e:
+        rep.append(f"Zjadai: karty pominięte ({e.__class__.__name__}: {e})")
 
     nazwa = f"dzien_{n}" if (n is not None and title and str(n) in title[0]) else day.name
     summ = day_summary(day_date, n, title)
