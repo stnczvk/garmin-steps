@@ -1172,7 +1172,7 @@ def przygotuj_glos(n, work, tryb=None, faza=None):
         run(["ffmpeg", "-y", "-i", str(src), "-vn", "-af",
              f"{hp},{poczatek},areverse,{koniec},areverse,afade=t=in:d=0.04,volume={-2 - mx:.1f}dB,"
              "acompressor=threshold=-18dB:ratio=3:attack=5:release=120:makeup=3,alimiter=limit=0.89,aresample=44100",
-             "-ac", "2", "-t", "8", str(out)])
+             "-ac", "2", "-t", "20" if tryb else "8", str(out)])   # specjalne (start masy itp.) są dłuższe
         dur = probe(out)[0]
         return (out, dur, src.name, src) if dur > 0.3 else None
     except (SystemExit, Exception) as e:
@@ -1649,7 +1649,7 @@ def main():
             if KARTY_Z_DZIENNIKA or summary.get("src") == "fitatu":   # karty posiłków z danych (Fitatu) zamiast screenów
                 for i, (video, shots, keep) in enumerate(plan):
                     meal = summary["karty"].get(video.name)
-                    if meal:
+                    if meal and not shots:   # wgrany zrzut (np. z Zjadai) ma pierwszeństwo przed kartą z danych
                         png = work / f"karta_dz_{i}_dane.png"
                         prepared_all[i] = [(png, draw_meal_card(meal, png))]
         m_n = re.search(r"dzie[nń]\s*(\d+)", " ".join(title), re.I)
