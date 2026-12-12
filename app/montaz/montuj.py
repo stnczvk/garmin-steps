@@ -177,9 +177,41 @@ def draw_title_png(lines, out):
     img.save(out)
 
 
+def wytnij_karte(im):
+    """Zrzut listy posiłków (np. Zjadai): wycina najwyższą całą kartę = ostatnio dodany posiłek."""
+    import numpy as np
+    g = np.asarray(im.convert("L")).astype(int)
+    h, w = g.shape
+    if h < w * 1.3:
+        return im
+    pas = np.median(g[:, int(w * 0.06):int(w * 0.09)], axis=1)
+    tlo = np.median(g[:, :int(w * 0.03)], axis=1)
+    karta = (pas - tlo > 6) & (pas > 15) & (pas < 70)
+    bands, y0 = [], None
+    for y, k in enumerate(list(karta) + [False]):
+        if k and y0 is None:
+            y0 = y
+        elif not k and y0 is not None:
+            if y - y0 > h * 0.08:
+                bands.append((y0, y))
+            y0 = None
+    pelne = [(a, b) for a, b in bands if a > h * 0.02 and b < h * 0.97]
+    if not pelne:
+        return im
+    a, b = pelne[0]
+    m = int(w * 0.035)
+    x0, x1 = int(w * 0.03), int(w * 0.97)
+    top = max(a - m // 2, int(h * 0.05))   # pasek z godziną i baterią iPhone’a nie wchodzi
+    return im.crop((x0, top, x1, min(h, b + m)))
+
+
 def prepare_screenshot(src, out):
     """Zrzut ekranu: skalowanie, zaokrąglone rogi, cień. Zwraca (x, y) pozycji."""
     im = Image.open(src).convert("RGBA")
+    try:
+        im = wytnij_karte(im)   # zrzut listy z Zjadai: tylko karta ostatniego posiłku
+    except Exception:
+        pass
     scale = SHOT_WIDTH / im.width
     new_w, new_h = SHOT_WIDTH, int(im.height * scale)
     max_h = H - 260
@@ -1697,6 +1729,16 @@ def main():
                 try:
                     seg, d, *_ = render_segment(v, [], title_png, work, 999, [(a, b)],
                                                 tail=max(0.0, dl - (b - a)), mute=not ja)
+                    if forma_start and glos:   # montaż przyspiesza ujęcia – wstęp musi zmieścić całą dłuższą głosówkę
+                        chce = glos[1] + 0.7
+                        for _ in range(2):
+                            d_r = probe(seg)[0]
+                            if d_r >= chce - 0.05:
+                                break
+                            dl = dl * chce / max(d_r, 0.5) + 0.2
+                            b = min(probe(v)[0], a + dl)
+                            seg, d, *_ = render_segment(v, [], title_png, work, 999, [(a, b)],
+                                                        tail=max(0.0, dl - (b - a)), mute=not ja)
                 except (SystemExit, Exception) as e:
                     print(f"[hook] wstęp pominięty ({e})", flush=True)
                     seg = None
