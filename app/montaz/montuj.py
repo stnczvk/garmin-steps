@@ -1209,11 +1209,12 @@ def przygotuj_glos(n, work, tryb=None, faza=None):
         dur = probe(out)[0]
         if tryb and dur > 1.0:   # dłuższe nagranie (start masy): szum pokoju na końcu to nie mowa – koniec = ostatnie słowo + 0,3 s
             try:
-                sd = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(out), "-af", "silencedetect=noise=-32dB:d=0.5",
+                sd = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(out), "-af", "silencedetect=noise=-30dB:d=0.4",
                                      "-f", "null", "-"], capture_output=True, text=True, timeout=60).stderr
                 st = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", sd)]
                 en = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", sd)]
-                if st and len(en) < len(st) and st[-1] > 1.0:   # ostatnia cisza trwa do końca pliku
+                # ostatnia cisza trwa do końca pliku (nowy ffmpeg i tak wypisuje jej silence_end – równy długości pliku)
+                if st and st[-1] > 1.0 and (len(en) < len(st) or en[-1] >= dur - 0.1):
                     koniec_mowy = st[-1] + 0.3
                     if koniec_mowy < dur - 0.2:
                         cut = work / "glos_hook_cut.wav"
