@@ -1206,6 +1206,22 @@ def przygotuj_glos(n, work, tryb=None, faza=None):
              "acompressor=threshold=-18dB:ratio=3:attack=5:release=120:makeup=3,alimiter=limit=0.89,aresample=44100",
              "-ac", "2", "-t", "20" if tryb else "8", str(out)])   # specjalne (start masy itp.) są dłuższe
         dur = probe(out)[0]
+        if tryb and dur > 1.0:   # dłuższe nagranie (start masy): szum pokoju na końcu to nie mowa – koniec = ostatnie słowo + 0,3 s
+            try:
+                sd = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(out), "-af", "silencedetect=noise=-32dB:d=0.5",
+                                     "-f", "null", "-"], capture_output=True, text=True, timeout=60).stderr
+                st = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", sd)]
+                en = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", sd)]
+                if st and len(en) < len(st) and st[-1] > 1.0:   # ostatnia cisza trwa do końca pliku
+                    koniec_mowy = st[-1] + 0.3
+                    if koniec_mowy < dur - 0.2:
+                        cut = work / "glos_hook_cut.wav"
+                        run(["ffmpeg", "-y", "-i", str(out), "-t", f"{koniec_mowy:.2f}", "-af", "afade=t=out:st="
+                             f"{max(0.0, koniec_mowy - 0.15):.2f}:d=0.15", str(cut)])
+                        out, dur = cut, probe(cut)[0]
+                        print(f"[hook] głosówka przycięta do końca mowy: {dur:.1f}s", flush=True)
+            except Exception:
+                pass
         return (out, dur, src.name, src) if dur > 0.3 else None
     except (SystemExit, Exception) as e:
         print(f"[hook] głos pominięty ({e.__class__.__name__})", flush=True)
