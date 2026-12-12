@@ -467,13 +467,14 @@ def day_summary(day_date, n, title):
     if cel_u:   # cel kcal z planu (CEL_UTRZYMANIE) – makro dopasowane: białko bez zmian, węgle i tłuszcz w proporcji
         stary = g.get("kcal") or 0
         g["kcal"] = cel_u[-1]
-        if stary and g.get("p") and stary != g["kcal"]:
+        num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
+        if num(stary) and num(g.get("p")) and stary != g["kcal"]:   # makro bywa zakresem [od, do] – wtedy bez przeliczania
             reszta_st = stary - 4 * g["p"]
             reszta_nw = g["kcal"] - 4 * g["p"]
             if reszta_st > 0 and reszta_nw > 0:
                 k = reszta_nw / reszta_st
                 for x in ("c", "f"):
-                    if g.get(x):
+                    if num(g.get(x)):
                         g[x] = round(g[x] * k)
     m = re.search(r"dzie[nń]\s*(\d+)", (title or [""])[0], re.I)
     label = f"DZIEŃ {m.group(1) if m else n}" if (m or n is not None) else day_date.strftime("%d.%m")
