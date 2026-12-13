@@ -1487,21 +1487,24 @@ def render_segment(video, shots, title_png, workdir, idx, keep=None, tail=0.0, m
 
 
 def draw_dzien(n, tot, out):
-    """„DZIEŃ 3 / 100” + cienka kreska postępu (biała ścieżka, czerwone wypełnienie), z delikatnym cieniem."""
-    f1, f2 = font(44, 800), font(30, 600)
+    """„DZIEŃ 3 / 100” + kreska postępu na półprzezroczystym ciemnym tle (czytelne na jasnej ścianie i na jedzeniu)."""
+    f1, f2 = font(66, 900), font(42, 700)
     t1, t2 = f"DZIEŃ {n}", f" / {tot}"
     w1 = int(f1.getlength(t1)); w2 = int(f2.getlength(t2))
-    bw = max(w1 + w2, 230); pad = 16
-    img = Image.new("RGBA", (bw + 2 * pad, 44 + 22 + 2 * pad), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
-    d.text((pad, pad - 6), t1, font=f1, fill="white")
-    d.text((pad + w1, pad + 6), t2, font=f2, fill=(255, 255, 255, 200))
-    y = pad + 50
-    d.rounded_rectangle([pad, y, pad + bw, y + 7], 3, fill=(255, 255, 255, 90))
-    d.rounded_rectangle([pad, y, pad + max(7, int(bw * min(1, n / tot))), y + 7], 3, fill=(229, 35, 47, 255))
-    sh = Image.new("RGBA", img.size, (0, 0, 0, 0)); sh.putalpha(img.getchannel("A").point(lambda v: int(v * .55)))
-    sh = sh.filter(ImageFilter.GaussianBlur(5))
-    out_img = Image.new("RGBA", img.size, (0, 0, 0, 0)); out_img.alpha_composite(sh, (0, 2)); out_img.alpha_composite(img)
-    out_img.save(out)
+    bw = max(w1 + w2, 300); px, py = 28, 20
+    Wd, Hd = bw + 2 * px, 66 + 30 + 2 * py
+    img = Image.new("RGBA", (Wd + 24, Hd + 24), (0, 0, 0, 0))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle([12, 16, 12 + Wd, 16 + Hd], 26, fill=(0, 0, 0, 90))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([12, 12, 12 + Wd, 12 + Hd], 26, fill=(10, 10, 12, 165))
+    x0, y0 = 12 + px, 12 + py
+    d.text((x0, y0 + 58), t1, font=f1, fill="white", anchor="ls")
+    d.text((x0 + w1, y0 + 58), t2, font=f2, fill=(255, 255, 255, 190), anchor="ls")
+    y = y0 + 78
+    d.rounded_rectangle([x0, y, x0 + bw, y + 11], 5, fill=(255, 255, 255, 70))
+    d.rounded_rectangle([x0, y, x0 + max(11, int(bw * min(1, n / tot))), y + 11], 5, fill=(229, 35, 47, 255))
+    img.save(out)
 
 
 def finalize(segments, total, workdir, music, out_path, captions=None, summary_png=None, counter=None,
@@ -1524,7 +1527,7 @@ def finalize(segments, total, workdir, music, out_path, captions=None, summary_p
         dpng, d0, d1 = dzien
         inputs += ["-loop", "1", "-t", f"{total:.3f}", "-i", str(dpng)]
         fc.append(f"[{n}:v]format=rgba,fade=t=in:st={d0:.3f}:d=0.35:alpha=1,fade=t=out:st={max(d0, d1 - 0.3):.3f}:d=0.3:alpha=1[dz{n}]")
-        fc.append(f"[{last}][dz{n}]overlay=34:150:enable='between(t,{d0:.3f},{d1:.3f})'[c{n}]")
+        fc.append(f"[{last}][dz{n}]overlay=22:138:enable='between(t,{d0:.3f},{d1:.3f})'[c{n}]")
         last, n = f"c{n}", n + 1
     if wykres:   # zrzut z aplikacji wagi: przyciemnione tło + karta rozwija się (przed podsumowaniem)
         wmov, wx, wy, w0, w1 = wykres
