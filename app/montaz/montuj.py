@@ -1705,11 +1705,14 @@ def main():
         draw_pill("FOLLOW", "check", work / "follow.png")
         draw_pill("LIKE", "heart", work / "like.png")
         prepared_all = []
+        zj_src = {}   # PNG karty z Zjadai -> wycięta karta (animacja z rosnącymi liczbami)
         for i, (video, shots, keep) in enumerate(plan):
             prepared = []
             for j, s in enumerate(shots):
                 png = work / f"shot_{i}_{j}.png"
                 prepared.append((png, prepare_screenshot(s, png)))
+                if Path(s).name.startswith(".zj_"):
+                    zj_src[str(png)] = s
             prepared_all.append(prepared)
         summary = load_summary(day)
         try:   # zrzut głównego ekranu Zjadai zastępuje zwykłe podsumowanie
@@ -1754,11 +1757,29 @@ def main():
             jobs.append(summary_job(dict(summary, cta="Zapisz, jeśli też redukujesz"), summary_png, work))
         if koniec_png:
             jobs.append(koniec_job(int(m_n.group(1)) + 1 if m_n else None, koniec_png, work))
-        jobs += [anim_job(png, SHOT_SECONDS, "karta", work) for pr in prepared_all for png, _ in pr]
+        jobs += [anim_job(png, SHOT_SECONDS, "karta", work) for pr in prepared_all for png, _ in pr if str(png) not in zj_src]
         if NAKLEJKI:
             jobs += [anim_job(work / "follow.png", FOLLOW_SECONDS, "naklejka", work),
                      anim_job(work / "like.png", LIKE_SECONDS, "naklejka", work)]
         animate(jobs, work)
+        if zj_src and not os.environ.get("MONTAZ_BEZ_ANIMACJI"):   # karty z Zjadai: rozwijanie linia po linii + rosnące kcal i makro
+            try:
+                import karta_anim
+                zinfo = {}
+                try:
+                    for v in json.loads((day / "zjadai.json").read_text(encoding="utf-8")).values():
+                        for e in v if isinstance(v, list) else []:
+                            zinfo[e.get("plik")] = e
+                except Exception:
+                    pass
+                print("Animacje kart z Zjadai…", flush=True)
+                for png, src in zj_src.items():
+                    mov = karta_anim.render(src, work / (Path(png).stem + "_zj.mov"), SHOT_SECONDS, SHOT_WIDTH, SHOT_CORNER, 40,
+                                            zinfo.get(Path(src).name))
+                    if mov:
+                        ANIM[png] = (mov, 0, 0)
+            except Exception as e:
+                print(f"  karty Zjadai: {e} – zostają zwykłe", flush=True)
         if zj and summary_png:
             try:
                 import zjadai_anim

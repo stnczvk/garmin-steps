@@ -143,8 +143,9 @@ def _czytaj_karty(crops):
         content += [{"type": "text", "text": f"Karta {j}:"},
                     {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(b.getvalue()).decode()}}]
     content.append({"type": "text", "text": 'To karty posiłków z aplikacji do liczenia kalorii. Dla każdej karty podaj nazwę posiłku (pierwsza linijka), '
-                    'godzinę (prawy górny róg) i kalorie. Jeśli to nie jest pełna karta posiłku, daj "nazwa": null. '
-                    'Odpowiedz tylko JSON: [{"karta": 0, "nazwa": "obiad", "godzina": "21:04", "kcal": 675}, ...]'})
+                    'godzinę (prawy górny róg), kalorie oraz makro z ikon: białko (udko), węglowodany (pieczywo), tłuszcze (awokado). '
+                    'Jeśli to nie jest pełna karta posiłku, daj "nazwa": null. '
+                    'Odpowiedz tylko JSON: [{"karta": 0, "nazwa": "obiad", "godzina": "21:04", "kcal": 675, "p": 56.6, "c": 90.4, "f": 10.5}, ...]'})
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(
         {"model": os.environ.get("MODEL_DEFAULT", "claude-sonnet-5"), "max_tokens": 800,
          "messages": [{"role": "user", "content": content}]}).encode(),
@@ -187,7 +188,8 @@ def zjadai_karty(day, ko, videos, times, rep, trans=None):
                     continue
                 f = day / f".zj_{img.stem}_{k}.png"
                 c.save(f)
-                wpisy.append({"plik": f.name, "nazwa": d.get("nazwa"), "godzina": d.get("godzina"), "kcal": d.get("kcal")})
+                wpisy.append({"plik": f.name, "nazwa": d.get("nazwa"), "godzina": d.get("godzina"), "kcal": d.get("kcal"),
+                              **{k: d.get(k) for k in ("p", "c", "f") if isinstance(d.get(k), (int, float))}})
             cache[sig] = wpisy
         karty += cache.get(sig, [])
     cache_f.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
