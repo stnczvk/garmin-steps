@@ -23,6 +23,18 @@ DEF = {"hours": {"jedzenie": "18:00", "karuzela": "09:00", "vlog": "20:00", "che
 _lock = threading.RLock()
 
 
+def _masa_tags(text, want=("#masa", "#nadwyzkakaloryczna", "#cojemwciagudnia")):
+    """Od 11.12.2026 masa: wywala hasztagi o redukcji/odchudzaniu, dokłada hasztagi masy do bloku hasztagów."""
+    import re as _r
+    t = _r.sub(r"(?<![\w#])#\w*(?:redukc|odchudz|deficyt|chudn)\w*", "", text or "", flags=_r.I)
+    t = _r.sub(r"[ \t]{2,}", " ", t).rstrip()
+    _f = lambda x: x.lower().translate(str.maketrans("ąćęłńóśźż", "acelnoszz"))
+    brak = [h for h in want if not _r.search(_r.escape(_f(h)) + r"(?![\w])", _f(t))]
+    if brak:
+        t += " " + " ".join(brak)
+    return t.strip()
+
+
 def _zj_tags(text, ment):
     """Konkurs Zjadai: oznaczenia (@zjadai, @ogsliwa) przed blokiem hashtagów, #zjadaichallenge w hashtagach."""
     import re as _r
@@ -1164,6 +1176,7 @@ def publish(pid):
     if src.startswith("food:") and time.time() >= 1796943600:   # od 11.12.2026: każdy daily jedzenie to konkurs Zjadai
         for _k in ("caption", "tiktok"):
             if (it.get(_k) or "").strip():
+                it[_k] = _masa_tags(it[_k])
                 it[_k] = _zj_tags(it[_k], ["@zjadai"] + (["@ogsliwa"] if _k == "caption" else []))   # oznaczenia przed hashtagami
     if res.get("tiktok", {}).get("pre") and not res["tiktok"].get("told"):
         res["tiktok"]["told"] = True

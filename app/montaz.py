@@ -21,6 +21,18 @@ JID = re.compile(r"^[0-9]{8}-[0-9]{6}-[a-z0-9]{4}$")
 _dz = {"cookie": None}
 
 
+def _masa_tags(text, want=("#masa", "#nadwyzkakaloryczna", "#cojemwciagudnia")):
+    """Od 11.12.2026 masa: wywala hasztagi o redukcji/odchudzaniu, dokłada hasztagi masy do bloku hasztagów."""
+    import re as _r
+    t = _r.sub(r"(?<![\w#])#\w*(?:redukc|odchudz|deficyt|chudn)\w*", "", text or "", flags=_r.I)
+    t = _r.sub(r"[ \t]{2,}", " ", t).rstrip()
+    _f = lambda x: x.lower().translate(str.maketrans("ąćęłńóśźż", "acelnoszz"))
+    brak = [h for h in want if not _r.search(_r.escape(_f(h)) + r"(?![\w])", _f(t))]
+    if brak:
+        t += " " + " ".join(brak)
+    return t.strip()
+
+
 def _zj_tags(text, ment):
     """Konkurs Zjadai: oznaczenia (@zjadai, @ogsliwa) przed blokiem hashtagów, #zjadaichallenge w hashtagach."""
     import re as _r
@@ -1906,6 +1918,10 @@ async def mont_opis(req: Request):
     out = {"tiktok": human(str(res.get("tiktok") or "")), "instagram": human(str(res.get("instagram") or "").replace("\\n", "\n")), "at": time.time()}
     if not out["tiktok"]:
         return fb or {"ok": False, "error": "AI nie zwróciło opisu"}
+    if date.today() >= date(2026, 12, 11):   # masa: bez hasztagów o redukcji
+        for _k in ("tiktok", "instagram"):
+            if isinstance(out.get(_k), str):
+                out[_k] = _masa_tags(out[_k])
     if _zj:   # hashtag konkursu zawsze, nawet gdy AI go pominie
         for _k in ("tiktok", "instagram"):
             if isinstance(out.get(_k), str):
