@@ -102,6 +102,53 @@ def wykryj(day, rep):
             rep.append(f"Zjadai: {p.name} to główny ekran, ale bez odczytanych liczb – zwykłe podsumowanie")
 
 
+# ---------- zrzut z aplikacji wagi (tygodniowy wykres) ----------
+def waga_wykryj(day, rep):
+    """Zrzut wykresu z aplikacji wagi → .wg_<nazwa> + wycinek z wykresem (waga_zrzut.json). Claude rozpoznaje, sygnatury w cache."""
+    key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    if not key:
+        return
+    cf = day / "waga_cache.json"
+    try:
+        cache = json.loads(cf.read_text(encoding="utf-8"))
+    except Exception:
+        cache = {}
+    for p in sorted(day.iterdir()):
+        if p.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp", ".heic") or p.name.startswith("."):
+            continue
+        sig = f"{p.name}:{p.stat().st_size}"
+        if sig not in cache:
+            try:
+                b = io.BytesIO(); im = Image.open(p).convert("RGB"); im.thumbnail((420, 900)); im.save(b, "JPEG", quality=80)
+                content = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(b.getvalue()).decode()}},
+                           {"type": "text", "text": 'Czy to zrzut z aplikacji do ważenia (waga ciała, wykres wagi z kilku dni, np. Xiaomi/Zepp/Zdrowie)? '
+                            'Jeśli tak, podaj pionowy wycinek z samym wykresem i najważniejszymi liczbami (gora, dol jako ułamki 0–1). '
+                            'Odpowiedz tylko JSON: {"waga": true, "gora": 0.2, "dol": 0.65} albo {"waga": false}'}]
+                req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(
+                    {"model": os.environ.get("MODEL_DEFAULT", "claude-sonnet-5"), "max_tokens": 200,
+                     "messages": [{"role": "user", "content": content}]}).encode(),
+                    headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+                with urllib.request.urlopen(req, timeout=90) as r:
+                    t = "".join(x.get("text", "") for x in json.loads(r.read().decode()).get("content", []))
+                m = re.search(r"\{.*\}", t, re.S)
+                cache[sig] = json.loads(m.group(0)) if m else {"waga": False}
+            except Exception:
+                continue
+            cf.write_text(json.dumps(cache), encoding="utf-8")
+        w = cache.get(sig) or {}
+        if not w.get("waga"):
+            continue
+        im = Image.open(p).convert("RGB")
+        g, d_ = float(w.get("gora") or 0), float(w.get("dol") or 1)
+        if 0.05 < d_ - g < 0.98:
+            im = im.crop((0, int(g * im.height), im.width, int(d_ * im.height)))
+        im.save(day / ".wg_wykres.png")
+        p.rename(day / (".wg_" + p.name))
+        (day / "waga_zrzut.json").write_text(json.dumps({"plik": ".wg_wykres.png"}), encoding="utf-8")
+        rep.append(f"Waga: wykres ze zrzutu {p.name} – na końcu filmu, przed podsumowaniem")
+        break
+
+
 # ---------- animacja ----------
 def _ease(t): t = max(0, min(1, t)); return 1 - (1 - t) ** 3
 def _back(t): t = max(0, min(1, t)); c = 1.7; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2
@@ -191,7 +238,7 @@ def ozyw(src, cb, pola, ks):
     return s
 
 
-def render(day, out, seconds):
+def render(day, out, seconds, jutro=None):
     """Gotowy klip (mp4, pełny ekran) albo None."""
     try:
         info = json.loads((day / "zjadai_podsumowanie.json").read_text(encoding="utf-8"))
@@ -203,7 +250,8 @@ def render(day, out, seconds):
         src = src.crop((0, 0, src.width, dol))
     sw, sh = src.size
     cb, pola = przygotuj(src, info)
-    sc0 = min(960 / sw, 1500 / sh)
+    sc0 = min(960 / sw, (1250 if jutro else 1500) / sh)
+    up = 150 if jutro else 0   # miejsce na „jutro dzień N” pod zrzutem
     tlo = src.resize((W, H)).filter(ImageFilter.GaussianBlur(40))
     tlo = Image.blend(tlo, Image.new("RGB", (W, H), (0, 0, 0)), 0.45)
     boxes = [info["kcal_box"]] + info["mak_box"]
@@ -222,7 +270,7 @@ def render(day, out, seconds):
         sc = sc0 * (0.9 + 0.1 * a)
         full = s2.resize((int(sw * sc), int(sh * sc)), Image.BILINEAR)
         full = Image.blend(full, Image.new("RGB", full.size, (0, 0, 0)), _ease((t - 0.6) / 0.4) * 0.55)
-        x = int(W / 2 - full.size[0] / 2); y = int(H / 2 - full.size[1] / 2 + (1 - a) * 300)
+        x = int(W / 2 - full.size[0] / 2); y = int(H / 2 - full.size[1] / 2 - up + (1 - a) * 300)
         cien(im, [x, y, x + full.size[0], y + full.size[1]], int(60 * sc))
         im.paste(full, (x, y), maska(full.size, int(60 * sc)).point(lambda v: int(v * a)))
         for i, b in enumerate(boxes):
@@ -236,6 +284,24 @@ def render(day, out, seconds):
             bx, by = int(cx - cw / 2), int(cy - ch / 2)
             cien(im, [bx, by, bx + cw, by + ch], int(55 * s_))
             im.paste(crop.resize((cw, ch), Image.BILINEAR), (bx, by), maska((cw, ch), int(55 * s_)).point(lambda v: int(v * min(1, pp * 2))))
+        if jutro:
+            q = _ease((t - 1.7) / 0.5)
+            if q > 0:
+                ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                yb = int(H / 2 - sh * sc0 / 2 - up + sh * sc0) + 175 + int((1 - q) * 30)
+                _pill(ov, W // 2, yb, f"jutro dzień {jutro}", 70, (255, 255, 255), (0, 0, 0, 220))
+                _pill(ov, W // 2, yb + 125, "obserwuj, żeby nie przegapić", 42, (255, 255, 255), (229, 35, 47, 235), medium=True)
+                ov.putalpha(ov.getchannel("A").point(lambda v: int(v * q)))
+                im = im.convert("RGBA"); im.alpha_composite(ov); im = im.convert("RGB")
         p.stdin.write(im.tobytes())
     p.stdin.close(); p.wait()
     return out if p.returncode == 0 and Path(out).exists() else None
+
+
+def _pill(img, cx, cy, txt, size, fg, bg, medium=False):
+    """Napis w „pudełku” jak natywny tekst TikToka."""
+    f = ImageFont.truetype(str(HERE / "fonts" / ("Poppins-Medium.ttf" if medium else "Poppins-Bold.ttf")), size)
+    d = ImageDraw.Draw(img); bb = d.textbbox((0, 0), txt, font=f, anchor="lt")
+    w, h = bb[2] - bb[0], bb[3] - bb[1]; px, py = int(size * .5), int(size * .28)
+    d.rounded_rectangle([cx - w / 2 - px, cy - h / 2 - py, cx + w / 2 + px, cy + h / 2 + py], int(size * .33), fill=bg)
+    d.text((cx, cy), txt, font=f, fill=fg, anchor="mm")

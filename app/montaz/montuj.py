@@ -47,7 +47,7 @@ W, H, FPS = 1080, 1920, 30
 
 TITLE_SECONDS = 3.5        # jak długo tytuł jest na ekranie na początku
 TITLE_FONT_SIZE = 78
-TITLE_TOP = 230            # odległość tytułu od górnej krawędzi (px)
+TITLE_TOP = 300            # odległość tytułu od górnej krawędzi (px) – cały tytuł w kadrze 3:4 widocznym na siatce profilu (okładka)
 YELLOW = (229, 35, 47)   # akcent marki: czerwony (dawniej żółty, nazwa zostaje)
 
 NAPISY = True              # napisy z mowy (słowo, które właśnie mówisz, świeci na żółto)
@@ -75,6 +75,7 @@ HOOK_GLOS_DB = -3.0       # głos na wstępie trochę ciszej niż reszta filmu (
 HOOK_TLO_GLOS = 0.25       # dźwięk siłowni pod Twoim głosem (0-1)
 KONIEC_SECONDS = 0         # karta końcowa „Jutro dzień N + Obserwuj” (0 = bez)
 
+WAGA_SECONDS = 3.5         # wykres ze zrzutu z aplikacji wagi (gdy wgrany) – przed podsumowaniem
 PODSUMOWANIE_SECONDS = 4.0 # karta z kaloriami i makro dnia na końcu (z dziennika)
 
 SHOT_SECONDS = 3.0         # jak długo zrzut z Fitatu jest widoczny
@@ -1504,7 +1505,7 @@ def draw_dzien(n, tot, out):
 
 
 def finalize(segments, total, workdir, music, out_path, captions=None, summary_png=None, counter=None,
-             koniec_png=None, sfx=(), dzien=None):
+             koniec_png=None, sfx=(), dzien=None, wykres=None):
     lst = workdir / "lista.txt"
     lst.write_text("".join(f"file '{s}'\n" for s in segments))
     joined = workdir / "polaczone.mp4"
@@ -1524,6 +1525,13 @@ def finalize(segments, total, workdir, music, out_path, captions=None, summary_p
         inputs += ["-loop", "1", "-t", f"{total:.3f}", "-i", str(dpng)]
         fc.append(f"[{n}:v]format=rgba,fade=t=in:st={d0:.3f}:d=0.35:alpha=1,fade=t=out:st={max(d0, d1 - 0.3):.3f}:d=0.3:alpha=1[dz{n}]")
         fc.append(f"[{last}][dz{n}]overlay=34:150:enable='between(t,{d0:.3f},{d1:.3f})'[c{n}]")
+        last, n = f"c{n}", n + 1
+    if wykres:   # zrzut z aplikacji wagi: przyciemnione tło + karta rozwija się (przed podsumowaniem)
+        wmov, wx, wy, w0, w1 = wykres
+        fc.append(f"[{last}]drawbox=x=0:y=0:w=iw:h=ih:color=black@0.5:t=fill:enable='between(t,{w0:.3f},{w1:.3f})'[wd{n}]")
+        inputs += ["-i", wmov]
+        fc.append(f"[{n}:v]setpts=PTS+{w0:.3f}/TB[wg{n}]")
+        fc.append(f"[wd{n}][wg{n}]overlay={wx}:{wy}:eof_action=pass[c{n}]")
         last, n = f"c{n}", n + 1
     if summary_png:
         st = max(0.0, total - PODSUMOWANIE_SECONDS - (KONIEC_SECONDS if koniec_png else 0))
@@ -1757,6 +1765,22 @@ def main():
         if zj:
             summary = dict(summary or {"label": "DZIEŃ", "train": False, "karty": {}, "src": "zjadai", "licznik": {}},
                            kcal=zj["kcal"], goal=zj["cel"], p=zj["p"], c=zj["c"], fat=zj["f"], gp=zj["gp"], gc=zj["gc"], gf=zj["gf"])
+        wykres = None
+        try:
+            _wg = json.loads((day / "waga_zrzut.json").read_text(encoding="utf-8"))
+            if (day / _wg["plik"]).exists() and not os.environ.get("MONTAZ_BEZ_ANIMACJI"):
+                import karta_anim
+                _wi = Image.open(day / _wg["plik"])
+                _ww = int(min(880, 1250 * _wi.width / _wi.height))
+                _mov = karta_anim.render(day / _wg["plik"], work / "waga_wykres.mov", WAGA_SECONDS, _ww, 40, 40, None)
+                if _mov:
+                    _cw, _ch = _ww + 80, int(_wi.height * _ww / _wi.width) + 80
+                    wykres = [_mov, (W - _cw) // 2, max(140, (H - _ch) // 2 - 80)]
+                    print("[waga] wykres ze zrzutu z aplikacji wagi", flush=True)
+        except FileNotFoundError:
+            pass
+        except Exception as e:
+            print(f"[waga] pominięty ({e})", flush=True)
         summary_png = None
         if summary:
             summary_png = work / "podsumowanie.png"
@@ -1787,7 +1811,8 @@ def main():
             pass
         jobs = [title_job(title, title_png, work)]
         if summary and not zj:
-            jobs.append(summary_job(dict(summary, cta="Zapisz, jeśli też redukujesz"), summary_png, work))
+            jobs.append(summary_job(dict(summary, cta=(f"Jutro dzień {int(m_n0.group(1)) + 1} · obserwuj, żeby nie przegapić" if m_n0
+                                                       else "Obserwuj, żeby nie przegapić jutra")), summary_png, work))
         if koniec_png:
             jobs.append(koniec_job(int(m_n.group(1)) + 1 if m_n else None, koniec_png, work))
         jobs += [anim_job(png, SHOT_SECONDS, "karta", work) for pr in prepared_all for png, _ in pr if str(png) not in zj_src]
@@ -1817,7 +1842,8 @@ def main():
             try:
                 import zjadai_anim
                 print("Podsumowanie z zrzutu Zjadai…", flush=True)
-                mp4 = zjadai_anim.render(day, work / "podsumowanie_zjadai.mp4", PODSUMOWANIE_SECONDS)
+                mp4 = zjadai_anim.render(day, work / "podsumowanie_zjadai.mp4", PODSUMOWANIE_SECONDS,
+                                         (int(m_n0.group(1)) + 1) if m_n0 else None)
                 if mp4:
                     ANIM[str(summary_png)] = (str(mp4), 0, 0)
             except Exception as e:
@@ -1869,8 +1895,8 @@ def main():
                 print(f"[hook] start: {v.name} {a:.1f}-{b:.1f}s ({src})", flush=True)
         for i, (video, shots, keep) in enumerate(plan):
             prepared = prepared_all[i]
-            tail = ((PODSUMOWANIE_SECONDS if summary else 0.0) + (KONIEC_SECONDS if koniec_png else 0.0)) \
-                if i == len(plan) - 1 else 0.0
+            tail = ((PODSUMOWANIE_SECONDS if summary else 0.0) + (KONIEC_SECONDS if koniec_png else 0.0)
+                    + (WAGA_SECONDS if wykres else 0.0)) if i == len(plan) - 1 else 0.0
             seg, d, speed, keep, src_dur, card_at = render_segment(
                 video, prepared, title_png if i == 0 and teaser is None else None, work, i, keep, tail)
             segments.append(seg)
@@ -1904,6 +1930,11 @@ def main():
         out_dir.mkdir(exist_ok=True)
         out_path = out_dir / f"{args.nazwa or day.name}.mp4"
         end_extra = KONIEC_SECONDS if koniec_png else 0.0
+        if wykres:
+            _w1 = total - (PODSUMOWANIE_SECONDS if summary else 0) - end_extra
+            wykres += [_w1 - WAGA_SECONDS, _w1]
+            hide.append((_w1 - WAGA_SECONDS, total + 1))
+            end_extra += WAGA_SECONDS   # licznik dni/kcal kończy się przed wykresem
         if summary:
             hide.append((total - PODSUMOWANIE_SECONDS - end_extra, total + 1))
         if koniec_png:
@@ -1924,13 +1955,13 @@ def main():
             _nd = re.search(r"dzie[nń]\s*(\d+)", title[0] if title else "", re.I)
             if DZIEN_LICZNIK and _nd and (_dt.date.today() >= _dt.date(2026, 12, 11)) and int(_nd.group(1)) <= 100:
                 draw_dzien(int(_nd.group(1)), 100, work / "dzien.png")
-                d_end = total - (PODSUMOWANIE_SECONDS if summary_png else 0) - (KONIEC_SECONDS if koniec_png else 0)
+                d_end = total - (PODSUMOWANIE_SECONDS if summary_png else 0) - (KONIEC_SECONDS if koniec_png else 0) - (WAGA_SECONDS if wykres else 0)
                 if d_end - TITLE_SECONDS > 3:
                     dzien = (work / "dzien.png", TITLE_SECONDS + 0.3, d_end)
         except Exception as e:
             print(f"licznik dni: {e}", flush=True)
         finalize(segments, total, work, None, out_path,
-                 captions, summary_png, counter, koniec_png, sfx, dzien)
+                 captions, summary_png, counter, koniec_png, sfx, dzien, tuple(wykres) if wykres else None)
         print(f"\nGOTOWE ({total:.0f} s): {out_path}")
     finally:
         shutil.rmtree(work, ignore_errors=True)
