@@ -249,12 +249,12 @@ def _public():
 
 
 # ---------- opisy (te same co w Montażowni: osobny do filmu, osobny do karuzeli) ----------
-def _opis(kind, jid):
+def _opis(kind, jid, force=False):
     from montaz import mont_opis
 
     class R:
         async def json(self):
-            return {"kind": kind, "id": jid}
+            return {"kind": kind, "id": jid, "force": force}
     try:
         r = asyncio.run(mont_opis(R()))
     except Exception as e:
@@ -289,6 +289,32 @@ def scan():
     from montaz import JOBS, VFILM, _status, _film, _rd
     P = plan()
     have = {x["src"] for x in P}
+    try:   # od 11.12 masa: zaplanowane opisy daily/karuzeli, które jeszcze mówią o redukcji, piszemy od nowa (raz na post)
+        if datetime.now(TZ).date() >= datetime(2026, 12, 11).date():
+            upd = {}
+            for x in P:
+                src = str(x.get("src") or "")
+                if x.get("status") == "published" or x.get("masa_fix") or not src.startswith(("food:", "karu:")) \
+                        or "redukc" not in (x.get("caption") or "").lower():
+                    continue
+                o = _opis("karuzela" if src.startswith("karu:") else "jedzenie", src.split(":", 1)[1], force=True)
+                upd[x["id"]] = o if o.get("ok") else {}
+            if upd:
+                with _lock:
+                    P2 = plan()
+                    for x in P2:
+                        o = upd.get(x.get("id"))
+                        if o is None:
+                            continue
+                        x["masa_fix"] = 1
+                        if o.get("instagram"):
+                            x["caption"] = o["instagram"]
+                        if o.get("tiktok") and "tiktok" in x:
+                            x["tiktok"] = o["tiktok"]
+                    save(P2)
+                P = plan()
+    except Exception as e:
+        print("planer: przepisanie opisów", e, flush=True)
     # daily jedzenie (film + karuzela)
     if JOBS.is_dir():
         for d in sorted(JOBS.iterdir(), key=lambda p: p.stat().st_mtime)[-6:]:

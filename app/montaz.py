@@ -400,6 +400,12 @@ async def act(jid: str, action: str, req: Request):
             planer.drop([f"food:{jid}", f"karu:{jid}"])
         except Exception as e:
             print("planer drop", e, flush=True)
+        try:   # opis z pamięci jest ze starego montażu (np. jeszcze z redukcji) – napisze się od nowa
+            _c = _rd("mont_opis.json", {})
+            _c.pop(jid, None); _c.pop("k:" + jid, None)
+            _wr("mont_opis.json", _c)
+        except Exception as e:
+            print("opis cache", e, flush=True)
     if action == "cofnij":     # cofnięcie przypadkowej poprawki: cięcia sprzed niej (albo od nowa automatycznie)
         day = next(_job(jid).glob("dzien_*"))
         ko, kp = day / "kolejnosc.txt", day / "kolejnosc_przed_poprawka.txt"
