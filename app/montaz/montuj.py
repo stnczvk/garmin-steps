@@ -50,6 +50,8 @@ TITLE_FONT_SIZE = 78
 TITLE_TOP = 300            # odległość tytułu od górnej krawędzi (px) – cały tytuł w kadrze 3:4 widocznym na siatce profilu (okładka)
 YELLOW = (229, 35, 47)   # akcent marki: czerwony (dawniej żółty, nazwa zostaje)
 
+CZYSTY_GLOS = True         # lekkie odszumienie (lodówka, okap), bez dudnienia, delikatna kompresja – głos równy w każdym klipie
+GLOS_CZYSTY = "highpass=f=80,afftdn=nf=-28:nr=10:tn=1,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=150:makeup=2,"
 NAPISY = True              # napisy z mowy (słowo, które właśnie mówisz, świeci na żółto)
 NAPISY_Y = 1300            # środek napisów (px od góry)
 NAPISY_SIZE = 80
@@ -364,9 +366,9 @@ def draw_caption(words, active, out, scale=1.0):
     img = Image.new("RGBA", (W, 320), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     x = (W - total) / 2
-    sw = max(4, int(8 * scale))
+    sw = max(3, int(5 * scale))   # cieńszy obrys – spokojniej, bardziej jak napisy z telefonu
     for i, (w, ww) in enumerate(zip(words, widths)):
-        d.text((x, 160), w, font=f, anchor="lm", fill=YELLOW if i == active else (255, 255, 255),
+        d.text((x, 160), w, font=f, anchor="lm", fill=YELLOW if re.search(r"\d", w) else (255, 255, 255),   # na czerwono tylko liczby
                stroke_width=sw, stroke_fill=(0, 0, 0))
         x += ww + space
     sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
@@ -972,6 +974,8 @@ def auto_kolor(video, transfer, dur):
         gb = cl(1 + (G / max(B, 1e-3) - 1) * 0.55, 0.9, 1.04)   # ciepłe światło w domu zostaje ciepłe
         if abs(gr - 1) > 0.01 or abs(gb - 1) > 0.01:
             f.append(f"colorchannelmixer=rr={gr:.3f}:bb={gb:.3f}")
+        if Y < 0.34:   # ciemny klip (wieczór przy lampie): mniej szumu i trochę ciepła, żeby jedzenie nie było szare
+            f.append("hqdn3d=2.5:2:5:4,colorbalance=rm=0.03:gm=0.005:bm=-0.03")
         return ("," + ",".join(f)) if f else ""
     except Exception as e:
         print(f"auto_kolor: {e}", file=sys.stderr)
@@ -1469,7 +1473,8 @@ def render_segment(video, shots, title_png, workdir, idx, keep=None, tail=0.0, m
     # audio: dźwięk klipu (albo cisza), zawsze stereo 44.1k - żeby dało się skleić
     if has_audio and CLIP_SOUND_VOLUME > 0:
         tempo = f"atempo={speed}," if speed != 1.0 else ""   # szybciej, ale bez zmiany wysokości głosu
-        fc.append(f"[{asrc}]{tempo}volume={CLIP_SOUND_VOLUME},volume={wyrownaj_db(video):.1f}dB,aformat=sample_rates=44100:"
+        fc.append(f"[{asrc}]{tempo}{GLOS_CZYSTY if CZYSTY_GLOS else ''}volume={CLIP_SOUND_VOLUME},volume={wyrownaj_db(video):.1f}dB,"
+                  f"{'alimiter=limit=0.95,' if CZYSTY_GLOS else ''}aformat=sample_rates=44100:"
                   f"channel_layouts=stereo,apad[a]")
         amap = "[a]"
     else:
