@@ -12,7 +12,7 @@ router = APIRouter()
 F = "grafiki.json"
 DIR = ROOT / "grafiki_prev"
 _lk = threading.RLock()
-TYPES = {"dni", "napis", "miniatura", "godzina"}
+TYPES = {"dni", "napis", "miniatura", "godzina", "fitatu"}
 
 
 def _tok(req):
@@ -67,7 +67,7 @@ async def api_new(req: Request):
     if tp == "dni" and not b.get("start"):
         return {"ok": False, "error": "Wybierz datę."}
     keep = {"dni": ("start", "days"), "napis": ("text", "small", "kind"), "miniatura": ("text", "sub", "tag", "layout", "accent", "count", "photo", "food", "food_folder"),
-            "godzina": ("times", "style")}[tp]
+            "godzina": ("times", "style"), "fitatu": ("project", "plakietki")}[tp]
     j = {"id": secrets.token_hex(4), "type": tp, "params": {k: b.get(k) for k in keep if b.get(k) not in (None, "")},
          "state": "queued", "step": "czeka na Maca", "created": time.time(), "files": [], "previews": 0}
     with _lk:
@@ -174,3 +174,64 @@ async def hook_prev(gid: str, req: Request, i: int = 0):
         j["previews"] = max(j.get("previews", 0), int(i) + 1)
         _write(F, L)
     return {"ok": True}
+
+
+# ---------- Zrzuty Fitatu → projekt CapCut (Mac wysyła zrzuty, kadry i transkrypty, Claude dopasowuje) ----------
+FIT_PROMPT = """Montuję vlog na YouTube. Masz:
+1) ZRZUTY z aplikacji Fitatu (posiłki albo podsumowanie dnia), każdy podpisany nazwą pliku,
+2) ARKUSZ KADRÓW: pierwsza klatka każdego klipu z numerem,
+3) LISTĘ KLIPÓW: numer, nazwa, data i godzina nagrania, transkrypt tego, co mówię.
+
+Zadanie:
+A) Każdemu zrzutowi przypisz klip, w którym mówię o tym posiłku (śniadanie, obiad, kolacja, przekąska, konkretne produkty, kalorie)
+   albo – dla podsumowania dnia – klip, w którym podsumowuję kalorie z tego dnia. Zrzuty mogą być z kilku dni:
+   dopasuj dzień po kaloriach i produktach. Jeśli nie ma pasującego klipu, daj null. Jeden klip = najwyżej jeden zrzut posiłku.
+B) Dla każdego zrzutu podaj wycinek pionowy (gora, dol jako ułamki 0–1 wysokości) z samą sekcją posiłku
+   (od nagłówka posiłku do ostatniego produktu) albo z samym paskiem podsumowania. Gdy zrzut już jest przycięty – 0 i 1.
+C) Wypisz klipy z siłowni/cardio (po kadrach i słowach) oraz klipy, w których pokazuję albo opisuję posiłek.
+
+Odpowiedz TYLKO JSON:
+{"zrzuty":[{"plik":"IMG_1.jpeg","klip":"nazwa klipu albo null","opis":"Śniadanie 640 kcal","gora":0,"dol":1}],
+ "silownia":["nazwa klipu"],"posilki":["nazwa klipu"]}"""
+
+
+@router.post("/api/mont-hook/fitatu/plan")
+async def hook_fitatu_plan(req: Request):
+    if not _tok(req):
+        return JSONResponse({"error": "token"}, status_code=401)
+    import json as _j, re as _re, urllib.request
+    from extra import _ai_key
+    b = await req.json()
+    key, url = _ai_key()
+    if not key:
+        return {"error": "Brak klucza Claude w centrum"}
+    content = [{"type": "text", "text": FIT_PROMPT}]
+    for z in (b.get("zrzuty") or [])[:40]:
+        content += [{"type": "text", "text": "ZRZUT: " + str(z.get("plik"))},
+                    {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": z.get("jpg", "")}}]
+    if b.get("kadry"):
+        content += [{"type": "text", "text": "ARKUSZ KADRÓW:"},
+                    {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": b["kadry"]}}]
+    lista = "\n".join(f"{i}. {k.get('nazwa')} | {k.get('czas') or '?'} | {(k.get('tekst') or '(bez mowy)')[:600]}"
+                      for i, k in enumerate(b.get("klipy") or [], 1))
+    content.append({"type": "text", "text": "LISTA KLIPÓW:\n" + lista})
+    model = os.environ.get("AGENCY_MODEL_SMART", "claude-sonnet-5-5")
+    rq = urllib.request.Request(url, data=_j.dumps({"model": model, "max_tokens": 4000, "messages": [{"role": "user", "content": content}]}).encode(),
+                                headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+    try:
+        with urllib.request.urlopen(rq, timeout=240) as r:
+            res = _j.loads(r.read().decode())
+    except Exception as e:
+        return {"error": f"Claude: {e}"[:300]}
+    try:
+        from agency import _spend
+        u = res.get("usage") or {}
+        _spend(model, u.get("input_tokens", 0), u.get("output_tokens", 0), 0)
+    except Exception:
+        pass
+    t = "".join(x.get("text", "") for x in res.get("content", []) if x.get("type") == "text")
+    m = _re.search(r"\{.*\}", t, _re.S)
+    try:
+        return {"ok": True, "plan": _j.loads(m.group(0))}
+    except Exception:
+        return {"error": "Claude nie zwrócił planu: " + t[:200]}
