@@ -1052,8 +1052,10 @@ def pub_instagram(it):
     cap = (it.get("caption") or "")[:2200]
     if it["kind"] == "film":
         def _reel(path):
-            r = httpx.post(f"{IG}/{uid}/media", timeout=60, data={"media_type": "REELS", "video_url": _pub_url(it, path),
-                                                                   "caption": cap, "share_to_feed": "true", "access_token": tok}).json()
+            dat = {"media_type": "REELS", "video_url": _pub_url(it, path), "caption": cap, "share_to_feed": "true", "access_token": tok}
+            if it.get("series") == "jedzenie":
+                dat["thumb_offset"] = "1000"   # okładka = klatka z tytułem „Dzień N…” (jak na TikToku)
+            r = httpx.post(f"{IG}/{uid}/media", timeout=60, data=dat).json()
             if "id" not in r:
                 raise RuntimeError(_ig_err(r))
             _ig_wait(r["id"], tok)
