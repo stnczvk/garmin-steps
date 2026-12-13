@@ -191,7 +191,7 @@ B) Dla każdego zrzutu podaj wycinek pionowy (gora, dol jako ułamki 0–1 wysok
 C) Wypisz klipy z siłowni/cardio (po kadrach i słowach) oraz klipy, w których pokazuję albo opisuję posiłek.
 
 Odpowiedz TYLKO JSON:
-{"zrzuty":[{"plik":"IMG_1.jpeg","klip":"nazwa klipu albo null","opis":"Śniadanie 640 kcal","gora":0,"dol":1}],
+{"zrzuty":[{"plik":"IMG_1.jpeg","klip":"nazwa klipu albo null","opis":"Śniadanie 640 kcal","typ":"posilek albo podsumowanie","kcal":640,"gora":0,"dol":1}],
  "silownia":["nazwa klipu"],"posilki":["nazwa klipu"]}"""
 
 
