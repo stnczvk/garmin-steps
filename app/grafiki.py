@@ -222,9 +222,12 @@ async def hook_fitatu_plan(req: Request):
         model = "claude-sonnet-5-5"
     rq = urllib.request.Request(url, data=_j.dumps({"model": model, "max_tokens": 4000, "messages": [{"role": "user", "content": content}]}).encode(),
                                 headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
-    try:
+    def _call():
         with urllib.request.urlopen(rq, timeout=300) as r:
-            res = _j.loads(r.read().decode())
+            return _j.loads(r.read().decode())
+    try:
+        import asyncio
+        res = await asyncio.to_thread(_call)   # bez blokowania serwera na czas odpowiedzi Claude'a
     except urllib.error.HTTPError as e:
         return {"error": f"Claude {e.code}: " + e.read().decode(errors="ignore")[:300]}
     except Exception as e:
