@@ -220,11 +220,18 @@ async def hook_fitatu_plan(req: Request):
         model = MODELS["claude"][0]
     except Exception:
         model = "claude-sonnet-5-5"
-    rq = urllib.request.Request(url, data=_j.dumps({"model": model, "max_tokens": 4000, "messages": [{"role": "user", "content": content}]}).encode(),
-                                headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
     def _call():
-        with urllib.request.urlopen(rq, timeout=300) as r:
-            return _j.loads(r.read().decode())
+        body = {"model": model, "max_tokens": 16000, "thinking": {"type": "disabled"}, "messages": [{"role": "user", "content": content}]}
+        for k in range(2):
+            rq = urllib.request.Request(url, data=_j.dumps(body).encode(),
+                                        headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+            try:
+                with urllib.request.urlopen(rq, timeout=400) as r:
+                    return _j.loads(r.read().decode())
+            except urllib.error.HTTPError as e:
+                if k == 0 and e.code == 400 and "thinking" in e.read().decode(errors="ignore"):
+                    body.pop("thinking"); continue     # model nie pozwala wyłączyć myślenia – zostaje duży limit tokenów
+                raise
     try:
         import asyncio
         res = await asyncio.to_thread(_call)   # bez blokowania serwera na czas odpowiedzi Claude'a
