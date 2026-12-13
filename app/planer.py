@@ -1147,7 +1147,7 @@ def publish(pid):
     if src.startswith("food:") and time.time() >= 1796943600:   # od 11.12.2026: każdy daily jedzenie to konkurs Zjadai
         for _k in ("caption", "tiktok"):
             if (it.get(_k) or "").strip():
-                for _t in ("#zjadaichallenge", "@zjadai"):   # regulamin: hashtag + oznaczenie @zjadai
+                for _t in ("#zjadaichallenge", "@zjadai") + (("@ogsliwa",) if _k == "caption" else ()):   # regulamin + na IG też @ogsliwa
                     if not __import__("re").search(_t + r"(?![\w.])", it[_k], __import__("re").I):
                         it[_k] = it[_k].rstrip() + " " + _t
     if res.get("tiktok", {}).get("pre") and not res["tiktok"].get("told"):

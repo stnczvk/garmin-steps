@@ -1879,7 +1879,7 @@ async def mont_opis(req: Request):
         return fb or {"ok": False, "error": "AI nie zwróciło opisu"}
     if _zj:   # hashtag konkursu zawsze, nawet gdy AI go pominie
         for _k in ("tiktok", "instagram"):
-            for _t in ("#zjadaichallenge", "@zjadai"):   # regulamin konkursu: hashtag + oznaczenie
+            for _t in ("#zjadaichallenge", "@zjadai") + (("@ogsliwa",) if _k == "instagram" else ()):   # na IG też @ogsliwa
                 if isinstance(out.get(_k), str) and not re.search(_t + r"(?![\w.])", out[_k], re.I):
                     out[_k] = out[_k].rstrip() + " " + _t
     cache[key] = out
