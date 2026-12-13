@@ -877,11 +877,20 @@ async def hook_vlogyt_pakiet(req: Request):
     except Exception:
         pass
     prompt = vlog_prompt(tr, name, dur)
+    rozdz = [str(x)[:60] for x in (b.get("rozdzialy") or [])][:40]
+    if len(rozdz) >= 3:   # rozdziały z projektu w CapCucie (karty dni / rozdziałów) – dokładne czasy
+        prompt += "\nROZDZIAŁY są już ustalone z projektu – wpisz DOKŁADNIE te, bez zmian:\n" + "\n".join(rozdz)
     try:
         txt = await asyncio.to_thread(lambda: claude(prompt, max_tokens=2500, system=__import__("skills").sk("hook", "caption", "seo", "slop")))
     except Exception as e:
         return JSONResponse({"error": str(e)[:200]}, status_code=502)
     j = as_json(txt) or {}
+    if len(rozdz) >= 3 and isinstance(j.get("yt_desc"), str):   # podmiana rozdziałów na te z projektu (AI czasem zmienia czasy)
+        L = [x for x in j["yt_desc"].split("\n") if not re.match(r"^\s*\d{1,2}:\d{2}(?::\d{2})?\s", x)]
+        k = max([i for i, x in enumerate(L) if x.strip().startswith("#")] or [len(L)])
+        while k > 0 and not L[k - 1].strip():
+            k -= 1
+        j["yt_desc"] = re.sub(r"\n{3,}", "\n\n", "\n".join(L[:k] + ["", *rozdz, ""] + L[k:])).strip()
     try:
         t = min(max(5.0, float(j.get("thumb_t") or dur * 0.3)), max(5.0, dur - 5))
     except Exception:
