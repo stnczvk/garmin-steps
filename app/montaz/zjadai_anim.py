@@ -198,6 +198,9 @@ def render(day, out, seconds):
         src = Image.open(day / info["plik"]).convert("RGB")
     except Exception:
         return None
+    dol = max(b[3] for b in info["mak_box"]) + int(src.width * .05)   # cały zrzut ekranu -> do kart makro (bez reszty strony i menu)
+    if dol < src.height:
+        src = src.crop((0, 0, src.width, dol))
     sw, sh = src.size
     cb, pola = przygotuj(src, info)
     sc0 = min(960 / sw, 1500 / sh)
