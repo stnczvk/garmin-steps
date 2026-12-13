@@ -1817,6 +1817,13 @@ async def mont_opis(req: Request):
         except Exception:
             _sum = {}
         _so = SERIA_OPIS.get(_sum.get("seria") or "")
+        if not _so:   # Dziennik nie podał serii → po dacie montażu (od 11.12.2026 masa)
+            try:
+                _dj = date(int(jid[:4]), int(jid[4:6]), int(jid[6:8]))
+            except Exception:
+                _dj = date.today()
+            _sx = _seria(_dj)
+            _so = SERIA_OPIS.get(_sx[1]) if _sx else None
         _utrz = bool(_so)
         _zj = kind == "jedzenie" and (_sum.get("seria") == "masa" or date.today() >= date(2026, 12, 11))   # od 11.12 każdy daily = konkurs Zjadai
         try:
@@ -1837,7 +1844,8 @@ async def mont_opis(req: Request):
                  "oprzyj się na KONKRETNYCH posiłkach z tego dnia):\n" + "\n---\n".join(v["instagram"][:400] for v in _stare)) if _stare else ""
         _ser = _so[0] if _so else "Redukcja dzień"
         ctx = (f"Seria: Daily jedzenie – film „co jem w ciągu dnia {_so[1] + ' (' + _so[2] + ')' if _so else 'na redukcji'}” (posiłki z kartami kcal i makro).\n"
-               + (f"UWAGA: redukcja się skończyła. NIE pisz, że jestem na redukcji. Hasztagi zamiast #redukcja #dietaredukcyjna #odchudzanie: {_so[3]}\n" if _utrz else "")
+               + (f"UWAGA: redukcja się skończyła, teraz: {_so[2]}. NIE pisz, że jestem na redukcji, nie pisz o odchudzaniu ani deficycie. "
+                  f"Hasztagi zamiast #redukcja #dietaredukcyjna #odchudzanie: {_so[3]}\n" if _utrz else "")
                + ((f"TYTUŁ SERII (obowiązkowo): opis na TikToku i pierwsza linijka na Instagramie ZACZYNAJĄ SIĘ dokładnie od „{_ser} {dn.group(1)}, {_kc} kcal”, potem reszta.\n"
                    if _kc else f"TYTUŁ SERII (obowiązkowo): opis na TikToku i pierwsza linijka na Instagramie ZACZYNAJĄ SIĘ od „{_ser} {dn.group(1)}”. "
                    "Dziennik nie ma jeszcze kalorii z tego dnia – NIE podawaj żadnej liczby kcal ani makro w opisie.\n") if dn else "")
@@ -1886,7 +1894,11 @@ async def mont_opis(req: Request):
         return fb or {"ok": False, "error": "AI niedostępne"}
     try:
         what = "karuzeli zdjęć (Instagram + TikTok foto)" if kind == "karuzela" else "krótkiego filmu (TikTok i Instagram Reels)"
-        res = as_json(claude(f"Napisz opis do publikacji {what} (autor: Bartłomiej – natural bodybuilding, redukcja, codzienne jedzenie i trening).\n\n{ctx}\n\n{OPIS_RULES}",
+        if date.today() >= date(2026, 12, 11):
+            ctx += ("\nUWAGA: od 11.12.2026 jestem na MASIE (100 dni na masie, konkurs Zjadai, jem na nadwyżce). Nie pisz, że jestem na redukcji, "
+                    "nie używaj #redukcja #dietaredukcyjna #odchudzanie; zamiast nich np. #masa #nadwyzkakaloryczna.")
+            ctx = ctx.replace("na redukcji", "na masie")
+        res = as_json(claude(f"Napisz opis do publikacji {what} (autor: Bartłomiej – natural bodybuilding, codzienne jedzenie i trening).\n\n{ctx}\n\n{OPIS_RULES}",
                              max_tokens=700, system=__import__("skills").sk("caption", "seo", "slop"))) or {}
     except Exception as e:
         print("mont_opis AI:", str(e)[:200], flush=True)
