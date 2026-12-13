@@ -130,6 +130,7 @@ details.vj:not([open])>summary{margin:0}.vj .vtt{max-width:40ch;overflow:hidden;
 @media(max-width:600px){.vfg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 body.m-dash.sv-food .s-vlog,body.m-dash.sv-food .s-cheat,body.m-dash.sv-vlog .s-food,body.m-dash.sv-vlog .s-cheat:not(.s-vlog),
 body.m-dash.sv-cheat .s-food,body.m-dash.sv-cheat .s-vlog:not(.s-cheat){display:none!important}
+body.m-dash.sv-vlog #wz,body.m-dash.sv-vlog #hk{display:none!important}
 /* zwijane sekcje */
 .cst{display:inline-flex;gap:3px;padding:3px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}.cst button{border:0;background:none;color:var(--soft);font:600 13px Geist,system-ui;padding:8px 13px;border-radius:9px;cursor:pointer}.cst button.on{background:rgba(255,255,255,.12);color:var(--ink)}
 .kbar{display:flex;gap:6px;margin-bottom:8px}.kbar input{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:9px 11px;color:var(--ink);font:inherit}
@@ -262,12 +263,22 @@ $('hkq').onkeydown=e=>{if(e.key==='Enter')$('hkb').click()}})();
   <section class="glass" id="det"><p class="mut">Wybierz film z listy.</p></section>
  </div>
  <section class="glass dash-only s-vlog" id="vyt" style="margin:0 0 14px;padding:14px 16px;border-radius:18px"></section>
+
+ <section class="glass dash-only s-vlog" id="vfit" style="margin:0 0 14px;padding:14px 16px;border-radius:18px"><b>🍽 Zrzuty Fitatu, godziny, dni i waga → projekt w CapCucie</b> <small class="mut" id="vfitmac"></small>
+  <div><p class="mut">Wrzuć zrzuty z Fitatu do folderu <b>zrzuty</b> w folderze odcinka (Filmy → CapCut → ŁysyVlog – gotowe kawałki → ŁysyVlog odcinek N → zrzuty), <b>zamknij CapCuta</b> i kliknij. Mac przepisze mowę z klipów, Claude dopasuje każdy zrzut do klipu z tym posiłkiem, a do projektu wejdą zrzuty w prawym górnym rogu na końcu klipu z jedzeniem oraz to, co zaznaczysz niżej. Ponowne kliknięcie podmienia poprzednią wersję, a kopia projektu zostaje.</p>
+   <label>Projekt w CapCucie (puste = ostatnio edytowany ŁysyVlog)<input id="g-fproj" placeholder="np. lysyvlog #2"></label>
+   <label><input type="checkbox" id="g-fbadge" checked> Plakietki z godzinami (lewy górny róg, 40%)</label>
+   <label><input type="checkbox" id="g-fdni" checked> Karta z dniem i datą na start każdego dnia (góra, środek, 75%)</label>
+   <label><input type="checkbox" id="g-fwaga" checked> Waga, gdy o niej mówisz (lewy górny róg)</label>
+   <label><input type="checkbox" id="g-fsoc" checked> Subskrybuj, łapka, Instagram, TikTok – po 2 razy w filmie</label>
+   <button class="btn pri" data-go="fitatu">🍽 Wstaw do projektu</button></div>
+  <div id="vfitst" class="mut" style="margin-top:8px"></div></section>
  <section class="glass dash-only s-vlog fold-s" id="ytsec" data-fold="ytv"><h2 class="fh">📺 Vlogi na YouTube <small>wrzuć gotowy film do CapCut/_YT_VLOGI</small><span class="chev">▾</span></h2>
   <div class="fb"><div id="ytv"><p class="mut">Ładuję…</p></div></div></section>
  <section class="glass vlog dash-only s-vlog fold-s gone" id="vsec" data-fold="vjobs"><h2 class="fh">🎥 Zlecenia <small id="vmac"></small><span class="chev">▾</span></h2>
   <div class="fb"><div id="vjobs"><p class="mut">Ładuję…</p></div></div></section>
 <section class="glass dash-only s-vlog fold-s" id="gsec" data-fold="graf"><h2 class="fh">🎨 Grafiki do vloga <small id="gmac"></small><span class="chev">▾</span></h2>
-  <div class="fb"><div class="gtabs" id="gtabs"><button data-g="dni" class="on">Przejścia dni</button><button data-g="godzina">Godziny</button><button data-g="napis">Własny napis</button><button data-g="miniatura">Miniatura</button><button data-g="fitatu">Zrzuty Fitatu</button></div>
+  <div class="fb"><div class="gtabs" id="gtabs"><button data-g="dni" class="on">Przejścia dni</button><button data-g="godzina">Godziny</button><button data-g="napis">Własny napis</button><button data-g="miniatura">Miniatura</button></div>
   <div class="gf" data-gf="dni"><label>Tydzień (wybierz dowolny dzień)<input type="date" id="g-start"></label><div class="gd" id="g-days"></div><p class="mut">Dostaniesz animację na każdy zaznaczony dzień, np. „Poniedziałek · 3 listopada” – w tym samym stylu i z dźwiękiem co paczka.</p><button class="btn pri" data-go="dni">Generuj przejścia</button></div>
   <div class="gf" data-gf="godzina" hidden><label>Godziny – każda w nowej linii, opis opcjonalny<textarea id="g-times" rows="4" placeholder="7:30 Pobudka&#10;12:15 Obiad&#10;18:40 Trening&#10;22:00"></textarea></label>
    <label>Styl<select id="g-tstyle"><option value="jasny">Jasna pigułka (jak w vlogu)</option><option value="ciemny">Ciemna pigułka</option></select></label>
@@ -281,13 +292,6 @@ $('hkq').onkeydown=e=>{if(e.key==='Enter')$('hkb').click()}})();
    <div class="g2"><label class="gup">Twoje zdjęcie (opcjonalnie)<input type="file" accept="image/*" id="g-mph"><small id="g-mph-s">bez tego: folder „zdjęcia” albo pozowanie</small></label>
    <label class="gup">Jedzenie / przedmiot obok Ciebie (opcjonalnie)<input type="file" accept="image/*" id="g-mfd"><small id="g-mfd-s">wytnie się z tła jako naklejka</small></label></div>
    <p class="mut">Zdjęcie bierze się samo: najnowsze z folderu „Animacje vlog YT/Miniatury/zdjęcia” (jeśli wrzucisz), a jak go nie ma – najlepsza klatka z ostatniego nagrania pozowania. Tło wycina się automatycznie, ujęcia biorą się z różnych momentów nagrania. Słowo w *gwiazdkach* (np. „Schudłem *-1,2 kg*”) dostaje kolor – bez gwiazdek wyróżniają się liczby. Przy „Mieszance” każda propozycja ma inny układ i kolor. Tablica wyników sama wyciąga liczby z napisu, np. „10000 kcal = +5 kg” → dwa wielkie kafle.</p><button class="btn pri" data-go="miniatura">Generuj miniaturę</button></div>
-  <div class="gf" data-gf="fitatu" hidden><p class="mut">Wrzuć zrzuty z Fitatu do folderu <b>zrzuty</b> w folderze odcinka (Filmy → CapCut → ŁysyVlog – gotowe kawałki → ŁysyVlog odcinek N → zrzuty), <b>zamknij CapCuta</b> i kliknij. Mac przepisze mowę z klipów, Claude dopasuje każdy zrzut do klipu z tym posiłkiem, a do projektu wejdą zrzuty w prawym górnym rogu na końcu klipu z jedzeniem oraz to, co zaznaczysz niżej. Ponowne kliknięcie podmienia poprzednią wersję, a kopia projektu zostaje.</p>
-   <label>Projekt w CapCucie (puste = ostatnio edytowany ŁysyVlog)<input id="g-fproj" placeholder="np. lysyvlog #2"></label>
-   <label><input type="checkbox" id="g-fbadge" checked> Plakietki z godzinami (lewy górny róg, 40%)</label>
-   <label><input type="checkbox" id="g-fdni" checked> Karta z dniem i datą na start każdego dnia (góra, środek, 75%)</label>
-   <label><input type="checkbox" id="g-fwaga" checked> Waga, gdy o niej mówisz (lewy górny róg)</label>
-   <label><input type="checkbox" id="g-fsoc" checked> Subskrybuj, łapka, Instagram, TikTok – po 2 razy w filmie</label>
-   <button class="btn pri" data-go="fitatu">🍽 Wstaw do projektu</button></div>
   <div class="gfil" id="gfil"></div><div id="gjobs"></div></div></section>
  <section class="glass vlog dash-only s-cheat fold-s" id="csec" data-fold="cjobs"><h2 class="fh">🍔 <span class="lg-only">Cheat meale – </span>Zlecenia <small id="cmac"></small><span class="chev">▾</span></h2>
   <div class="fb"><div class="row" style="margin:0 0 10px"><button class="btn pri" id="cheatb2">🍔 Nowy cheat meal</button></div><div id="cjobs"><p class="mut">Ładuję…</p></div></div></section>
@@ -296,7 +300,7 @@ $('hkq').onkeydown=e=>{if(e.key==='Enter')$('hkb').click()}})();
  <section class="glass dash-only s-vlog fold-s gone" data-fold="vfilms"><h2 class="fh">🎞 Zmontowane vlogi <small>podgląd 720p z CapCuta</small><span class="chev">▾</span></h2>
   <div class="fb"><div id="vfilms" class="vft"><p class="mut">Ładuję…</p></div><div id="vfmore"></div></div></section>
  <section class="glass dash-only s-vlog fold-s gone" data-fold="tools" data-closed="1"><h2 class="fh">🛡️ Strażnik i archiwista <small id="toolsum"></small><span class="chev">▾</span></h2>
-  <div class="fb"><div id="wz" class="mut"></div><div id="arch" class="mut" style="margin-top:12px"></div></div></section>
+  <div class="fb"><div id="wzg" class="mut"></div><div id="arch" class="mut" style="margin-top:12px"></div></div></section>
 </div>
 <div class="msg" id="msg"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -595,7 +599,7 @@ const openFold=id=>{const s=$(id);if(s&&s.classList.contains('closed'))s.querySe
  document.querySelectorAll('#sec button').forEach(b=>b.onclick=()=>setSec(b.dataset.s));setSec(sv)})();
 async function wz(){try{const w=await (await fetch('/api/mont-wzorce')).json();
  const b=(k,l)=>w[k].base?`${l}: ${w[k].n} gotowych (${Math.round(w[k].base.dur[0])}–${Math.round(w[k].base.dur[2])} s, ~${Math.round(w[k].base.lufs[1])} LUFS, ${Math.round(w[k].base.cpm[0])}–${Math.round(w[k].base.cpm[2])} cięć/min)`:`${l}: ${w[k].n} gotowych – uczy się (min. 3)`;
- $('wz').innerHTML=`<b>🛡️ Strażnik montażu się uczy</b><br>${b('vlog','Vlogi')}<br>${b('jedzenie','Jedzenie')}`+
+ $('wzg').innerHTML=`<b>🛡️ Strażnik montażu się uczy</b><br>${b('vlog','Vlogi')}<br>${b('jedzenie','Jedzenie')}`+
   (w.vlog_checks||[]).slice(0,3).map(c=>`<div class="g ${c.warnings.length?'bad':'ok'}" style="margin-top:8px"><b>${esc(c.name)}</b> – ${c.warnings.length?esc(c.warnings.join('; ')):'zgodny z Twoimi gotowymi vlogami'}</div>`).join('')}catch(e){}}
 wz();setInterval(wz,60000);
 async function arch(){try{const a=await (await fetch('/api/mont-archivist')).json(),m=a.mac||{},v=a.vps||{};
@@ -660,7 +664,7 @@ load();setInterval(load,15000);
   $g('g-start').value=iso(m);$g('g-days').innerHTML=DN.map((d,i)=>{const x=new Date(m);x.setDate(m.getDate()+i);return `<label><input type="checkbox" data-d="${i}"${was.has(String(i))?' checked':''}>${d} ${x.getDate()}.${x.getMonth()+1}</label>`}).join('')};
  $g('g-start').value=iso(new Date());drawDays();$g('g-start').onchange=drawDays;
  $g('gtabs').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;$g('gtabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('#gsec [data-gf]').forEach(f=>f.hidden=f.dataset.gf!==b.dataset.g)};
- document.querySelectorAll('#gsec [data-go]').forEach(b=>b.onclick=async()=>{const t=b.dataset.go;let body={type:t};
+ document.querySelectorAll('#gsec [data-go], #vfit [data-go]').forEach(b=>b.onclick=async()=>{const t=b.dataset.go;let body={type:t};
   if(t==='dni'){body.start=$g('g-start').value;body.days=[...document.querySelectorAll('#g-days [data-d]:checked')].map(x=>+x.dataset.d);if(!body.days.length)return T('Zaznacz choć jeden dzień',1)}
   if(t==='napis'){body.text=$g('g-ntext').value;body.small=$g('g-nsmall').value;body.kind=$g('g-nkind').value}
   if(t==='miniatura'){b.disabled=true;try{for(const[k,id]of[['photo','g-mph'],['food','g-mfd']]){const f=$g(id).files[0];if(f){T('Wysyłam zdjęcie…');const r=await up(f);if(!r.ok){b.disabled=false;return T(r.error||'Nie udało się wysłać zdjęcia',1)}body[k]=r.id}}}finally{b.disabled=false}body.text=$g('g-mtext').value;body.sub=$g('g-msub').value;body.tag=$g('g-mtag').value;body.layout=$g('g-mlay').value;body.accent=$g('g-macc').value;body.count=+$g('g-mcnt').value}
@@ -685,12 +689,15 @@ load();setInterval(load,15000);
    ${j.state!=='done'?`<div class="fl">${esc(j.error||j.step||'')}${j.state==='error'?` · <a href="#" data-retry="${j.id}" style="color:#c9c2e3">Ponów</a>`:''}</div>`:''}
    ${j.previews?`<div class="pv">${Array.from({length:j.previews},(_,i)=>`<img src="/api/grafiki/${j.id}/preview/${i}" loading="lazy" alt="">`).join('')}</div>`:''}
    ${j.files?.length?(j.type==='fitatu'?`<div class="fl" style="white-space:pre-line">${j.files.map(esc).join('\n')}</div>`:`<div class="fl">Na Macu: Animacje vlog YT / ${j.files.map(esc).join(', ')}</div>`):''}</div>`}).join(''):'<p class="mut">Nic tu jeszcze nie ma.</p>';
+  const fj=r.jobs.find(j=>j.type==='fitatu');if($g('vfitmac'))$g('vfitmac').textContent=r.mac_online?'· Mac online':'· Mac offline';
+  if($g('vfitst'))$g('vfitst').innerHTML=fj?`Ostatnio: <b>${(SN[fj.state]||[fj.state])[0]}</b> · ${esc(fj.state==='done'?'':(fj.error||fj.step||''))}${fj.state==='error'?` · <a href="#" data-retry="${fj.id}" style="color:#c9c2e3">Ponów</a>`:''}${fj.files?.length?`<div style="white-space:pre-line;margin-top:6px">${fj.files.map(esc).join('\n')}</div>`:''}`:'';
   clearTimeout(tm);if(r.jobs.some(j=>!['done','error'].includes(j.state)))tm=setTimeout(load,5000)}
  $g('gfil').onclick=async e=>{if(e.target.closest('[data-gclr]')){await fetch('/api/grafiki/clear-errors',{method:'POST'});load();return}const b=e.target.closest('[data-gfil]');if(!b)return;GF=b.dataset.gfil;try{localStorage.gfil=GF}catch(x){}load()};
  $g('gjobs').onclick=async e=>{const h=e.target.closest('[data-gzw]');if(h&&!e.target.closest('a')){const id=h.dataset.gzw,L=GJ.filter(j=>GF==='all'||j.type===GF),i=L.findIndex(j=>j.id===id);
   GZ[id]=!gz(L[i],i);try{localStorage.gzw=JSON.stringify(GZ)}catch(x){}load();return}
   const im=e.target.closest('.pv img');if(im){$g('gbig').querySelector('img').src=im.src;$g('gbig').classList.add('on');return}
   const r=e.target.closest('[data-retry]');if(r){e.preventDefault();await fetch(`/api/grafiki/${r.dataset.retry}/retry`,{method:'POST'});load()}};
+ if($g('vfitst'))$g('vfitst').onclick=async e=>{const r=e.target.closest('[data-retry]');if(r){e.preventDefault();await fetch(`/api/grafiki/${r.dataset.retry}/retry`,{method:'POST'});load()}};
  $g('gbig').onclick=()=>$g('gbig').classList.remove('on');
  load();
 })();
