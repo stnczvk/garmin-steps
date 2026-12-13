@@ -59,6 +59,7 @@ NAPISY_SLOW = 3            # max słów naraz
 
 ZOOM_NA_CIECIACH = 1.0     # „punch-in” co drugi fragment po wycięciu (1.0 = wyłączone)
 
+DZIEN_SEKUNDY = 5.0        # jak długo licznik dni jest na ekranie (po tytule)
 DZIEN_LICZNIK = True       # mały licznik „DZIEŃ N / 100” z kreską postępu w lewym górnym rogu (seria 100 dni na masie)
 LICZNIK = False            # licznik kalorii na górze (rośnie przy każdym posiłku, dane z dziennika)
 LICZNIK_Y = 170
@@ -77,6 +78,7 @@ HOOK_GLOS_DB = -3.0       # głos na wstępie trochę ciszej niż reszta filmu (
 HOOK_TLO_GLOS = 0.25       # dźwięk siłowni pod Twoim głosem (0-1)
 KONIEC_SECONDS = 0         # karta końcowa „Jutro dzień N + Obserwuj” (0 = bez)
 
+WYKRES_WAGI = False        # wykres ze zrzutu z apki wagi – wyłączony (na życzenie)
 WAGA_SECONDS = 3.5         # wykres ze zrzutu z aplikacji wagi (gdy wgrany) – przed podsumowaniem
 PODSUMOWANIE_SECONDS = 4.0 # karta z kaloriami i makro dnia na końcu (z dziennika)
 
@@ -1776,7 +1778,7 @@ def main():
         wykres = None
         try:
             _wg = json.loads((day / "waga_zrzut.json").read_text(encoding="utf-8"))
-            if (day / _wg["plik"]).exists() and not os.environ.get("MONTAZ_BEZ_ANIMACJI"):
+            if WYKRES_WAGI and (day / _wg["plik"]).exists() and not os.environ.get("MONTAZ_BEZ_ANIMACJI"):
                 import karta_anim
                 _wi = Image.open(day / _wg["plik"])
                 _ww = int(min(880, 1250 * _wi.width / _wi.height))
@@ -1964,6 +1966,7 @@ def main():
             if DZIEN_LICZNIK and _nd and (_dt.date.today() >= _dt.date(2026, 12, 11)) and int(_nd.group(1)) <= 100:
                 draw_dzien(int(_nd.group(1)), 100, work / "dzien.png")
                 d_end = total - (PODSUMOWANIE_SECONDS if summary_png else 0) - (KONIEC_SECONDS if koniec_png else 0) - (WAGA_SECONDS if wykres else 0)
+                d_end = min(d_end, TITLE_SECONDS + 0.3 + DZIEN_SEKUNDY)   # tylko chwilę po tytule, potem znika
                 if d_end - TITLE_SECONDS > 3:
                     dzien = (work / "dzien.png", TITLE_SECONDS + 0.3, d_end)
         except Exception as e:

@@ -688,7 +688,6 @@ def main():
     try:   # zrzut głównego ekranu Zjadai = animowane podsumowanie dnia (nie karta posiłku)
         import zjadai_anim
         zjadai_anim.wykryj(day, rep)
-        zjadai_anim.waga_wykryj(day, rep)   # zrzut z aplikacji wagi (tygodniowy wykres)
         images = [i for i in images if i.exists()]
     except Exception as e:
         rep.append(f"Zjadai: podsumowanie pominięte ({e.__class__.__name__})")
