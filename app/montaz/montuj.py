@@ -937,7 +937,7 @@ def auto_kolor(video, transfer, dur):
         if transfer in ("arib-std-b67", "smpte2084"):
             hdr = ("zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,"
                    "tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,")
-        rs, gs, bs = [], [], []
+        rs, gs, bs, sds = [], [], [], []
         for frac in (0.2, 0.5, 0.8):
             r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{dur*frac:.2f}", "-i", str(video), "-frames:v", "1",
                                 "-vf", f"scale=96:-2,{hdr}format=rgb24", "-f", "rawvideo", "-"],
@@ -947,20 +947,28 @@ def auto_kolor(video, transfer, dur):
             n = len(r.stdout) // 3
             w = 96; h = n // w
             img = Image.frombytes("RGB", (w, h), r.stdout[:w * h * 3])
-            m = ImageStat.Stat(img).mean
+            st_ = ImageStat.Stat(img); m = st_.mean
             rs.append(m[0]); gs.append(m[1]); bs.append(m[2])
+            sds.append(ImageStat.Stat(img.convert("L")).stddev[0] / 255)
         if not rs:
             return ""
         R, G, B = (sum(x) / len(x) / 255 for x in (rs, gs, bs))
         Y = 0.2126 * R + 0.7152 * G + 0.0722 * B
         cl = lambda v, a, b: max(a, min(b, v))
         f = []
-        jas = cl((0.47 - Y) * 0.5, -0.05, 0.06) if abs(Y - 0.47) > 0.06 else 0.0
-        if jas:
-            f.append(f"eq=brightness={jas:.3f}")
-        gr = cl(1 + (G / max(R, 1e-3) - 1) * 0.5, 0.93, 1.06)   # mniej korygujemy czerwień – jedzenie ma być ciepłe
-        gb = cl(1 + (G / max(B, 1e-3) - 1) * 0.5, 0.92, 1.08)
-        if abs(gr - 1) > 0.015 or abs(gb - 1) > 0.015:
+        # jednolite kolory: każdy klip ciągniemy do tej samej jasności, kontrastu i bieli (75% różnicy, z limitami)
+        jas = cl((0.46 - Y) * 0.75, -0.08, 0.09) if abs(Y - 0.46) > 0.025 else 0.0
+        try:
+            from PIL import ImageStat as _IS
+            sd = sum(sds) / len(sds) if sds else 0.22
+        except Exception:
+            sd = 0.22
+        kon = cl(1 + (0.22 - sd) / 0.22 * 0.5, 0.92, 1.12) if abs(sd - 0.22) > 0.02 else 1.0
+        if jas or kon != 1.0:
+            f.append(f"eq=brightness={jas:.3f}:contrast={kon:.3f}")
+        gr = cl(1 + (G / max(R, 1e-3) - 1) * 0.7, 0.9, 1.06)   # mniej korygujemy czerwień – jedzenie ma być ciepłe
+        gb = cl(1 + (G / max(B, 1e-3) - 1) * 0.55, 0.9, 1.04)   # ciepłe światło w domu zostaje ciepłe
+        if abs(gr - 1) > 0.01 or abs(gb - 1) > 0.01:
             f.append(f"colorchannelmixer=rr={gr:.3f}:bb={gb:.3f}")
         return ("," + ",".join(f)) if f else ""
     except Exception as e:
