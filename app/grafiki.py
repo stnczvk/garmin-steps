@@ -199,7 +199,7 @@ Odpowiedz TYLKO JSON:
 async def hook_fitatu_plan(req: Request):
     if not _tok(req):
         return JSONResponse({"error": "token"}, status_code=401)
-    import json as _j, re as _re, urllib.request
+    import json as _j, re as _re, urllib.request, urllib.error
     from extra import _ai_key
     b = await req.json()
     key, url = _ai_key()
@@ -215,14 +215,22 @@ async def hook_fitatu_plan(req: Request):
     lista = "\n".join(f"{i}. {k.get('nazwa')} | {k.get('czas') or '?'} | {(k.get('tekst') or '(bez mowy)')[:600]}"
                       for i, k in enumerate(b.get("klipy") or [], 1))
     content.append({"type": "text", "text": "LISTA KLIPÓW:\n" + lista})
-    model = os.environ.get("AGENCY_MODEL_SMART", "claude-sonnet-5-5")
+    try:
+        from agency import MODELS
+        model = MODELS["claude"][0]
+    except Exception:
+        model = "claude-sonnet-5-5"
     rq = urllib.request.Request(url, data=_j.dumps({"model": model, "max_tokens": 4000, "messages": [{"role": "user", "content": content}]}).encode(),
                                 headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
     try:
-        with urllib.request.urlopen(rq, timeout=240) as r:
+        with urllib.request.urlopen(rq, timeout=300) as r:
             res = _j.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        return {"error": f"Claude {e.code}: " + e.read().decode(errors="ignore")[:300]}
     except Exception as e:
         return {"error": f"Claude: {e}"[:300]}
+    if res.get("type") == "error":
+        return {"error": "Claude: " + str((res.get("error") or {}).get("message", res))[:300]}
     try:
         from agency import _spend
         u = res.get("usage") or {}
@@ -234,4 +242,4 @@ async def hook_fitatu_plan(req: Request):
     try:
         return {"ok": True, "plan": _j.loads(m.group(0))}
     except Exception:
-        return {"error": "Claude nie zwrócił planu: " + t[:200]}
+        return {"error": "Claude nie zwrócił planu: " + (t[:200] or str(res)[:300])}
