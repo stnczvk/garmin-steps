@@ -264,15 +264,24 @@ $('hkq').onkeydown=e=>{if(e.key==='Enter')$('hkb').click()}})();
  </div>
  <section class="glass dash-only s-vlog" id="vyt" style="margin:0 0 14px;padding:14px 16px;border-radius:18px"></section>
 
- <section class="glass dash-only s-vlog" id="vfit" style="margin:0 0 14px;padding:14px 16px;border-radius:18px"><b>🍽 Zrzuty Fitatu, godziny, dni i waga → projekt w CapCucie</b> <small class="mut" id="vfitmac"></small>
-  <div><p class="mut">Wrzuć zrzuty z Fitatu do folderu <b>zrzuty</b> w folderze odcinka (Filmy → CapCut → ŁysyVlog – gotowe kawałki → ŁysyVlog odcinek N → zrzuty), <b>zamknij CapCuta</b> i kliknij. Mac przepisze mowę z klipów, Claude dopasuje każdy zrzut do klipu z tym posiłkiem, a do projektu wejdą zrzuty w prawym górnym rogu na końcu klipu z jedzeniem oraz to, co zaznaczysz niżej. Ponowne kliknięcie podmienia poprzednią wersję, a kopia projektu zostaje.</p>
-   <label>Projekt w CapCucie (puste = ostatnio edytowany ŁysyVlog)<input id="g-fproj" placeholder="np. lysyvlog #2"></label>
-   <label><input type="checkbox" id="g-fbadge" checked> Plakietki z godzinami (lewy górny róg, 40%)</label>
-   <label><input type="checkbox" id="g-fdni" checked> Karta z dniem i datą na start każdego dnia (góra, środek, 75%)</label>
-   <label><input type="checkbox" id="g-fwaga" checked> Waga, gdy o niej mówisz (lewy górny róg)</label>
-   <label><input type="checkbox" id="g-fsoc" checked> Subskrybuj, łapka, Instagram, TikTok – po 2 razy w filmie</label>
-   <button class="btn pri" data-go="fitatu">🍽 Wstaw do projektu</button></div>
-  <div id="vfitst" class="mut" style="margin-top:8px"></div></section>
+ <section class="glass dash-only s-vlog" id="vfit" style="margin:0 0 14px;padding:16px 18px;border-radius:18px">
+  <style>#vfit h3{margin:0 0 10px;font-size:17px}#vfit ol{margin:0 0 14px;padding-left:20px;line-height:1.6;color:var(--soft)}#vfit ol b{color:var(--ink)}
+  #vfit .fp{display:block;max-width:420px;margin-bottom:12px;font-size:13px;color:var(--soft)}#vfit .fp input{display:block;width:100%;margin-top:4px}
+  #vfit .fo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:14px}
+  #vfit .fo label{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);cursor:pointer;font-size:14px}
+  #vfit .fo label small{display:block;color:var(--faint);font-size:12px}#vfit .fo input{width:18px;height:18px;flex:none}</style>
+  <h3>🍽 Zrzuty Fitatu i dodatki do vloga <small class="mut" id="vfitmac" style="font-weight:400;font-size:13px"></small></h3>
+  <ol><li>Wrzuć zrzuty z Fitatu do folderu <b>zrzuty</b> w folderze odcinka<br><small class="mut">Filmy → CapCut → ŁysyVlog – gotowe kawałki → ŁysyVlog odcinek N → zrzuty</small></li>
+   <li><b>Zamknij CapCuta</b></li><li>Kliknij <b>Wstaw do projektu</b>. Kolejne kliknięcie podmienia poprzednią wersję, kopia projektu zostaje.</li></ol>
+  <label class="fp">Projekt w CapCucie <small>(puste = ostatnio edytowany ŁysyVlog)</small><input id="g-fproj" placeholder="np. lysyvlog #2"></label>
+  <div class="fo">
+   <label><input type="checkbox" id="g-fbadge" checked><span>Plakietki z godziną<small>posiłki i siłownia · lewy górny róg · 40%</small></span></label>
+   <label><input type="checkbox" id="g-fdni" checked><span>Dzień i data<small>na start każdego dnia · góra, środek · 75%</small></span></label>
+   <label><input type="checkbox" id="g-fwaga" checked><span>Waga<small>gdy o niej mówisz · lewy górny róg</small></span></label>
+   <label><input type="checkbox" id="g-fsoc" checked><span>Subskrybuj, łapka, IG, TikTok<small>każda po 2 razy · lewy dolny róg</small></span></label>
+  </div>
+  <button class="btn pri" data-go="fitatu">🍽 Wstaw do projektu</button>
+  <div id="vfitst" class="mut" style="margin-top:12px"></div></section>
  <section class="glass dash-only s-vlog fold-s" id="ytsec" data-fold="ytv"><h2 class="fh">📺 Vlogi na YouTube <small>wrzuć gotowy film do CapCut/_YT_VLOGI</small><span class="chev">▾</span></h2>
   <div class="fb"><div id="ytv"><p class="mut">Ładuję…</p></div></div></section>
  <section class="glass vlog dash-only s-vlog fold-s gone" id="vsec" data-fold="vjobs"><h2 class="fh">🎥 Zlecenia <small id="vmac"></small><span class="chev">▾</span></h2>
