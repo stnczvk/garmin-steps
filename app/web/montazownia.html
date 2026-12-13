@@ -281,10 +281,13 @@ $('hkq').onkeydown=e=>{if(e.key==='Enter')$('hkb').click()}})();
    <div class="g2"><label class="gup">Twoje zdjęcie (opcjonalnie)<input type="file" accept="image/*" id="g-mph"><small id="g-mph-s">bez tego: folder „zdjęcia” albo pozowanie</small></label>
    <label class="gup">Jedzenie / przedmiot obok Ciebie (opcjonalnie)<input type="file" accept="image/*" id="g-mfd"><small id="g-mfd-s">wytnie się z tła jako naklejka</small></label></div>
    <p class="mut">Zdjęcie bierze się samo: najnowsze z folderu „Animacje vlog YT/Miniatury/zdjęcia” (jeśli wrzucisz), a jak go nie ma – najlepsza klatka z ostatniego nagrania pozowania. Tło wycina się automatycznie, ujęcia biorą się z różnych momentów nagrania. Słowo w *gwiazdkach* (np. „Schudłem *-1,2 kg*”) dostaje kolor – bez gwiazdek wyróżniają się liczby. Przy „Mieszance” każda propozycja ma inny układ i kolor. Tablica wyników sama wyciąga liczby z napisu, np. „10000 kcal = +5 kg” → dwa wielkie kafle.</p><button class="btn pri" data-go="miniatura">Generuj miniaturę</button></div>
-  <div class="gf" data-gf="fitatu" hidden><p class="mut">Wrzuć zrzuty z Fitatu do folderu <b>zrzuty</b> w folderze odcinka (Filmy → CapCut → ŁysyVlog – gotowe kawałki → ŁysyVlog odcinek N → zrzuty), <b>zamknij CapCuta</b> i kliknij. Mac przepisze mowę z klipów, Claude dopasuje każdy zrzut do klipu z tym posiłkiem, a do projektu wejdą: zrzuty w prawym górnym rogu na końcu klipu z jedzeniem i plakietki z godziną nagrania (40%, lewy górny róg) na klipach z posiłkami i siłownią. Ponowne kliknięcie podmienia poprzednią wersję, a kopia projektu zostaje.</p>
+  <div class="gf" data-gf="fitatu" hidden><p class="mut">Wrzuć zrzuty z Fitatu do folderu <b>zrzuty</b> w folderze odcinka (Filmy → CapCut → ŁysyVlog – gotowe kawałki → ŁysyVlog odcinek N → zrzuty), <b>zamknij CapCuta</b> i kliknij. Mac przepisze mowę z klipów, Claude dopasuje każdy zrzut do klipu z tym posiłkiem, a do projektu wejdą zrzuty w prawym górnym rogu na końcu klipu z jedzeniem oraz to, co zaznaczysz niżej. Ponowne kliknięcie podmienia poprzednią wersję, a kopia projektu zostaje.</p>
    <label>Projekt w CapCucie (puste = ostatnio edytowany ŁysyVlog)<input id="g-fproj" placeholder="np. lysyvlog #2"></label>
-   <label><input type="checkbox" id="g-fbadge" checked> Plakietki z godzinami</label>
-   <button class="btn pri" data-go="fitatu">🍽 Wstaw zrzuty do projektu</button></div>
+   <label><input type="checkbox" id="g-fbadge" checked> Plakietki z godzinami (lewy górny róg, 40%)</label>
+   <label><input type="checkbox" id="g-fdni" checked> Karta z dniem i datą na start każdego dnia (góra, środek, 75%)</label>
+   <label><input type="checkbox" id="g-fwaga" checked> Waga, gdy o niej mówisz (lewy górny róg)</label>
+   <label><input type="checkbox" id="g-fsoc" checked> Subskrybuj, łapka, Instagram, TikTok – po 2 razy w filmie</label>
+   <button class="btn pri" data-go="fitatu">🍽 Wstaw do projektu</button></div>
   <div class="gfil" id="gfil"></div><div id="gjobs"></div></div></section>
  <section class="glass vlog dash-only s-cheat fold-s" id="csec" data-fold="cjobs"><h2 class="fh">🍔 <span class="lg-only">Cheat meale – </span>Zlecenia <small id="cmac"></small><span class="chev">▾</span></h2>
   <div class="fb"><div class="row" style="margin:0 0 10px"><button class="btn pri" id="cheatb2">🍔 Nowy cheat meal</button></div><div id="cjobs"><p class="mut">Ładuję…</p></div></div></section>
@@ -662,7 +665,7 @@ load();setInterval(load,15000);
   if(t==='napis'){body.text=$g('g-ntext').value;body.small=$g('g-nsmall').value;body.kind=$g('g-nkind').value}
   if(t==='miniatura'){b.disabled=true;try{for(const[k,id]of[['photo','g-mph'],['food','g-mfd']]){const f=$g(id).files[0];if(f){T('Wysyłam zdjęcie…');const r=await up(f);if(!r.ok){b.disabled=false;return T(r.error||'Nie udało się wysłać zdjęcia',1)}body[k]=r.id}}}finally{b.disabled=false}body.text=$g('g-mtext').value;body.sub=$g('g-msub').value;body.tag=$g('g-mtag').value;body.layout=$g('g-mlay').value;body.accent=$g('g-macc').value;body.count=+$g('g-mcnt').value}
   if(t==='godzina'){body.times=$g('g-times').value;body.style=$g('g-tstyle').value}
-  if(t==='fitatu'){body.project=$g('g-fproj').value.trim();body.plakietki=$g('g-fbadge').checked?1:0}
+  if(t==='fitatu'){body.project=$g('g-fproj').value.trim();body.plakietki=$g('g-fbadge').checked?1:0;body.dni=$g('g-fdni').checked?1:0;body.waga=$g('g-fwaga').checked?1:0;body.social=$g('g-fsoc').checked?1:0}
   b.disabled=true;const r=await fetch('/api/grafiki',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()).catch(()=>({ok:false,error:'brak połączenia'}));b.disabled=false;
   if(!r.ok)return T(r.error||'Nie udało się',1);T('Zlecone – Mac zaraz zacznie');load()});
  async function up(f){const url=URL.createObjectURL(f);try{const img=await new Promise((ok,er)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=er;i.src=url});
