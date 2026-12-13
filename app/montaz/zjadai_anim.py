@@ -25,7 +25,13 @@ def uklad(im):
     """Ramki kart: (kcal, [białko, węgle, tłuszcze]) albo None, gdy to nie główny ekran Zjadai (jasny motyw)."""
     a = np.asarray(im.convert("RGB")).astype(int)
     h, w, _ = a.shape
-    karta = (a.min(axis=2) > 238) & (a.max(axis=2) - a.min(axis=2) < 14)
+    tlo = np.median(a[int(h * .3):int(h * .9), int(w * .01):int(w * .03)].reshape(-1, 3), axis=0)
+    pas = a[int(h * .2):int(h * .95), int(w * .06):int(w * .07)].reshape(-1, 3)
+    inne = pas[np.abs(pas - tlo).max(axis=1) > 6]
+    if len(inne) < h * .05:
+        return None
+    kk = np.median(inne, axis=0)
+    karta = np.abs(a - kk).max(axis=2) < 10
     pasy = _odcinki(karta[:, int(w * 0.07):int(w * 0.085)].mean(axis=1) > 0.9, int(w * 0.22))
     for i, (y0, y1) in enumerate(pasy[:-1]):
         kol = _odcinki(karta[y0:y1].mean(axis=0) > 0.55, int(w * 0.15))
@@ -101,9 +107,10 @@ def _ease(t): t = max(0, min(1, t)); return 1 - (1 - t) ** 3
 def _back(t): t = max(0, min(1, t)); c = 1.7; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2
 
 
-def _ink(a, box, thr=70):
+def _ink(a, box, jasny=True):
     x0, y0, x1, y1 = box
-    m = a[y0:y1, x0:x1].max(axis=2) < thr
+    r = a[y0:y1, x0:x1]
+    m = (r.max(axis=2) < 70) if jasny else (r.min(axis=2) > 205)
     ys, xs = np.where(m)
     if not len(xs):
         return None
@@ -124,7 +131,7 @@ def _kolor(a, box):
     px = a[y0:y1, x0:x1].reshape(-1, 3)
     s = px.max(axis=1) - px.min(axis=1)
     sel = px[s > 60]
-    return tuple(int(v) for v in np.median(sel, axis=0)) if len(sel) > 50 else (15, 15, 15)
+    return tuple(int(v) for v in np.median(sel, axis=0)) if len(sel) > 50 else None
 
 
 def _font_na_wys(txt, h):
@@ -142,20 +149,25 @@ def _font_na_wys(txt, h):
 def przygotuj(src, info):
     a = np.asarray(src).astype(int)
     cb = tuple(int(v) for v in np.median(a[info["kcal_box"][1] + 8, info["kcal_box"][0] + 40:info["kcal_box"][2] - 40], axis=0))
+    jasny = sum(cb) / 3 > 128
+    tekst = (15, 15, 15) if jasny else (245, 245, 245)
+    tor = tuple(int(c + (t - c) * .12) for c, t in zip(cb, tekst))
     pola = []
     K = info["kcal_box"]; kw, kh = K[2] - K[0], K[3] - K[1]
-    nb = _ink(a, (K[0] + int(kw * .03), K[1] + int(kh * .12), K[0] + int(kw * .45), K[1] + int(kh * .6)))
+    nb = _ink(a, (K[0] + int(kw * .03), K[1] + int(kh * .12), K[0] + int(kw * .45), K[1] + int(kh * .6)), jasny)
     rb = _ring(a, (K[0] + int(kw * .6), K[1] + int(kh * .05), K[2] - int(kw * .02), K[3] - int(kh * .05)), cb)
-    pola.append(dict(num=nb, ring=rb, val=info["kcal"], cel=info["cel"], kol=(12, 12, 12), sz=rb and (rb[2] - rb[0]) * 30 / 296))
+    pola.append(dict(num=nb, ring=rb, val=info["kcal"], cel=info["cel"], kol=tekst, sz=rb and (rb[2] - rb[0]) * 30 / 296))
     for box, v, g in zip(info["mak_box"], ("p", "c", "f"), ("gp", "gc", "gf")):
         bw, bh = box[2] - box[0], box[3] - box[1]
-        nb = _ink(a, (box[0] + int(bw * .05), box[1] + int(bh * .04), box[0] + int(bw * .62), box[1] + int(bh * .3)))
+        nb = _ink(a, (box[0] + int(bw * .05), box[1] + int(bh * .04), box[0] + int(bw * .62), box[1] + int(bh * .3)), jasny)
         rr = (box[0] + int(bw * .08), box[1] + int(bh * .38), box[2] - int(bw * .08), box[3] - int(bh * .04))
         rb = _ring(a, rr, cb)
-        pola.append(dict(num=nb, ring=rb, val=info[v], cel=info[g], kol=_kolor(a, rr), sz=rb and (rb[2] - rb[0]) * 16 / 206))
+        pola.append(dict(num=nb, ring=rb, val=info[v], cel=info[g], kol=_kolor(a, rr) or tekst, sz=rb and (rb[2] - rb[0]) * 16 / 206))
     for p in pola:
         if p["num"]:
             p["font"] = _font_na_wys(str(p["val"]), p["num"][3] - p["num"][1])
+    for p in pola:
+        p["tor"], p["tekst"] = tor, tekst
     return cb, pola
 
 
@@ -167,12 +179,12 @@ def ozyw(src, cb, pola, ks):
             d.rectangle([x0 - 4, y0 - 6, x1 + 4, y1 + 6], fill=cb)
             t = str(int(p["val"] * k)); f = p["font"]
             bb = f.getbbox(t)
-            d.text((x0 - bb[0], y1 - bb[3]), t, font=f, fill=(15, 15, 15))
+            d.text((x0 - bb[0], y1 - bb[3]), t, font=f, fill=p["tekst"])
         if p["ring"]:
             r = p["ring"]; w = max(4, int(round(p["sz"])))
             inner = [r[0] + w // 2, r[1] + w // 2, r[2] - w // 2, r[3] - w // 2]
             d.arc([r[0] - 3, r[1] - 3, r[2] + 3, r[3] + 3], 0, 360, fill=cb, width=w + 8)
-            d.arc([r[0], r[1], r[2], r[3]], 0, 360, fill=(220, 220, 222), width=w)
+            d.arc([r[0], r[1], r[2], r[3]], 0, 360, fill=p["tor"], width=w)
             fr = min(1.0, p["val"] / max(1, p["cel"])) * k
             if fr > 0.005:
                 d.arc([r[0], r[1], r[2], r[3]], -90, -90 + 360 * fr, fill=p["kol"], width=w)
