@@ -57,6 +57,7 @@ NAPISY_SLOW = 3            # max słów naraz
 
 ZOOM_NA_CIECIACH = 1.0     # „punch-in” co drugi fragment po wycięciu (1.0 = wyłączone)
 
+DZIEN_LICZNIK = True       # mały licznik „DZIEŃ N / 100” z kreską postępu w lewym górnym rogu (seria 100 dni na masie)
 LICZNIK = False            # licznik kalorii na górze (rośnie przy każdym posiłku, dane z dziennika)
 LICZNIK_Y = 170
 
@@ -1484,8 +1485,26 @@ def render_segment(video, shots, title_png, workdir, idx, keep=None, tail=0.0, m
     return out, total, speed, keep, src_dur, total - need - tail
 
 
+def draw_dzien(n, tot, out):
+    """„DZIEŃ 3 / 100” + cienka kreska postępu (biała ścieżka, czerwone wypełnienie), z delikatnym cieniem."""
+    f1, f2 = font(44, 800), font(30, 600)
+    t1, t2 = f"DZIEŃ {n}", f" / {tot}"
+    w1 = int(f1.getlength(t1)); w2 = int(f2.getlength(t2))
+    bw = max(w1 + w2, 230); pad = 16
+    img = Image.new("RGBA", (bw + 2 * pad, 44 + 22 + 2 * pad), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    d.text((pad, pad - 6), t1, font=f1, fill="white")
+    d.text((pad + w1, pad + 6), t2, font=f2, fill=(255, 255, 255, 200))
+    y = pad + 50
+    d.rounded_rectangle([pad, y, pad + bw, y + 7], 3, fill=(255, 255, 255, 90))
+    d.rounded_rectangle([pad, y, pad + max(7, int(bw * min(1, n / tot))), y + 7], 3, fill=(229, 35, 47, 255))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0)); sh.putalpha(img.getchannel("A").point(lambda v: int(v * .55)))
+    sh = sh.filter(ImageFilter.GaussianBlur(5))
+    out_img = Image.new("RGBA", img.size, (0, 0, 0, 0)); out_img.alpha_composite(sh, (0, 2)); out_img.alpha_composite(img)
+    out_img.save(out)
+
+
 def finalize(segments, total, workdir, music, out_path, captions=None, summary_png=None, counter=None,
-             koniec_png=None, sfx=()):
+             koniec_png=None, sfx=(), dzien=None):
     lst = workdir / "lista.txt"
     lst.write_text("".join(f"file '{s}'\n" for s in segments))
     joined = workdir / "polaczone.mp4"
@@ -1499,6 +1518,12 @@ def finalize(segments, total, workdir, music, out_path, captions=None, summary_p
     if counter:
         inputs += ["-f", "concat", "-safe", "0", "-i", str(counter)]
         fc.append(f"[{last}][{n}:v]overlay={(W - LW) // 2}:{LICZNIK_Y}:eof_action=pass[c{n}]")
+        last, n = f"c{n}", n + 1
+    if dzien:   # licznik dni: po tytule, do podsumowania
+        dpng, d0, d1 = dzien
+        inputs += ["-loop", "1", "-t", f"{total:.3f}", "-i", str(dpng)]
+        fc.append(f"[{n}:v]format=rgba,fade=t=in:st={d0:.3f}:d=0.35:alpha=1,fade=t=out:st={max(d0, d1 - 0.3):.3f}:d=0.3:alpha=1[dz{n}]")
+        fc.append(f"[{last}][dz{n}]overlay=34:150:enable='between(t,{d0:.3f},{d1:.3f})'[c{n}]")
         last, n = f"c{n}", n + 1
     if summary_png:
         st = max(0.0, total - PODSUMOWANIE_SECONDS - (KONIEC_SECONDS if koniec_png else 0))
@@ -1894,8 +1919,18 @@ def main():
             wh, pop = make_sfx(work)
             sfx = [(t, wh) for t, _ in sfx_at] + [(t, pop) for t, _ in adds if t < total - end_extra]
         # daily jedzenie bez muzyki w tle (na życzenie) – zostaje sam głos i efekty dźwiękowe
+        dzien = None
+        try:
+            _nd = re.search(r"dzie[nń]\s*(\d+)", title[0] if title else "", re.I)
+            if DZIEN_LICZNIK and _nd and (_dt.date.today() >= _dt.date(2026, 12, 11)) and int(_nd.group(1)) <= 100:
+                draw_dzien(int(_nd.group(1)), 100, work / "dzien.png")
+                d_end = total - (PODSUMOWANIE_SECONDS if summary_png else 0) - (KONIEC_SECONDS if koniec_png else 0)
+                if d_end - TITLE_SECONDS > 3:
+                    dzien = (work / "dzien.png", TITLE_SECONDS + 0.3, d_end)
+        except Exception as e:
+            print(f"licznik dni: {e}", flush=True)
         finalize(segments, total, work, None, out_path,
-                 captions, summary_png, counter, koniec_png, sfx)
+                 captions, summary_png, counter, koniec_png, sfx, dzien)
         print(f"\nGOTOWE ({total:.0f} s): {out_path}")
     finally:
         shutil.rmtree(work, ignore_errors=True)
