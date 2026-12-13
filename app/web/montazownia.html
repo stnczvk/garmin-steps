@@ -279,6 +279,7 @@ $('hkq').onkeydown=e=>{if(e.key==='Enter')$('hkb').click()}})();
    <label><input type="checkbox" id="g-fdni" checked><span>Dzień i data<small>na start każdego dnia · góra, środek · 75%</small></span></label>
    <label><input type="checkbox" id="g-fwaga" checked><span>Waga<small>gdy o niej mówisz · lewy górny róg</small></span></label>
    <label><input type="checkbox" id="g-fsoc" checked><span>Subskrybuj, łapka, IG, TikTok<small>każda po 2 razy · lewy dolny róg</small></span></label>
+   <label><input type="checkbox" id="g-fprz" checked><span>Przejścia między klipami<small>„Rozproszone zanikanie” · po wstępie</small></span></label>
   </div>
   <button class="btn pri" data-go="fitatu">🍽 Wstaw do projektu</button>
   <div id="vfitst" class="mut" style="margin-top:12px"></div></section>
@@ -678,7 +679,7 @@ load();setInterval(load,15000);
   if(t==='napis'){body.text=$g('g-ntext').value;body.small=$g('g-nsmall').value;body.kind=$g('g-nkind').value}
   if(t==='miniatura'){b.disabled=true;try{for(const[k,id]of[['photo','g-mph'],['food','g-mfd']]){const f=$g(id).files[0];if(f){T('Wysyłam zdjęcie…');const r=await up(f);if(!r.ok){b.disabled=false;return T(r.error||'Nie udało się wysłać zdjęcia',1)}body[k]=r.id}}}finally{b.disabled=false}body.text=$g('g-mtext').value;body.sub=$g('g-msub').value;body.tag=$g('g-mtag').value;body.layout=$g('g-mlay').value;body.accent=$g('g-macc').value;body.count=+$g('g-mcnt').value}
   if(t==='godzina'){body.times=$g('g-times').value;body.style=$g('g-tstyle').value}
-  if(t==='fitatu'){body.project=$g('g-fproj').value.trim();body.plakietki=$g('g-fbadge').checked?1:0;body.dni=$g('g-fdni').checked?1:0;body.waga=$g('g-fwaga').checked?1:0;body.social=$g('g-fsoc').checked?1:0}
+  if(t==='fitatu'){body.project=$g('g-fproj').value.trim();body.plakietki=$g('g-fbadge').checked?1:0;body.dni=$g('g-fdni').checked?1:0;body.waga=$g('g-fwaga').checked?1:0;body.social=$g('g-fsoc').checked?1:0;body.przejscia=$g('g-fprz').checked?1:0}
   b.disabled=true;const r=await fetch('/api/grafiki',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()).catch(()=>({ok:false,error:'brak połączenia'}));b.disabled=false;
   if(!r.ok)return T(r.error||'Nie udało się',1);T('Zlecone – Mac zaraz zacznie');load()});
  async function up(f){const url=URL.createObjectURL(f);try{const img=await new Promise((ok,er)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=er;i.src=url});

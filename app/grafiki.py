@@ -67,7 +67,7 @@ async def api_new(req: Request):
     if tp == "dni" and not b.get("start"):
         return {"ok": False, "error": "Wybierz datę."}
     keep = {"dni": ("start", "days"), "napis": ("text", "small", "kind"), "miniatura": ("text", "sub", "tag", "layout", "accent", "count", "photo", "food", "food_folder"),
-            "godzina": ("times", "style"), "fitatu": ("project", "plakietki", "dni", "waga", "social")}[tp]
+            "godzina": ("times", "style"), "fitatu": ("project", "plakietki", "dni", "waga", "social", "przejscia")}[tp]
     j = {"id": secrets.token_hex(4), "type": tp, "params": {k: b.get(k) for k in keep if b.get(k) not in (None, "")},
          "state": "queued", "step": "czeka na Maca", "created": time.time(), "files": [], "previews": 0}
     with _lk:
