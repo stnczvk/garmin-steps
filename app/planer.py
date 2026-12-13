@@ -23,6 +23,23 @@ DEF = {"hours": {"jedzenie": "18:00", "karuzela": "09:00", "vlog": "20:00", "che
 _lock = threading.RLock()
 
 
+def _zj_tags(text, ment):
+    """Konkurs Zjadai: oznaczenia (@zjadai, @ogsliwa) przed blokiem hashtagów, #zjadaichallenge w hashtagach."""
+    import re as _r
+    t = text or ""
+    for m in ment:
+        t = _r.sub(r"(?<![\w.@])" + _r.escape(m) + r"(?![\w.])\s?", "", t, flags=_r.I)
+    t = t.rstrip()
+    if not _r.search(r"#zjadaichallenge(?![\w.])", t, _r.I):
+        t += " #zjadaichallenge"
+    m = _r.search(r"(?:(?<=\s)|^)#[\w-]+(?:\s+#[\w-]+)*\s*$", t)
+    tag = " ".join(ment)
+    if not m:
+        return (t + " " + tag).strip()
+    a = m.start()
+    return (t[:a].rstrip() + ("\n\n" if "\n" in t[:a] or a == 0 else " ") + tag + " " + t[a:]).strip() if a else (tag + " " + t)
+
+
 def cfg():
     c = _read(CFG, {})
     return {**DEF, **c, "hours": {**DEF["hours"], **(c.get("hours") or {})}, "platforms": {**DEF["platforms"], **(c.get("platforms") or {})}}
@@ -1147,9 +1164,7 @@ def publish(pid):
     if src.startswith("food:") and time.time() >= 1796943600:   # od 11.12.2026: każdy daily jedzenie to konkurs Zjadai
         for _k in ("caption", "tiktok"):
             if (it.get(_k) or "").strip():
-                for _t in ("#zjadaichallenge", "@zjadai") + (("@ogsliwa",) if _k == "caption" else ()):   # regulamin + na IG też @ogsliwa
-                    if not __import__("re").search(_t + r"(?![\w.])", it[_k], __import__("re").I):
-                        it[_k] = it[_k].rstrip() + " " + _t
+                it[_k] = _zj_tags(it[_k], ["@zjadai"] + (["@ogsliwa"] if _k == "caption" else []))   # oznaczenia przed hashtagami
     if res.get("tiktok", {}).get("pre") and not res["tiktok"].get("told"):
         res["tiktok"]["told"] = True
         try:

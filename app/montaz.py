@@ -21,6 +21,23 @@ JID = re.compile(r"^[0-9]{8}-[0-9]{6}-[a-z0-9]{4}$")
 _dz = {"cookie": None}
 
 
+def _zj_tags(text, ment):
+    """Konkurs Zjadai: oznaczenia (@zjadai, @ogsliwa) przed blokiem hashtagów, #zjadaichallenge w hashtagach."""
+    import re as _r
+    t = text or ""
+    for m in ment:
+        t = _r.sub(r"(?<![\w.@])" + _r.escape(m) + r"(?![\w.])\s?", "", t, flags=_r.I)
+    t = t.rstrip()
+    if not _r.search(r"#zjadaichallenge(?![\w.])", t, _r.I):
+        t += " #zjadaichallenge"
+    m = _r.search(r"(?:(?<=\s)|^)#[\w-]+(?:\s+#[\w-]+)*\s*$", t)
+    tag = " ".join(ment)
+    if not m:
+        return (t + " " + tag).strip()
+    a = m.start()
+    return (t[:a].rstrip() + ("\n\n" if "\n" in t[:a] or a == 0 else " ") + tag + " " + t[a:]).strip() if a else (tag + " " + t)
+
+
 def _rd(name, default):
     from social import _read
     return _read(name, default)
@@ -1879,9 +1896,8 @@ async def mont_opis(req: Request):
         return fb or {"ok": False, "error": "AI nie zwróciło opisu"}
     if _zj:   # hashtag konkursu zawsze, nawet gdy AI go pominie
         for _k in ("tiktok", "instagram"):
-            for _t in ("#zjadaichallenge", "@zjadai") + (("@ogsliwa",) if _k == "instagram" else ()):   # na IG też @ogsliwa
-                if isinstance(out.get(_k), str) and not re.search(_t + r"(?![\w.])", out[_k], re.I):
-                    out[_k] = out[_k].rstrip() + " " + _t
+            if isinstance(out.get(_k), str):
+                out[_k] = _zj_tags(out[_k], ["@zjadai"] + (["@ogsliwa"] if _k == "instagram" else []))   # oznaczenia przed hashtagami
     cache[key] = out
     _wr("mont_opis.json", dict(list(cache.items())[-80:]))
     return {"ok": True, **out}
