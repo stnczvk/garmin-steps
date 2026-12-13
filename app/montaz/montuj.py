@@ -1712,6 +1712,15 @@ def main():
                 prepared.append((png, prepare_screenshot(s, png)))
             prepared_all.append(prepared)
         summary = load_summary(day)
+        try:   # zrzut głównego ekranu Zjadai zastępuje zwykłe podsumowanie
+            zj = json.loads((day / "zjadai_podsumowanie.json").read_text(encoding="utf-8"))
+            if not (day / zj["plik"]).exists():
+                zj = None
+        except Exception:
+            zj = None
+        if zj:
+            summary = dict(summary or {"label": "DZIEŃ", "train": False, "karty": {}, "src": "zjadai", "licznik": {}},
+                           kcal=zj["kcal"], goal=zj["cel"], p=zj["p"], c=zj["c"], fat=zj["f"], gp=zj["gp"], gc=zj["gc"], gf=zj["gf"])
         summary_png = None
         if summary:
             summary_png = work / "podsumowanie.png"
@@ -1741,7 +1750,7 @@ def main():
         except Exception:
             pass
         jobs = [title_job(title, title_png, work)]
-        if summary:
+        if summary and not zj:
             jobs.append(summary_job(dict(summary, cta="Zapisz, jeśli też redukujesz"), summary_png, work))
         if koniec_png:
             jobs.append(koniec_job(int(m_n.group(1)) + 1 if m_n else None, koniec_png, work))
@@ -1750,6 +1759,15 @@ def main():
             jobs += [anim_job(work / "follow.png", FOLLOW_SECONDS, "naklejka", work),
                      anim_job(work / "like.png", LIKE_SECONDS, "naklejka", work)]
         animate(jobs, work)
+        if zj and summary_png:
+            try:
+                import zjadai_anim
+                print("Podsumowanie z zrzutu Zjadai…", flush=True)
+                mp4 = zjadai_anim.render(day, work / "podsumowanie_zjadai.mp4", PODSUMOWANIE_SECONDS)
+                if mp4:
+                    ANIM[str(summary_png)] = (str(mp4), 0, 0)
+            except Exception as e:
+                print(f"  zrzut Zjadai: {e} – zwykłe podsumowanie", flush=True)
 
         segments, total, cap_words, hide, adds, sfx_at = [], 0.0, [], [], [], []
         granice = []

@@ -683,6 +683,12 @@ def main():
     times = {v: recorded_at(v) for v in videos}
     videos.sort(key=lambda v: (times[v][0], natural_key(v)))
     rep = []
+    try:   # zrzut głównego ekranu Zjadai = animowane podsumowanie dnia (nie karta posiłku)
+        import zjadai_anim
+        zjadai_anim.wykryj(day, rep)
+        images = [i for i in images if i.exists()]
+    except Exception as e:
+        rep.append(f"Zjadai: podsumowanie pominięte ({e.__class__.__name__})")
 
     # --- 1. transkrypcja (jeśli brak albo dotyczy innych klipów) ---
     tj = day / "transkrypcja.json"
