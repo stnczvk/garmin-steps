@@ -105,14 +105,16 @@ UTRZYMANIE_OD = SERIE[0][0]   # koniec serii z redukcją
 
 # ---------- zrzuty z Zjadai: lista posiłków -> osobna karta dla każdego posiłku ----------
 def _bloki_kart(im):
-    """Granice kart na zrzucie listy (jasny i ciemny motyw): grupy linijek tekstu rozdzielone dużą przerwą."""
+    """Granice kart na zrzucie listy (jasny i ciemny motyw): grupy linijek tekstu rozdzielone dużą przerwą.
+    Działa też na zrzutach już przyciętych (sama karta albo kilka kart bez paska iPhone'a i menu)."""
     import numpy as np
     g = np.asarray(im.convert("L")).astype(int)
     h, w = g.shape
+    caly = h / w > 1.8                                  # pełny ekran telefonu (iPhone ~2,17)
     srod = g[:, int(w * 0.1):int(w * 0.9)]
     tlo = np.median(srod, axis=1, keepdims=True)
     tusz = (np.abs(srod - tlo) > 45).sum(axis=1) > w * 0.004
-    y_top, y_bot = int(h * 0.055), int(h * 0.86)   # bez paska iPhone'a i dolnego menu aplikacji
+    y_top, y_bot = (int(h * 0.055), int(h * 0.86)) if caly else (0, h)   # bez paska iPhone'a i dolnego menu aplikacji
     linie, y0 = [], None
     for y in range(y_top, y_bot + 1):
         v = y < y_bot and tusz[y]
@@ -122,13 +124,17 @@ def _bloki_kart(im):
             linie.append((y0, y)); y0 = None
     grupy = []
     for a, b in linie:
-        if grupy and a - grupy[-1][1] < h * 0.045:
+        if grupy and a - grupy[-1][1] < w * 0.095:      # przerwa między kartami (liczona od szerokości – tak samo dla wycinków)
             grupy[-1][1] = b
         else:
             grupy.append([a, b])
-    pad = int(h * 0.028)
-    pelne = [g2 for g2 in grupy if g2[0] > y_top + 3 and g2[1] < y_bot - 3]   # karty ucięte paskiem/menu – pomijamy
-    return [(max(int(h * 0.05), a - pad), min(h, b + pad)) for a, b in pelne if b - a > h * 0.05]
+    pad = int(w * 0.06)
+    if caly:
+        grupy = [g2 for g2 in grupy if g2[0] > y_top + 3 and g2[1] < y_bot - 3]   # karty ucięte paskiem/menu – pomijamy
+    out = [(max(int(h * 0.05) if caly else 0, a - pad), min(h, b + pad)) for a, b in grupy if b - a > w * 0.1]
+    if not out and not caly:
+        out = [(0, h)]                                  # wycinek z jedną kartą – cały obraz
+    return out
 
 
 def _czytaj_karty(crops):
