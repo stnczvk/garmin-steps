@@ -3,6 +3,10 @@ import base64, io, json, os, re, subprocess, urllib.request
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import numpy as np
+try:
+    import ai_fix  # noqa: F401  (Claude: ponów bez wyłączenia myślenia, gdy model go nie przyjmie)
+except Exception:
+    pass
 
 HERE = Path(__file__).resolve().parent
 FONT = HERE / "fonts" / "Poppins-Bold.ttf"

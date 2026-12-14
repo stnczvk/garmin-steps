@@ -37,6 +37,10 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+try:
+    import ai_fix  # noqa: F401  (Claude: ponów bez wyłączenia myślenia, gdy model go nie przyjmie)
+except Exception:
+    pass
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 

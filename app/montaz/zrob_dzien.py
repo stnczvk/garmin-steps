@@ -29,6 +29,10 @@ import sys
 import unicodedata
 from pathlib import Path
 from zoneinfo import ZoneInfo
+try:
+    import ai_fix  # noqa: F401  (Claude: ponów bez wyłączenia myślenia, gdy model go nie przyjmie)
+except Exception:
+    pass
 
 HERE = Path(__file__).resolve().parent
 TZ = ZoneInfo("Europe/Warsaw")
