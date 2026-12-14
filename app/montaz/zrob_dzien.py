@@ -147,7 +147,7 @@ def _czytaj_karty(crops):
                     'Jeśli to nie jest pełna karta posiłku, daj "nazwa": null. '
                     'Odpowiedz tylko JSON: [{"karta": 0, "nazwa": "obiad", "godzina": "21:04", "kcal": 675, "p": 56.6, "c": 90.4, "f": 10.5}, ...]'})
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(
-        {"model": os.environ.get("MODEL_DEFAULT", "claude-sonnet-5"), "max_tokens": 800,
+        {"model": os.environ.get("MODEL_DEFAULT", "claude-sonnet-5"), "max_tokens": 3000, "thinking": {"type": "disabled"},
          "messages": [{"role": "user", "content": content}]}).encode(),
         headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
     with urllib.request.urlopen(req, timeout=90) as r:

@@ -66,7 +66,7 @@ def czytaj(path):
                {"type": "text", "text": 'Zrzut z aplikacji do liczenia kalorii. Podaj zjedzone i docelowe wartości. Odpowiedz tylko JSON: '
                 '{"kcal": 2399, "cel": 2838, "p": 140, "gp": 110, "c": 296, "gc": 402, "f": 75, "gf": 79} (p=białko, c=węgle, f=tłuszcze, g*=cel).'}]
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(
-        {"model": os.environ.get("MODEL_DEFAULT", "claude-sonnet-5"), "max_tokens": 300,
+        {"model": os.environ.get("MODEL_DEFAULT", "claude-sonnet-5"), "max_tokens": 3000, "thinking": {"type": "disabled"},
          "messages": [{"role": "user", "content": content}]}).encode(),
         headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
     with urllib.request.urlopen(req, timeout=90) as r:
@@ -125,7 +125,7 @@ def waga_wykryj(day, rep):
                             'Jeśli tak, podaj pionowy wycinek z samym wykresem i najważniejszymi liczbami (gora, dol jako ułamki 0–1). '
                             'Odpowiedz tylko JSON: {"waga": true, "gora": 0.2, "dol": 0.65} albo {"waga": false}'}]
                 req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(
-                    {"model": os.environ.get("MODEL_DEFAULT", "claude-sonnet-5"), "max_tokens": 200,
+                    {"model": os.environ.get("MODEL_DEFAULT", "claude-sonnet-5"), "max_tokens": 3000, "thinking": {"type": "disabled"},
                      "messages": [{"role": "user", "content": content}]}).encode(),
                     headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
                 with urllib.request.urlopen(req, timeout=90) as r:

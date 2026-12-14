@@ -396,7 +396,7 @@ def najladniejszy(shots, out):
                     'Odpowiedz tylko JSON: {"zdjecie": NUMER, "dlaczego": "krótko"}'})
     try:
         req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(
-            {"model": os.environ.get("MODEL_DEFAULT", "claude-sonnet-5"), "max_tokens": 200,
+            {"model": os.environ.get("MODEL_DEFAULT", "claude-sonnet-5"), "max_tokens": 3000, "thinking": {"type": "disabled"},
              "messages": [{"role": "user", "content": content}]}).encode(),
             headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
         with urllib.request.urlopen(req, timeout=120) as r:

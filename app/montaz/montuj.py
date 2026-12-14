@@ -420,7 +420,7 @@ def ai_fix_words(trans, day):
                   "zostać zastąpione krótką frazą, jeśli rozpoznawanie skleiło słowa.\n"
                   'Odpowiedz wyłącznie JSON-em: {"NAZWA_KLIPU": {"NUMER_SŁOWA": "poprawione"}} – tylko zmienione słowa.\n\n'
                   + "\n".join(f"### {n}\n" + " ".join(f"{i}:{w}" for i, w in enumerate(ws)) for n, ws in clips.items()))
-        body = {"model": os.environ.get("MODEL_DEFAULT", "claude-sonnet-5"), "max_tokens": 3000,
+        body = {"model": os.environ.get("MODEL_DEFAULT", "claude-sonnet-5"), "max_tokens": 3000, "thinking": {"type": "disabled"},
                 "system": "Odpowiadasz wyłącznie poprawnym JSON, bez żadnego tekstu przed ani po.",
                 "messages": [{"role": "user", "content": prompt}]}
         try:
@@ -1102,7 +1102,7 @@ def wybierz_hook(plan, day, n, licz, dl=TITLE_SECONDS, forma_start=False):
             "Oceń też uczciwie ten najlepszy kadr w skali 1-10 (10 = danie jak z reklamy, 5 = zwykłe, nic specjalnego, "
             "1 = nieapetyczne albo nic nie widać). "
             'Odpowiedz tylko JSON: {"kadr": NUMER, "ocena": LICZBA, "dlaczego": "krótko"}'})
-        body = {"model": os.environ.get("MODEL_DEFAULT", "claude-sonnet-5"), "max_tokens": 200,
+        body = {"model": os.environ.get("MODEL_DEFAULT", "claude-sonnet-5"), "max_tokens": 3000, "thinking": {"type": "disabled"},
                 "messages": [{"role": "user", "content": content}]}
         try:
             req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(),
