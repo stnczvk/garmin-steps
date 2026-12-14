@@ -28,10 +28,10 @@ def _rows(card):
     return out
 
 
-def _clusters(card, r0, r1, gap):
-    """Ciemne (szare/czarne, nie kolorowe ikony) grupy znaków w wierszu → [(x0, x1, y0, y1)]."""
+def _clusters(card, r0, r1, gap, jasna=True):
+    """Grupy znaków tekstu (szare/czarne na jasnej karcie, białe na ciemnej; bez kolorowych ikon) w wierszu → [(x0, x1, y0, y1)]."""
     a = np.asarray(card.convert("RGB"))[r0:r1].astype(int)
-    dark = (a.max(axis=2) < 110) & (a.max(axis=2) - a.min(axis=2) < 40)
+    dark = ((a.max(axis=2) < 110) if jasna else (a.min(axis=2) > 170)) & (a.max(axis=2) - a.min(axis=2) < 40)
     cols = dark.any(axis=0)
     out, x, w = [], 0, len(cols)
     while x < w:
@@ -73,16 +73,18 @@ def render(src, out, seconds, width, corner=30, pad=40, info=None):
     cw, ch = card.size
     bgc = tuple(int(v) for v in np.median(np.asarray(card)[2:12, 10:cw - 10].reshape(-1, 3), axis=0))
     rows = _rows(card)
+    jasna = sum(bgc) / 3 > 128            # jasny czy ciemny motyw Zjadai
+    tekst = (25, 25, 25) if jasna else (240, 240, 240)
     # liczby do odliczania: 2. wiersz = kcal, 3. wiersz = makro (białko, węgle, tłuszcze)
     nums = []
     try:
         if len(rows) >= 2 and info.get("kcal"):
-            cl = _clusters(card, *rows[1], gap=int(cw * 0.012))
+            cl = _clusters(card, *rows[1], gap=int(cw * 0.012), jasna=jasna)
             if cl:
                 nums.append((cl[0], float(info["kcal"]), False))
         mk = [info.get(k) for k in ("p", "c", "f")]
         if len(rows) >= 3 and all(isinstance(v, (int, float)) for v in mk):
-            cl = _clusters(card, *rows[2], gap=int(cw * 0.012))
+            cl = _clusters(card, *rows[2], gap=int(cw * 0.012), jasna=jasna)
             if len(cl) == 3:
                 nums += [(c, float(v), True) for c, v in zip(cl, mk)]
     except Exception:
@@ -109,7 +111,7 @@ def render(src, out, seconds, width, corner=30, pad=40, info=None):
             x0, x1, y0, y1 = b
             d.rectangle([x0 - 3, y0 - 4, x1 + 3, y1 + 4], fill=bgc)
             txt = _fmt(v * k, dec); bb = f.getbbox(txt)
-            d.text((x1 - bb[2], y1 - bb[3]), txt, font=f, fill=(25, 25, 25))
+            d.text((x1 - bb[2], y1 - bb[3]), txt, font=f, fill=tekst)
         lay = base.convert("RGBA")
         for i, (r0, r1) in enumerate(rows):
             q = _ease((t - 0.22 - 0.06 * i) / 0.3)

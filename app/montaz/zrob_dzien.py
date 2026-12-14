@@ -141,6 +141,20 @@ def _bloki_kart(im):
     return out
 
 
+def _przytnij_karte(c):
+    """Obcina tło aplikacji wokół karty (pas przy krawędzi w kolorze tła), żeby na filmie nie było obwódki."""
+    import numpy as np
+    a = np.asarray(c.convert("RGB")).astype(int)
+    h, w, _ = a.shape
+    edge = np.median(np.concatenate([a[:, :3].reshape(-1, 3), a[:, -3:].reshape(-1, 3)]), axis=0)
+    inny = np.abs(a - edge).max(axis=2) > 8
+    cols = np.where(inny.mean(axis=0) > 0.5)[0]
+    rows = np.where(inny[:, w // 4: 3 * w // 4].mean(axis=1) > 0.5)[0]
+    if len(cols) < w * 0.5 or len(rows) < h * 0.4:
+        return c
+    return c.crop((int(cols[0]), int(rows[0]), int(cols[-1]) + 1, int(rows[-1]) + 1))
+
+
 def _czytaj_karty(crops):
     """Claude odczytuje z każdej karty nazwę posiłku i godzinę. None = brak AI."""
     import base64, io, urllib.request
@@ -179,12 +193,12 @@ def zjadai_karty(day, ko, videos, times, rep, trans=None):
         cache = {}
     karty = []   # (nazwa_ascii, minuty, plik)
     for img in imgs:
-        sig = f"{img.name}:{img.stat().st_size}"
+        sig = f"v2:{img.name}:{img.stat().st_size}"   # v2: przycięcie do karty + makro do animacji
         if sig not in cache:
             try:
                 im = Image.open(img)
                 bl = _bloki_kart(im)
-                crops = [im.crop((int(im.width * 0.03), a, int(im.width * 0.97), b)) for a, b in bl]
+                crops = [_przytnij_karte(im.crop((int(im.width * 0.03), a, int(im.width * 0.97), b))) for a, b in bl]
                 info = _czytaj_karty(crops) if len(crops) >= 1 else None
             except Exception as e:
                 rep.append(f"Zjadai: nie udało się odczytać {img.name} ({e.__class__.__name__})")
@@ -225,6 +239,9 @@ def zjadai_karty(day, ko, videos, times, rep, trans=None):
             wiersze.append((line, None, None, None)); continue
         v = by_name[tok[0]]
         meal = next((w for w in ascii_low(kom).split() if w in MEAL_ORDER), None)
+        mw = meal_from_file(" ".join(ascii_low((trans or {}).get(v.name, {}).get("text", "")).split()[:25]))
+        if mw:   # posiłek, który mówisz na początku klipu („na śniadanie…”), ważniejszy niż zgadnięty z godziny
+            meal = mw
         wiersze.append((tok, v, meal, kom))
     przydz, uzyte = {}, set()
     # 1) karta, której nazwę mówisz w klipie (np. „7 Days”) 2) ta sama nazwa posiłku 3) godzina – tylko klip z posiłkiem
@@ -246,6 +263,12 @@ def zjadai_karty(day, ko, videos, times, rep, trans=None):
             k = min(cand, key=lambda k: abs(minuty(k["godzina"]) - vm)) if cand else None
         if k:
             przydz[v] = k; uzyte.add(k["plik"])
+    # 4) zostały karty posiłków i klipy z posiłkiem bez karty → po kolei dnia (śniadanie, obiad, kolacja)
+    rest_k = sorted([k for k in karty if k["plik"] not in uzyte and meal_from_file(str(k["nazwa"]))],
+                    key=lambda k: MEAL_ORDER.index(meal_from_file(str(k["nazwa"]))))
+    rest_v = [v for _, v, meal, _ in wiersze if v is not None and v not in przydz and meal]
+    for v, k in zip(rest_v, rest_k):
+        przydz[v] = k; uzyte.add(k["plik"])
     nowe = []
     for tok, v, meal, kom in wiersze:
         if v is None:
