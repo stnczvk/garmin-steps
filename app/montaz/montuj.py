@@ -1084,10 +1084,28 @@ def wybierz_hook(plan, day, n, licz, dl=TITLE_SECONDS, forma_start=False, losowy
             return v, st, min(dur, st + dl), "losowy"
     except Exception:
         pass
-    if losowy and plan:   # „Spędź ze mną dzień”: wstęp = losowy kawałek z dzisiejszych klipów (stały dla danego dnia)
+    if losowy and plan:   # „Spędź dzień z łysym”: wstęp = najpierw klip, gdzie nagrywasz siebie (przednia kamera), inaczej losowy (stały dla danego dnia)
         import random
         rng = random.Random(n * 131 + len(plan))
-        i = rng.randrange(len(plan))
+        def _przod(v):
+            for f in (v.parent / f"orig_{v.name}.bak", v):   # klip z dogranym głosem: metadane z oryginału
+                if not f.exists():
+                    continue
+                r = run(["ffprobe", "-v", "error", "-show_entries", "format_tags:stream_tags", "-of", "json", str(f)])
+                try:
+                    d = json.loads(r.stdout)
+                    tags = dict(d.get("format", {}).get("tags", {}))
+                    for s_ in d.get("streams", []):
+                        tags.update(s_.get("tags", {}))
+                except Exception:
+                    continue
+                if any("front" in str(x).lower() or "przedni" in str(x).lower() for x in tags.values()):
+                    return True
+            return False
+        selfie = [i for i, p in enumerate(plan) if _przod(p[0])]
+        i = rng.choice(selfie) if selfie else rng.randrange(len(plan))
+        if selfie:
+            print(f"[hook] klipy z przedniej kamery: {[plan[k][0].name for k in selfie]}", flush=True)
         v, _, keep = plan[i]
         dur = probe(v)[0]
         kp = [(max(0.0, x), min(dur, y)) for x, y in (keep or [(0.0, dur)]) if min(dur, y) - max(0.0, x) > 0.5] or [(0.0, dur)]
@@ -1769,7 +1787,7 @@ def main():
         _tryb = ("ostatni" if "redukcji" in _t else "start") if forma_start else None
         if _tryb == "ostatni":   # film z 10.12: ostatni dzień redukcji
             title = [title[0], "Ostatni dzień redukcji", "jutro start masy"]
-        _faza = (r"sp[eę]d[zź]|ze mn[aą] dzie" if "spędź ze mną" in _t else r"początk|pierwsz" if "pierwszy tydzień" in _t else r"przed święt|rodzin" if "przed świętami" in _t
+        _faza = (r"sp[eę]d[zź]|z [lł]ysym|ze mn[aą] dzie" if "spędź" in _t else r"początk|pierwsz" if "pierwszy tydzień" in _t else r"przed święt|rodzin" if "przed świętami" in _t
                  else r"święt" if "świąteczna" in _t else r"liczeni|po święt" if "liczenia" in _t
                  else r"^(?!.*(początk|pierwsz|święt|liczeni)).*\bmas" if "masie" in _t else None)
         glos = przygotuj_glos(int(m_n0.group(1)) if m_n0 else 0, work, tryb=_tryb, faza=_faza) if HOOK_NA_START else None
@@ -1903,7 +1921,7 @@ def main():
             if forma_start and glos:   # start masy / ostatni dzień redukcji: pozowanie trwa całą dłuższą wypowiedź
                 dl = max(dl, glos[1] + 0.6)
             hk = wybierz_hook(plan, day, nr, licz, dl, forma_start=forma_start,
-                              losowy=("spędź ze mną" in _t) and not forma_start)
+                              losowy=("spędź" in _t) and not forma_start)
             if hk:
                 v, a, b, src = hk
                 ja = src in ("pozowanie", "silownia")    # siłownia/pozowanie: oryginalny dźwięk zostaje; jedzenie: Twój głos z klipu wyciszony
