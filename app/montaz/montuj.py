@@ -470,10 +470,11 @@ STALE_POPRAWKI = {"owszanymi": "owsianymi", "owszanych": "owsianych", "owszana":
                   "owszankę": "owsiankę", "rozdzika": "dzika", "zdzika": "z dzika", "skyrem": "skyrem",
                   "mannow": "manna", "mannowa": "manna", "mannową": "manną", "mannowej": "mannej",
                   "orki": "orkisz", "orkiż": "orkisz", "orkis": "orkisz"}
-HALUCYNACJE = {"dzięki", "dziękuję", "dziękujemy", "napisy", "subskrybuj"}
+HALUCYNACJE = {"dzieki", "dziekuje", "dziekujemy", "napisy", "subskrybuj"}
 # całe zwroty, które Whisper dopisuje w ciszy (zwykle na końcu klipu)
-HALUCYNACJE_ZWROTY = [["dzięki", "za", "uwagę"], ["dziękuję", "za", "uwagę"], ["dzięki", "za", "obejrzenie"],
-                      ["dziękuję", "za", "obejrzenie"], ["dziękuję", "bardzo"], ["dzięki", "za", "oglądanie"]]
+HALUCYNACJE_ZWROTY = [["dzieki", "za", "uwage"], ["dziekuje", "za", "uwage"], ["dzieki", "za", "obejrzenie"],
+                      ["dziekuje", "za", "obejrzenie"], ["dziekuje", "bardzo"], ["dzieki", "za", "ogladanie"],
+                      ["dziekuje", "za", "ogladanie"], ["dziekujemy", "za", "uwage"], ["do", "zobaczenia", "w", "nastepnym"]]
 
 
 # liczebniki przy „dzień” -> cyfry („trzydziesty siódmy dzień” -> „37 dzień”)
@@ -502,7 +503,8 @@ def _num_val(w):
 
 
 def days_as_digits(trans):
-    nrm = lambda w: re.sub(r"[^\wąćęłńóśźż]", "", w.lower())
+    import unicodedata
+    nrm = lambda w: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", w.lower().replace("ł", "l")).encode("ascii", "ignore").decode())   # bez ogonków: „dziekuje” = „dziękuję”
     for v in trans.values():
         ws = v.get("words", [])
         i = 0
@@ -573,7 +575,8 @@ def liczby_w_slowach(ws):
 
 def clean_words(trans):
     """Stałe poprawki słów + usuwanie „dzięki” wymyślonego przez rozpoznawanie mowy w ciszy."""
-    nrm = lambda w: re.sub(r"[^\wąćęłńóśźż]", "", w.lower())
+    import unicodedata
+    nrm = lambda w: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", w.lower().replace("ł", "l")).encode("ascii", "ignore").decode())   # bez ogonków: „dziekuje” = „dziękuję”
     for v in trans.values():
         ws = v.get("words", [])
         liczby_w_slowach(ws)
@@ -607,7 +610,8 @@ def clean_words(trans):
                     end = i + len(z)
                     gap_before = ws[i]["start"] - ws[i - 1]["end"] if i else 9
                     at_end = end >= len(ws) or all(not norm_ws[j] for j in range(end, len(ws)))
-                    if at_end or gap_before > 0.5:
+                    zawsze = "uwage" in z or "obejrzenie" in z or "ogladanie" in z or "nastepnym" in z
+                    if zawsze or at_end or gap_before > 0.3:
                         for j in range(i, end):
                             ws[j]["word"] = ""
     return days_as_digits(trans)
@@ -624,7 +628,8 @@ def user_subs(trans, day, tylko_dzien=False):
         except Exception:
             pass
     subs = [x for x in subs if not (str(x.get("na", "")).lower().strip() == "dzik" and "dzik" not in str(x.get("z", "")).lower())]
-    nrm = lambda w: re.sub(r"[^\wąćęłńóśźż]", "", w.lower())
+    import unicodedata
+    nrm = lambda w: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", w.lower().replace("ł", "l")).encode("ascii", "ignore").decode())   # bez ogonków: „dziekuje” = „dziękuję”
     n = 0
     for s in subs:
         z = [nrm(x) for x in s["z"].split() if nrm(x)]

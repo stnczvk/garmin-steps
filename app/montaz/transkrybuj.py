@@ -208,7 +208,7 @@ def _groq(audio_path, key):
 SILENCE_DB = -38          # poniżej tej głośności = cisza
 SILENCE_MIN = 0.35        # przerwa w mówieniu musi trwać co najmniej tyle sekund
 HALLUCINATIONS = ("dziękuję", "dzięki za obejrzenie", "dzięki za uwagę", "dziękuję za uwagę", "napisy", "subskryb", "zapraszam na kanał",
-                  "do zobaczenia", "amara.org")
+                  "do zobaczenia", "amara.org", "za obejrzenie", "za oglądanie", "dziękujemy")
 
 
 def speech_chunks(audio, duration):
@@ -233,6 +233,11 @@ def cut_audio(src, a, b, out):
     subprocess.run(["ffmpeg", "-y", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", str(src),
                     "-c:a", "libmp3lame", "-b:a", "64k", str(out)], capture_output=True)
     return out.exists() and out.stat().st_size > 0
+
+
+def _bez_ogonkow(t):
+    import unicodedata
+    return unicodedata.normalize("NFKD", t.lower().replace("ł", "l")).encode("ascii", "ignore").decode()
 
 
 def norm_words(text):
@@ -314,7 +319,8 @@ def main():
                        "word": w["word"].strip()} for w in data.get("words", [])]
                 nw = norm_words(text)
                 z_promptu = nw and len(nw) <= 8 and sum(w in PROMPT_SLOWA for w in nw) >= max(2, len(nw) * 0.6)   # słowa „z podpowiedzi”, nie z Twojej mowy
-                szum = (not text) or z_promptu or (any(h in text.lower() for h in HALLUCINATIONS) and len(nw) <= 4)
+                tl = _bez_ogonkow(text)
+                szum = (not text) or z_promptu or (any(_bez_ogonkow(h) in tl for h in HALLUCINATIONS) and len(nw) <= 6)   # szuranie/szum → „dziękuję za uwagę” = nie mowa
                 chunks.append({"start": round(s0, 2), "end": round(e0, 2), "text": text, "szum": szum})
                 if not szum:
                     words += cw
