@@ -63,6 +63,7 @@ NAPISY_SLOW = 3            # max słów naraz
 
 ZOOM_NA_CIECIACH = 1.0     # „punch-in” co drugi fragment po wycięciu (1.0 = wyłączone)
 
+HOOK_Z_DZIENNIKA = False   # wstęp z nagrań pozowania/siłowni wgranych w Dzienniku – wyłączone (od 16.12 wstęp z klipów dnia)
 DZIEN_SEKUNDY = 5.0        # jak długo licznik dni jest na ekranie (po tytule)
 DZIEN_LICZNIK = True       # mały licznik „DZIEŃ N / 100” z kreską postępu w lewym górnym rogu (seria 100 dni na masie)
 LICZNIK = False            # licznik kalorii na górze (rośnie przy każdym posiłku, dane z dziennika)
@@ -1030,7 +1031,7 @@ def wybierz_hook(plan, day, n, licz, dl=TITLE_SECONDS, forma_start=False, losowy
     Zwraca (plik, start, koniec, źródło) albo None (tytuł zostaje na pierwszym klipie)."""
     import base64, urllib.request
     pozy = Path(os.environ.get("MONTAZ_POZY", "") or "/nonexistent")
-    wszystkie = sorted(f for f in pozy.glob("*") if f.suffix.lower() in VIDEO_EXT) if pozy.is_dir() else []
+    wszystkie = sorted(f for f in pozy.glob("*") if f.suffix.lower() in VIDEO_EXT) if pozy.is_dir() and HOOK_Z_DZIENNIKA else []
     pozy_l = [f for f in wszystkie if not f.name.startswith("silka_")]
     silka_l = [f for f in wszystkie if f.name.startswith("silka_")]
     hist_f = pozy / "historia_hookow.json"
