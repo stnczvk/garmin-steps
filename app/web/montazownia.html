@@ -499,8 +499,17 @@ async function glosLoad(){const el=$('glosp');if(!el)return;const id=el.dataset.
   let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(x){return toast('Brak dostępu do mikrofonu – zezwól w przeglądarce.')}
   const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
   const ch=[];REC=new MediaRecorder(st,mt?{mimeType:mt}:{});REC.ondataavailable=x=>x.data.size&&ch.push(x.data);
-  const t0=Date.now();b.textContent='⏹ Stop';b.classList.add('del');const tm=setInterval(()=>b.textContent=`⏹ Stop ${Math.round((Date.now()-t0)/1000)}s`,500);
-  REC.onstop=async()=>{clearInterval(tm);st.getTracks().forEach(t=>t.stop());const typ=(REC.mimeType||mt).includes('mp4')?'.mp4':'.webm';
+  const t0=Date.now();b.textContent='⏹ Stop';b.classList.add('del');
+  const row=b.closest('.gl');if(row){row.style.outline='3px solid #e5484d';row.style.borderRadius='12px'}
+  const bar=document.createElement('div');bar.id='recbar';
+  bar.innerHTML=`<style>@keyframes recp{50%{opacity:.25}}</style><span style="width:14px;height:14px;border-radius:50%;background:#fff;animation:recp 1s infinite"></span><b>NAGRYWAM</b><span id="rect">0:00</span><span style="flex:1;height:10px;background:rgba(255,255,255,.3);border-radius:5px;overflow:hidden"><span id="recv" style="display:block;height:100%;width:0;background:#fff;transition:width .08s"></span></span><button class="btn" id="recstop" style="background:#fff;color:#e5484d;font-weight:700">⏹ Stop</button>`;
+  bar.style.cssText='position:fixed;left:0;right:0;top:0;z-index:9999;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#e5484d;color:#fff;font-size:16px;box-shadow:0 2px 12px rgba(0,0,0,.3)';
+  document.body.appendChild(bar);bar.querySelector('#recstop').onclick=()=>REC&&REC.state==='recording'&&REC.stop();
+  let ac,an,raf;try{ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(st).connect(an);const d=new Uint8Array(an.fftSize);
+   const lp=()=>{an.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));const e=document.getElementById('recv');if(e)e.style.width=Math.min(100,m/128*250)+'%';raf=requestAnimationFrame(lp)};lp()}catch(x){}
+  const tm=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000),t=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;b.textContent=`⏹ Stop ${t}`;const e=document.getElementById('rect');if(e)e.textContent=t},250);
+  if(navigator.vibrate)navigator.vibrate(60);
+  REC.onstop=async()=>{clearInterval(tm);cancelAnimationFrame(raf);try{ac&&ac.close()}catch(x){}bar.remove();if(row)row.style.outline='';st.getTracks().forEach(t=>t.stop());const typ=(REC.mimeType||mt).includes('mp4')?'.mp4':'.webm';
    const blob=new Blob(ch,{type:REC.mimeType||mt||'audio/webm'});b.textContent='Wysyłam…';
    try{await put(`/api/mont/${id}/file?kind=glos&name=${encodeURIComponent(b.dataset.rec)}&typ=${typ}`,blob,()=>{});toast('Głos zapisany.')}catch(x){toast('Nie wyszło: '+x.message)}glosLoad()};
   REC.start()}}
