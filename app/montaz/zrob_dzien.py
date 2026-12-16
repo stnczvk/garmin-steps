@@ -537,6 +537,11 @@ def _auto_cuts(info):
         else:
             reasons.append(f"UWAGA - przekleństwo w dłuższej wypowiedzi, NIE wycinam automatycznie: "
                            f"{c['start']:.2f}-{c['end']:.2f} s \"{c['text']}\"")
+    # 2b) szum/szuranie rozpoznane jako „dziękuję za uwagę” – wycinamy z obrazu
+    for a, b in info.get("wymyslone", []):
+        if b - a >= 0.3:
+            cuts.append((a, b))
+            reasons.append(f"szum (nie mowa): wycinam {a:.2f}-{b:.2f} s")
     # 3) długa cisza na początku (zanim zaczniesz mówić)
     kept = [c for i, c in enumerate(chunks) if i not in removed]
     if kept and not any(a <= 0.2 for a, _ in cuts) and kept[0]["start"] > 0.9:
@@ -688,7 +693,7 @@ def counter_plan(ko, meals, trans=None):
 
 
 def files_hash(files):
-    return hashlib.md5("|".join(f"{p.name}:{p.stat().st_size}" for p in files).encode()).hexdigest()[:10]
+    return hashlib.md5(("v3|" + "|".join(f"{p.name}:{p.stat().st_size}" for p in files)).encode()).hexdigest()[:10]   # v3: nowe cięcia (szum)
 
 
 # ---------------------------------------------------------------------------
@@ -747,6 +752,43 @@ def main():
         if r.returncode != 0:
             sys.exit(r.stdout + r.stderr)
         trans = json.loads(tj.read_text(encoding="utf-8"))
+
+    # szum/szuranie rozpoznane jako „dziękuję za uwagę” itp. → to nie mowa: wylatuje ze słów, więc cięcia traktują to jak ciszę
+    ZW = [["dzieki", "za", "uwage"], ["dziekuje", "za", "uwage"], ["dzieki", "za", "obejrzenie"], ["dziekuje", "za", "obejrzenie"],
+          ["dzieki", "za", "ogladanie"], ["dziekuje", "za", "ogladanie"], ["dziekujemy", "za", "uwage"], ["do", "zobaczenia", "w", "nastepnym"]]
+    for k, v in trans.items():
+        if not isinstance(v, dict) or not v.get("words"):
+            continue
+        ws = v["words"]; nw = [_wn(x.get("word", "")) for x in ws]; out = set()
+        for z in ZW:
+            for i in range(len(ws) - len(z) + 1):
+                if nw[i:i + len(z)] == z:
+                    out.update(range(i, i + len(z)))
+        for i, w in enumerate(nw):
+            if w in ("dzieki", "dziekuje", "dziekujemy", "napisy", "subskrybuj"):
+                gb = float(ws[i]["start"]) - float(ws[i - 1]["end"]) if i else 9
+                ga = float(ws[i + 1]["start"]) - float(ws[i]["end"]) if i + 1 < len(ws) else 9
+                if gb > 0.6 and ga > 0.6:
+                    out.add(i)
+        if out:
+            # zakres do wycięcia z obrazu (szuranie to nie cisza, więc samo wycinanie ciszy tego nie złapie)
+            ids = sorted(out); grp = [[ids[0]]]
+            for i in ids[1:]:
+                (grp[-1].append(i) if i == grp[-1][-1] + 1 else grp.append([i]))
+            zak = []
+            for g in grp:
+                a, b = float(ws[g[0]]["start"]), float(ws[g[-1]]["end"])
+                for c in v.get("chunks", []):   # cały fragment z samym „dziękuję za uwagę” = szum
+                    if c["start"] - 0.3 <= a and b <= c["end"] + 0.3:
+                        rest = [w for w in (_wn(t) for t in c.get("text", "").split()) if w and not any(w in z for z in ZW)
+                                and w not in ("dzieki", "dziekuje", "dziekujemy", "napisy", "subskrybuj")]
+                        if not rest:
+                            c["szum"] = True
+                            a, b = min(a, c["start"]), max(b, c["end"])
+                zak.append((max(0.0, a - 0.1), b + 0.1))
+            v["wymyslone"] = zak
+            v["words"] = [x for i, x in enumerate(ws) if i not in out]
+            rep.append(f"{k}: szum rozpoznany jako „{' '.join(ws[i]['word'] for i in sorted(out))}” – traktuję jak ciszę")
 
     # --- 2. tytuł ---
     day_date = min(t for t, _ in times.values()).date()
