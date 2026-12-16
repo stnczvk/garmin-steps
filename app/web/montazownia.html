@@ -29,7 +29,7 @@ body{background:transparent}
 .list .j{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 6px;border-top:1px solid var(--line);cursor:pointer;border-radius:10px}
 .list .j:first-of-type{border-top:0}.list .j:hover{background:rgba(255,255,255,.04)}.list .j.on{background:rgba(158,140,252,.14)}
 .list .j b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.list .j small{color:var(--faint);font-size:12px}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--faint)}.dot.done{background:var(--ok)}.dot.error{background:var(--bad)}.dot.queued{background:var(--warn)}.dot.working,.dot.uploading{background:var(--acc);animation:p 1s infinite}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--faint)}.dot.done{background:var(--ok)}.dot.error{background:var(--bad)}.dot.queued,.dot.glos{background:var(--warn)}.dot.working,.dot.uploading{background:var(--acc);animation:p 1s infinite}
 @keyframes p{50%{opacity:.3}}
 .tag{font:600 11px Geist,system-ui,sans-serif;padding:2px 7px;border-radius:99px}.tag.ok{background:rgba(61,220,132,.16);color:var(--ok)}.tag.bad{background:rgba(255,92,108,.16);color:var(--bad)}
 h2{font-size:15px;font-weight:650;margin-bottom:10px}
@@ -242,6 +242,7 @@ $('hkq').onkeydown=e=>{if(e.key==='Enter')$('hkb').click()}})();
    <label class="drop" id="dropc"><input type="file" id="fc" accept="video/*,image/*,.mov,.mp4,.m4v,.png,.jpg,.jpeg" multiple hidden><b>🎞 Wybierz klipy (i zrzuty z Zjadai)</b><span id="fcl">każdy posiłek = osobny klip; zrzut ekranu zrobiony po posiłku trafi do niego sam</span></label>
    <label class="drop" id="dropf"><input type="file" id="ff" accept=".csv,text/csv,text/comma-separated-values" hidden><b>📊 Plik z Fitatu (CSV)</b><span id="ffl">eksport „Jadłospis” z tego dnia – z niego są karty posiłków i podsumowanie</span></label>
   </div>
+  <label class="mut" style="display:flex;gap:8px;align-items:center;margin:4px 0 0"><input type="checkbox" id="glosc"> 🎙 Chcę dograć głos do wybranych klipów przed montażem</label>
   <div class="row"><button class="btn pri" id="go" disabled>✂️ Zmontuj</button><button class="btn" id="cancel">Anuluj</button><span class="mut" id="up"></span></div>
  </section>
  <section class="glass dash-only s-cheat" id="vnew" hidden style="margin-bottom:14px">
@@ -319,7 +320,7 @@ $('hkq').onkeydown=e=>{if(e.key==='Enter')$('hkb').click()}})();
 <script>
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ST={done:'gotowy',error:'błąd',working:'montuje się',uploading:'wysyłanie klipów',queued:'w kolejce'};
+const ST={done:'gotowy',error:'błąd',working:'montuje się',uploading:'wysyłanie klipów',queued:'w kolejce',glos:'czeka na Twój głos'};
 let D=null,SEL=null,J=null;
 try{SEL=localStorage.getItem('mont-sel')}catch(e){}
 const toast=t=>{const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',5000)};
@@ -387,10 +388,13 @@ async function detail(id,force){
   ${j.state==='done'?`<div class="vid"><video src="/api/mont/${j.id}/film?v=${j.at||j.done_at||0}" controls playsinline preload="metadata"></video><div>
    <div class="row" style="margin-top:0"><a class="btn pri" href="/api/mont/${j.id}/film?dl=1">⬇ Pobierz film</a><button class="btn" id="redo">↻ Zmontuj ponownie</button><button class="btn" id="zjpod" title="Zrzut głównego ekranu Zjadai – animowane podsumowanie na końcu, film zmontuje się od nowa">📊 Wgraj zrzut podsumowania</button><input type="file" id="zjpodf" accept="image/*" hidden>${j.poprawiony?'<button class="btn" id="cofnij" title="Przywraca cięcia sprzed ostatniej poprawki i montuje film jeszcze raz">↩ Cofnij poprawkę</button>':''}<a class="btn" href="/api/mont/${j.id}/capcut" title="Klipy w kolejności montażu + karty, muzyka, plan cięć – do ręcznej poprawki w CapCut">📦 Paczka do CapCut</a></div><div id="karu"></div>${opisBox('jedzenie',j.id).replace('📝 Opis do publikacji','📝 Opis do filmu')}${g}</div></div>`
   :j.state==='error'?`<div class="g bad"><b>Montaż nie wyszedł</b><p>${esc(j.error)}</p></div><div class="row"><button class="btn" id="redo">↻ Spróbuj ponownie</button><a class="btn" href="/api/mont/${j.id}/capcut">📦 Paczka do CapCut</a></div>`
+  :j.state==='glos'?`<div class="g wait"><b>🎙 Dograj głos</b><p>Kliknij „Nagraj” przy klipie, powiedz swoje zdanie i kliknij „Stop”. Głos wejdzie na ten klip (oryginalny dźwięk ściszony pod spodem), napisy zrobią się same. Klipy bez głosu zostają jak są.</p></div><div id="glosp" data-id="${j.id}" class="mut">Ładuję klipy…</div><div class="row"><button class="btn pri" id="kick">✂️ Zmontuj</button><button class="btn del" id="kdel">🗑 Usuń</button></div>`
   :j.stalled?`<div class="g bad"><b>⚠️ Montaż stoi</b><p>${esc(j.step)}</p></div><div class="row">${j.clips?`<button class="btn pri" id="kick">▶ Uruchom montaż</button><a class="btn" href="${D.dziennik||DZU}/#karty-${j.id}-${j.date||''}" target="_blank" rel="noopener">🖼 Dodaj karty w Dzienniku</a>`:''}<button class="btn del" id="kdel">🗑 Usuń</button></div>`
   :`<div class="g wait">⏳ ${esc(j.step||ST[j.state]||'czekam…')}</div>`}
+  ${['done','error'].includes(j.state)?`<details id="glosd"><summary>🎙 Dograj głos do klipów</summary><div id="glosp" data-id="${j.id}" class="mut">Ładuję klipy…</div><p class="mut">Po nagraniu kliknij „↻ Zmontuj ponownie”.</p></details>`:''}
   ${j.raport?`<details><summary>Raport cięć</summary><pre>${esc(j.raport)}</pre></details>`:''}
   ${j.transkrypcja?`<details><summary>Transkrypcja klipów</summary><pre>${esc(j.transkrypcja)}</pre></details>`:''}`;
+ if($('glosp'))($('glosd')?$('glosd').addEventListener('toggle',e=>e.target.open&&glosLoad(),{once:true}):glosLoad());
  const post=async(a,body)=>{const r=await (await fetch(`/api/mont/${j.id}/${a}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})})).json();return r};
  $('kick')&&($('kick').onclick=async()=>{$('kick').disabled=true;const r=await (await fetch(`/api/mont/${j.id}/start`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();toast(r.ok?(r.queued?'W kolejce – ruszy po poprzednim montażu.':'Montaż ruszył.'):'Nie wyszło: '+r.error);J=null;load()});
  $('kdel')&&($('kdel').onclick=()=>{SEL=null;mclean({job:j.id})});
@@ -450,12 +454,35 @@ $('go').onclick=async()=>{const title=[$('t1').value,$('t2').value,$('t3').value
     $('nocards').onclick=async()=>{const s2=await (await fetch(`/api/mont/${r.id}/start`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();toast(s2.ok?(s2.queued?'W kolejce – ruszy po poprzednim montażu.':'Montaż ruszył – 2–4 minuty.'):'Nie wyszło: '+s2.error);$('newp').hidden=true;$('up').textContent='';load()};
     SEL=r.id;load();window.BUSY=false;$('go').disabled=false;FC=[];$('fc').value='';$('fcl').textContent='';$('dropc').classList.remove('has');return}
    toast('Klipy wysłane – Dziennik robi karty i uruchamia montaż (2–4 min).')}
+  else if($('glosc').checked){await fetch(`/api/mont/${r.id}/glos-tryb`,{method:'POST'});toast('Klipy wysłane – dograj głos do wybranych klipów i kliknij Zmontuj.')}
   else{const s=await (await fetch(`/api/mont/${r.id}/start`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();if(!s.ok)throw new Error(s.error);
   toast(s.queued?'Inny film się montuje – ten czeka w kolejce i ruszy sam.':'Montaż ruszył – zwykle 2–4 minuty. Dam znać powiadomieniem.')}$('newp').hidden=true;FC=[];FF=null;$('ff').value='';$('dropf').classList.remove('has');DIRTY=false;$('fc').value='';$('fcl').textContent='';$('dropc').classList.remove('has');$('t2').value='';$('up').textContent='';SEL=r.id;J=null;load()}
  catch(e){$('up').textContent='Nie wyszło: '+e.message;if(win)try{win.close()}catch(x){}}
  window.BUSY=false;$('go').disabled=!FC.length};
 // ---- vlog: zlecenie dla Maca (montaż w CapCut robi niezmieniony automat WNBF) ----
 let V=null,VF=[];
+// ---- dogrywanie głosu do klipów (nagrywanie w przeglądarce, także na telefonie) ----
+let REC=null;
+async function glosLoad(){const el=$('glosp');if(!el)return;const id=el.dataset.id;let r;try{r=await (await fetch(`/api/mont/${id}/klipy`)).json()}catch(e){el.textContent='Nie udało się wczytać klipów.';return}
+ if(!r.klipy||!r.klipy.length){el.textContent='Klipy tego montażu zostały już usunięte z serwera.';return}
+ el.innerHTML=r.klipy.map((k,i)=>`<div class="gl" style="display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+  <img src="/api/mont/${id}/klip?name=${encodeURIComponent(k.name)}&thumb=1" style="width:54px;height:96px;object-fit:cover;border-radius:8px;cursor:pointer" data-pv="${esc(k.name)}" loading="lazy" title="Podgląd klipu">
+  <div style="flex:1;min-width:0"><b>Klip ${i+1}</b> <small class="mut">${k.dur}s</small><div class="mut" style="font-size:13px">${k.glos?`✅ głos ${k.glos_dur}s`:'bez głosu'}</div></div>
+  <div class="row" style="margin:0;gap:6px">${k.glos?`<button class="btn" data-pl="${esc(k.glos)}">🔊</button><button class="btn del" data-gd="${esc(k.name)}">🗑</button>`:''}<button class="btn ${k.glos?'':'pri'}" data-rec="${esc(k.name)}">🎙 ${k.glos?'Nagraj od nowa':'Nagraj'}</button></div></div>`).join('')+'<div id="glpv"></div>';
+ el.onclick=async e=>{const b=e.target.closest('[data-rec],[data-gd],[data-pl],[data-pv]');if(!b)return;
+  if(b.dataset.pv){$('glpv').innerHTML=`<video src="/api/mont/${id}/klip?name=${encodeURIComponent(b.dataset.pv)}" controls autoplay playsinline style="width:100%;max-height:60vh;margin-top:8px;border-radius:12px"></video>`;return}
+  if(b.dataset.pl){new Audio(`/api/mont/${id}/klip?name=${encodeURIComponent(b.dataset.pl)}`).play();return}
+  if(b.dataset.gd){await fetch(`/api/mont/${id}/glos?name=${encodeURIComponent(b.dataset.gd)}`,{method:'DELETE'});glosLoad();return}
+  if(REC&&REC.state==='recording'){REC.stop();return}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(x){return toast('Brak dostępu do mikrofonu – zezwól w przeglądarce.')}
+  const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+  const ch=[];REC=new MediaRecorder(st,mt?{mimeType:mt}:{});REC.ondataavailable=x=>x.data.size&&ch.push(x.data);
+  const t0=Date.now();b.textContent='⏹ Stop';b.classList.add('del');const tm=setInterval(()=>b.textContent=`⏹ Stop ${Math.round((Date.now()-t0)/1000)}s`,500);
+  REC.onstop=async()=>{clearInterval(tm);st.getTracks().forEach(t=>t.stop());const typ=(REC.mimeType||mt).includes('mp4')?'.mp4':'.webm';
+   const blob=new Blob(ch,{type:REC.mimeType||mt||'audio/webm'});b.textContent='Wysyłam…';
+   try{await put(`/api/mont/${id}/file?kind=glos&name=${encodeURIComponent(b.dataset.rec)}&typ=${typ}`,blob,()=>{});toast('Głos zapisany.')}catch(x){toast('Nie wyszło: '+x.message)}glosLoad()};
+  REC.start()}}
+
 // karuzela na Instagram (robi się sama po filmie z jedzeniem)
 async function karuLoad(id,force){const el=$('karu');if(!el)return;let r;try{r=await (await fetch(`/api/mont/${id}/karuzela`)).json()}catch(e){return}
  const S=r.slides||[],V=r.v||[];

@@ -560,6 +560,19 @@ async def upload(jid: str, req: Request, kind: str = "clip", i: int = 0, name: s
         return JSONResponse({"error": "nie ma"}, status_code=404)
     day = next(d.glob("dzien_*"))
     ext = Path(name).suffix.lower()
+    if kind == "glos":   # głos dograny w przeglądarce do konkretnego klipu (name = klip_01.mov)
+        klip = Path(name).name
+        if not (day / klip).exists():
+            return JSONResponse({"error": "Nie ma takiego klipu"}, status_code=404)
+        for old in day.glob(f"glos_{Path(klip).stem}.*"):
+            old.unlink()
+        fn = f"glos_{Path(klip).stem}{Path(req.query_params.get('typ', '.webm')).suffix or '.webm'}"
+        tmp = day / (fn + ".part")
+        with tmp.open("wb") as f:
+            async for chunk in req.stream():
+                f.write(chunk)
+        tmp.replace(day / fn)
+        return {"ok": True, "name": fn, "dur": _dur(day / fn)}
     if ext not in (CLIP if kind == "clip" else CARD):
         return JSONResponse({"error": "Nieobsługiwany plik: " + name[:40]}, status_code=400)
     fn = f"klip_{i:02d}{ext}" if kind == "clip" else (re.sub(r"[^a-z0-9ąćęłńóśźż-]+", "-", Path(name).stem.lower())[:60].strip("-") or f"karta-{i}") + ext
@@ -571,6 +584,113 @@ async def upload(jid: str, req: Request, kind: str = "clip", i: int = 0, name: s
     if kind != "clip" and ts > 1_600_000_000:   # godzina zrobienia zrzutu – po niej zrzut trafia do posiłku nagranego tuż przed nim
         os.utime(day / fn, (ts, ts))
     return {"ok": True, "name": fn, "size": (day / fn).stat().st_size}
+
+
+GLOS_EXT = (".webm", ".m4a", ".mp4", ".ogg", ".wav", ".aac", ".mp3")
+
+
+def _dur(f):
+    try:
+        return round(float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)],
+                                          capture_output=True, text=True, timeout=30).stdout.strip() or 0), 1)
+    except Exception:
+        return 0
+
+
+@router.get("/api/mont/{jid}/klipy")
+def klipy(jid: str):
+    """Klipy montażu z informacją, czy mają dograny głos (do panelu „Dograj głos”)."""
+    d = _job(jid)
+    day = next(d.glob("dzien_*"), None) if d else None
+    if not day:
+        return JSONResponse({"error": "nie ma"}, status_code=404)
+    out = []
+    for f in sorted(x for x in day.iterdir() if x.suffix.lower() in CLIP and x.name.startswith("klip_")):
+        g = next(iter(day.glob(f"glos_{f.stem}.*")), None)
+        out.append({"name": f.name, "dur": _dur(f), "glos": g.name if g else None, "glos_dur": _dur(g) if g else 0})
+    return {"klipy": out, "state": _status(d).get("state")}
+
+
+@router.get("/api/mont/{jid}/klip")
+def klip_plik(jid: str, name: str, thumb: int = 0):
+    d = _job(jid)
+    day = next(d.glob("dzien_*"), None) if d else None
+    f = day / Path(name).name if day else None
+    if not f or not f.exists() or not (f.suffix.lower() in CLIP or f.name.startswith("glos_")):
+        return JSONResponse({"error": "nie ma"}, status_code=404)
+    if thumb:
+        t = d / "miniatury" / (f.stem + ".jpg")
+        if not t.exists():
+            t.parent.mkdir(exist_ok=True)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "0.8", "-i", str(f), "-frames:v", "1", "-vf", "scale=-2:360", str(t)], timeout=60)
+        if t.exists():
+            return FileResponse(t, media_type="image/jpeg")
+    return FileResponse(f)
+
+
+@router.delete("/api/mont/{jid}/glos")
+def glos_usun(jid: str, name: str):
+    d = _job(jid)
+    day = next(d.glob("dzien_*"), None) if d else None
+    if day:
+        for g in day.glob(f"glos_{Path(name).stem}.*"):
+            g.unlink()
+    return {"ok": True}
+
+
+@router.post("/api/mont/{jid}/glos-tryb")
+def glos_tryb(jid: str):
+    """Po wysłaniu klipów: zamiast montażu czekamy na dogranie głosu."""
+    d = _job(jid)
+    if not d:
+        return JSONResponse({"error": "nie ma"}, status_code=404)
+    st = _status(d)
+    st.update(state="glos", step="Dograj głos do wybranych klipów i kliknij Zmontuj", at=time.time())
+    (d / "status.json").write_text(json.dumps(st, ensure_ascii=False))
+    return {"ok": True}
+
+
+def _wgraj_glosy(day):
+    """Głos dograny do klipu: miksujemy go z klipem (oryginalny dźwięk -18 dB), a gdy głos jest dłuższy – ostatnia klatka trwa dłużej.
+    Oryginał zostaje jako orig_klip_XX.*.bak, więc kolejny montaż zawsze startuje od czystego klipu."""
+    for g in sorted(day.glob("glos_klip_*.*")):
+        if g.suffix.lower() not in GLOS_EXT:
+            continue
+        stem = g.stem[len("glos_"):]
+        klip = next((c for c in day.iterdir() if c.stem == stem and c.suffix.lower() in CLIP), None)
+        if not klip:
+            continue
+        orig = day / f"orig_{klip.name}.bak"
+        if not orig.exists():
+            klip.replace(orig)
+        cd, gd = _dur(orig), _dur(g)
+        if not gd:
+            continue
+        has_a = "audio" in subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(orig)],
+                                          capture_output=True, text=True).stdout
+        dl = 0.3
+        ext_v = max(0.0, gd + dl + 0.4 - cd)
+        glos = "[1:a]highpass=f=80,afftdn=nf=-28,loudnorm=I=-16:TP=-1.5,adelay=300|300[g]"
+        a0 = "[0:a]volume=0.12[o];" if has_a else ""
+        mix = "[o][g]amix=inputs=2:duration=longest:normalize=0[a]" if has_a else "[g]anull[a]"
+        fc = f"[0:v]tpad=stop_mode=clone:stop_duration={ext_v:.2f}[v];{a0}{glos};{mix}"
+        tmp = day / f"tmp_{klip.name}"
+        r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(orig), "-i", str(g), "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
+                            "-map_metadata", "0", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+                            "-c:a", "aac", "-b:a", "192k", "-movflags", "+use_metadata_tags", str(tmp)], capture_output=True, text=True, timeout=600)
+        if r.returncode == 0 and tmp.exists():
+            tmp.replace(klip)
+            st_ = orig.stat(); os.utime(klip, (st_.st_atime, st_.st_mtime))   # godzina nagrania zostaje
+        else:
+            tmp.unlink(missing_ok=True)
+            if not klip.exists():
+                orig.replace(klip)
+            print("głos:", r.stderr[-300:], flush=True)
+    # głos usunięty → klip wraca do oryginału
+    for o in day.glob("orig_klip_*.bak"):
+        name = o.name[len("orig_"):-len(".bak")]
+        if not list(day.glob(f"glos_{Path(name).stem}.*")):
+            o.replace(day / name)
 
 
 def _other_working(jid):
@@ -620,8 +740,18 @@ def start(jid):
     keep.update(state="working", step="Start…", at=time.time())
     (d / "status.json").write_text(json.dumps(keep, ensure_ascii=False))
     py = DZ / "venv" / "bin" / "python"
-    subprocess.Popen(["nice", "-n", "5", str(py if py.exists() else sys.executable), str(DZ_APP / "montaz_job.py"), str(d)], env=env,
-                     cwd=str(DZ_APP), stdout=subprocess.DEVNULL, stderr=open(d / "job_err.txt", "w"), start_new_session=True)
+
+    def _launch():   # najpierw dograne głosy (ffmpeg, kilkanaście sekund), potem montaż – bez blokowania serwera
+        if any(day.glob("glos_klip_*.*")) or any(day.glob("orig_klip_*.bak")):
+            try:
+                st2 = _status(d); st2.update(step="Dokładam Twój głos do klipów…"); (d / "status.json").write_text(json.dumps(st2, ensure_ascii=False))
+                _wgraj_glosy(day)
+            except Exception as e:
+                print("głosy:", e, flush=True)
+        subprocess.Popen(["nice", "-n", "5", str(py if py.exists() else sys.executable), str(DZ_APP / "montaz_job.py"), str(d)], env=env,
+                         cwd=str(DZ_APP), stdout=subprocess.DEVNULL, stderr=open(d / "job_err.txt", "w"), start_new_session=True)
+    import threading
+    threading.Thread(target=_launch, daemon=True).start()
     return {"ok": True}
 
 
