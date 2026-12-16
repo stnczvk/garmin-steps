@@ -462,10 +462,7 @@ START_DAY = os.environ.get("MONTAZ_START", "2026-09-08")
 # serie daily po redukcji (jak w Dzienniku, zrob_dzien.SERIE): od kiedy, klucz, linijka tytułu; każda liczy dni od 1
 SERIE = [(date(2026, 12, 11), "masa", "100 dni na masie"),          # konkurs Zjadai (decyzja 10.12); etapy = ten sam klucz, dni liczone dalej
          (date(2026, 12, 12), "masa", "100 dni na masie", "pierwszy tydzień"),
-         (date(2026, 12, 20), "masa", "100 dni na masie", "w domu przed Świętami"),
-         (date(2026, 12, 24), "masa", "100 dni na masie", "edycja świąteczna"),
-         (date(2026, 12, 27), "masa", "100 dni na masie", "wracam do liczenia kcal"),
-         (date(2027, 1, 3), "masa", "100 dni na masie")]
+         (date(2026, 12, 16), "masa", "Spędź ze mną dzień", "jako łysy z siłowni (163 cm)")]   # nowy format od 16.12
 SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, hasztagi)
     "wychodzenie": ("Wychodzę z redukcji, dzień", "po redukcji", "wychodzenie z redukcji: redukcja się skończyła, stopniowo podnoszę kalorie i pilnuję formy",
                     "#poredukcji #reversediet #cojemwciagudnia #dieta #fit #jedzenie"),
@@ -477,7 +474,8 @@ SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, has
     "powrot": ("Wracam do formy po Świętach, dzień", "po Świętach",
                "powrót do formy po Świętach: wracam do liczenia kalorii, treningów i formy sprzed Świąt",
                "#powrotdoformy #poswietach #cojemwciagudnia #dieta #fit #jedzenie"),
-    "masa": ("100 dni na masie, dzień", "na masie", "100 dni na masie: 100 dni budowania sylwetki w konkursie aplikacji Zjadai, jem na nadwyżce",
+    "masa": ("100 dni na masie, dzień", "na masie", "100 dni na masie: 100 dni budowania sylwetki w konkursie aplikacji Zjadai, jem na nadwyżce. "
+             "Od 16.12 format „Spędź ze mną dzień jako łysy z siłowni (163 cm)” – pokazuję cały dzień: jedzenie, pracę, siłownię",
              "#zjadaichallenge #masa #nadwyzkakaloryczna #cojemwciagudnia #silownia #fit"),
 }
 
