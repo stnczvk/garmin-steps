@@ -321,7 +321,7 @@ def main():
             speech = [c for c in chunks if not c["szum"]]
             warnings = find_warnings(speech, words, dur) + \
                 [w for w in find_warnings(chunks, [], dur) if w.startswith("SZUM")]
-            wynik[v.name] = {"duration": dur, "text": " ".join(c["text"] for c in speech),
+            wynik[v.name] = {"duration": dur, "size": v.stat().st_size, "text": " ".join(c["text"] for c in speech),
                              "chunks": chunks, "words": words, "warnings": warnings,
                              "segments": [{"start": c["start"], "end": c["end"], "text": c["text"]} for c in speech]}
             lines.append(f"\n=== {v.name} ({dur:.1f} s) ===")

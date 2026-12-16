@@ -740,7 +740,7 @@ def main():
         from transkrybuj import _podejrzane
         redo = any(_podejrzane(v) for v in trans.values() if isinstance(v, dict))
     (day / ".tr2").touch()
-    if redo or not all(v.name in trans and "chunks" in trans[v.name] for v in videos):
+    if redo or not all(v.name in trans and "chunks" in trans[v.name] and trans[v.name].get("size", v.stat().st_size) == v.stat().st_size for v in videos):   # klip podmieniony (np. dograny głos) → od nowa
         print("Transkrypcja...", flush=True)
         r = subprocess.run([sys.executable, str(HERE / "transkrybuj.py"), str(day)], text=True,
                            capture_output=True)
