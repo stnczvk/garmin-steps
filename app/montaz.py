@@ -722,7 +722,7 @@ def _wgraj_glosy(day):
                                           capture_output=True, text=True).stdout
         dl = 0.3
         ext_v = max(0.0, gd + dl + 0.4 - cd)
-        glos = "[1:a]highpass=f=80,afftdn=nf=-28,loudnorm=I=-16:TP=-1.5,adelay=300|300[g]"
+        glos = "[1:a]highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11,adelay=300|300[g]"   # bez odszumiania tutaj – montaż i tak czyści głos raz
         fc = f"[0:v]tpad=stop_mode=clone:stop_duration={ext_v:.2f}[v];{glos};[g]anull[a]"   # dźwięk z klipu wyłączony – zostaje sam Twój głos
         tmp = day / f"tmp_{klip.name}"
         r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(orig), "-i", str(gsrc), "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
@@ -742,6 +742,18 @@ def _wgraj_glosy(day):
         name = o.name[len("orig_"):-len(".bak")]
         if not list(day.glob(f"glos_{Path(name).stem}.*")):
             o.replace(day / name)
+    # transkrypcja była robiona ze starego dźwięku klipów → do zrobienia od nowa (inaczej napisy, cięcia i karty idą z oryginału)
+    tj = day / "transkrypcja.json"
+    try:
+        tr = json.loads(tj.read_text(encoding="utf-8"))
+        zm = [k for k, v in tr.items() if isinstance(v, dict) and (day / k).exists()
+              and (v.get("size") != (day / k).stat().st_size or (day / f"orig_{k}.bak").exists() or abs((v.get("duration") or 0) - (_dur(day / k) or 0)) > 0.15)]
+        if zm:
+            for k in zm:
+                tr.pop(k, None)
+            tj.write_text(json.dumps(tr, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception:
+        pass
 
 
 def _other_working(jid):
