@@ -573,12 +573,23 @@ async def upload(jid: str, req: Request, kind: str = "clip", i: int = 0, name: s
         return {"ok": True, "name": fn, "dur": _dur(day / fn)}
     if ext not in (CLIP if kind == "clip" else CARD):
         return JSONResponse({"error": "Nieobsługiwany plik: " + name[:40]}, status_code=400)
+    if kind == "clip" and i <= 0:   # dokładanie klipów w ciągu dnia – następny wolny numer
+        nums = [int(m.group(1)) for x in day.iterdir() if (m := re.match(r"(?:orig_)?klip_(\d+)", x.name))]
+        i = max(nums or [0]) + 1
     fn = f"klip_{i:02d}{ext}" if kind == "clip" else (re.sub(r"[^a-z0-9ąćęłńóśźż-]+", "-", Path(name).stem.lower())[:60].strip("-") or f"karta-{i}") + ext
     tmp = day / (fn + ".part")
     with tmp.open("wb") as f:
         async for chunk in req.stream():
             f.write(chunk)
     tmp.replace(day / fn)
+    if kind == "clip":   # ręczna kolejność już ułożona → nowy klip na koniec
+        ko_ = day / "kolejnosc_klipow.json"
+        try:
+            o_ = json.loads(ko_.read_text(encoding="utf-8"))
+            if fn not in o_:
+                ko_.write_text(json.dumps(o_ + [fn]), encoding="utf-8")
+        except Exception:
+            pass
     if kind != "clip" and ts > 1_600_000_000:   # godzina zrobienia zrzutu – po niej zrzut trafia do posiłku nagranego tuż przed nim
         os.utime(day / fn, (ts, ts))
     return {"ok": True, "name": fn, "size": (day / fn).stat().st_size}
