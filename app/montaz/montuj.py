@@ -1065,6 +1065,19 @@ def wybierz_hook(plan, day, n, licz, dl=TITLE_SECONDS, forma_start=False, losowy
         a, b = okno_bez_ruchu(v, max(dl, HOOK_POZA_SECONDS), 0)
         print(f"[hook] dzień 1/100 – forma startowa z {v.name}", flush=True)
         return v, a, b, "pozowanie"
+    try:   # klip na wstęp wybrany ręcznie w Montażowni
+        _hk = json.loads((day / "hook_klip.json").read_text(encoding="utf-8")).get("klip")
+        _p = next((p for p in plan if p[0].name == _hk), None)
+        if _p:
+            v, _, keep = _p
+            dur = probe(v)[0]
+            kp = [(max(0.0, x), min(dur, y)) for x, y in (keep or [(0.0, dur)]) if min(dur, y) - max(0.0, x) > 0.5] or [(0.0, dur)]
+            a, b = max(kp, key=lambda r: r[1] - r[0])
+            st = a + max(0.0, (b - a) - dl) / 2
+            print(f"[hook] klip wybrany ręcznie: {v.name}", flush=True)
+            return v, st, min(dur, st + dl), "losowy"
+    except Exception:
+        pass
     if losowy and plan:   # „Spędź ze mną dzień”: wstęp = losowy kawałek z dzisiejszych klipów (stały dla danego dnia)
         import random
         rng = random.Random(n * 131 + len(plan))

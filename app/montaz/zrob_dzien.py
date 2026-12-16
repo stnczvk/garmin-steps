@@ -715,6 +715,15 @@ def main():
     times = {v: recorded_at(v) for v in videos}
     videos.sort(key=lambda v: (times[v][0], natural_key(v)))
     rep = []
+    try:   # kolejność ułożona ręcznie w Montażowni (centrum) – ważniejsza niż godzina nagrania
+        _ord = json.loads((day / "kolejnosc_klipow.json").read_text(encoding="utf-8"))
+        _poz = {n: i for i, n in enumerate(_ord)}
+        videos.sort(key=lambda v: _poz.get(v.name, 10_000 + videos.index(v)))
+        rep.append("Kolejność klipów: ułożona ręcznie w Montażowni")
+    except FileNotFoundError:
+        pass
+    except Exception as e:
+        rep.append(f"Kolejność ręczna pominięta ({e.__class__.__name__})")
     try:   # zrzut głównego ekranu Zjadai = animowane podsumowanie dnia (nie karta posiłku)
         import zjadai_anim
         zjadai_anim.wykryj(day, rep)
