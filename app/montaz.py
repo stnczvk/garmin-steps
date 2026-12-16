@@ -707,7 +707,15 @@ def _wgraj_glosy(day):
         orig = day / f"orig_{klip.name}.bak"
         if not orig.exists():
             klip.replace(orig)
-        cd, gd = _dur(orig), _dur(g)
+        # cisza: obcinamy początek i koniec, długie pauzy w środku skracamy do ~0,5 s
+        cz = day / f"tmp_cisza_{stem}.wav"
+        sr = ("silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.08,"
+              "silenceremove=stop_periods=-1:stop_duration=0.5:stop_threshold=-42dB,"
+              "areverse,silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.12,areverse")
+        rr = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(g), "-af", sr, "-ac", "1", "-ar", "48000", str(cz)],
+                            capture_output=True, text=True, timeout=300)
+        gsrc = cz if rr.returncode == 0 and cz.exists() and (_dur(cz) or 0) > 0.5 else g
+        cd, gd = _dur(orig), _dur(gsrc)
         if not gd:
             continue
         has_a = "audio" in subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(orig)],
@@ -717,9 +725,10 @@ def _wgraj_glosy(day):
         glos = "[1:a]highpass=f=80,afftdn=nf=-28,loudnorm=I=-16:TP=-1.5,adelay=300|300[g]"
         fc = f"[0:v]tpad=stop_mode=clone:stop_duration={ext_v:.2f}[v];{glos};[g]anull[a]"   # dźwięk z klipu wyłączony – zostaje sam Twój głos
         tmp = day / f"tmp_{klip.name}"
-        r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(orig), "-i", str(g), "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
+        r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(orig), "-i", str(gsrc), "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
                             "-map_metadata", "0", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
                             "-c:a", "aac", "-b:a", "192k", "-movflags", "+use_metadata_tags", str(tmp)], capture_output=True, text=True, timeout=600)
+        cz.unlink(missing_ok=True)
         if r.returncode == 0 and tmp.exists():
             tmp.replace(klip)
             st_ = orig.stat(); os.utime(klip, (st_.st_atime, st_.st_mtime))   # godzina nagrania zostaje
