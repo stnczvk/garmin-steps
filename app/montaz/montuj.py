@@ -503,8 +503,7 @@ def _num_val(w):
 
 
 def days_as_digits(trans):
-    import unicodedata
-    nrm = lambda w: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", w.lower().replace("ł", "l")).encode("ascii", "ignore").decode())   # bez ogonków: „dziekuje” = „dziękuję”
+    nrm = lambda w: re.sub(r"[^\wąćęłńóśźż]", "", w.lower())
     for v in trans.values():
         ws = v.get("words", [])
         i = 0
@@ -576,7 +575,8 @@ def liczby_w_slowach(ws):
 def clean_words(trans):
     """Stałe poprawki słów + usuwanie „dzięki” wymyślonego przez rozpoznawanie mowy w ciszy."""
     import unicodedata
-    nrm = lambda w: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", w.lower().replace("ł", "l")).encode("ascii", "ignore").decode())   # bez ogonków: „dziekuje” = „dziękuję”
+    nrm = lambda w: re.sub(r"[^\wąćęłńóśźż]", "", w.lower())
+    nh = lambda w: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", w.lower().replace("ł", "l")).encode("ascii", "ignore").decode())   # bez ogonków: „dziekuje” = „dziękuję”
     for v in trans.values():
         ws = v.get("words", [])
         liczby_w_slowach(ws)
@@ -597,13 +597,13 @@ def clean_words(trans):
                 # „kaszę mannow” -> „kasza manna”
                 if fix == "manna" and i and nrm(ws[i - 1]["word"]) in ("kaszę", "kaszy", "kasze"):
                     ws[i - 1]["word"] = "kasza"
-            if k in HALUCYNACJE:
+            if nh(w["word"]) in HALUCYNACJE:
                 gap_before = w["start"] - ws[i - 1]["end"] if i else 9
                 gap_after = ws[i + 1]["start"] - w["end"] if i + 1 < len(ws) else 9
                 if gap_before > 0.6 and gap_after > 0.6:      # samotne „dzięki” w ciszy = wymyślone
                     w["word"] = ""
         # zwroty-halucynacje: na końcu klipu albo po pauzie – usuwamy całe
-        norm_ws = [nrm(w["word"]) for w in ws]
+        norm_ws = [nh(w["word"]) for w in ws]
         for z in HALUCYNACJE_ZWROTY:
             for i in range(len(ws) - len(z) + 1):
                 if norm_ws[i:i + len(z)] == z:
@@ -628,8 +628,7 @@ def user_subs(trans, day, tylko_dzien=False):
         except Exception:
             pass
     subs = [x for x in subs if not (str(x.get("na", "")).lower().strip() == "dzik" and "dzik" not in str(x.get("z", "")).lower())]
-    import unicodedata
-    nrm = lambda w: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", w.lower().replace("ł", "l")).encode("ascii", "ignore").decode())   # bez ogonków: „dziekuje” = „dziękuję”
+    nrm = lambda w: re.sub(r"[^\wąćęłńóśźż]", "", w.lower())
     n = 0
     for s in subs:
         z = [nrm(x) for x in s["z"].split() if nrm(x)]
