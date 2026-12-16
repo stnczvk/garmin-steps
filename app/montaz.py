@@ -680,7 +680,7 @@ def glos_tryb(jid: str):
 
 
 def _wgraj_glosy(day):
-    """Głos dograny do klipu: miksujemy go z klipem (oryginalny dźwięk -18 dB), a gdy głos jest dłuższy – ostatnia klatka trwa dłużej.
+    """Głos dograny do klipu zastępuje dźwięk klipu (oryginał wyciszony), a gdy głos jest dłuższy – ostatnia klatka trwa dłużej.
     Oryginał zostaje jako orig_klip_XX.*.bak, więc kolejny montaż zawsze startuje od czystego klipu."""
     for g in sorted(day.glob("glos_klip_*.*")):
         if g.suffix.lower() not in GLOS_EXT:
@@ -700,9 +700,7 @@ def _wgraj_glosy(day):
         dl = 0.3
         ext_v = max(0.0, gd + dl + 0.4 - cd)
         glos = "[1:a]highpass=f=80,afftdn=nf=-28,loudnorm=I=-16:TP=-1.5,adelay=300|300[g]"
-        a0 = "[0:a]volume=0.12[o];" if has_a else ""
-        mix = "[o][g]amix=inputs=2:duration=longest:normalize=0[a]" if has_a else "[g]anull[a]"
-        fc = f"[0:v]tpad=stop_mode=clone:stop_duration={ext_v:.2f}[v];{a0}{glos};{mix}"
+        fc = f"[0:v]tpad=stop_mode=clone:stop_duration={ext_v:.2f}[v];{glos};[g]anull[a]"   # dźwięk z klipu wyłączony – zostaje sam Twój głos
         tmp = day / f"tmp_{klip.name}"
         r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(orig), "-i", str(g), "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
                             "-map_metadata", "0", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
