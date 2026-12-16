@@ -242,7 +242,7 @@ $('hkq').onkeydown=e=>{if(e.key==='Enter')$('hkb').click()}})();
    <label class="drop" id="dropc"><input type="file" id="fc" accept="video/*,image/*,.mov,.mp4,.m4v,.png,.jpg,.jpeg" multiple hidden><b>🎞 Wybierz klipy (i zrzuty z Zjadai)</b><span id="fcl">każdy posiłek = osobny klip; zrzut ekranu zrobiony po posiłku trafi do niego sam</span></label>
    <label class="drop" id="dropf"><input type="file" id="ff" accept=".csv,text/csv,text/comma-separated-values" hidden><b>📊 Plik z Fitatu (CSV)</b><span id="ffl">eksport „Jadłospis” z tego dnia – z niego są karty posiłków i podsumowanie</span></label>
   </div>
-  <label class="mut" style="display:flex;gap:8px;align-items:center;margin:4px 0 0"><input type="checkbox" id="glosc"> 🎬 Chcę sam ułożyć klipy / dograć głos przed montażem</label>
+  <label class="mut" style="display:flex;gap:8px;align-items:center;margin:4px 0 0"><input type="checkbox" id="glosc" checked> 🎬 Chcę sam ułożyć klipy / dograć głos przed montażem</label>
   <div class="row"><button class="btn pri" id="go" disabled>✂️ Zmontuj</button><button class="btn" id="cancel">Anuluj</button><span class="mut" id="up"></span></div>
  </section>
  <section class="glass dash-only s-cheat" id="vnew" hidden style="margin-bottom:14px">
@@ -461,6 +461,7 @@ $('go').onclick=async()=>{const title=[$('t1').value,$('t2').value,$('t3').value
  window.BUSY=false;$('go').disabled=!FC.length};
 // ---- vlog: zlecenie dla Maca (montaż w CapCut robi niezmieniony automat WNBF) ----
 let V=null,VF=[];
+try{const g=localStorage.getItem('mont-glosc');if(g!==null)$('glosc').checked=g==='1';$('glosc').onchange=e=>localStorage.setItem('mont-glosc',e.target.checked?'1':'0')}catch(x){}
 // ---- dogrywanie głosu do klipów (nagrywanie w przeglądarce, także na telefonie) ----
 let REC=null;
 async function glosLoad(){const el=$('glosp');if(!el)return;const id=el.dataset.id;let r;try{r=await (await fetch(`/api/mont/${id}/klipy`)).json()}catch(e){el.textContent='Nie udało się wczytać klipów.';return}
