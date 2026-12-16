@@ -603,10 +603,41 @@ def klipy(jid: str):
     if not day:
         return JSONResponse({"error": "nie ma"}, status_code=404)
     out = []
-    for f in sorted(x for x in day.iterdir() if x.suffix.lower() in CLIP and x.name.startswith("klip_")):
+    try:
+        order = json.loads((day / "kolejnosc_klipow.json").read_text(encoding="utf-8"))
+    except Exception:
+        order = []
+    try:
+        hook = json.loads((day / "hook_klip.json").read_text(encoding="utf-8")).get("klip")
+    except Exception:
+        hook = None
+    fs = sorted((x for x in day.iterdir() if x.suffix.lower() in CLIP and x.name.startswith("klip_")),
+                key=lambda x: (order.index(x.name) if x.name in order else 10_000, x.name))
+    for f in fs:
         g = next(iter(day.glob(f"glos_{f.stem}.*")), None)
         out.append({"name": f.name, "dur": _dur(f), "glos": g.name if g else None, "glos_dur": _dur(g) if g else 0})
-    return {"klipy": out, "state": _status(d).get("state")}
+    return {"klipy": out, "state": _status(d).get("state"), "reczna": bool(order), "hook": hook}
+
+
+@router.post("/api/mont/{jid}/kolejnosc")
+async def kolejnosc(jid: str, req: Request):
+    """Kolejność klipów ułożona ręcznie (None = wróć do automatycznej) i klip na wstęp."""
+    d = _job(jid)
+    day = next(d.glob("dzien_*"), None) if d else None
+    if not day:
+        return JSONResponse({"error": "nie ma"}, status_code=404)
+    b = await req.json()
+    if "order" in b:
+        if b["order"]:
+            (day / "kolejnosc_klipow.json").write_text(json.dumps([Path(x).name for x in b["order"]]), encoding="utf-8")
+        else:
+            (day / "kolejnosc_klipow.json").unlink(missing_ok=True)
+    if "hook" in b:
+        if b["hook"]:
+            (day / "hook_klip.json").write_text(json.dumps({"klip": Path(b["hook"]).name}), encoding="utf-8")
+        else:
+            (day / "hook_klip.json").unlink(missing_ok=True)
+    return {"ok": True}
 
 
 @router.get("/api/mont/{jid}/klip")
