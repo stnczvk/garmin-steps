@@ -1024,7 +1024,7 @@ def okno_bez_ruchu(v, dl, wariant=0):
         return a, min(dur, a + dl)
 
 
-def wybierz_hook(plan, day, n, licz, dl=TITLE_SECONDS, forma_start=False):
+def wybierz_hook(plan, day, n, licz, dl=TITLE_SECONDS, forma_start=False, losowy=False):
     """Hook pod tytułem: najładniejszy posiłek wg AI; gdy żaden nie jest ładny – pozowanie,
     a po HOOK_MAX_POZ pozowaniach z rzędu klip z siłowni.
     Zwraca (plik, start, koniec, źródło) albo None (tytuł zostaje na pierwszym klipie)."""
@@ -1065,6 +1065,17 @@ def wybierz_hook(plan, day, n, licz, dl=TITLE_SECONDS, forma_start=False):
         a, b = okno_bez_ruchu(v, max(dl, HOOK_POZA_SECONDS), 0)
         print(f"[hook] dzień 1/100 – forma startowa z {v.name}", flush=True)
         return v, a, b, "pozowanie"
+    if losowy and plan:   # „Spędź ze mną dzień”: wstęp = losowy kawałek z dzisiejszych klipów (stały dla danego dnia)
+        import random
+        rng = random.Random(n * 131 + len(plan))
+        i = rng.randrange(len(plan))
+        v, _, keep = plan[i]
+        dur = probe(v)[0]
+        kp = [(max(0.0, x), min(dur, y)) for x, y in (keep or [(0.0, dur)]) if min(dur, y) - max(0.0, x) > 0.5] or [(0.0, dur)]
+        a, b = max(kp, key=lambda r: r[1] - r[0])
+        st = a + rng.random() * max(0.0, (b - a) - dl)
+        print(f"[hook] losowy klip z dnia: {v.name} od {st:.1f}s", flush=True)
+        return v, st, min(b, st + dl) if b - st >= dl else min(dur, st + dl), "losowy"
     if not HOOK_JEDZENIE and wszystkie:      # wstęp zawsze z Tobą: pozowanie, co 5. dzień siłownia
         return ja()
     if len(plan) < 2:
@@ -1872,7 +1883,8 @@ def main():
             dl = TITLE_SECONDS   # wstęp tak długi jak zdanie
             if forma_start and glos:   # start masy / ostatni dzień redukcji: pozowanie trwa całą dłuższą wypowiedź
                 dl = max(dl, glos[1] + 0.6)
-            hk = wybierz_hook(plan, day, nr, licz, dl, forma_start=forma_start)
+            hk = wybierz_hook(plan, day, nr, licz, dl, forma_start=forma_start,
+                              losowy=("spędź ze mną" in _t) and not forma_start)
             if hk:
                 v, a, b, src = hk
                 ja = src in ("pozowanie", "silownia")    # siłownia/pozowanie: oryginalny dźwięk zostaje; jedzenie: Twój głos z klipu wyciszony
