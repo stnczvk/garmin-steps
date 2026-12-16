@@ -387,6 +387,10 @@ async def napisy_set(jid: str, req: Request):
 
 @router.post("/api/mont/{jid}/{action}")
 async def act(jid: str, action: str, req: Request):
+    if action == "kolejnosc":   # te ścieżki łapie ta ogólna trasa (jest wcześniej) – przekazujemy dalej
+        return await kolejnosc(jid, req)
+    if action == "glos-tryb":
+        return glos_tryb(jid)
     if not _job(jid) or action not in ("redo", "fix", "check", "start", "cofnij"):
         return JSONResponse({"error": "nie ma"}, status_code=404)
     if action == "check":
