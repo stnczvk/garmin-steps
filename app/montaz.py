@@ -834,7 +834,7 @@ def _wgraj_glosy(day):
         pre = f"atrim=start={-dl:.2f},asetpts=PTS-STARTPTS," if dl < 0 else ""
         dl = max(0.0, dl)
         ext_v = max(0.0, gd + dl + 0.4 - cd)
-        glos = f"[1:a]{pre}highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11,adelay={int(dl * 1000)}|{int(dl * 1000)}[g]"   # bez odszumiania tutaj – montaż i tak czyści głos raz
+        glos = f"[1:a]{pre}highpass=f=70,adelay={int(dl * 1000)}|{int(dl * 1000)}[g]"   # bez odszumiania tutaj – montaż i tak czyści głos raz
         fc = f"[0:v]tpad=stop_mode=clone:stop_duration={ext_v:.2f}[v];{glos};[g]anull[a]"   # dźwięk z klipu wyłączony – zostaje sam Twój głos
         tmp = day / f"tmp_{klip.name}"
         r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(orig), "-i", str(gsrc), "-filter_complex", fc, "-map", "[v]", "-map", "[a]",

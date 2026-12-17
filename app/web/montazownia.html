@@ -697,7 +697,7 @@ function podglad(){const r=G.r,id=G.id;if(!r)return;AS('playback');const segs=[]
 
 async function startRec(b,name){const id=G.id;AS('play-and-record');
   if(REC&&REC.state==='recording'){REC.stop();return}
-  let st;try{st=await navigator.mediaDevices.getUserMedia(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?{audio:true}:{audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}})}catch(x){return toast('Brak dostępu do mikrofonu – zezwól w przeglądarce.')}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}})}catch(x){return toast('Brak dostępu do mikrofonu – zezwól w przeglądarce.')}
   const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
   const ch=[];REC=new MediaRecorder(st,Object.assign({audioBitsPerSecond:192000},mt?{mimeType:mt}:{}));REC.ondataavailable=x=>x.data.size&&ch.push(x.data);
   const t0=Date.now();b.textContent='⏹ Stop';
