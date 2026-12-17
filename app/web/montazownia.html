@@ -517,7 +517,7 @@ function glosEd(i){const el=$('glosp'),r=G.r,id=G.id,k=r.klipy[i],d=k.dur||1,c=O
  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn ${k.glos?'':'pri'}" data-rec="${esc(k.name)}" style="${k.glos?'':'background:#e5484d;border-color:#e5484d'}">🎙 ${k.glos?'Nagraj od nowa':'Nagraj głos'}</button>${k.glos?`<button class="btn" data-e="pl">🔊</button><button class="btn del" data-e="gd">🗑 głos</button>`:''}
   <button class="btn" data-e="cut" id="edcutb">✂ Wytnij od tu</button><button class="btn" data-e="hk">${r.hook===k.name?'★ Wstęp':'☆ Na wstęp'}</button><button class="btn" data-e="auto">↺ Auto</button></div>
  <p class="mut" style="font-size:12px;margin-top:8px">Żółte uchwyty skracają początek i koniec. „Wytnij od tu” → przewiń dalej → „…do tu” wycina środek (czerwone; stuknij czerwone, żeby przywrócić). Zapisuje się samo.</p>`;
- const v=$('edv'),S=$('eds'),P=x=>x/d*100+'%';
+ const v=$('edv'),S=$('eds'),P=x=>x/d*100+'%';let GA=null;if(k.glos){GA=new Audio(`/api/mont/${id}/klip?name=${encodeURIComponent(k.glos)}`);GA.preload='auto';v.muted=true}
  const draw=()=>{const a=c.od??0,b=c.do??d;$('edL').style.width=P(a);$('edR').style.width=(100-b/d*100)+'%';const F=$('edF');F.style.left=P(a);F.style.width=((b-a)/d*100)+'%';
   S.querySelector('[data-h=L]').style.left=P(a);S.querySelector('[data-h=R]').style.left=P(b);
   $('edcut').innerHTML=c.wytnij.map(([x,y],n)=>`<div data-w="${n}" style="position:absolute;top:0;bottom:0;left:${P(x)};width:${(y-x)/d*100}%;background:rgba(229,72,77,.6);border-left:2px solid #e5484d;border-right:2px solid #e5484d;box-sizing:border-box"></div>`).join('')+(wa!=null?`<div style="position:absolute;top:0;bottom:0;left:${P(wa)};width:2px;background:#e5484d"></div>`:'');
@@ -532,7 +532,7 @@ function glosEd(i){const el=$('glosp'),r=G.r,id=G.id,k=r.klipy[i],d=k.dur||1,c=O
  const tAt=x=>{const b=S.getBoundingClientRect();return Math.max(0,Math.min(d,(x-b.left)/b.width*d))};
  v.ontimeupdate=()=>{const t=v.currentTime,a=c.od??0,b=c.do??d;$('edP').style.left=P(t);
   if(!v.paused){if(t<a-.05)v.currentTime=a;const w=c.wytnij.find(([x,y])=>t>=x&&t<y);if(w)v.currentTime=w[1];if(t>=b-.03){v.pause();v.currentTime=a}}};
- v.onplay=()=>$('edpl').textContent='⏸ Pauza';v.onpause=()=>$('edpl').textContent='▶︎ Odtwórz';
+ v.onplay=()=>{$('edpl').textContent='⏸ Pauza'};v.onpause=()=>{$('edpl').textContent='▶︎ Odtwórz';GA&&GA.pause()};
  S.onpointerdown=e=>{e.preventDefault();const h=e.target.closest('[data-h]')?.dataset.h,w=e.target.closest('[data-w]');
   if(w&&!h){c.wytnij.splice(+w.dataset.w,1);draw();save();return}
   v.pause();S.setPointerCapture(e.pointerId);if(h&&navigator.vibrate)navigator.vibrate(12);const bub=$('edbub');
@@ -545,8 +545,8 @@ function glosEd(i){const el=$('glosp'),r=G.r,id=G.id,k=r.klipy[i],d=k.dur||1,c=O
  el.onpointerdown=null;
  el.onclick=async e=>{const b=e.target.closest('[data-e],[data-rec]');if(!b)return;const a=b.dataset.e;
   if(b.dataset.rec)return startRec(b,k.name);
-  if(a==='back'){G.ed=null;return glosLoad()}if(a==='next'){G.ed=i+1;return glosLoad()}
-  if(a==='play')return v.paused?((v.currentTime<(c.od??0)||v.currentTime>=(c.do??d)-.05)&&(v.currentTime=c.od??0),v.play()):v.pause();
+  if(a==='back'||a==='next'){v.pause();GA&&GA.pause();G.ed=a==='back'?null:i+1;return glosLoad()}
+  if(a==='play'){if(!v.paused)return v.pause();if(v.currentTime<(c.od??0)||v.currentTime>=(c.do??d)-.05)v.currentTime=c.od??0;if(GA){GA.currentTime=Math.max(0,v.currentTime-(c.od??0)-.3);GA.play().catch(()=>{})}return v.play()}
   if(a==='pl')return new Audio(`/api/mont/${id}/klip?name=${encodeURIComponent(k.glos)}`).play();
   if(a==='gd'){await fetch(`/api/mont/${id}/glos?name=${u}`,{method:'DELETE'});return glosLoad()}
   if(a==='hk'){await fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hook:r.hook===k.name?null:k.name})});return glosLoad()}
@@ -554,29 +554,32 @@ function glosEd(i){const el=$('glosp'),r=G.r,id=G.id,k=r.klipy[i],d=k.dur||1,c=O
   if(a==='cut'){const t=Math.round(v.currentTime*10)/10;if(wa==null){wa=t}else if(t>wa+.1){c.wytnij.push([wa,t]);wa=null;save()}else return toast('Przewiń dalej niż początek wycinania.');draw()}};
  draw();el.scrollTop=0}
 
+const BOT=matchMedia('(max-width:900px)').matches?'calc(104px + var(--sab,0px))':'max(10px,env(safe-area-inset-bottom))';   // na telefonie dolny pasek apki zasłania dół ramki
 function openEd(j){let ov=$('edov');if(ov)ov.remove();ov=document.createElement('div');ov.id='edov';
  ov.style.cssText='position:fixed;inset:0;z-index:9000;background:#0b0b0e;color:#f4f4f5;display:flex;flex-direction:column';
  ov.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid #222"><button class="btn" id="edx">✕</button><b style="flex:1;text-align:center">🎬 Edytor filmu</b><button class="btn" id="edpv">▶︎ Podgląd</button></div>
  <div id="glosp" data-id="${j.id}" style="flex:1;overflow:auto;padding:10px 12px 20px;-webkit-overflow-scrolling:touch;--bg:#0b0b0e">Ładuję klipy…</div>
- <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:1px solid #222;background:#111"><span id="edcount" style="flex:1;font-size:13px;color:#b4b4be"></span><button class="btn pri" id="edgo" style="padding:12px 18px;font-size:15px">✂️ ${j.state==='glos'?'Zmontuj':'Zmontuj ponownie'}</button></div>`;
+ <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;padding-bottom:${BOT};border-top:1px solid #222;background:#111"><span id="edcount" style="flex:1;font-size:13px;color:#b4b4be"></span><button class="btn pri" id="edgo" style="padding:12px 18px;font-size:15px">✂️ ${j.state==='glos'?'Zmontuj':'Zmontuj ponownie'}</button></div>`;
  document.body.appendChild(ov);document.body.style.overflow='hidden';G.ed=null;
- const close=()=>{const v=$('edv');v&&v.pause();ov.remove();document.body.style.overflow=''};
+ const close=()=>{const v=$('edv');v&&v.pause();document.querySelectorAll('audio').forEach(a=>a.pause());ov.remove();document.body.style.overflow=''};
  $('edx').onclick=close;$('edpv').onclick=()=>podglad();
  $('edgo').onclick=async()=>{$('edgo').disabled=true;const r=await (await fetch(`/api/mont/${j.id}/${j.state==='glos'?'start':'redo'}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();toast(r.ok?(r.queued?'W kolejce – ruszy po poprzednim montażu.':'Montaż ruszył.'):'Nie wyszło: '+r.error);close();J=null;load()};
  glosLoad()}
 
-function podglad(){const r=G.r,id=G.id;if(!r)return;const segs=[];r.klipy.forEach(k=>keepOf(k).forEach(([a,b],n)=>segs.push({k,a,b,first:n===0})));if(!segs.length)return;
+function podglad(){const r=G.r,id=G.id;if(!r)return;const segs=[];const A=new Audio();A.playsInline=true;r.klipy.forEach(k=>keepOf(k).forEach(([a,b],n)=>segs.push({k,a,b,first:n===0})));if(!segs.length)return;
  const ev=$('edv');ev&&ev.pause();
- const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;z-index:9500;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px';
+ const m=document.createElement('div');m.style.cssText=`position:fixed;inset:0;z-index:9500;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-bottom:${BOT}`;
  m.innerHTML=`<video id="pvv" playsinline style="max-width:100%;max-height:80vh"></video><div style="height:4px;width:80%;background:#333;border-radius:2px"><div id="pvp" style="height:100%;width:0;background:#f5c542;border-radius:2px"></div></div><div style="display:flex;gap:10px;align-items:center;color:#ccc;font-size:13px"><span id="pvi"></span><button class="btn" id="pvx">✕ Zamknij</button></div>`;
  document.body.appendChild(m);const v=m.querySelector('#pvv');let i=-1,au=null,at;
- const stop=()=>{clearTimeout(at);v.pause();au&&au.pause();m.remove()};
+ v.src=`/api/mont/${id}/klip?name=${encodeURIComponent(segs[0].k.name)}`;v.dataset.src=v.src;v.play().catch(()=>{});   // start w kliknięciu – iPhone inaczej blokuje dźwięk
+ A.src=`data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=`;A.play().then(()=>A.pause()).catch(()=>{});
+ const stop=()=>{clearTimeout(at);v.pause();A.pause();m.remove()};
  const go=n=>{i=n;if(i>=segs.length)return stop();const s=segs[i],src=`/api/mont/${id}/klip?name=${encodeURIComponent(s.k.name)}`;
   m.querySelector('#pvi').textContent=`Klip ${r.klipy.indexOf(s.k)+1} z ${r.klipy.length}`;m.querySelector('#pvp').style.width=(i/segs.length*100)+'%';
-  if(s.first){clearTimeout(at);au&&au.pause();au=s.k.glos?new Audio(`/api/mont/${id}/klip?name=${encodeURIComponent(s.k.glos)}`):null}
-  v.muted=!!s.k.glos;const start=()=>{v.currentTime=s.a;v.play().catch(()=>{});if(s.first&&au)at=setTimeout(()=>au.play().catch(()=>{}),300)};
-  if(v.dataset.src!==src){v.dataset.src=src;v.src=src;v.onloadedmetadata=()=>{v.onloadedmetadata=null;start()}}else start()};
- v.ontimeupdate=()=>{const s=segs[i];if(s&&v.currentTime>=s.b-.04)go(i+1)};v.onended=()=>go(i+1);
+  if(s.first){clearTimeout(at);A.pause();if(s.k.glos){A.src=`/api/mont/${id}/klip?name=${encodeURIComponent(s.k.glos)}`;A.load()}}
+  v.muted=!!s.k.glos;const start=()=>{v.currentTime=s.a;v.play().catch(()=>{});if(s.first&&s.k.glos)at=setTimeout(()=>{A.currentTime=0;A.play().catch(()=>{})},300)};
+  if(!v.src.endsWith(src)){v.src=src;v.onloadedmetadata=()=>{v.onloadedmetadata=null;start()}}else if(v.readyState>=1)start();else v.onloadedmetadata=()=>{v.onloadedmetadata=null;start()}};
+ v.ontimeupdate=()=>{const s=segs[i];if(!s)return;if(v.currentTime<s.a-.25)v.currentTime=s.a;else if(v.currentTime>=s.b-.04)go(i+1)};v.onended=()=>go(i+1);
  m.querySelector('#pvx').onclick=stop;go(0)}
 
 async function startRec(b,name){const id=G.id;
