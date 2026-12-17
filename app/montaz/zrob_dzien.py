@@ -98,7 +98,7 @@ def read_plan(path):
 # Serie daily po redukcji: (od kiedy, klucz, linijka tytułu). Każda seria liczy dni od 1. Nowa seria = nowa linijka.
 SERIE = [(dt.date(2026, 12, 11), "masa", "100 dni na masie"),          # konkurs Zjadai (decyzja 10.12); etapy = ten sam klucz, dni liczone dalej
          (dt.date(2026, 12, 12), "masa", "100 dni na masie", "pierwszy tydzień"),
-         (dt.date(2026, 12, 16), "masa", "Spędź dzień z łysym")]   # nowy format od 16.12 (test tygodniowy)
+         (dt.date(2026, 12, 16), "masa", "Spędź dzień z łysym", "")]   # "" = bez drugiej linijki (bez 163 cm)   # nowy format od 16.12 (test tygodniowy)
 # redukcja przedłużona do 19.12 (decyzja 5.12); seria „wychodzenie” ("Tyle jem wychodząc z redukcji") odłożona
 #        np. (dt.date(2027, 1, 5), "utrzymanie", "Tyle jem na utrzymaniu"), (dt.date(2027, 2, 1), "masa", "Epicka masa, tyle jem")
 UTRZYMANIE_OD = SERIE[0][0]   # koniec serii z redukcją
@@ -341,7 +341,7 @@ def title_for(plan, day_date, rep=None):
     # hook zamiast kcal w tytule (kcal i makro są w podsumowaniu na końcu)
     lines = [f"Dzień {n}", ser[2] if ser else "Tyle jem na " + ("masie" if str(plan['nazwa']).lower().startswith("mas") and day_date < dt.date(2026, 9, 1) else "redukcji"),
              ser[3] if ser else "przy 163 cm wzrostu"]
-    return n, lines
+    return n, [l for l in lines if l]
 
 
 # ---------------------------------------------------------------------------
@@ -812,7 +812,14 @@ def main():
 
     # --- 3-5. plan montażu ---
     ko = day / "kolejnosc.txt"
+    try:
+        _rc_txt = (day / "przyciecia.json").read_text(encoding="utf-8")
+        reczne_ciecia = json.loads(_rc_txt)
+    except Exception:
+        _rc_txt, reczne_ciecia = "", {}
     fh = files_hash(videos + images)
+    if _rc_txt:
+        fh = hashlib.md5((fh + _rc_txt).encode()).hexdigest()[:10]   # zmiana przycięcia = nowy plan
     use_existing = False
     if ko.exists() and args.od_nowa and not ko.read_text(encoding="utf-8").startswith("# AUTO"):
         ko.rename(day / "kolejnosc_reczna.txt")
@@ -895,6 +902,14 @@ def main():
             text = info.get("text", "")
             meal, shot = meals[v], shots[v]
             opts, reasons = auto_cuts(info)
+            rc = reczne_ciecia.get(v.name)
+            if rc:   # przycięte ręcznie w Montażowni – ma pierwszeństwo przed automatem
+                if rc.get("od") is not None:
+                    opts = [o for o in opts if not o.startswith("od=")] + [f"od={float(rc['od']):.2f}"]
+                if rc.get("do") is not None:
+                    opts = [o for o in opts if not o.startswith("do=")] + [f"do={float(rc['do']):.2f}"]
+                opts += [f"wytnij={float(a):.2f}-{float(b):.2f}" for a, b in rc.get("wytnij", [])]
+                reasons.append(f"ręcznie w Montażowni: {rc}")
             parts = [shlex.quote(v.name)] + ([shlex.quote(shot.name)] if shot else []) + opts
             lines.append(" ".join(parts) + f"   # {times[v][0].strftime('%H:%M')} {meal or '-'}")
             desc = f"{times[v][0].strftime('%H:%M')}  {v.name}  ->  " + \
