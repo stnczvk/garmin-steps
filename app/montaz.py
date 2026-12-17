@@ -844,7 +844,13 @@ def start(jid):
         keep.update(state="queued", step="W kolejce – ruszy, gdy skończy się poprzedni montaż", at=time.time(), qat=st.get("qat") or time.time())
         (d / "status.json").write_text(json.dumps(keep, ensure_ascii=False))
         return {"ok": True, "queued": True}
-    (day / "opis.txt").write_text("\n".join(json.loads((d / "title.json").read_text())) + "\n", encoding="utf-8")
+    tt = json.loads((d / "title.json").read_text())
+    if len(tt) > 1 and tt[1].lower().startswith("spędź"):   # stary tytuł formatu „Spędź…” (z 163 cm) → aktualny z SERIE
+        ser = _seria(date(int(jid[:4]), int(jid[4:6]), int(jid[6:8])))
+        if ser and ser[2].lower().startswith("spędź"):
+            tt = [l for l in (tt[0], ser[2], ser[3] if len(ser) > 3 else "") if l]
+            (d / "title.json").write_text(json.dumps(tt, ensure_ascii=False))
+    (day / "opis.txt").write_text("\n".join(tt) + "\n", encoding="utf-8")
     ko = day / "kolejnosc.txt"
     if ko.exists() and ko.read_text(encoding="utf-8").startswith(("# AUTO", "# RĘCZNY")):
         ko.unlink()
