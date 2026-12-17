@@ -674,19 +674,20 @@ async def kolejnosc(jid: str, req: Request):
 
 
 @router.get("/api/mont/{jid}/klip")
-def klip_plik(jid: str, name: str, thumb: int = 0):
+def klip_plik(jid: str, name: str, thumb: int = 0, t: float = -1):
     d = _job(jid)
     day = next(d.glob("dzien_*"), None) if d else None
     f = day / Path(name).name if day else None
     if not f or not f.exists() or not (f.suffix.lower() in CLIP or f.name.startswith("glos_")):
         return JSONResponse({"error": "nie ma"}, status_code=404)
-    if thumb:
-        t = d / "miniatury" / (f.stem + ".jpg")
-        if not t.exists():
-            t.parent.mkdir(exist_ok=True)
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "0.8", "-i", str(f), "-frames:v", "1", "-vf", "scale=-2:360", str(t)], timeout=60)
-        if t.exists():
-            return FileResponse(t, media_type="image/jpeg")
+    if thumb:   # t >= 0: klatka paska do przycinania (mała), inaczej miniatura z listy
+        ss = f"{t:.2f}" if t >= 0 else "0.8"
+        tf = d / "miniatury" / (f"{f.stem}_{int(f.stat().st_mtime)}_{ss}.jpg" if t >= 0 else f.stem + ".jpg")
+        if not tf.exists():
+            tf.parent.mkdir(exist_ok=True)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", ss, "-i", str(f), "-frames:v", "1", "-vf", "scale=-2:" + ("160" if t >= 0 else "360"), str(tf)], timeout=60)
+        if tf.exists():
+            return FileResponse(tf, media_type="image/jpeg")
     return FileResponse(f)
 
 

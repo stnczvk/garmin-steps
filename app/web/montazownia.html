@@ -388,10 +388,10 @@ async function detail(id,force){
   ${j.state==='done'?`<div class="vid"><video src="/api/mont/${j.id}/film?v=${j.at||j.done_at||0}" controls playsinline preload="metadata"></video><div>
    <div class="row" style="margin-top:0"><a class="btn pri" href="/api/mont/${j.id}/film?dl=1">⬇ Pobierz film</a><button class="btn" id="redo">↻ Zmontuj ponownie</button><button class="btn" id="zjpod" title="Zrzut głównego ekranu Zjadai – animowane podsumowanie na końcu, film zmontuje się od nowa">📊 Wgraj zrzut podsumowania</button><input type="file" id="zjpodf" accept="image/*" hidden>${j.poprawiony?'<button class="btn" id="cofnij" title="Przywraca cięcia sprzed ostatniej poprawki i montuje film jeszcze raz">↩ Cofnij poprawkę</button>':''}<a class="btn" href="/api/mont/${j.id}/capcut" title="Klipy w kolejności montażu + karty, muzyka, plan cięć – do ręcznej poprawki w CapCut">📦 Paczka do CapCut</a></div><div id="karu"></div>${opisBox('jedzenie',j.id).replace('📝 Opis do publikacji','📝 Opis do filmu')}${g}</div></div>`
   :j.state==='error'?`<div class="g bad"><b>Montaż nie wyszedł</b><p>${esc(j.error)}</p></div><div class="row"><button class="btn" id="redo">↻ Spróbuj ponownie</button><a class="btn" href="/api/mont/${j.id}/capcut">📦 Paczka do CapCut</a></div>`
-  :j.state==='glos'?`<div class="g wait"><b>🎬 Ułóż film</b><p>⠿ przeciągnij klip w górę lub w dół (albo ▲▼), żeby zmienić kolejność, ⭐ wybiera klip na wstęp (pod tytuł), 🎙 nagrywa Twój głos na klip (dźwięk z klipu jest wtedy wyłączony, napisy robią się same). Niczego nie musisz ruszać – wtedy montaż ułoży wszystko sam.</p></div><div id="glosp" data-id="${j.id}" class="mut">Ładuję klipy…</div><div class="row"><button class="btn pri" id="kick">✂️ Zmontuj</button><button class="btn del" id="kdel">🗑 Usuń</button></div>`
+  :j.state==='glos'?`<div class="g wait"><b>🎬 Ułóż film</b><p>⠿ przeciągnij, żeby zmienić kolejność. Kliknij klip: przycinanie jak w iPhonie, nagrywanie głosu, ☆ wstęp. Niczego nie musisz ruszać – wtedy montaż ułoży wszystko sam.</p></div><div id="glosp" data-id="${j.id}" class="mut">Ładuję klipy…</div><div class="row"><button class="btn pri" id="kick">✂️ Zmontuj</button><button class="btn del" id="kdel">🗑 Usuń</button></div>`
   :j.stalled?`<div class="g bad"><b>⚠️ Montaż stoi</b><p>${esc(j.step)}</p></div><div class="row">${j.clips?`<button class="btn pri" id="kick">▶ Uruchom montaż</button><a class="btn" href="${D.dziennik||DZU}/#karty-${j.id}-${j.date||''}" target="_blank" rel="noopener">🖼 Dodaj karty w Dzienniku</a>`:''}<button class="btn del" id="kdel">🗑 Usuń</button></div>`
   :`<div class="g wait">⏳ ${esc(j.step||ST[j.state]||'czekam…')}</div>`}
-  ${['done','error'].includes(j.state)?`<details id="glosd"><summary>🎬 Kolejność, wstęp i głos</summary><div id="glosp" data-id="${j.id}" class="mut">Ładuję klipy…</div><p class="mut">Po nagraniu kliknij „↻ Zmontuj ponownie”.</p></details>`:''}
+  ${['done','error'].includes(j.state)?`<details id="glosd"><summary>🎬 Klipy: kolejność, przycinanie, głos</summary><div id="glosp" data-id="${j.id}" class="mut">Ładuję klipy…</div><p class="mut">Po nagraniu kliknij „↻ Zmontuj ponownie”.</p></details>`:''}
   ${j.raport?`<details><summary>Raport cięć</summary><pre>${esc(j.raport)}</pre></details>`:''}
   ${j.transkrypcja?`<details><summary>Transkrypcja klipów</summary><pre>${esc(j.transkrypcja)}</pre></details>`:''}`;
  if($('glosp'))($('glosd')?$('glosd').addEventListener('toggle',e=>e.target.open&&glosLoad(),{once:true}):glosLoad());
@@ -463,16 +463,26 @@ $('go').onclick=async()=>{const title=[$('t1').value,$('t2').value,$('t3').value
 let V=null,VF=[];
 try{const g=localStorage.getItem('mont-glosc');if(g!==null)$('glosc').checked=g==='1';$('glosc').onchange=e=>localStorage.setItem('mont-glosc',e.target.checked?'1':'0')}catch(x){}
 // ---- dogrywanie głosu do klipów (nagrywanie w przeglądarce, także na telefonie) ----
-let REC=null;
+let REC=null;const G={ed:null};
+const fs1=x=>(+x).toFixed(1)+'s';
+function keepOf(k){const c=k.ciecie||{},d=k.dur||0,a=c.od??0,b=c.do??d;let segs=[[a,b]];for(const [x,y] of (c.wytnij||[])){segs=segs.flatMap(([p,q])=>y<=p||x>=q?[[p,q]]:[[p,Math.max(p,x)],[Math.min(q,y),q]].filter(([u,v])=>v-u>0.05))}return segs}
+function keepLen(k){return keepOf(k).reduce((s,[a,b])=>s+b-a,0)}
 async function glosLoad(){const el=$('glosp');if(!el)return;const id=el.dataset.id;let r;try{r=await (await fetch(`/api/mont/${id}/klipy`)).json()}catch(e){el.textContent='Nie udało się wczytać klipów.';return}
  if(!r.klipy||!r.klipy.length){el.textContent='Klipy tego montażu zostały już usunięte z serwera.';return}
- el.innerHTML=r.klipy.map((k,i)=>`<div class="gl" data-n="${esc(k.name)}" style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);background:var(--bg,#141218);position:relative">
+ G.r=r;G.id=id;if(G.ed!=null&&r.klipy[G.ed])return glosEd(G.ed);G.ed=null;
+ const tot=r.klipy.reduce((s,k)=>s+Math.max(keepLen(k),k.glos_dur||0),0);
+ el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 6px"><b>${r.klipy.length} klipów · ok. ${Math.floor(tot/60)}:${String(Math.round(tot%60)).padStart(2,'0')}</b><span class="mut" style="font-size:12px">kliknij klip, żeby przyciąć / nagrać głos</span></div>`+
+ r.klipy.map((k,i)=>{const c=k.ciecie,bar=keepOf(k).map(([a,b])=>`<span style="position:absolute;top:0;bottom:0;left:${a/k.dur*100}%;width:${(b-a)/k.dur*100}%;background:${c?'#f5c542':'#878787'};border-radius:3px"></span>`).join('');
+  return `<div class="gl" data-n="${esc(k.name)}" data-i="${i}" style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);background:var(--bg,#141218);position:relative;cursor:pointer">
   <span data-drag title="Przeciągnij, żeby zmienić kolejność" style="touch-action:none;cursor:grab;font-size:22px;padding:10px 6px;color:var(--soft);user-select:none">⠿</span>
-  <img src="/api/mont/${id}/klip?name=${encodeURIComponent(k.name)}&thumb=1" style="width:54px;height:96px;object-fit:cover;border-radius:8px;cursor:pointer" data-pv="${esc(k.name)}" loading="lazy" title="Podgląd klipu">
-  <div style="flex:1;min-width:0"><b>${i+1}. ${esc(k.name.replace(/\.[^.]+$/,'').replace('klip_','klip '))}</b> <small class="mut">${k.dur}s</small>${r.hook===k.name?' <b style="color:#f5c542">⭐ wstęp</b>':''}<div class="mut" style="font-size:13px">${k.glos?`✅ głos ${k.glos_dur}s`:'bez głosu'}${k.ciecie?' · ✂️ przycięty ręcznie':''}</div></div>
-  <div class="row" style="margin:0;gap:6px"><button class="btn" data-up="${i}" ${i?'':'disabled'}>▲</button><button class="btn" data-dn="${i}" ${i<r.klipy.length-1?'':'disabled'}>▼</button><button class="btn" data-ct="${esc(k.name)}" title="Przytnij ręcznie">✂️</button><button class="btn" data-hk="${esc(k.name)}" title="Ten klip na wstęp">${r.hook===k.name?'★':'☆'}</button>${k.glos?`<button class="btn" data-pl="${esc(k.glos)}">🔊</button><button class="btn del" data-gd="${esc(k.name)}">🗑</button>`:''}<button class="btn ${k.glos?'':'pri'}" data-rec="${esc(k.name)}">🎙 ${k.glos?'Nagraj od nowa':'Nagraj'}</button></div></div>`).join('')+`<div class="row" style="margin-top:10px"><label class="btn">➕ Dodaj klipy / zrzuty<input type="file" id="gladd" accept="video/*,image/*,.mov,.mp4,.m4v,.png,.jpg,.jpeg" multiple hidden></label><span class="mut" id="gladdst"></span></div>`
-  +(r.reczna?`<p class="mut" style="margin-top:6px">Kolejność ułożona ręcznie · <a href="#" data-auto="1" style="color:#c9c2e3">wróć do automatycznej</a></p>`:'')+'<div id="glpv"></div>';
- const kol=(body)=>fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(()=>glosLoad());
+  <img src="/api/mont/${id}/klip?name=${encodeURIComponent(k.name)}&thumb=1" style="width:44px;height:78px;object-fit:cover;border-radius:8px;${r.hook===k.name?'outline:2px solid #f5c542':''}" loading="lazy">
+  <div style="flex:1;min-width:0"><b>Klip ${i+1}</b>${r.hook===k.name?' <b style="color:#f5c542">★ wstęp</b>':''}
+   <div class="mut" style="font-size:12px">${k.dur}s${k.glos?` · głos ${k.glos_dur}s`:''} · ${c?'przycięty ręcznie':'auto'}</div>
+   <div style="height:6px;border-radius:3px;background:rgba(255,255,255,.12);position:relative;margin-top:6px">${bar}</div></div>
+  <span style="font-size:18px;color:${k.glos?'var(--ok)':'var(--faint)'}">🎙</span><span style="color:var(--faint);font-size:20px;padding-right:4px">›</span></div>`}).join('')+
+ `<div class="row" style="margin-top:10px"><label class="btn">➕ Dodaj klipy / zrzuty<input type="file" id="gladd" accept="video/*,image/*,.mov,.mp4,.m4v,.png,.jpg,.jpeg" multiple hidden></label><span class="mut" id="gladdst"></span></div>`
+  +(r.reczna?`<p class="mut" style="margin-top:6px">Kolejność ułożona ręcznie · <a href="#" data-auto="1" style="color:#c9c2e3">wróć do automatycznej</a></p>`:'');
+ const kol=body=>fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(()=>glosLoad());
  const add=$('gladd');if(add)add.onchange=async ev=>{const fs=[...ev.target.files];if(!fs.length)return;window.BUSY=true;
   try{for(let i=0;i<fs.length;i++){const f=fs[i],k=/^image\//.test(f.type)||/\.(png|jpe?g|heic|webp)$/i.test(f.name)?'card':'clip';
     $('gladdst').textContent=`Wysyłam ${i+1}/${fs.length}: ${f.name}…`;
@@ -488,44 +498,78 @@ async function glosLoad(){const el=$('glosp');if(!el)return;const id=el.dataset.
    const o=rows.filter(r=>r!==row).map(r=>r.dataset.n);o.splice(idx,0,row.dataset.n);
    if(o.join()!==rows.map(r=>r.dataset.n).join())kol({order:o});else rows.forEach(r=>{r.style.transform='';r.style.zIndex='';r.style.opacity='';r.style.boxShadow=''})};
   h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)};
- el.onclick=async e=>{const b=e.target.closest('[data-rec],[data-gd],[data-pl],[data-pv],[data-up],[data-dn],[data-hk],[data-auto],[data-ct]');if(!b)return;
-  if(b.dataset.ct){const nm=b.dataset.ct,k0=r.klipy.find(k=>k.name===nm)||{},c=Object.assign({wytnij:[]},JSON.parse(JSON.stringify(k0.ciecie||{})));let wa=null;
-   const pv=$('glpv');pv.innerHTML=`<div style="margin-top:10px;padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:12px"><b>✂️ Przytnij: ${esc(nm)}</b>
-    <video id="ctv" src="/api/mont/${id}/klip?name=${encodeURIComponent(nm)}" controls playsinline style="width:100%;max-height:55vh;margin-top:8px;border-radius:10px"></video>
-    <p class="mut" style="margin:6px 0">Puść albo przewiń do miejsca i kliknij przycisk – liczy się aktualny moment filmu. <b id="ctt">0.0s</b></p>
-    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-c="od">⏮ Start tutaj</button><button class="btn" data-c="do">⏭ Koniec tutaj</button><button class="btn" data-c="wa">✂ Wytnij od tu</button><button class="btn" data-c="wb">✂ …do tu</button><button class="btn del" data-c="clr">Wyczyść</button><button class="btn pri" data-c="ok">💾 Zapisz</button></div>
-    <div id="cts" class="mut" style="margin-top:6px"></div></div>`;
-   const v=$('ctv'),f=x=>(+x).toFixed(1)+'s',show=()=>$('cts').innerHTML=`Start: <b>${c.od!=null?f(c.od):'auto'}</b> · Koniec: <b>${c.do!=null?f(c.do):'auto'}</b>${c.wytnij.length?' · Wycięte: '+c.wytnij.map(([a,b])=>f(a)+'–'+f(b)).join(', '):''}${wa!=null?` · wycinam od ${f(wa)}… (kliknij „…do tu”)`:''}`;
-   v.ontimeupdate=()=>$('ctt').textContent=f(v.currentTime);show();pv.scrollIntoView({behavior:'smooth',block:'start'});
-   pv.onclick=async ev=>{const x=ev.target.closest('[data-c]');if(!x)return;const t=Math.round(v.currentTime*10)/10,a=x.dataset.c;
-    if(a==='od')c.od=t;else if(a==='do')c.do=t;else if(a==='wa')wa=t;else if(a==='wb'){if(wa!=null&&t>wa){c.wytnij.push([wa,t]);wa=null}else toast('Najpierw „Wytnij od tu”, potem przewiń dalej.')}
-    else if(a==='clr'){c.od=c.do=null;c.wytnij=[];wa=null}
-    else if(a==='ok'){if(c.od!=null&&c.do!=null&&c.do<=c.od)return toast('Koniec musi być po starcie.');await fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ciecie_klip:nm,ciecie:c})});toast('Zapisane – wejdzie przy montażu.');return glosLoad()}
-    show()};return}
-  if(b.dataset.auto){e.preventDefault();return kol({order:null})}
-  if(b.dataset.hk)return kol({hook:r.hook===b.dataset.hk?null:b.dataset.hk});
-  if(b.dataset.up||b.dataset.dn){const o=r.klipy.map(k=>k.name),i=+(b.dataset.up??b.dataset.dn),j=b.dataset.up?i-1:i+1;[o[i],o[j]]=[o[j],o[i]];return kol({order:o})}
-  if(b.dataset.pv){$('glpv').innerHTML=`<video src="/api/mont/${id}/klip?name=${encodeURIComponent(b.dataset.pv)}" controls autoplay playsinline style="width:100%;max-height:60vh;margin-top:8px;border-radius:12px"></video>`;return}
-  if(b.dataset.pl){new Audio(`/api/mont/${id}/klip?name=${encodeURIComponent(b.dataset.pl)}`).play();return}
-  if(b.dataset.gd){await fetch(`/api/mont/${id}/glos?name=${encodeURIComponent(b.dataset.gd)}`,{method:'DELETE'});glosLoad();return}
+ el.onclick=e=>{if(e.target.closest('[data-drag],label,input'))return;const a=e.target.closest('[data-auto]');if(a){e.preventDefault();return kol({order:null})}
+  const row=e.target.closest('.gl');if(row){G.ed=+row.dataset.i;glosEd(G.ed)}}}
+
+function glosEd(i){const el=$('glosp'),r=G.r,id=G.id,k=r.klipy[i],d=k.dur||1,c=Object.assign({wytnij:[]},JSON.parse(JSON.stringify(k.ciecie||{})));let wa=null;
+ const N=8,u=encodeURIComponent(k.name);
+ el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px"><button class="btn" data-e="back">‹ Lista</button><b>Klip ${i+1} / ${r.klipy.length}</b><button class="btn" data-e="next" ${i<r.klipy.length-1?'':'disabled'}>Następny ›</button></div>
+ <video id="edv" src="/api/mont/${id}/klip?name=${u}" playsinline preload="metadata" style="width:100%;max-height:48vh;background:#000;border-radius:12px;display:block"></video>
+ <div style="display:flex;justify-content:center;gap:8px;margin:8px 0"><button class="btn" data-e="play" id="edpl">▶︎ Odtwórz</button></div>
+ <div id="eds" style="position:relative;margin:12px 14px 4px;touch-action:none;user-select:none">
+  <div style="display:flex;height:52px;border-radius:6px;overflow:hidden;background:#222">${Array.from({length:N},(_,j)=>`<img src="/api/mont/${id}/klip?name=${u}&thumb=1&t=${((j+.5)*d/N).toFixed(2)}" style="flex:1;min-width:0;height:100%;object-fit:cover" draggable="false">`).join('')}</div>
+  <div id="edcut"></div><div id="edL" style="position:absolute;top:0;bottom:0;left:0;background:rgba(0,0,0,.62)"></div><div id="edR" style="position:absolute;top:0;bottom:0;right:0;background:rgba(0,0,0,.62)"></div>
+  <div id="edF" style="position:absolute;top:-3px;bottom:-3px;border:3px solid #f5c542;border-left-width:14px;border-right-width:14px;border-radius:6px;box-sizing:border-box;pointer-events:none"></div>
+  <div data-h="L" style="position:absolute;top:-6px;bottom:-6px;width:34px;margin-left:-20px;cursor:ew-resize"></div><div data-h="R" style="position:absolute;top:-6px;bottom:-6px;width:34px;margin-left:-14px;cursor:ew-resize"></div>
+  <div id="edP" style="position:absolute;top:-9px;bottom:-9px;width:3px;margin-left:-1px;background:#fff;border-radius:2px;pointer-events:none"></div></div>
+ ${k.glos?`<div style="margin:6px 14px 0;height:18px;border-radius:4px;background:#0F6E56;color:#E1F5EE;width:${Math.min(100,k.glos_dur/d*100)}%;font-size:11px;padding:2px 6px;box-sizing:border-box;white-space:nowrap">twój głos ${k.glos_dur}s${k.glos_dur>keepLen(k)+.3?` · dłuższy o ${(k.glos_dur-keepLen(k)).toFixed(1)}s (ostatnia klatka poczeka)`:''}</div>`:''}
+ <div style="display:flex;justify-content:space-between;font-size:12px;margin:6px 14px 10px" class="mut"><span id="eda"></span><span id="edk" style="color:#f5c542"></span><span id="edb"></span></div>
+ <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn ${k.glos?'':'pri'}" data-rec="${esc(k.name)}" style="${k.glos?'':'background:#e5484d;border-color:#e5484d'}">🎙 ${k.glos?'Nagraj od nowa':'Nagraj głos'}</button>${k.glos?`<button class="btn" data-e="pl">🔊</button><button class="btn del" data-e="gd">🗑 głos</button>`:''}
+  <button class="btn" data-e="cut" id="edcutb">✂ Wytnij od tu</button><button class="btn" data-e="hk">${r.hook===k.name?'★ Wstęp':'☆ Na wstęp'}</button><button class="btn" data-e="auto">↺ Auto</button></div>
+ <p class="mut" style="font-size:12px;margin-top:8px">Żółte uchwyty skracają początek i koniec. „Wytnij od tu” → przewiń dalej → „…do tu” wycina środek (czerwone; stuknij czerwone, żeby przywrócić). Zapisuje się samo.</p>`;
+ const v=$('edv'),S=$('eds'),P=x=>x/d*100+'%';
+ const draw=()=>{const a=c.od??0,b=c.do??d;$('edL').style.width=P(a);$('edR').style.width=(100-b/d*100)+'%';const F=$('edF');F.style.left=P(a);F.style.width=((b-a)/d*100)+'%';
+  S.querySelector('[data-h=L]').style.left=P(a);S.querySelector('[data-h=R]').style.left=P(b);
+  $('edcut').innerHTML=c.wytnij.map(([x,y],n)=>`<div data-w="${n}" style="position:absolute;top:0;bottom:0;left:${P(x)};width:${(y-x)/d*100}%;background:rgba(229,72,77,.6);border-left:2px solid #e5484d;border-right:2px solid #e5484d;box-sizing:border-box"></div>`).join('')+(wa!=null?`<div style="position:absolute;top:0;bottom:0;left:${P(wa)};width:2px;background:#e5484d"></div>`:'');
+  $('eda').textContent=fs1(a)+(c.od==null?' (auto)':'');$('edb').textContent=fs1(b)+(c.do==null?' (auto)':'');$('edk').textContent='zostaje '+fs1(keepLen({dur:d,ciecie:c}));
+  $('edcutb').textContent=wa==null?'✂ Wytnij od tu':`✂ …do tu (od ${fs1(wa)})`};
+ let tmr;const save=()=>{clearTimeout(tmr);tmr=setTimeout(async()=>{const body={od:c.od,do:c.do,wytnij:c.wytnij};
+   await fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ciecie_klip:k.name,ciecie:body})});
+   const has=c.od!=null||c.do!=null||c.wytnij.length;k.ciecie=has?JSON.parse(JSON.stringify(body)):null},400)};
+ const tAt=x=>{const b=S.getBoundingClientRect();return Math.max(0,Math.min(d,(x-b.left)/b.width*d))};
+ v.ontimeupdate=()=>{const t=v.currentTime,a=c.od??0,b=c.do??d;$('edP').style.left=P(t);
+  if(!v.paused){if(t<a-.05)v.currentTime=a;const w=c.wytnij.find(([x,y])=>t>=x&&t<y);if(w)v.currentTime=w[1];if(t>=b-.03){v.pause();v.currentTime=a}}};
+ v.onplay=()=>$('edpl').textContent='⏸ Pauza';v.onpause=()=>$('edpl').textContent='▶︎ Odtwórz';
+ S.onpointerdown=e=>{e.preventDefault();const h=e.target.closest('[data-h]')?.dataset.h,w=e.target.closest('[data-w]');
+  if(w&&!h){c.wytnij.splice(+w.dataset.w,1);draw();save();return}
+  v.pause();S.setPointerCapture(e.pointerId);
+  const mv=ev=>{const t=Math.round(tAt(ev.clientX)*10)/10;
+   if(h==='L'){c.od=Math.min(t,(c.do??d)-.3);if(c.od<.05)c.od=null;v.currentTime=c.od??0}
+   else if(h==='R'){c.do=Math.max(t,(c.od??0)+.3);if(c.do>d-.05)c.do=null;v.currentTime=c.do??d}
+   else v.currentTime=t;draw();$('edP').style.left=P(v.currentTime)};
+  mv(e);const up=()=>{S.removeEventListener('pointermove',mv);S.removeEventListener('pointerup',up);S.removeEventListener('pointercancel',up);if(h)save()};
+  S.addEventListener('pointermove',mv);S.addEventListener('pointerup',up);S.addEventListener('pointercancel',up)};
+ el.onpointerdown=null;
+ el.onclick=async e=>{const b=e.target.closest('[data-e],[data-rec]');if(!b)return;const a=b.dataset.e;
+  if(b.dataset.rec)return startRec(b,k.name);
+  if(a==='back'){G.ed=null;return glosLoad()}if(a==='next'){G.ed=i+1;return glosLoad()}
+  if(a==='play')return v.paused?((v.currentTime<(c.od??0)||v.currentTime>=(c.do??d)-.05)&&(v.currentTime=c.od??0),v.play()):v.pause();
+  if(a==='pl')return new Audio(`/api/mont/${id}/klip?name=${encodeURIComponent(k.glos)}`).play();
+  if(a==='gd'){await fetch(`/api/mont/${id}/glos?name=${u}`,{method:'DELETE'});return glosLoad()}
+  if(a==='hk'){await fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hook:r.hook===k.name?null:k.name})});return glosLoad()}
+  if(a==='auto'){c.od=c.do=null;c.wytnij=[];wa=null;draw();save();return toast('Przywrócone automatyczne cięcie.')}
+  if(a==='cut'){const t=Math.round(v.currentTime*10)/10;if(wa==null){wa=t}else if(t>wa+.1){c.wytnij.push([wa,t]);wa=null;save()}else return toast('Przewiń dalej niż początek wycinania.');draw()}};
+ draw();el.scrollIntoView({behavior:'smooth',block:'start'})}
+
+async function startRec(b,name){const id=G.id;
   if(REC&&REC.state==='recording'){REC.stop();return}
   let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1,sampleRate:48000}})}catch(x){return toast('Brak dostępu do mikrofonu – zezwól w przeglądarce.')}
   const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
   const ch=[];REC=new MediaRecorder(st,Object.assign({audioBitsPerSecond:192000},mt?{mimeType:mt}:{}));REC.ondataavailable=x=>x.data.size&&ch.push(x.data);
-  const t0=Date.now();b.textContent='⏹ Stop';b.classList.add('del');
-  const row=b.closest('.gl');if(row){row.style.outline='3px solid #e5484d';row.style.borderRadius='12px'}
+  const t0=Date.now();b.textContent='⏹ Stop';
   const bar=document.createElement('div');bar.id='recbar';
   bar.innerHTML=`<style>@keyframes recp{50%{opacity:.25}}</style><span style="width:14px;height:14px;border-radius:50%;background:#fff;animation:recp 1s infinite"></span><b>NAGRYWAM</b><span id="rect">0:00</span><span style="flex:1;height:10px;background:rgba(255,255,255,.3);border-radius:5px;overflow:hidden"><span id="recv" style="display:block;height:100%;width:0;background:#fff;transition:width .08s"></span></span><button class="btn" id="recstop" style="background:#fff;color:#e5484d;font-weight:700">⏹ Stop</button>`;
   bar.style.cssText='position:fixed;left:0;right:0;top:0;z-index:9999;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#e5484d;color:#fff;font-size:16px;box-shadow:0 2px 12px rgba(0,0,0,.3)';
   document.body.appendChild(bar);bar.querySelector('#recstop').onclick=()=>REC&&REC.state==='recording'&&REC.stop();
-  let ac,an,raf;try{ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(st).connect(an);const d=new Uint8Array(an.fftSize);
-   const lp=()=>{an.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));const e=document.getElementById('recv');if(e)e.style.width=Math.min(100,m/128*250)+'%';raf=requestAnimationFrame(lp)};lp()}catch(x){}
+  const v=$('edv');if(v){v.muted=true;v.currentTime=(G.r.klipy[G.ed]?.ciecie?.od)||0;v.play().catch(()=>{})}   // podgląd klipu w trakcie mówienia
+  let ac,an,raf;try{ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(st).connect(an);const dd=new Uint8Array(an.fftSize);
+   const lp=()=>{an.getByteTimeDomainData(dd);let m=0;for(const x of dd)m=Math.max(m,Math.abs(x-128));const e=document.getElementById('recv');if(e)e.style.width=Math.min(100,m/128*250)+'%';raf=requestAnimationFrame(lp)};lp()}catch(x){}
   const tm=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000),t=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;b.textContent=`⏹ Stop ${t}`;const e=document.getElementById('rect');if(e)e.textContent=t},250);
   if(navigator.vibrate)navigator.vibrate(60);
-  REC.onstop=async()=>{clearInterval(tm);cancelAnimationFrame(raf);try{ac&&ac.close()}catch(x){}bar.remove();if(row)row.style.outline='';st.getTracks().forEach(t=>t.stop());const typ=(REC.mimeType||mt).includes('mp4')?'.mp4':'.webm';
+  REC.onstop=async()=>{clearInterval(tm);cancelAnimationFrame(raf);try{ac&&ac.close()}catch(x){}bar.remove();if(v){v.pause();v.muted=false}st.getTracks().forEach(t=>t.stop());const typ=(REC.mimeType||mt).includes('mp4')?'.mp4':'.webm';
    const blob=new Blob(ch,{type:REC.mimeType||mt||'audio/webm'});b.textContent='Wysyłam…';
-   try{await put(`/api/mont/${id}/file?kind=glos&name=${encodeURIComponent(b.dataset.rec)}&typ=${typ}`,blob,()=>{});toast('Głos zapisany.')}catch(x){toast('Nie wyszło: '+x.message)}glosLoad()};
-  REC.start()}}
+   try{await put(`/api/mont/${id}/file?kind=glos&name=${encodeURIComponent(name)}&typ=${typ}`,blob,()=>{});toast('Głos zapisany.')}catch(x){toast('Nie wyszło: '+x.message)}glosLoad()};
+  REC.start()}
 
 // karuzela na Instagram (robi się sama po filmie z jedzeniem)
 async function karuLoad(id,force){const el=$('karu');if(!el)return;let r;try{r=await (await fetch(`/api/mont/${id}/karuzela`)).json()}catch(e){return}
