@@ -546,8 +546,8 @@ function glosEd(i){const el=$('glosp'),r=G.r,id=G.id,k=r.klipy[i],d=k.dur||1,c=O
  el.onclick=async e=>{const b=e.target.closest('[data-e],[data-rec]');if(!b)return;const a=b.dataset.e;
   if(b.dataset.rec)return startRec(b,k.name);
   if(a==='back'||a==='next'){v.pause();GA&&GA.pause();G.ed=a==='back'?null:i+1;return glosLoad()}
-  if(a==='play'){if(!v.paused)return v.pause();if(v.currentTime<(c.od??0)||v.currentTime>=(c.do??d)-.05)v.currentTime=c.od??0;if(GA){const o=v.currentTime-(c.od??0)-(c.gp||0);GA.currentTime=Math.max(0,o);if(o>=0)GA.play().catch(()=>{});else{GA.play().then(()=>{GA.pause();GA.currentTime=0;clearTimeout(G.gt);G.gt=setTimeout(()=>!v.paused&&GA.play().catch(()=>{}),-o*1000)}).catch(()=>{})}}return v.play()}
-  if(a==='pl')return new Audio(`/api/mont/${id}/klip?name=${encodeURIComponent(k.glos)}`).play();
+  if(a==='play'){if(!v.paused)return v.pause();if(v.currentTime<(c.od??0)||v.currentTime>=(c.do??d)-.05)v.currentTime=c.od??0;if(GA){const o=v.currentTime-(c.od??0)-(c.gp||0);GA.currentTime=Math.max(0,o);if(o>=0)GA.play().catch(e=>toast('Nie gra głos: '+e.message));else{GA.play().then(()=>{GA.pause();GA.currentTime=0;clearTimeout(G.gt);G.gt=setTimeout(()=>!v.paused&&GA.play().catch(()=>{}),-o*1000)}).catch(()=>{})}}return v.play()}
+  if(a==='pl')return new Audio(`/api/mont/${id}/klip?name=${encodeURIComponent(k.glos)}`).play().catch(e=>toast('Nie gra głos: '+e.message));
   if(a==='gd'){await fetch(`/api/mont/${id}/glos?name=${u}`,{method:'DELETE'});return glosLoad()}
   if(a==='hk'){await fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hook:r.hook===k.name?null:k.name})});return glosLoad()}
   if(a==='auto'){c.od=c.do=null;c.wytnij=[];wa=null;draw();save();return toast('Przywrócone automatyczne cięcie.')}
@@ -593,7 +593,8 @@ async function startRec(b,name){const id=G.id;
   bar.innerHTML=`<style>@keyframes recp{50%{opacity:.25}}</style><span style="width:14px;height:14px;border-radius:50%;background:#fff;animation:recp 1s infinite"></span><b>NAGRYWAM</b><span id="rect">0:00</span><span style="flex:1;height:10px;background:rgba(255,255,255,.3);border-radius:5px;overflow:hidden"><span id="recv" style="display:block;height:100%;width:0;background:#fff;transition:width .08s"></span></span><button class="btn" id="recstop" style="background:#fff;color:#e5484d;font-weight:700">⏹ Stop</button>`;
   bar.style.cssText='position:fixed;left:0;right:0;top:0;z-index:9999;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#e5484d;color:#fff;font-size:16px;box-shadow:0 2px 12px rgba(0,0,0,.3)';
   document.body.appendChild(bar);bar.querySelector('#recstop').onclick=()=>REC&&REC.state==='recording'&&REC.stop();
-  const v=$('edv');if(v){v.muted=true;v.currentTime=(G.r.klipy[G.ed]?.ciecie?.od)||0;v.play().catch(()=>{})}   // podgląd klipu w trakcie mówienia
+  const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const v=$('edv');if(v){v.muted=true;v.currentTime=(G.r.klipy[G.ed]?.ciecie?.od)||0;if(!IOS)v.play().catch(()=>{})}   // iPhone: odtwarzanie w trakcie nagrywania potrafi wyciszyć mikrofon   // podgląd klipu w trakcie mówienia
   let ac,an,raf;try{ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(st).connect(an);const dd=new Uint8Array(an.fftSize);
    const lp=()=>{an.getByteTimeDomainData(dd);let m=0;for(const x of dd)m=Math.max(m,Math.abs(x-128));const e=document.getElementById('recv');if(e)e.style.width=Math.min(100,m/128*250)+'%';raf=requestAnimationFrame(lp)};lp()}catch(x){}
   const tm=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000),t=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;b.textContent=`⏹ Stop ${t}`;const e=document.getElementById('rect');if(e)e.textContent=t},250);
