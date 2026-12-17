@@ -237,11 +237,18 @@ def zjadai_karty(day, ko, videos, times, rep, trans=None):
         v = by_name[tok[0]]
         meal = next((w for w in ascii_low(kom).split() if w in MEAL_ORDER), None)
         mw = meal_from_file(" ".join(ascii_low((trans or {}).get(v.name, {}).get("text", "")).split()[:25]))
+        _txt = ascii_low((trans or {}).get(v.name, {}).get("text", ""))
         if mw:   # posiłek, który mówisz na początku klipu („na śniadanie…”), ważniejszy niż zgadnięty z godziny
             meal = mw
+        elif _txt.strip() and not re.search(r"kalori|kcal|\bzje|\bjem\b|jedz|posil|przekask|sniadan|obiad|kolacj|deser|bialk|makro", _txt):
+            meal = None   # mówisz o czymś innym (cardio, praca, zakupy) – godzina zrzutu nie robi z tego posiłku
         wiersze.append((tok, v, meal, kom))
     przydz, uzyte = {}, set()
     # 1) karta, której nazwę mówisz w klipie (np. „7 Days”) 2) ta sama nazwa posiłku 3) godzina – tylko klip z posiłkiem
+    def podobne(k, v):   # „Fitos cheddar - wafle kukurydziane” ↔ „pół takich wafli kukurydzianych”
+        sl = [w for w in re.findall(r"[a-z]{5,}", ascii_low(str(k["nazwa"])))]
+        mw_ = set(re.findall(r"[a-z]{4,}", ascii_low((trans or {}).get(v.name, {}).get("text", ""))))
+        return sum(1 for w in sl if any(m.startswith(w[:5 if len(w) >= 7 else 4]) for m in mw_))
     for k in karty:
         nz = zwarte(k["nazwa"])
         if len(nz) < 3 or meal_from_file(str(k["nazwa"])):
@@ -249,6 +256,12 @@ def zjadai_karty(day, ko, videos, times, rep, trans=None):
         for _, v, meal, _ in wiersze:
             if v is not None and v not in przydz and nz in mowa(v):
                 przydz[v] = k; uzyte.add(k["plik"]); break
+        else:
+            kand = [(podobne(k, v), v) for _, v, meal, _ in wiersze if v is not None and v not in przydz and meal]
+            kand = [x for x in kand if x[0] >= 1]
+            if kand:
+                v = max(kand, key=lambda x: x[0])[1]
+                przydz[v] = k; uzyte.add(k["plik"])
     for _, v, meal, _ in wiersze:
         if v is None or v in przydz or not meal:
             continue
@@ -723,7 +736,8 @@ def main():
     try:   # kolejność ułożona ręcznie w Montażowni (centrum) – ważniejsza niż godzina nagrania
         _ord = json.loads((day / "kolejnosc_klipow.json").read_text(encoding="utf-8"))
         _poz = {n: i for i, n in enumerate(_ord)}
-        videos.sort(key=lambda v: _poz.get(v.name, 10_000 + videos.index(v)))
+        _old = {v: i for i, v in enumerate(videos)}   # (videos.index w trakcie sortowania = ValueError)
+        videos.sort(key=lambda v: _poz.get(v.name, 10_000 + _old[v]))
         rep.append("Kolejność klipów: ułożona ręcznie w Montażowni")
     except FileNotFoundError:
         pass
