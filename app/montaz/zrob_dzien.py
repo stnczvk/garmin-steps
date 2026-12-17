@@ -907,7 +907,10 @@ def main():
                 if rc.get("od") is not None:
                     opts = [o for o in opts if not o.startswith("od=")] + [f"od={float(rc['od']):.2f}"]
                 if rc.get("do") is not None:
-                    opts = [o for o in opts if not o.startswith("do=")] + [f"do={float(rc['do']):.2f}"]
+                    _do = float(rc["do"])
+                    if (day / f"orig_{v.name}.bak").exists() and info.get("words"):   # dograny głos nie może zostać ucięty
+                        _do = max(_do, max(float(w["end"]) for w in info["words"]) + 0.3)
+                    opts = [o for o in opts if not o.startswith("do=")] + [f"do={_do:.2f}"]
                 opts += [f"wytnij={float(a):.2f}-{float(b):.2f}" for a, b in rc.get("wytnij", [])]
                 reasons.append(f"ręcznie w Montażowni: {rc}")
             parts = [shlex.quote(v.name)] + ([shlex.quote(shot.name)] if shot else []) + opts
