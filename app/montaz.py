@@ -466,7 +466,7 @@ START_DAY = os.environ.get("MONTAZ_START", "2026-09-08")
 # serie daily po redukcji (jak w Dzienniku, zrob_dzien.SERIE): od kiedy, klucz, linijka tytułu; każda liczy dni od 1
 SERIE = [(date(2026, 12, 11), "masa", "100 dni na masie"),          # konkurs Zjadai (decyzja 10.12); etapy = ten sam klucz, dni liczone dalej
          (date(2026, 12, 12), "masa", "100 dni na masie", "pierwszy tydzień"),
-         (date(2026, 12, 16), "masa", "Spędź dzień z łysym")]   # nowy format od 16.12
+         (date(2026, 12, 16), "masa", "Spędź dzień z łysym", "")]   # nowy format od 16.12
 SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, hasztagi)
     "wychodzenie": ("Wychodzę z redukcji, dzień", "po redukcji", "wychodzenie z redukcji: redukcja się skończyła, stopniowo podnoszę kalorie i pilnuję formy",
                     "#poredukcji #reversediet #cojemwciagudnia #dieta #fit #jedzenie"),
@@ -527,7 +527,7 @@ def suggest(d: str = ""):
     if ser:
         n = (day - ser[0]).days + 1
     return {"date": day.isoformat(), "n": n, "dziennik": DZ_URL,
-            "title": [f"Dzień {n}", ser[2] if ser else "Tyle jem na redukcji", ser[3] if ser and len(ser) > 3 else "przy 163 cm wzrostu"]}
+            "title": [l for l in (f"Dzień {n}", ser[2] if ser else "Tyle jem na redukcji", ser[3] if ser and len(ser) > 3 else "przy 163 cm wzrostu") if l]}
 
 
 @router.post("/api/mont-new")
@@ -626,11 +626,15 @@ def klipy(jid: str):
         hook = json.loads((day / "hook_klip.json").read_text(encoding="utf-8")).get("klip")
     except Exception:
         hook = None
+    try:
+        ciecia = json.loads((day / "przyciecia.json").read_text(encoding="utf-8"))
+    except Exception:
+        ciecia = {}
     fs = sorted((x for x in day.iterdir() if x.suffix.lower() in CLIP and x.name.startswith("klip_")),
                 key=lambda x: (order.index(x.name) if x.name in order else 10_000, x.name))
     for f in fs:
         g = next(iter(day.glob(f"glos_{f.stem}.*")), None)
-        out.append({"name": f.name, "dur": _dur(f), "glos": g.name if g else None, "glos_dur": _dur(g) if g else 0})
+        out.append({"name": f.name, "dur": _dur(f), "glos": g.name if g else None, "glos_dur": _dur(g) if g else 0, "ciecie": ciecia.get(f.name)})
     return {"klipy": out, "state": _status(d).get("state"), "reczna": bool(order), "hook": hook}
 
 
@@ -647,6 +651,20 @@ async def kolejnosc(jid: str, req: Request):
             (day / "kolejnosc_klipow.json").write_text(json.dumps([Path(x).name for x in b["order"]]), encoding="utf-8")
         else:
             (day / "kolejnosc_klipow.json").unlink(missing_ok=True)
+    if b.get("ciecie_klip"):   # ręczne przycięcie klipu: od / do / wytnij [[a, b], …] (sekundy klipu)
+        f = day / "przyciecia.json"
+        try:
+            cc = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            cc = {}
+        c = b.get("ciecie") or {}
+        c = {k: v for k, v in {"od": c.get("od"), "do": c.get("do"),
+                               "wytnij": [[float(x), float(y)] for x, y in (c.get("wytnij") or []) if float(y) > float(x)]}.items() if v not in (None, [])}
+        if c:
+            cc[Path(b["ciecie_klip"]).name] = c
+        else:
+            cc.pop(Path(b["ciecie_klip"]).name, None)
+        f.write_text(json.dumps(cc), encoding="utf-8")
     if "hook" in b:
         if b["hook"]:
             (day / "hook_klip.json").write_text(json.dumps({"klip": Path(b["hook"]).name}), encoding="utf-8")
