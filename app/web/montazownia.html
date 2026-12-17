@@ -504,7 +504,7 @@ async function glosLoad(){const el=$('glosp');if(!el)return;const id=el.dataset.
 function glosEd(i){const el=$('glosp'),r=G.r,id=G.id,k=r.klipy[i],d=k.dur||1,c=Object.assign({wytnij:[]},JSON.parse(JSON.stringify(k.ciecie||{})));let wa=null;
  const N=8,u=encodeURIComponent(k.name);
  el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 8px"><button class="btn" data-e="back">‹ Lista</button><b>Klip ${i+1} / ${r.klipy.length}</b><button class="btn" data-e="next" ${i<r.klipy.length-1?'':'disabled'}>Następny ›</button></div>
- <video id="edv" src="/api/mont/${id}/klip?name=${u}" playsinline preload="metadata" style="width:100%;max-height:48vh;background:#000;border-radius:12px;display:block"></video>
+ <video id="edv" src="/api/mont/${id}/klip?name=${u}" playsinline preload="metadata" style="width:100%;max-height:34vh;background:#000;border-radius:12px;display:block"></video>
  <div style="display:flex;justify-content:center;gap:8px;margin:8px 0"><button class="btn" data-e="play" id="edpl">▶︎ Odtwórz</button></div>
  <div id="eds" style="position:relative;margin:12px 14px 4px;touch-action:none;user-select:none">
   <div style="display:flex;height:52px;border-radius:6px;overflow:hidden;background:#222">${Array.from({length:N},(_,j)=>`<img src="/api/mont/${id}/klip?name=${u}&thumb=1&t=${((j+.5)*d/N).toFixed(2)}" style="flex:1;min-width:0;height:100%;object-fit:cover" draggable="false">`).join('')}</div>
