@@ -596,6 +596,8 @@ async def upload(jid: str, req: Request, kind: str = "clip", i: int = 0, name: s
             pass
     if kind != "clip" and ts > 1_600_000_000:   # godzina zrobienia zrzutu – po niej zrzut trafia do posiłku nagranego tuż przed nim
         os.utime(day / fn, (ts, ts))
+    if kind == "clip":   # lekka wersja do edytora robi się od razu po wysłaniu, a nie dopiero przy otwarciu edytora
+        threading.Thread(target=lambda: (_zrob_strip(d, day / fn), _zrob_podglady(d, [day / fn])), daemon=True).start()
     return {"ok": True, "name": fn, "size": (day / fn).stat().st_size}
 
 
@@ -694,8 +696,11 @@ def _zrob_strip(d, f):
         sp.parent.mkdir(exist_ok=True)
         du = _dur(f) or 1
         tmp = sp.with_suffix(".tmp.jpg")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-vf", f"fps=12/{du:.2f},scale=-2:120,tile=12x1",
-                        "-frames:v", "1", "-q:v", "5", str(tmp)], timeout=180)
+        for skip in (["-skip_frame", "nokey"], []):   # najpierw same klatki kluczowe (szybko); krótki klip ma ich za mało → pełne dekodowanie
+            subprocess.run(["ffmpeg", "-v", "error", "-y", *skip, "-i", str(f), "-vf", f"fps=12/{du:.2f},scale=-2:120,tile=12x1",
+                            "-frames:v", "1", "-q:v", "5", str(tmp)], timeout=180)
+            if tmp.exists() and tmp.stat().st_size > 0:
+                break
         if tmp.exists():
             tmp.replace(sp)
     return sp
@@ -713,7 +718,7 @@ def _zrob_podglady(d, files):
                 if not pp.exists():
                     tmp = pp.with_suffix(".tmp.mp4")
                     r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-vf", "scale=-2:480,format=yuv420p", "-c:v", "libx264",
-                                        "-preset", "veryfast", "-crf", "30", "-g", "8", "-c:a", "aac", "-b:a", "96k", "-ac", "1",
+                                        "-preset", "ultrafast", "-crf", "30", "-g", "8", "-threads", "2", "-c:a", "aac", "-b:a", "96k", "-ac", "1",
                                         "-movflags", "+faststart", str(tmp)], timeout=600)
                     if r.returncode == 0 and tmp.exists():
                         tmp.replace(pp)

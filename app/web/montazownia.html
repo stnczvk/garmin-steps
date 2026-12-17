@@ -565,7 +565,8 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
  const src=k=>`/api/mont/${id}/klip?name=${encodeURIComponent(k.name)}${k.proxy?'&proxy=1':''}`;
  el.style.padding='0';
  el.innerHTML=`<div style="display:flex;flex-direction:column;height:100%">
-  <div style="position:relative;background:#000;height:34vh;flex:none"><video id="edv" playsinline muted preload="auto" style="width:100%;height:100%;object-fit:contain;display:block"></video>
+  <div style="position:relative;background:#000;height:34vh;flex:none"><video id="edv" playsinline muted preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></video><video id="edvb" playsinline muted preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden"></video>
+   <div id="tlscrub" style="position:absolute;inset:0;margin:auto;height:100%;aspect-ratio:9/16;background-repeat:no-repeat;display:none"></div>
    <div id="tlinfo" style="position:absolute;left:8px;top:6px;font-size:12px;color:#ddd;background:rgba(0,0,0,.5);padding:2px 6px;border-radius:6px"></div></div>
   <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;flex:none"><button class="btn" id="tlplay" style="min-width:56px;justify-content:center">▶︎</button><b id="tltime" style="font-variant-numeric:tabular-nums;font-size:14px">0:00.0</b><span class="mut" id="tltot" style="font-size:12px"></span><span style="flex:1"></span>
    <span class="mut" style="font-size:12px">🔍</span><input type="range" id="tlzoom" min="6" max="220" step="1" value="${Math.round(G.px)}" style="width:110px"></div>
@@ -574,7 +575,11 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
    <div style="position:absolute;top:-4px;bottom:-4px;left:50%;width:2px;margin-left:-1px;background:#fff;border-radius:2px;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.4)"></div>
    <div id="tlbub" style="position:absolute;top:-26px;transform:translateX(-50%);background:#f5c542;color:#412402;font:600 12px system-ui;padding:2px 7px;border-radius:6px;display:none;z-index:4;pointer-events:none"></div></div>
   <div id="tlsel" style="padding:8px 10px 4px;flex:none"></div></div>`;
- const tl=$('tl'),tin=$('tlin'),v=$('edv');let SEL=G.sel,PLAY=false,raf,GA=null,cur=-1,wa=null;
+ const tl=$('tl'),tin=$('tlin'),VA=$('edv'),VB=$('edvb');let v=VA,SEL=G.sel,PLAY=false,raf,GA=null,cur=-1,wa=null;
+ const GAS={};K.forEach((k,i)=>{if(k.glos){const a=new Audio(`/api/mont/${id}/klip?name=${encodeURIComponent(k.glos)}`);a.preload='auto';GAS[i]=a}});
+ const stripUrl=k=>`/api/mont/${id}/klip?name=${encodeURIComponent(k.name)}&strip=1`;
+ const load=(el,i)=>{if(el.dataset.i!==String(i)){el.dataset.i=i;el.src=src(K[i]);el.load()}};
+ const front=el=>{if(v!==el){v.pause();v.style.visibility='hidden';el.style.visibility='visible';v=el}};
  const P=()=>G.px,X=(i,t)=>(S[i]+t)*P();
  const keep=i=>keepOf({dur:K[i].dur,ciecie:C[i]});
  const fmt=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
@@ -598,22 +603,28 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
   selBar()};
  const T=()=>tl.scrollLeft/P();
  const at=t=>{let i=K.length-1;for(let j=0;j<K.length;j++)if(t<S[j]+K[j].dur){i=j;break}return [i,Math.max(0,Math.min(K[i].dur,t-S[i]))]};
- const show=(i,t,play)=>{const k=K[i];if(cur!==i){cur=i;v.src=src(k);v.dataset.i=i;if(GA){GA.pause();GA=null}if(k.glos){GA=new Audio(`/api/mont/${id}/klip?name=${encodeURIComponent(k.glos)}`);GA.preload='auto'}v.muted=!!k.glos||!play;
-   v.onloadedmetadata=()=>{v.currentTime=t;if(play){v.play().catch(()=>{});gaSync(i,t)}}}else{if(Math.abs(v.currentTime-t)>.08)v.currentTime=t}
-  $('tltime').textContent=fmt(S[i]+t);$('tlinfo').textContent=`klip ${i+1}/${K.length}`};
- const gaSync=(i,t)=>{if(!GA)return;const c=C[i],o=t-(c.od??0)-(c.gp||0);clearTimeout(G.gt);if(o>=0&&o<(K[i].glos_dur||99)){GA.currentTime=o;GA.play().catch(()=>{})}else if(o<0){GA.currentTime=0;G.gt=setTimeout(()=>PLAY&&GA&&GA.play().catch(()=>{}),-o*1000)}};
- let st;tl.onscroll=()=>{if(PLAY)return;clearTimeout(st);const [i,t]=at(T());$('tltime').textContent=fmt(T());st=setTimeout(()=>show(i,t,false),60)};
+ let sk;const show=(i,t)=>{const k=K[i],sc=$('tlscrub');cur=i;
+  sc.style.backgroundImage=`url('${stripUrl(k)}')`;sc.style.backgroundSize='1200% 100%';sc.style.backgroundPosition=`${Math.min(11,Math.floor(t/Math.max(k.dur,.1)*12))/11*100}% 0`;sc.style.display='block';
+  $('tltime').textContent=fmt(S[i]+t);$('tlinfo').textContent=`klip ${i+1}/${K.length}`;
+  clearTimeout(sk);sk=setTimeout(()=>{const el=v.dataset.i===String(i)?v:(v===VA?VB:VA);load(el,i);front(el);v.muted=true;
+   const go=()=>{v.currentTime=t;v.addEventListener('seeked',()=>sc.style.display='none',{once:true})};v.readyState>=1?go():v.addEventListener('loadedmetadata',go,{once:true})},220)};
+ const gaSync=(i,t)=>{Object.entries(GAS).forEach(([j,a])=>+j!==i&&a.pause());GA=GAS[i]||null;if(!GA)return;const c=C[i],o=t-(c.od??0)-(c.gp||0);clearTimeout(G.gt);if(o>=0&&o<(K[i].glos_dur||99)){GA.currentTime=o;GA.play().catch(()=>{})}else if(o<0){GA.currentTime=0;G.gt=setTimeout(()=>PLAY&&GA&&GA.play().catch(()=>{}),-o*1000)}};
+ let rq=0;tl.onscroll=()=>{if(PLAY||rq)return;rq=requestAnimationFrame(()=>{rq=0;const [i,t]=at(T());show(i,t)})};
  const seekTo=(i,t)=>{tl.scrollLeft=(S[i]+t)*P()};
  // odtwarzanie: tylko to, co zostaje (pomija przyciemnione i czerwone)
  const nextKeep=(i,t)=>{for(let j=i;j<K.length;j++){for(const [a,b] of keep(j)){if(j>i||b>t+.05)return [j,j>i?a:Math.max(a,t),b]}}return null};
  let segEnd=0,segI=-1;
- const stop=()=>{PLAY=false;cancelAnimationFrame(raf);v.pause();GA&&GA.pause();clearTimeout(G.gt);$('tlplay').textContent='▶︎'};
- const startSeg=n=>{if(!n)return stop();const [i,a,b]=n;segI=i;segEnd=b;AS('playback');const k=K[i];
-  if(cur!==i){cur=i;v.src=src(k);v.dataset.i=i;if(GA){GA.pause();GA=null}if(k.glos){GA=new Audio(`/api/mont/${id}/klip?name=${encodeURIComponent(k.glos)}`)}v.muted=!!k.glos;
-   v.onloadedmetadata=()=>{v.onloadedmetadata=null;v.currentTime=a;v.play().catch(()=>{});gaSync(i,a)}}
-  else{v.muted=!!k.glos;v.currentTime=a;v.play().catch(()=>{});gaSync(i,a)}};
+ const stop=()=>{PLAY=false;cancelAnimationFrame(raf);VA.pause();VB.pause();Object.values(GAS).forEach(a=>a.pause());clearTimeout(G.gt);$('tlplay').textContent='▶︎'};
+ const startSeg=n=>{if(!n)return stop();const [i,a,b]=n;segI=i;segEnd=b;const k=K[i];$('tlscrub').style.display='none';
+  const el=v.dataset.i===String(i)?v:(v===VA?VB:VA);load(el,i);
+  const go=()=>{el.muted=!!k.glos;el.currentTime=a;front(el);el.play().catch(()=>{});gaSync(i,a);
+   const nx=nextKeep(i,b+.01);if(nx&&nx[0]!==i){const o=v===VA?VB:VA;load(o,nx[0])}};   // następny klip już się wczytuje
+  el.readyState>=1?go():el.addEventListener('loadedmetadata',go,{once:true})};
  const loop=()=>{if(!PLAY)return;const i=+v.dataset.i,t=v.currentTime;if(i===segI&&!v.seeking){tl.scrollLeft=(S[i]+t)*P();$('tltime').textContent=fmt(S[i]+t);if(t>=segEnd-.04){GA&&GA.pause();startSeg(nextKeep(i,segEnd+.01))}}raf=requestAnimationFrame(loop)};
- $('tlplay').onclick=()=>{if(PLAY)return stop();PLAY=true;$('tlplay').textContent='⏸';const [i,t]=at(T());GA&&GA.play().then(()=>GA.pause()).catch(()=>{});v.play().catch(()=>{});startSeg(nextKeep(i,t)||nextKeep(0,0));loop()};
+ $('tlplay').onclick=()=>{if(PLAY)return stop();AS('playback');PLAY=true;$('tlplay').textContent='⏸';const [i,t]=at(T());
+  [VA,VB].forEach(e=>{e.muted=false;e.play().then(()=>e!==v&&e.pause()).catch(()=>{})});   // odblokowanie dźwięku na iPhonie (w kliknięciu)
+  Object.values(GAS).forEach(a=>{a.muted=true;a.play().then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false})});
+  startSeg(nextKeep(i,t)||nextKeep(0,0));loop()};
  // przybliżanie: suwak i dwa palce
  const zoom=(px,keepT)=>{const t=keepT??T();G.px=Math.max(6,Math.min(220,px));$('tlzoom').value=Math.round(G.px);render();tl.scrollLeft=t*G.px};
  $('tlzoom').oninput=e=>zoom(+e.target.value);
@@ -631,7 +642,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
   h.setPointerCapture(e.pointerId);if(navigator.vibrate)navigator.vibrate(12);const bub=$('tlbub');bub.style.display='block';
   const mv=ev=>{const t=Math.round((o0+(ev.clientX-x0)/P())*10)/10;
    if(h.dataset.h==='L'){c.od=Math.max(0,Math.min(t,(c.do??k.dur)-.3));if(c.od<.05)c.od=null}else{c.do=Math.min(k.dur,Math.max(t,(c.od??0)+.3));if(c.do>k.dur-.05)c.do=null}
-   const tt=h.dataset.h==='L'?(c.od??0):(c.do??k.dur);bub.textContent=tt.toFixed(1)+'s';bub.style.left=(tl.clientWidth/2+X(i,tt)-tl.scrollLeft)+'px';show(i,tt,false);render()};
+   const tt=h.dataset.h==='L'?(c.od??0):(c.do??k.dur);bub.textContent=tt.toFixed(1)+'s';bub.style.left=(tl.clientWidth/2+X(i,tt)-tl.scrollLeft)+'px';show(i,tt);if(!G.rr)G.rr=requestAnimationFrame(()=>{G.rr=0;render()})};
   const up=()=>{bub.style.display='none';h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);save(i)};
   h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)},true);
  tin.addEventListener('click',e=>{if(PLAY)return;const cu=e.target.closest('[data-cut]');if(cu){const [i,n]=cu.dataset.cut.split(':').map(Number);if(i===SEL){C[i].wytnij.splice(n,1);render();save(i);return}}
@@ -644,7 +655,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
    ${k.glos?`<button class="btn" data-t="gm">◀ głos</button><button class="btn" data-t="gpl">głos ▶</button><button class="btn del" data-t="gd">🗑 głos</button>`:''}
    <button class="btn" data-t="hk">${r.hook===k.name?'★ wstęp':'☆ na wstęp'}</button><button class="btn" data-t="auto">↺ auto</button><button class="btn" data-t="lista">☰ kolejność</button></div>`}
  $('tlsel').onclick=async e=>{const b=e.target.closest('[data-t]');if(!b)return;const a=b.dataset.t,k=K[SEL],c=C[SEL];
-  if(a==='rec'){stop();G.ed=SEL;const [i,t]=at(T());if(i!==SEL)seekTo(SEL,c.od??0);return startRec(b,k.name)}
+  if(a==='rec'){stop();G.ed=SEL;load(VA,SEL);front(VA);const [i,t]=at(T());if(i!==SEL)seekTo(SEL,c.od??0);return startRec(b,k.name)}
   if(a==='cut'){const [i,t]=at(T());if(i!==SEL){return toast('Ustaw suwak na wybranym klipie.')}const tt=Math.round(t*10)/10;if(wa==null)wa=tt;else if(tt>wa+.1){c.wytnij.push([wa,tt]);wa=null;save(SEL)}else return toast('Przewiń dalej niż początek wycinania.');return render()}
   if(a==='gm'||a==='gpl'){c.gp=Math.round(((c.gp||0)+(a==='gm'?-.1:.1))*10)/10;if(Math.abs(c.gp)<.05)c.gp=0;render();return save(SEL)}
   if(a==='gd'){await fetch(`/api/mont/${id}/glos?name=${encodeURIComponent(k.name)}`,{method:'DELETE'});return glosLoad()}
@@ -652,7 +663,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
   if(a==='auto'){c.od=c.do=null;c.wytnij=[];wa=null;render();save(SEL);return toast('Automatyczne cięcie dla tego klipu.')}
   if(a==='lista'){stop();G.view='lista';return glosLoad()}};
  G.stopTL=stop;
- render();requestAnimationFrame(()=>{tl.scrollLeft=(S[SEL]+(C[SEL].od??0))*P();show(SEL,C[SEL].od??0,false)})}
+ render();requestAnimationFrame(()=>{tl.scrollLeft=(S[SEL]+(C[SEL].od??0))*P();show(SEL,C[SEL].od??0)})}
 
 function openEd(j){let ov=$('edov');if(ov)ov.remove();ov=document.createElement('div');ov.id='edov';
  ov.style.cssText='position:fixed;inset:0;z-index:9000;background:#0b0b0e;color:#f4f4f5;display:flex;flex-direction:column';
