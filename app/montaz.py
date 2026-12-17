@@ -658,7 +658,7 @@ async def kolejnosc(jid: str, req: Request):
         except Exception:
             cc = {}
         c = b.get("ciecie") or {}
-        c = {k: v for k, v in {"od": c.get("od"), "do": c.get("do"),
+        c = {k: v for k, v in {"od": c.get("od"), "do": c.get("do"), "gp": round(float(c["gp"]), 2) if c.get("gp") else None,
                                "wytnij": [[float(x), float(y)] for x, y in (c.get("wytnij") or []) if float(y) > float(x)]}.items() if v not in (None, [])}
         if c:
             cc[Path(b["ciecie_klip"]).name] = c
@@ -757,11 +757,10 @@ def _wgraj_glosy(day):
         orig = day / f"orig_{klip.name}.bak"
         if not orig.exists():
             klip.replace(orig)
-        # cisza: obcinamy początek i koniec, długie pauzy w środku skracamy do ~0,5 s
+        # tylko cisza na końcu – początek i pauzy zostają, żeby głos trafiał w obraz tak jak przy nagrywaniu
+        # (ciszę z przodu i pauzy i tak wytnie montaż razem z obrazem)
         cz = day / f"tmp_cisza_{stem}.wav"
-        sr = ("silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.08,"
-              "silenceremove=stop_periods=-1:stop_duration=0.5:stop_threshold=-42dB,"
-              "areverse,silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.12,areverse")
+        sr = "areverse,silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.15,areverse"
         rr = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(g), "-af", sr, "-ac", "1", "-ar", "48000", str(cz)],
                             capture_output=True, text=True, timeout=300)
         gsrc = cz if rr.returncode == 0 and cz.exists() and (_dur(cz) or 0) > 0.5 else g
@@ -770,10 +769,13 @@ def _wgraj_glosy(day):
             continue
         has_a = "audio" in subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(orig)],
                                           capture_output=True, text=True).stdout
-        od = float((_cc.get(klip.name) or {}).get("od") or 0)   # klip przycięty z przodu → głos startuje od nowego początku
-        dl = 0.3 + od
+        _c1 = _cc.get(klip.name) or {}
+        od = float(_c1.get("od") or 0)   # nagrywanie startuje obraz od początku przycięcia
+        dl = od + float(_c1.get("gp") or 0)   # gp = ręczne przesunięcie głosu w edytorze (s, może być ujemne)
+        pre = f"atrim=start={-dl:.2f},asetpts=PTS-STARTPTS," if dl < 0 else ""
+        dl = max(0.0, dl)
         ext_v = max(0.0, gd + dl + 0.4 - cd)
-        glos = f"[1:a]highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11,adelay={int(dl * 1000)}|{int(dl * 1000)}[g]"   # bez odszumiania tutaj – montaż i tak czyści głos raz
+        glos = f"[1:a]{pre}highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11,adelay={int(dl * 1000)}|{int(dl * 1000)}[g]"   # bez odszumiania tutaj – montaż i tak czyści głos raz
         fc = f"[0:v]tpad=stop_mode=clone:stop_duration={ext_v:.2f}[v];{glos};[g]anull[a]"   # dźwięk z klipu wyłączony – zostaje sam Twój głos
         tmp = day / f"tmp_{klip.name}"
         r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(orig), "-i", str(gsrc), "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
