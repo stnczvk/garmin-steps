@@ -1260,7 +1260,7 @@ def przygotuj_glos(n, work, tryb=None, faza=None):
             pass
     out = work / "glos_hook.wav"
     # początek: tniemy do pierwszego słowa (szum/stuki przed nim też), koniec: łagodnie – ciche „wzrostu” zostaje
-    hp = "highpass=f=110,highpass=f=110,highpass=f=110"
+    hp = "highpass=f=75"   # dawniej 3× 110 Hz – głos brzmiał cienko, „jak z radia”
     try:    # próg względem najgłośniejszego miejsca nagrania (Twój głos) – szum i basy przed słowami są dużo ciszej
         vd = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(src), "-vn", "-af", f"{hp},volumedetect", "-f", "null", "-"],
                             capture_output=True, text=True, timeout=120).stderr
@@ -1273,7 +1273,7 @@ def przygotuj_glos(n, work, tryb=None, faza=None):
     try:
         run(["ffmpeg", "-y", "-i", str(src), "-vn", "-af",
              f"{hp},{poczatek},areverse,{koniec},areverse,afade=t=in:d=0.04,volume={-2 - mx:.1f}dB,"
-             "acompressor=threshold=-18dB:ratio=3:attack=5:release=120:makeup=3,alimiter=limit=0.89,aresample=44100",
+             "acompressor=threshold=-20dB:ratio=1.8:attack=15:release=200:makeup=1.5,alimiter=limit=0.89,aresample=44100",
              "-ac", "2", "-t", "20" if tryb else "8", str(out)])   # specjalne (start masy itp.) są dłuższe
         dur = probe(out)[0]
         if tryb and dur > 1.0:   # dłuższe nagranie (start masy): koniec = ostatnie słowo z transkrypcji + 0,3 s (szelest to nie mowa)
