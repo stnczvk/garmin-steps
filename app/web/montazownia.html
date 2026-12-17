@@ -463,6 +463,7 @@ let V=null,VF=[];
 try{const g=localStorage.getItem('mont-glosc');if(g!==null)$('glosc').checked=g==='1';$('glosc').onchange=e=>localStorage.setItem('mont-glosc',e.target.checked?'1':'0')}catch(x){}
 // ---- dogrywanie głosu do klipów (nagrywanie w przeglądarce, także na telefonie) ----
 let REC=null;const G={ed:null};
+const AS=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};   // iPhone: „playback” gra mimo przełącznika wyciszenia
 const fs1=x=>(+x).toFixed(1)+'s';
 function keepOf(k){const c=k.ciecie||{},d=k.dur||0,a=c.od??0,b=c.do??d;let segs=[[a,b]];for(const [x,y] of (c.wytnij||[])){segs=segs.flatMap(([p,q])=>y<=p||x>=q?[[p,q]]:[[p,Math.max(p,x)],[Math.min(q,y),q]].filter(([u,v])=>v-u>0.05))}return segs}
 function keepLen(k){return keepOf(k).reduce((s,[a,b])=>s+b-a,0)}
@@ -546,8 +547,8 @@ function glosEd(i){const el=$('glosp'),r=G.r,id=G.id,k=r.klipy[i],d=k.dur||1,c=O
  el.onclick=async e=>{const b=e.target.closest('[data-e],[data-rec]');if(!b)return;const a=b.dataset.e;
   if(b.dataset.rec)return startRec(b,k.name);
   if(a==='back'||a==='next'){v.pause();GA&&GA.pause();G.ed=a==='back'?null:i+1;return glosLoad()}
-  if(a==='play'){if(!v.paused)return v.pause();if(v.currentTime<(c.od??0)||v.currentTime>=(c.do??d)-.05)v.currentTime=c.od??0;if(GA){const o=v.currentTime-(c.od??0)-(c.gp||0);GA.currentTime=Math.max(0,o);if(o>=0)GA.play().catch(e=>toast('Nie gra głos: '+e.message));else{GA.play().then(()=>{GA.pause();GA.currentTime=0;clearTimeout(G.gt);G.gt=setTimeout(()=>!v.paused&&GA.play().catch(()=>{}),-o*1000)}).catch(()=>{})}}return v.play()}
-  if(a==='pl')return new Audio(`/api/mont/${id}/klip?name=${encodeURIComponent(k.glos)}`).play().catch(e=>toast('Nie gra głos: '+e.message));
+  if(a==='play'){if(!v.paused)return v.pause();AS('playback');if(v.currentTime<(c.od??0)||v.currentTime>=(c.do??d)-.05)v.currentTime=c.od??0;if(GA){const o=v.currentTime-(c.od??0)-(c.gp||0);GA.currentTime=Math.max(0,o);if(o>=0)GA.play().catch(e=>toast('Nie gra głos: '+e.message));else{GA.play().then(()=>{GA.pause();GA.currentTime=0;clearTimeout(G.gt);G.gt=setTimeout(()=>!v.paused&&GA.play().catch(()=>{}),-o*1000)}).catch(()=>{})}}return v.play()}
+  if(a==='pl'){AS('playback');return new Audio(`/api/mont/${id}/klip?name=${encodeURIComponent(k.glos)}`).play().catch(e=>toast('Nie gra głos: '+e.message))}
   if(a==='gd'){await fetch(`/api/mont/${id}/glos?name=${u}`,{method:'DELETE'});return glosLoad()}
   if(a==='hk'){await fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hook:r.hook===k.name?null:k.name})});return glosLoad()}
   if(a==='auto'){c.od=c.do=null;c.wytnij=[];wa=null;draw();save();return toast('Przywrócone automatyczne cięcie.')}
@@ -567,7 +568,7 @@ function openEd(j){let ov=$('edov');if(ov)ov.remove();ov=document.createElement(
  $('edgo').onclick=async()=>{$('edgo').disabled=true;const r=await (await fetch(`/api/mont/${j.id}/${j.state==='glos'?'start':'redo'}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();toast(r.ok?(r.queued?'W kolejce – ruszy po poprzednim montażu.':'Montaż ruszył.'):'Nie wyszło: '+r.error);close();J=null;load()};
  glosLoad()}
 
-function podglad(){const r=G.r,id=G.id;if(!r)return;const segs=[];const A=new Audio();A.playsInline=true;r.klipy.forEach(k=>keepOf(k).forEach(([a,b],n)=>segs.push({k,a,b,first:n===0})));if(!segs.length)return;
+function podglad(){const r=G.r,id=G.id;if(!r)return;AS('playback');const segs=[];const A=new Audio();A.playsInline=true;r.klipy.forEach(k=>keepOf(k).forEach(([a,b],n)=>segs.push({k,a,b,first:n===0})));if(!segs.length)return;
  const ev=$('edv');ev&&ev.pause();
  const m=document.createElement('div');m.style.cssText=`position:fixed;inset:0;z-index:9500;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-bottom:${BOT}`;
  m.innerHTML=`<video id="pvv" playsinline style="max-width:100%;max-height:80vh"></video><div style="height:4px;width:80%;background:#333;border-radius:2px"><div id="pvp" style="height:100%;width:0;background:#f5c542;border-radius:2px"></div></div><div style="display:flex;gap:10px;align-items:center;color:#ccc;font-size:13px"><span id="pvi"></span><button class="btn" id="pvx">✕ Zamknij</button></div>`;
@@ -583,7 +584,7 @@ function podglad(){const r=G.r,id=G.id;if(!r)return;const segs=[];const A=new Au
  v.ontimeupdate=()=>{const s=segs[i];if(!s)return;if(v.currentTime<s.a-.25)v.currentTime=s.a;else if(v.currentTime>=s.b-.04)go(i+1)};v.onended=()=>go(i+1);
  m.querySelector('#pvx').onclick=stop;go(0)}
 
-async function startRec(b,name){const id=G.id;
+async function startRec(b,name){const id=G.id;AS('play-and-record');
   if(REC&&REC.state==='recording'){REC.stop();return}
   let st;try{st=await navigator.mediaDevices.getUserMedia(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?{audio:true}:{audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}})}catch(x){return toast('Brak dostępu do mikrofonu – zezwól w przeglądarce.')}
   const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
