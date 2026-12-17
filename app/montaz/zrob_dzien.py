@@ -836,6 +836,37 @@ def main():
             ko.rename(day / "kolejnosc_stare.txt")
             rep.append("Stary kolejnosc.txt (od innych klipów) przeniesiony do kolejnosc_stare.txt")
 
+    if use_existing and reczne_ciecia:   # plan zachowany (np. po poprawkach) – ręczne przycięcia z Montażowni i tak wchodzą
+        nowe, zm = [], 0
+        for line in ko.read_text(encoding="utf-8").splitlines():
+            kod, _, kom = line.partition("#") if not line.lstrip().startswith("#") else ("", "", line)
+            try:
+                tk = shlex.split(kod)
+            except ValueError:
+                tk = []
+            rc = reczne_ciecia.get(tk[0]) if tk else None
+            if rc:
+                names = [t for t in tk if "=" not in t]
+                opts = [t for t in tk if "=" in t]
+                if rc.get("od") is not None:
+                    opts = [o for o in opts if not o.startswith("od=")] + [f"od={float(rc['od']):.2f}"]
+                if rc.get("do") is not None:
+                    _do = float(rc["do"])
+                    _ws = (trans.get(tk[0]) or {}).get("words") or []
+                    if (day / f"orig_{tk[0]}.bak").exists() and _ws:
+                        _do = max(_do, max(float(w["end"]) for w in _ws) + 0.3)
+                    opts = [o for o in opts if not o.startswith("do=")] + [f"do={_do:.2f}"]
+                for a, b in rc.get("wytnij", []):
+                    w = f"wytnij={float(a):.2f}-{float(b):.2f}"
+                    if w not in opts:
+                        opts.append(w)
+                line = " ".join([shlex.quote(x) for x in names] + opts) + (f"   #{kom}" if kom else "")
+                zm += 1
+            nowe.append(line)
+        if zm:
+            ko.write_text("\n".join(nowe) + "\n", encoding="utf-8")
+            rep.append(f"Ręczne przycięcia z Montażowni dopisane do planu ({zm} klip.)")
+
     if not use_existing:
         free = {meal_from_file(i.name): i for i in images if meal_from_file(i.name)}
         unnamed = [i for i in images if not meal_from_file(i.name)]
