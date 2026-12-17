@@ -1481,7 +1481,8 @@ def render_segment(video, shots, title_png, workdir, idx, keep=None, tail=0.0, m
         pre.append(f"{pairs}concat=n={k}:v=1:a={1 if use_audio else 0}[vc]" + ("[ac]" if use_audio else ""))
         vsrc, asrc = "vc", "ac"
         dur = sum(b - a for a, b in keep)
-    speed = SPEEDUP if dur > SPEEDUP_ABOVE else 1.0   # dłuższe klipy -> przyspieszenie
+    glos_dograny = (video.parent / f"orig_{video.name}.bak").exists()   # głos nagrany w Montażowni: bez przyspieszania i bez drugiego odszumiania
+    speed = SPEEDUP if dur > SPEEDUP_ABOVE and not glos_dograny else 1.0   # dłuższe klipy -> przyspieszenie
     dur = dur / speed
     need = len(shots) * SHOT_SECONDS
     extra = max(0.0, need + 0.8 - dur) + tail  # za krótki klip / podsumowanie -> zamrożenie ostatniej klatki
@@ -1529,7 +1530,7 @@ def render_segment(video, shots, title_png, workdir, idx, keep=None, tail=0.0, m
     # audio: dźwięk klipu (albo cisza), zawsze stereo 44.1k - żeby dało się skleić
     if has_audio and CLIP_SOUND_VOLUME > 0:
         tempo = f"atempo={speed}," if speed != 1.0 else ""   # szybciej, ale bez zmiany wysokości głosu
-        fc.append(f"[{asrc}]{tempo}{GLOS_CZYSTY if CZYSTY_GLOS else ''}volume={CLIP_SOUND_VOLUME},volume={wyrownaj_db(video):.1f}dB,"
+        fc.append(f"[{asrc}]{tempo}{('highpass=f=80,' if glos_dograny else GLOS_CZYSTY) if CZYSTY_GLOS else ''}volume={CLIP_SOUND_VOLUME},volume={wyrownaj_db(video):.1f}dB,"
                   f"{'alimiter=limit=0.95,' if CZYSTY_GLOS else ''}aformat=sample_rates=44100:"
                   f"channel_layouts=stereo,apad[a]")
         amap = "[a]"
