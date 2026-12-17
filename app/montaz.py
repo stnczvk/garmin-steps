@@ -466,7 +466,7 @@ START_DAY = os.environ.get("MONTAZ_START", "2026-09-08")
 # serie daily po redukcji (jak w Dzienniku, zrob_dzien.SERIE): od kiedy, klucz, linijka tytułu; każda liczy dni od 1
 SERIE = [(date(2026, 12, 11), "masa", "100 dni na masie"),          # konkurs Zjadai (decyzja 10.12); etapy = ten sam klucz, dni liczone dalej
          (date(2026, 12, 12), "masa", "100 dni na masie", "pierwszy tydzień"),
-         (date(2026, 12, 16), "masa", "Spędź dzień z kruszynką", "163 cm, cel: forma życia")]   # nowy format od 16.12
+         (date(2026, 12, 16), "masa", "Spędź dzień z kruszynką", "")]   # nowy format od 16.12
 SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, hasztagi)
     "wychodzenie": ("Wychodzę z redukcji, dzień", "po redukcji", "wychodzenie z redukcji: redukcja się skończyła, stopniowo podnoszę kalorie i pilnuję formy",
                     "#poredukcji #reversediet #cojemwciagudnia #dieta #fit #jedzenie"),
