@@ -70,7 +70,7 @@ LICZNIK = False            # licznik kalorii na górze (rośnie przy każdym pos
 LICZNIK_Y = 170
 
 KARTY_Z_DZIENNIKA = False # karta posiłku rysowana z danych dziennika (zamiast screena)
-KOLORY = True              # delikatna korekcja kolorów (kontrast, nasycenie, ciepło) – jedzenie apetyczniej
+KOLORY = False             # korekcja kolorów wyłączona (17.12: wyglądało nienaturalnie) – kolory jak z telefonu
 EFEKTY_DZWIEKOWE = True    # „whoosh” przy karcie posiłku, „pyk” przy liczniku
 PASEK_POSTEPU = False      # cienki żółty pasek na górze, rośnie przez cały film
 HOOK_NA_START = True       # pod tytułem: dni parzyste pozowanie, nieparzyste najładniejsze danie (wybiera AI), potem dzień po kolei
