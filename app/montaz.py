@@ -691,6 +691,33 @@ def klip_plik(jid: str, name: str, thumb: int = 0, t: float = -1):
     return FileResponse(f)
 
 
+@router.get("/api/mont/{jid}/fala")
+def klip_fala(jid: str, name: str, n: int = 240):
+    """Fala dźwięku klipu (n słupków 0–1) do paska przycinania."""
+    import array
+    d = _job(jid)
+    day = next(d.glob("dzien_*"), None) if d else None
+    f = day / Path(name).name if day else None
+    if not f or not f.exists():
+        return JSONResponse({"error": "nie ma"}, status_code=404)
+    n = max(20, min(600, n))
+    cf = d / "miniatury" / f"{f.stem}_{int(f.stat().st_mtime)}_{n}.fala.json"
+    if cf.exists():
+        return json.loads(cf.read_text())
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-vn", "-ac", "1", "-ar", "4000", "-f", "s16le", "-"], capture_output=True, timeout=120)
+    a = array.array("h"); a.frombytes(r.stdout[:len(r.stdout) // 2 * 2])
+    if not a:
+        out = {"p": [0] * n}
+    else:
+        step = max(1, len(a) // n)
+        pk = [max((abs(x) for x in a[i * step:(i + 1) * step]), default=0) for i in range(n)]
+        mx = max(pk) or 1
+        out = {"p": [round((v / mx) ** 0.6, 3) for v in pk]}
+    cf.parent.mkdir(exist_ok=True)
+    cf.write_text(json.dumps(out))
+    return out
+
+
 @router.delete("/api/mont/{jid}/glos")
 def glos_usun(jid: str, name: str):
     d = _job(jid)
@@ -716,6 +743,10 @@ def glos_tryb(jid: str):
 def _wgraj_glosy(day):
     """Głos dograny do klipu zastępuje dźwięk klipu (oryginał wyciszony), a gdy głos jest dłuższy – ostatnia klatka trwa dłużej.
     Oryginał zostaje jako orig_klip_XX.*.bak, więc kolejny montaż zawsze startuje od czystego klipu."""
+    try:
+        _cc = json.loads((day / "przyciecia.json").read_text(encoding="utf-8"))
+    except Exception:
+        _cc = {}
     for g in sorted(day.glob("glos_klip_*.*")):
         if g.suffix.lower() not in GLOS_EXT:
             continue
@@ -739,9 +770,10 @@ def _wgraj_glosy(day):
             continue
         has_a = "audio" in subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(orig)],
                                           capture_output=True, text=True).stdout
-        dl = 0.3
+        od = float((_cc.get(klip.name) or {}).get("od") or 0)   # klip przycięty z przodu → głos startuje od nowego początku
+        dl = 0.3 + od
         ext_v = max(0.0, gd + dl + 0.4 - cd)
-        glos = "[1:a]highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11,adelay=300|300[g]"   # bez odszumiania tutaj – montaż i tak czyści głos raz
+        glos = f"[1:a]highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11,adelay={int(dl * 1000)}|{int(dl * 1000)}[g]"   # bez odszumiania tutaj – montaż i tak czyści głos raz
         fc = f"[0:v]tpad=stop_mode=clone:stop_duration={ext_v:.2f}[v];{glos};[g]anull[a]"   # dźwięk z klipu wyłączony – zostaje sam Twój głos
         tmp = day / f"tmp_{klip.name}"
         r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(orig), "-i", str(gsrc), "-filter_complex", fc, "-map", "[v]", "-map", "[a]",

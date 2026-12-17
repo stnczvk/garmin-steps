@@ -386,15 +386,14 @@ async function detail(id,force){
  if(j.state==='done')setTimeout(()=>karuLoad(j.id),0);
  $('det').innerHTML=`<h2>${esc(ttl(j))}</h2>
   ${j.state==='done'?`<div class="vid"><video src="/api/mont/${j.id}/film?v=${j.at||j.done_at||0}" controls playsinline preload="metadata"></video><div>
-   <div class="row" style="margin-top:0"><a class="btn pri" href="/api/mont/${j.id}/film?dl=1">⬇ Pobierz film</a><button class="btn" id="redo">↻ Zmontuj ponownie</button><button class="btn" id="zjpod" title="Zrzut głównego ekranu Zjadai – animowane podsumowanie na końcu, film zmontuje się od nowa">📊 Wgraj zrzut podsumowania</button><input type="file" id="zjpodf" accept="image/*" hidden>${j.poprawiony?'<button class="btn" id="cofnij" title="Przywraca cięcia sprzed ostatniej poprawki i montuje film jeszcze raz">↩ Cofnij poprawkę</button>':''}<a class="btn" href="/api/mont/${j.id}/capcut" title="Klipy w kolejności montażu + karty, muzyka, plan cięć – do ręcznej poprawki w CapCut">📦 Paczka do CapCut</a></div><div id="karu"></div>${opisBox('jedzenie',j.id).replace('📝 Opis do publikacji','📝 Opis do filmu')}${g}</div></div>`
-  :j.state==='error'?`<div class="g bad"><b>Montaż nie wyszedł</b><p>${esc(j.error)}</p></div><div class="row"><button class="btn" id="redo">↻ Spróbuj ponownie</button><a class="btn" href="/api/mont/${j.id}/capcut">📦 Paczka do CapCut</a></div>`
-  :j.state==='glos'?`<div class="g wait"><b>🎬 Ułóż film</b><p>⠿ przeciągnij, żeby zmienić kolejność. Kliknij klip: przycinanie jak w iPhonie, nagrywanie głosu, ☆ wstęp. Niczego nie musisz ruszać – wtedy montaż ułoży wszystko sam.</p></div><div id="glosp" data-id="${j.id}" class="mut">Ładuję klipy…</div><div class="row"><button class="btn pri" id="kick">✂️ Zmontuj</button><button class="btn del" id="kdel">🗑 Usuń</button></div>`
+   <div class="row" style="margin-top:0"><button class="btn pri" id="edopen">🎬 Edytuj film</button><a class="btn" href="/api/mont/${j.id}/film?dl=1">⬇ Pobierz film</a><button class="btn" id="redo">↻ Zmontuj ponownie</button><button class="btn" id="zjpod" title="Zrzut głównego ekranu Zjadai – animowane podsumowanie na końcu, film zmontuje się od nowa">📊 Wgraj zrzut podsumowania</button><input type="file" id="zjpodf" accept="image/*" hidden>${j.poprawiony?'<button class="btn" id="cofnij" title="Przywraca cięcia sprzed ostatniej poprawki i montuje film jeszcze raz">↩ Cofnij poprawkę</button>':''}<a class="btn" href="/api/mont/${j.id}/capcut" title="Klipy w kolejności montażu + karty, muzyka, plan cięć – do ręcznej poprawki w CapCut">📦 Paczka do CapCut</a></div><div id="karu"></div>${opisBox('jedzenie',j.id).replace('📝 Opis do publikacji','📝 Opis do filmu')}${g}</div></div>`
+  :j.state==='error'?`<div class="g bad"><b>Montaż nie wyszedł</b><p>${esc(j.error)}</p></div><div class="row"><button class="btn pri" id="edopen">🎬 Edytuj film</button><button class="btn" id="redo">↻ Spróbuj ponownie</button><a class="btn" href="/api/mont/${j.id}/capcut">📦 Paczka do CapCut</a></div>`
+  :j.state==='glos'?`<div class="g wait"><b>🎬 Ułóż film</b><p>Ułóż klipy, przytnij je i dograj głos w edytorze, a potem kliknij „Zmontuj”. Niczego nie musisz ruszać – wtedy montaż ułoży wszystko sam.</p></div><button class="btn pri" id="edopen" style="width:100%;justify-content:center;font-size:17px;padding:16px;margin:6px 0 10px">🎬 Edytuj film</button><div class="row"><button class="btn" id="kick">✂️ Zmontuj bez edycji</button><button class="btn del" id="kdel">🗑 Usuń</button></div>`
   :j.stalled?`<div class="g bad"><b>⚠️ Montaż stoi</b><p>${esc(j.step)}</p></div><div class="row">${j.clips?`<button class="btn pri" id="kick">▶ Uruchom montaż</button><a class="btn" href="${D.dziennik||DZU}/#karty-${j.id}-${j.date||''}" target="_blank" rel="noopener">🖼 Dodaj karty w Dzienniku</a>`:''}<button class="btn del" id="kdel">🗑 Usuń</button></div>`
   :`<div class="g wait">⏳ ${esc(j.step||ST[j.state]||'czekam…')}</div>`}
-  ${['done','error'].includes(j.state)?`<details id="glosd"><summary>🎬 Klipy: kolejność, przycinanie, głos</summary><div id="glosp" data-id="${j.id}" class="mut">Ładuję klipy…</div><p class="mut">Po nagraniu kliknij „↻ Zmontuj ponownie”.</p></details>`:''}
   ${j.raport?`<details><summary>Raport cięć</summary><pre>${esc(j.raport)}</pre></details>`:''}
   ${j.transkrypcja?`<details><summary>Transkrypcja klipów</summary><pre>${esc(j.transkrypcja)}</pre></details>`:''}`;
- if($('glosp'))($('glosd')?$('glosd').addEventListener('toggle',e=>e.target.open&&glosLoad(),{once:true}):glosLoad());
+ $('edopen')&&($('edopen').onclick=()=>openEd(j));
  const post=async(a,body)=>{const r=await (await fetch(`/api/mont/${j.id}/${a}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})})).json();return r};
  $('kick')&&($('kick').onclick=async()=>{$('kick').disabled=true;const r=await (await fetch(`/api/mont/${j.id}/start`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();toast(r.ok?(r.queued?'W kolejce – ruszy po poprzednim montażu.':'Montaż ruszył.'):'Nie wyszło: '+r.error);J=null;load()});
  $('kdel')&&($('kdel').onclick=()=>{SEL=null;mclean({job:j.id})});
@@ -470,16 +469,17 @@ function keepLen(k){return keepOf(k).reduce((s,[a,b])=>s+b-a,0)}
 async function glosLoad(){const el=$('glosp');if(!el)return;const id=el.dataset.id;let r;try{r=await (await fetch(`/api/mont/${id}/klipy`)).json()}catch(e){el.textContent='Nie udało się wczytać klipów.';return}
  if(!r.klipy||!r.klipy.length){el.textContent='Klipy tego montażu zostały już usunięte z serwera.';return}
  G.r=r;G.id=id;if(G.ed!=null&&r.klipy[G.ed])return glosEd(G.ed);G.ed=null;
- const tot=r.klipy.reduce((s,k)=>s+Math.max(keepLen(k),k.glos_dur||0),0);
- el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 6px"><b>${r.klipy.length} klipów · ok. ${Math.floor(tot/60)}:${String(Math.round(tot%60)).padStart(2,'0')}</b><span class="mut" style="font-size:12px">kliknij klip, żeby przyciąć / nagrać głos</span></div>`+
+ const tot=r.klipy.reduce((s,k)=>s+Math.max(keepLen(k),k.glos_dur||0),0);if($('edcount'))$('edcount').textContent=`${r.klipy.length} klipów · ok. ${Math.floor(tot/60)}:${String(Math.round(tot%60)).padStart(2,'0')}`;
+ el.innerHTML=`<p class="mut" style="font-size:12px;margin:2px 0 6px">⠿ przeciągnij, żeby zmienić kolejność · kliknij klip, żeby przyciąć albo nagrać głos</p>`+
  r.klipy.map((k,i)=>{const c=k.ciecie,bar=keepOf(k).map(([a,b])=>`<span style="position:absolute;top:0;bottom:0;left:${a/k.dur*100}%;width:${(b-a)/k.dur*100}%;background:${c?'#f5c542':'#878787'};border-radius:3px"></span>`).join('');
   return `<div class="gl" data-n="${esc(k.name)}" data-i="${i}" style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);background:var(--bg,#141218);position:relative;cursor:pointer">
   <span data-drag title="Przeciągnij, żeby zmienić kolejność" style="touch-action:none;cursor:grab;font-size:22px;padding:10px 6px;color:var(--soft);user-select:none">⠿</span>
-  <img src="/api/mont/${id}/klip?name=${encodeURIComponent(k.name)}&thumb=1" style="width:44px;height:78px;object-fit:cover;border-radius:8px;${r.hook===k.name?'outline:2px solid #f5c542':''}" loading="lazy">
+  <span style="position:relative;flex:none"><img src="/api/mont/${id}/klip?name=${encodeURIComponent(k.name)}&thumb=1" style="width:48px;height:85px;object-fit:cover;border-radius:8px;display:block;${r.hook===k.name?'outline:2px solid #f5c542':''}" loading="lazy">
+   <span style="position:absolute;left:2px;top:2px;display:flex;flex-direction:column;gap:2px;font-size:11px">${r.hook===k.name?'<i style="font-style:normal;background:#f5c542;color:#412402;border-radius:4px;padding:0 3px">★</i>':''}${k.glos?'<i style="font-style:normal;background:#0F6E56;border-radius:4px;padding:0 3px">🎙</i>':''}${c?'<i style="font-style:normal;background:#1a1a1a;color:#f5c542;border-radius:4px;padding:0 3px">✂</i>':''}</span></span>
   <div style="flex:1;min-width:0"><b>Klip ${i+1}</b>${r.hook===k.name?' <b style="color:#f5c542">★ wstęp</b>':''}
-   <div class="mut" style="font-size:12px">${k.dur}s${k.glos?` · głos ${k.glos_dur}s`:''} · ${c?'przycięty ręcznie':'auto'}</div>
+   <div class="mut" style="font-size:12px">${fs1(keepLen(k))} z ${k.dur}s${k.glos?` · głos ${k.glos_dur}s`:''}</div>
    <div style="height:6px;border-radius:3px;background:rgba(255,255,255,.12);position:relative;margin-top:6px">${bar}</div></div>
-  <span style="font-size:18px;color:${k.glos?'var(--ok)':'var(--faint)'}">🎙</span><span style="color:var(--faint);font-size:20px;padding-right:4px">›</span></div>`}).join('')+
+  <span style="color:var(--faint);font-size:22px;padding:0 6px">›</span></div>`}).join('')+
  `<div class="row" style="margin-top:10px"><label class="btn">➕ Dodaj klipy / zrzuty<input type="file" id="gladd" accept="video/*,image/*,.mov,.mp4,.m4v,.png,.jpg,.jpeg" multiple hidden></label><span class="mut" id="gladdst"></span></div>`
   +(r.reczna?`<p class="mut" style="margin-top:6px">Kolejność ułożona ręcznie · <a href="#" data-auto="1" style="color:#c9c2e3">wróć do automatycznej</a></p>`:'');
  const kol=body=>fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(()=>glosLoad());
@@ -503,16 +503,16 @@ async function glosLoad(){const el=$('glosp');if(!el)return;const id=el.dataset.
 
 function glosEd(i){const el=$('glosp'),r=G.r,id=G.id,k=r.klipy[i],d=k.dur||1,c=Object.assign({wytnij:[]},JSON.parse(JSON.stringify(k.ciecie||{})));let wa=null;
  const N=8,u=encodeURIComponent(k.name);
- el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px"><button class="btn" data-e="back">‹ Lista</button><b>Klip ${i+1} / ${r.klipy.length}</b><button class="btn" data-e="next" ${i<r.klipy.length-1?'':'disabled'}>Następny ›</button></div>
+ el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 8px"><button class="btn" data-e="back">‹ Lista</button><b>Klip ${i+1} / ${r.klipy.length}</b><button class="btn" data-e="next" ${i<r.klipy.length-1?'':'disabled'}>Następny ›</button></div>
  <video id="edv" src="/api/mont/${id}/klip?name=${u}" playsinline preload="metadata" style="width:100%;max-height:48vh;background:#000;border-radius:12px;display:block"></video>
  <div style="display:flex;justify-content:center;gap:8px;margin:8px 0"><button class="btn" data-e="play" id="edpl">▶︎ Odtwórz</button></div>
  <div id="eds" style="position:relative;margin:12px 14px 4px;touch-action:none;user-select:none">
   <div style="display:flex;height:52px;border-radius:6px;overflow:hidden;background:#222">${Array.from({length:N},(_,j)=>`<img src="/api/mont/${id}/klip?name=${u}&thumb=1&t=${((j+.5)*d/N).toFixed(2)}" style="flex:1;min-width:0;height:100%;object-fit:cover" draggable="false">`).join('')}</div>
-  <div id="edcut"></div><div id="edL" style="position:absolute;top:0;bottom:0;left:0;background:rgba(0,0,0,.62)"></div><div id="edR" style="position:absolute;top:0;bottom:0;right:0;background:rgba(0,0,0,.62)"></div>
-  <div id="edF" style="position:absolute;top:-3px;bottom:-3px;border:3px solid #f5c542;border-left-width:14px;border-right-width:14px;border-radius:6px;box-sizing:border-box;pointer-events:none"></div>
+  <canvas id="edw" style="display:block;width:100%;height:30px;margin-top:3px"></canvas><div id="edcut"></div><div id="edbub" style="position:absolute;top:-34px;transform:translateX(-50%);background:#f5c542;color:#412402;font:600 12px system-ui;padding:3px 7px;border-radius:6px;display:none;white-space:nowrap;z-index:3"></div><div id="edL" style="position:absolute;top:0;bottom:0;left:0;background:rgba(0,0,0,.62)"></div><div id="edR" style="position:absolute;top:0;bottom:0;right:0;background:rgba(0,0,0,.62)"></div>
+  <div id="edF" style="position:absolute;top:-3px;bottom:-3px;border:3px solid #f5c542;border-left-width:16px;border-right-width:16px;border-radius:6px;box-sizing:border-box;pointer-events:none"></div>
   <div data-h="L" style="position:absolute;top:-6px;bottom:-6px;width:34px;margin-left:-20px;cursor:ew-resize"></div><div data-h="R" style="position:absolute;top:-6px;bottom:-6px;width:34px;margin-left:-14px;cursor:ew-resize"></div>
   <div id="edP" style="position:absolute;top:-9px;bottom:-9px;width:3px;margin-left:-1px;background:#fff;border-radius:2px;pointer-events:none"></div></div>
- ${k.glos?`<div style="margin:6px 14px 0;height:18px;border-radius:4px;background:#0F6E56;color:#E1F5EE;width:${Math.min(100,k.glos_dur/d*100)}%;font-size:11px;padding:2px 6px;box-sizing:border-box;white-space:nowrap">twój głos ${k.glos_dur}s${k.glos_dur>keepLen(k)+.3?` · dłuższy o ${(k.glos_dur-keepLen(k)).toFixed(1)}s (ostatnia klatka poczeka)`:''}</div>`:''}
+ ${k.glos?`<div style="position:relative;margin:6px 14px 0;height:18px"><div id="edg" style="position:absolute;top:0;height:18px;border-radius:4px;background:#0F6E56;color:#E1F5EE;overflow:hidden;width:${Math.min(100,k.glos_dur/d*100)}%;font-size:11px;padding:2px 6px;box-sizing:border-box;white-space:nowrap">twój głos ${k.glos_dur}s${k.glos_dur>keepLen(k)+.3?` · dłuższy o ${(k.glos_dur-keepLen(k)).toFixed(1)}s (ostatnia klatka poczeka)`:''}</div></div>`:''}
  <div style="display:flex;justify-content:space-between;font-size:12px;margin:6px 14px 10px" class="mut"><span id="eda"></span><span id="edk" style="color:#f5c542"></span><span id="edb"></span></div>
  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn ${k.glos?'':'pri'}" data-rec="${esc(k.name)}" style="${k.glos?'':'background:#e5484d;border-color:#e5484d'}">🎙 ${k.glos?'Nagraj od nowa':'Nagraj głos'}</button>${k.glos?`<button class="btn" data-e="pl">🔊</button><button class="btn del" data-e="gd">🗑 głos</button>`:''}
   <button class="btn" data-e="cut" id="edcutb">✂ Wytnij od tu</button><button class="btn" data-e="hk">${r.hook===k.name?'★ Wstęp':'☆ Na wstęp'}</button><button class="btn" data-e="auto">↺ Auto</button></div>
@@ -522,7 +522,10 @@ function glosEd(i){const el=$('glosp'),r=G.r,id=G.id,k=r.klipy[i],d=k.dur||1,c=O
   S.querySelector('[data-h=L]').style.left=P(a);S.querySelector('[data-h=R]').style.left=P(b);
   $('edcut').innerHTML=c.wytnij.map(([x,y],n)=>`<div data-w="${n}" style="position:absolute;top:0;bottom:0;left:${P(x)};width:${(y-x)/d*100}%;background:rgba(229,72,77,.6);border-left:2px solid #e5484d;border-right:2px solid #e5484d;box-sizing:border-box"></div>`).join('')+(wa!=null?`<div style="position:absolute;top:0;bottom:0;left:${P(wa)};width:2px;background:#e5484d"></div>`:'');
   $('eda').textContent=fs1(a)+(c.od==null?' (auto)':'');$('edb').textContent=fs1(b)+(c.do==null?' (auto)':'');$('edk').textContent='zostaje '+fs1(keepLen({dur:d,ciecie:c}));
-  $('edcutb').textContent=wa==null?'✂ Wytnij od tu':`✂ …do tu (od ${fs1(wa)})`};
+  $('edcutb').textContent=wa==null?'✂ Wytnij od tu':`✂ …do tu (od ${fs1(wa)})`;if($('edg'))$('edg').style.left=P(a);fala()};
+ let FP=null;fetch(`/api/mont/${id}/fala?name=${u}`).then(x=>x.json()).then(j=>{FP=j.p;fala()}).catch(()=>{});
+ const fala=()=>{const cv=$('edw');if(!cv||!FP)return;const W=cv.width=cv.offsetWidth*2,Hh=cv.height=60,x=cv.getContext('2d'),a=c.od??0,b=c.do??d,bw=W/FP.length;x.clearRect(0,0,W,Hh);
+  FP.forEach((p,n)=>{const t=(n+.5)/FP.length*d,on=t>=a&&t<=b&&!c.wytnij.some(([q,w])=>t>=q&&t<w);x.fillStyle=on?'#5DCAA5':'#3a3a40';const h=Math.max(2,p*Hh*.9);x.fillRect(n*bw+.5,(Hh-h)/2,Math.max(1,bw-1),h)})};
  let tmr;const save=()=>{clearTimeout(tmr);tmr=setTimeout(async()=>{const body={od:c.od,do:c.do,wytnij:c.wytnij};
    await fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ciecie_klip:k.name,ciecie:body})});
    const has=c.od!=null||c.do!=null||c.wytnij.length;k.ciecie=has?JSON.parse(JSON.stringify(body)):null},400)};
@@ -532,12 +535,12 @@ function glosEd(i){const el=$('glosp'),r=G.r,id=G.id,k=r.klipy[i],d=k.dur||1,c=O
  v.onplay=()=>$('edpl').textContent='⏸ Pauza';v.onpause=()=>$('edpl').textContent='▶︎ Odtwórz';
  S.onpointerdown=e=>{e.preventDefault();const h=e.target.closest('[data-h]')?.dataset.h,w=e.target.closest('[data-w]');
   if(w&&!h){c.wytnij.splice(+w.dataset.w,1);draw();save();return}
-  v.pause();S.setPointerCapture(e.pointerId);
+  v.pause();S.setPointerCapture(e.pointerId);if(h&&navigator.vibrate)navigator.vibrate(12);const bub=$('edbub');
   const mv=ev=>{const t=Math.round(tAt(ev.clientX)*10)/10;
    if(h==='L'){c.od=Math.min(t,(c.do??d)-.3);if(c.od<.05)c.od=null;v.currentTime=c.od??0}
    else if(h==='R'){c.do=Math.max(t,(c.od??0)+.3);if(c.do>d-.05)c.do=null;v.currentTime=c.do??d}
-   else v.currentTime=t;draw();$('edP').style.left=P(v.currentTime)};
-  mv(e);const up=()=>{S.removeEventListener('pointermove',mv);S.removeEventListener('pointerup',up);S.removeEventListener('pointercancel',up);if(h)save()};
+   else v.currentTime=t;draw();$('edP').style.left=P(v.currentTime);if(h){bub.style.display='block';bub.style.left=P(h==='L'?(c.od??0):(c.do??d));bub.textContent=fs1(h==='L'?(c.od??0):(c.do??d))}};
+  mv(e);const up=()=>{bub.style.display='none';S.removeEventListener('pointermove',mv);S.removeEventListener('pointerup',up);S.removeEventListener('pointercancel',up);if(h)save()};
   S.addEventListener('pointermove',mv);S.addEventListener('pointerup',up);S.addEventListener('pointercancel',up)};
  el.onpointerdown=null;
  el.onclick=async e=>{const b=e.target.closest('[data-e],[data-rec]');if(!b)return;const a=b.dataset.e;
@@ -549,7 +552,32 @@ function glosEd(i){const el=$('glosp'),r=G.r,id=G.id,k=r.klipy[i],d=k.dur||1,c=O
   if(a==='hk'){await fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hook:r.hook===k.name?null:k.name})});return glosLoad()}
   if(a==='auto'){c.od=c.do=null;c.wytnij=[];wa=null;draw();save();return toast('Przywrócone automatyczne cięcie.')}
   if(a==='cut'){const t=Math.round(v.currentTime*10)/10;if(wa==null){wa=t}else if(t>wa+.1){c.wytnij.push([wa,t]);wa=null;save()}else return toast('Przewiń dalej niż początek wycinania.');draw()}};
- draw();el.scrollIntoView({behavior:'smooth',block:'start'})}
+ draw();el.scrollTop=0}
+
+function openEd(j){let ov=$('edov');if(ov)ov.remove();ov=document.createElement('div');ov.id='edov';
+ ov.style.cssText='position:fixed;inset:0;z-index:9000;background:#0b0b0e;color:#f4f4f5;display:flex;flex-direction:column';
+ ov.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid #222"><button class="btn" id="edx">✕</button><b style="flex:1;text-align:center">🎬 Edytor filmu</b><button class="btn" id="edpv">▶︎ Podgląd</button></div>
+ <div id="glosp" data-id="${j.id}" style="flex:1;overflow:auto;padding:10px 12px 20px;-webkit-overflow-scrolling:touch;--bg:#0b0b0e">Ładuję klipy…</div>
+ <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:1px solid #222;background:#111"><span id="edcount" style="flex:1;font-size:13px;color:#b4b4be"></span><button class="btn pri" id="edgo" style="padding:12px 18px;font-size:15px">✂️ ${j.state==='glos'?'Zmontuj':'Zmontuj ponownie'}</button></div>`;
+ document.body.appendChild(ov);document.body.style.overflow='hidden';G.ed=null;
+ const close=()=>{const v=$('edv');v&&v.pause();ov.remove();document.body.style.overflow=''};
+ $('edx').onclick=close;$('edpv').onclick=()=>podglad();
+ $('edgo').onclick=async()=>{$('edgo').disabled=true;const r=await (await fetch(`/api/mont/${j.id}/${j.state==='glos'?'start':'redo'}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();toast(r.ok?(r.queued?'W kolejce – ruszy po poprzednim montażu.':'Montaż ruszył.'):'Nie wyszło: '+r.error);close();J=null;load()};
+ glosLoad()}
+
+function podglad(){const r=G.r,id=G.id;if(!r)return;const segs=[];r.klipy.forEach(k=>keepOf(k).forEach(([a,b],n)=>segs.push({k,a,b,first:n===0})));if(!segs.length)return;
+ const ev=$('edv');ev&&ev.pause();
+ const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;z-index:9500;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px';
+ m.innerHTML=`<video id="pvv" playsinline style="max-width:100%;max-height:80vh"></video><div style="height:4px;width:80%;background:#333;border-radius:2px"><div id="pvp" style="height:100%;width:0;background:#f5c542;border-radius:2px"></div></div><div style="display:flex;gap:10px;align-items:center;color:#ccc;font-size:13px"><span id="pvi"></span><button class="btn" id="pvx">✕ Zamknij</button></div>`;
+ document.body.appendChild(m);const v=m.querySelector('#pvv');let i=-1,au=null,at;
+ const stop=()=>{clearTimeout(at);v.pause();au&&au.pause();m.remove()};
+ const go=n=>{i=n;if(i>=segs.length)return stop();const s=segs[i],src=`/api/mont/${id}/klip?name=${encodeURIComponent(s.k.name)}`;
+  m.querySelector('#pvi').textContent=`Klip ${r.klipy.indexOf(s.k)+1} z ${r.klipy.length}`;m.querySelector('#pvp').style.width=(i/segs.length*100)+'%';
+  if(s.first){clearTimeout(at);au&&au.pause();au=s.k.glos?new Audio(`/api/mont/${id}/klip?name=${encodeURIComponent(s.k.glos)}`):null}
+  v.muted=!!s.k.glos;const start=()=>{v.currentTime=s.a;v.play().catch(()=>{});if(s.first&&au)at=setTimeout(()=>au.play().catch(()=>{}),300)};
+  if(v.dataset.src!==src){v.dataset.src=src;v.src=src;v.onloadedmetadata=()=>{v.onloadedmetadata=null;start()}}else start()};
+ v.ontimeupdate=()=>{const s=segs[i];if(s&&v.currentTime>=s.b-.04)go(i+1)};v.onended=()=>go(i+1);
+ m.querySelector('#pvx').onclick=stop;go(0)}
 
 async function startRec(b,name){const id=G.id;
   if(REC&&REC.state==='recording'){REC.stop();return}
