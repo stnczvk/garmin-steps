@@ -634,7 +634,11 @@ def klipy(jid: str):
                 key=lambda x: (order.index(x.name) if x.name in order else 10_000, x.name))
     for f in fs:
         g = next(iter(day.glob(f"glos_{f.stem}.*")), None)
-        out.append({"name": f.name, "dur": _dur(f), "glos": g.name if g else None, "glos_dur": _dur(g) if g else 0, "ciecie": ciecia.get(f.name)})
+        out.append({"name": f.name, "dur": _dur(f), "glos": g.name if g else None, "glos_dur": _dur(g) if g else 0, "ciecie": ciecia.get(f.name),
+                    "proxy": _proxy_path(d, f).exists()})
+    brak = [day / k["name"] for k in out if not k["proxy"]]
+    if brak and not _PROXY_LOCK.locked():
+        threading.Thread(target=_zrob_podglady, args=(d, brak), daemon=True).start()
     return {"klipy": out, "state": _status(d).get("state"), "reczna": bool(order), "hook": hook}
 
 
@@ -673,8 +677,52 @@ async def kolejnosc(jid: str, req: Request):
     return {"ok": True}
 
 
+_PROXY_LOCK = threading.Lock()
+
+
+def _proxy_path(d, f):
+    return d / "miniatury" / f"{f.stem}_{int(f.stat().st_mtime)}_p.mp4"
+
+
+def _strip_path(d, f):
+    return d / "miniatury" / f"{f.stem}_{int(f.stat().st_mtime)}_s.jpg"
+
+
+def _zrob_strip(d, f):
+    sp = _strip_path(d, f)
+    if not sp.exists():
+        sp.parent.mkdir(exist_ok=True)
+        du = _dur(f) or 1
+        tmp = sp.with_suffix(".tmp.jpg")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-vf", f"fps=12/{du:.2f},scale=-2:120,tile=12x1",
+                        "-frames:v", "1", "-q:v", "5", str(tmp)], timeout=180)
+        if tmp.exists():
+            tmp.replace(sp)
+    return sp
+
+
+def _zrob_podglady(d, files):
+    """Lekkie wersje klipów do edytora (480p, częste klatki kluczowe – szybkie przewijanie na telefonie) + pasek klatek."""
+    with _PROXY_LOCK:
+        for f in files:
+            try:
+                if not f.exists():
+                    continue
+                pp = _proxy_path(d, f)
+                pp.parent.mkdir(exist_ok=True)
+                if not pp.exists():
+                    tmp = pp.with_suffix(".tmp.mp4")
+                    r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-vf", "scale=-2:480,format=yuv420p", "-c:v", "libx264",
+                                        "-preset", "veryfast", "-crf", "30", "-g", "8", "-c:a", "aac", "-b:a", "96k", "-ac", "1",
+                                        "-movflags", "+faststart", str(tmp)], timeout=600)
+                    if r.returncode == 0 and tmp.exists():
+                        tmp.replace(pp)
+            except Exception as e:
+                print("podglad", f.name, e, flush=True)
+
+
 @router.get("/api/mont/{jid}/klip")
-def klip_plik(jid: str, name: str, thumb: int = 0, t: float = -1):
+def klip_plik(jid: str, name: str, thumb: int = 0, t: float = -1, proxy: int = 0, strip: int = 0):
     d = _job(jid)
     day = next(d.glob("dzien_*"), None) if d else None
     f = day / Path(name).name if day else None
@@ -688,6 +736,12 @@ def klip_plik(jid: str, name: str, thumb: int = 0, t: float = -1):
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", ss, "-i", str(f), "-frames:v", "1", "-vf", "scale=-2:" + ("160" if t >= 0 else "360"), str(tf)], timeout=60)
         if tf.exists():
             return FileResponse(tf, media_type="image/jpeg")
+    if strip and f.suffix.lower() in CLIP:
+        sp = _zrob_strip(d, f)
+        if sp.exists():
+            return FileResponse(sp, media_type="image/jpeg", headers={"Cache-Control": "max-age=86400"})
+    if proxy and f.suffix.lower() in CLIP and _proxy_path(d, f).exists():
+        return FileResponse(_proxy_path(d, f), media_type="video/mp4")
     return FileResponse(f)
 
 
