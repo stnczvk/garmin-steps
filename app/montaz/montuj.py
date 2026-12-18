@@ -320,10 +320,19 @@ def anim_job(png, seconds, style, work):
 
 def title_job(lines, png, work):
     shutil.copy(FONT_PATH, work / "font_tytul.ttf")
-    h = int(TITLE_TOP + len(lines) * (TITLE_FONT_SIZE * 1.4 + 20) + 160)
+    size = TITLE_FONT_SIZE   # za długa linijka (np. „w domu rodzinnym przed świętami”) – mniejszy tytuł, żeby nie wychodził poza kadr
+    for i, line in enumerate(lines):
+        r = 1.0 if i == 0 else 0.78
+        while size > 40:
+            f = font(int(size * r), 800)
+            bb = ImageDraw.Draw(Image.new("RGB", (8, 8))).textbbox((0, 0), line, font=f)
+            if bb[2] - bb[0] + 2 * 34 <= W - 140:
+                break
+            size -= 3
+    h = int(TITLE_TOP + len(lines) * (size * 1.4 + 20) + 160)
     return {"png": str(png), "dx": 0, "dy": 0, "job": {
         "comp": "Tytul", "out": str(work / "tytul.mov"),
-        "props": {"width": W, "height": h, "seconds": TITLE_SECONDS, "lines": lines, "size": TITLE_FONT_SIZE,
+        "props": {"width": W, "height": h, "seconds": TITLE_SECONDS, "lines": lines, "size": size,
                   "top": TITLE_TOP, "font": "font_tytul.ttf"}}}
 
 
