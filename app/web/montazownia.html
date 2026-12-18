@@ -356,13 +356,15 @@ async function load(){
  liveRender();
  {const row=j=>`<div class="j ${j.id===SEL?'on':''}" data-id="${j.id}"><span class="dot ${j.state||''}"></span>
   <div><b>${esc(ttl(j))}</b><small>${when(j)} · ${ST[j.state]||j.state||'?'}${j.step&&j.state==='working'?' · '+esc(j.step):''}</small></div>
-  ${j.check?`<span class="tag ${j.check.ok?'ok':'bad'}">${j.check.ok?'OK':'uwagi'}</span>`:''}${j.state==='error'?`<button class="btn del" data-fdel="${j.id}" title="Usuń nieudaną próbę" style="padding:4px 9px">🗑</button>`:''}</div>`;
+  ${j.check?`<span class="tag ${j.check.ok?'ok':'bad'}">${j.check.ok?'OK':'uwagi'}</span>`:''}${j.state==='error'?`<button class="btn pri" data-fredo="${j.id}" title="Spróbuj ponownie" style="padding:4px 10px">↻</button><button class="btn" data-fed="${j.id}" title="Edytuj film" style="padding:4px 9px">🎬</button><button class="btn del" data-fdel="${j.id}" title="Usuń nieudaną próbę" style="padding:4px 9px">🗑</button>`:''}</div>`;
   const ok=D.jobs.filter(j=>j.state!=='error'),bad=D.jobs.filter(j=>j.state==='error'),N=innerWidth<700?4:6;
   $('jln').textContent=`${ok.length} filmów`+(bad.length?` · ${bad.length} nieudanych`:'');
   $('jl').innerHTML=(ok.slice(0,N).map(row).join('')||'<p class="mut">Brak montaży.</p>')
    +(ok.length>N?`<details class="grp" data-g="fold" ${gopen('fold')}><summary>Starsze (${ok.length-N})</summary>${ok.slice(N).map(row).join('')}</details>`:'')
    +(bad.length?`<details class="grp" data-g="fbad" ${gopen('fbad')}><summary>Nieudane (${bad.length})</summary>${bad.map(row).join('')}${bad.length>1?'<button class="btn del" id="fdelall" style="margin-top:8px">🗑 Usuń wszystkie nieudane</button>':''}</details>`:'');}
  $('jl').querySelectorAll('[data-fdel]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(SEL===b.dataset.fdel)SEL=null;mclean({job:b.dataset.fdel})});
+ $('jl').querySelectorAll('[data-fredo]').forEach(b=>b.onclick=async e=>{e.stopPropagation();b.disabled=true;const r=await (await fetch(`/api/mont/${b.dataset.fredo}/redo`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json().catch(()=>({}));toast(r.ok?'Montaż ruszył ponownie.':'Nie wyszło: '+(r.error||''));SEL=b.dataset.fredo;J=null;load()});
+ $('jl').querySelectorAll('[data-fed]').forEach(b=>b.onclick=e=>{e.stopPropagation();const j=D.jobs.find(x=>x.id===b.dataset.fed);j&&openEd(j)});
  if($('fdelall'))$('fdelall').onclick=()=>{if(confirm('Usunąć wszystkie nieudane montaże i ich powiadomienia?'))mclean({all_failed:true})};
  $('jl').querySelectorAll('.j').forEach(el=>el.onclick=()=>{SEL=el.dataset.id;try{localStorage.setItem('mont-sel',SEL)}catch(e){}load();if(innerWidth<900)setTimeout(()=>$('det').scrollIntoView({behavior:'smooth',block:'start'}),250)});
  if(SEL)detail(SEL);
