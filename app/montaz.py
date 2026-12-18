@@ -69,6 +69,9 @@ def _job(jid):
 
 def _alive(d):
     """Czy dla tego zadania działa jeszcze proces montażu (montaz_job.py <katalog>)."""
+    m = d / ".przygotowanie"   # trwa dokładanie głosów (przed startem montażu) – to też „żyje”
+    if m.exists() and time.time() - m.stat().st_mtime < 900:
+        return True
     key = str(d)
     try:
         for p in Path("/proc").iterdir():
@@ -809,6 +812,10 @@ def _wgraj_glosy(day):
     except Exception:
         _cc = {}
     for g in sorted(day.glob("glos_klip_*.*")):
+        try:
+            (day.parent / ".przygotowanie").touch()
+        except Exception:
+            pass
         if g.suffix.lower() not in GLOS_EXT:
             continue
         stem = g.stem[len("glos_"):]
@@ -935,12 +942,15 @@ def start(jid):
     def _launch():   # najpierw dograne głosy (ffmpeg, kilkanaście sekund), potem montaż – bez blokowania serwera
         if any(day.glob("glos_klip_*.*")) or any(day.glob("orig_klip_*.bak")):
             try:
+                (d / ".przygotowanie").touch()
                 st2 = _status(d); st2.update(step="Dokładam Twój głos do klipów…"); (d / "status.json").write_text(json.dumps(st2, ensure_ascii=False))
                 _wgraj_glosy(day)
             except Exception as e:
                 print("głosy:", e, flush=True)
         subprocess.Popen(["nice", "-n", "5", str(py if py.exists() else sys.executable), str(DZ_APP / "montaz_job.py"), str(d)], env=env,
                          cwd=str(DZ_APP), stdout=subprocess.DEVNULL, stderr=open(d / "job_err.txt", "w"), start_new_session=True)
+        time.sleep(3)
+        (d / ".przygotowanie").unlink(missing_ok=True)
     import threading
     threading.Thread(target=_launch, daemon=True).start()
     return {"ok": True}
