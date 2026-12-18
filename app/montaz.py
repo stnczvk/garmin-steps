@@ -665,7 +665,7 @@ async def kolejnosc(jid: str, req: Request):
         except Exception:
             cc = {}
         c = b.get("ciecie") or {}
-        c = {k: v for k, v in {"od": c.get("od"), "do": c.get("do"), "gp": round(float(c["gp"]), 2) if c.get("gp") else None,
+        c = {k: v for k, v in {"od": c.get("od"), "do": c.get("do"), "gp": round(float(c["gp"]), 2) if c.get("gp") else None, "gs": round(float(c["gs"]), 2) if c.get("gs") is not None else None,
                                "wytnij": [[float(x), float(y)] for x, y in (c.get("wytnij") or []) if float(y) > float(x)]}.items() if v not in (None, [])}
         if c:
             cc[Path(b["ciecie_klip"]).name] = c
@@ -831,7 +831,8 @@ def _wgraj_glosy(day):
                                           capture_output=True, text=True).stdout
         _c1 = _cc.get(klip.name) or {}
         od = float(_c1.get("od") or 0)   # nagrywanie startuje obraz od początku przycięcia
-        dl = od + float(_c1.get("gp") or 0)   # gp = ręczne przesunięcie głosu w edytorze (s, może być ujemne)
+        gs = float(_c1["gs"]) if _c1.get("gs") is not None else od   # gs = miejsce w klipie, od którego leciał obraz przy nagrywaniu (przycinanie go nie rusza)
+        dl = gs + float(_c1.get("gp") or 0)   # gp = ręczne przesunięcie głosu w edytorze (s, może być ujemne)
         pre = f"atrim=start={-dl:.2f},asetpts=PTS-STARTPTS," if dl < 0 else ""
         dl = max(0.0, dl)
         ext_v = max(0.0, gd + dl + 0.4 - cd)
