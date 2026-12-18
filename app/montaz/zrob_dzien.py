@@ -181,10 +181,18 @@ def _czytaj_karty(crops):
 JEDZENIE_RE = re.compile(r"kalori|kcal|\bzje|\bjem\b|jedz|posil|przekask|sniadan|obiad|kolacj|deser|bialk|makro|talerz|smacz|pyszn|zamowil")
 
 
+SPORT_RE = re.compile(r"cardio|kardio|biezn|trening|silown|spacer|krok|spalil|spalon|rower|orbitrek|schod|stepper|bieg|cwicz|pompk|przysiad")
+JEM_RE = re.compile(r"\bzje|\bjem\b|zjadl|jedz|posil|przekask|sniadan|obiad|kolacj|deser|talerz|smacz|pyszn|zamowil|na (sniadanie|obiad|kolacje)")
+
+
 def o_jedzeniu(text):
-    """Czy w klipie mówisz o jedzeniu (cardio, praca, zakupy = nie)."""
+    """Czy w klipie mówisz o jedzeniu (cardio, praca, zakupy = nie). „Spaliłem 300 kalorii na cardio” to trening, nie posiłek."""
     t = ascii_low(text or "")
-    return not t.strip() or bool(JEDZENIE_RE.search(t))
+    if not t.strip():
+        return True
+    if SPORT_RE.search(t) and not JEM_RE.search(t):
+        return False
+    return bool(JEDZENIE_RE.search(t))
 
 
 def zjadai_karty(day, ko, videos, times, rep, trans=None):
@@ -252,6 +260,7 @@ def zjadai_karty(day, ko, videos, times, rep, trans=None):
             meal = mw
         if not o_jedzeniu(_txt):
             meal = None   # mówisz o czymś innym (cardio, praca, zakupy) – godzina zrzutu nie robi z tego posiłku
+            rep.append(f"Zjadai: {v.name} – bez karty (nie mówisz tu o jedzeniu)")
         wiersze.append((tok, v, meal, kom))
     przydz, uzyte = {}, set()
     # 1) karta, której nazwę mówisz w klipie (np. „7 Days”) 2) ta sama nazwa posiłku 3) godzina – tylko klip z posiłkiem
@@ -264,7 +273,7 @@ def zjadai_karty(day, ko, videos, times, rep, trans=None):
         if len(nz) < 3 or meal_from_file(str(k["nazwa"])):
             continue
         for _, v, meal, _ in wiersze:
-            if v is not None and v not in przydz and nz in mowa(v):
+            if v is not None and v not in przydz and meal and nz in mowa(v):
                 przydz[v] = k; uzyte.add(k["plik"]); break
         else:
             kand = [(podobne(k, v), v) for _, v, meal, _ in wiersze if v is not None and v not in przydz and meal]
