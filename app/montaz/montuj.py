@@ -60,6 +60,7 @@ NAPISY = True              # napisy z mowy (słowo, które właśnie mówisz, ś
 NAPISY_Y = 1300            # środek napisów (px od góry)
 NAPISY_SIZE = 80
 NAPISY_SLOW = 3            # max słów naraz
+NAPISY_PRZES = 0.15        # napisy o tyle później niż znaczniki z rozpoznawania mowy (te bywają przed głosem)
 
 ZOOM_NA_CIECIACH = 1.0     # „punch-in” co drugi fragment po wycięciu (1.0 = wyłączone)
 
@@ -697,7 +698,7 @@ def build_captions(words, hide, work, granice=()):
     granice: czasy końców klipów – napis nigdy nie przechodzi przez cięcie (słowa z następnego klipu nie wskakują na poprzedni)."""
     G = sorted(granice)
     gr_po = lambda t: next((c for c in G if c > t + 0.01), 1e9)
-    words = [(a, b, _clean(w).upper()) for a, b, w in sorted(words) if _clean(w)]
+    words = [(a + NAPISY_PRZES, b + NAPISY_PRZES, _clean(w).upper()) for a, b, w in sorted(words) if _clean(w)]
     words = [x for x in words if not any(h0 - 0.05 < x[0] < h1 for h0, h1 in hide)]
     if not words:
         return None
@@ -729,7 +730,7 @@ def build_captions(words, hide, work, granice=()):
                 g_end = h0
         texts = [x[2] for x in g]
         for i, (a, b, _) in enumerate(g):
-            st = max(g[0][0] - 0.06, max([c for c in G if c <= g[0][0] + 0.01], default=0.0)) if i == 0 else a - 0.04   # oko lubi napis minimalnie przed słowem
+            st = max(g[0][0], max([c for c in G if c <= g[0][0] + 0.01], default=0.0)) if i == 0 else a   # napis razem ze słowem, nie przed nim
             en = g[i + 1][0] if i + 1 < len(g) else g_end
             if en - st < 0.04:
                 continue
