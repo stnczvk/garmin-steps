@@ -639,12 +639,13 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
    K[i].ciecie=(c.od!=null||c.do!=null||c.wytnij.length||c.gp)?JSON.parse(JSON.stringify(body)):null;
    $('tltot').textContent='/ zostaje '+fmt(K.reduce((s,k,j)=>s+keep(j).reduce((a,[x,y])=>a+y-x,0),0))},350)};
  tin.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-h]');if(!h||PLAY)return;e.preventDefault();e.stopPropagation();const i=SEL,k=K[i],c=C[i],x0=e.clientX,o0=h.dataset.h==='L'?(c.od??0):(c.do??k.dur);
-  h.setPointerCapture(e.pointerId);if(navigator.vibrate)navigator.vibrate(12);const bub=$('tlbub');bub.style.display='block';
+  const hs=h.dataset.h;if(navigator.vibrate)navigator.vibrate(12);const bub=$('tlbub');bub.style.display='block';tl.style.overflowX='hidden';
   const mv=ev=>{const t=Math.round((o0+(ev.clientX-x0)/P())*10)/10;
-   if(h.dataset.h==='L'){c.od=Math.max(0,Math.min(t,(c.do??k.dur)-.3));if(c.od<.05)c.od=null}else{c.do=Math.min(k.dur,Math.max(t,(c.od??0)+.3));if(c.do>k.dur-.05)c.do=null}
-   const tt=h.dataset.h==='L'?(c.od??0):(c.do??k.dur);bub.textContent=tt.toFixed(1)+'s';bub.style.left=(tl.clientWidth/2+X(i,tt)-tl.scrollLeft)+'px';show(i,tt);if(!G.rr)G.rr=requestAnimationFrame(()=>{G.rr=0;render()})};
-  const up=()=>{bub.style.display='none';h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);save(i)};
-  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)},true);
+   if(hs==='L'){c.od=Math.max(0,Math.min(t,(c.do??k.dur)-.3));if(c.od<.05)c.od=null}else{c.do=Math.min(k.dur,Math.max(t,(c.od??0)+.3));if(c.do>k.dur-.05)c.do=null}
+   const tt=hs==='L'?(c.od??0):(c.do??k.dur);bub.textContent=tt.toFixed(1)+'s';bub.style.left=(tl.clientWidth/2+X(i,tt)-tl.scrollLeft)+'px';show(i,tt);if(!G.rr)G.rr=requestAnimationFrame(()=>{G.rr=0;render()})};
+  // nasłuch na całym oknie – uchwyt jest przerysowywany w trakcie ciągnięcia (wcześniej ciągnięcie urywało się po 1 ruchu)
+  const up=()=>{bub.style.display='none';tl.style.overflowX='auto';removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);render();save(i)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)},true);
  tin.addEventListener('click',e=>{if(PLAY)return;const cu=e.target.closest('[data-cut]');if(cu){const [i,n]=cu.dataset.cut.split(':').map(Number);if(i===SEL){C[i].wytnij.splice(n,1);render();save(i);return}}
   const b=e.target.closest('.tlc');if(!b)return;const i=+b.dataset.i;
   const tr=tl.getBoundingClientRect(),tg=Math.max(0,Math.min(TOT,(tl.scrollLeft+e.clientX-tr.left-tl.clientWidth/2)/P()));   // kliknięcie na taśmie = przejście w to miejsce
