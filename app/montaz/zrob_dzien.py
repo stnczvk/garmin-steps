@@ -702,6 +702,8 @@ def counter_plan(ko, meals, trans=None):
         names = [t for t in toks if "=" not in t]
         if not names:
             continue
+        if trans and not o_jedzeniu((trans.get(names[0]) or {}).get("text", "")):
+            continue   # cardio / praca / zakupy – bez karty z dziennika, nawet gdy „na wieczór” brzmi jak kolacja
         key = meal_from_file(names[1]) if len(names) > 1 else None
         if key is None and "#" in line:
             key = next((k for k, pat in MEAL_FILE if pat in ascii_low(line.split("#", 1)[1])), None)

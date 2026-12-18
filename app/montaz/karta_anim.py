@@ -80,8 +80,14 @@ def render(src, out, seconds, width, corner=30, pad=40, info=None):
     try:
         if len(rows) >= 2 and info.get("kcal"):
             cl = _clusters(card, *rows[1], gap=int(cw * 0.012), jasna=jasna)
-            if cl:
-                nums.append((cl[0], float(info["kcal"]), False))
+            if cl:   # liczba może się rozpaść na kilka grup („2” „11”) → sklejamy do szerokości całej liczby (inaczej zostaje „2112”)
+                x0, x1, y0, y1 = cl[0]
+                wexp = _font_h(_fmt(float(info["kcal"]), False), y1 - y0).getlength(_fmt(float(info["kcal"]), False))
+                for c2 in cl[1:]:
+                    if x1 - x0 >= wexp * 0.85 or c2[0] - x1 > wexp * 0.6:
+                        break
+                    x1, y0, y1 = c2[1], min(y0, c2[2]), max(y1, c2[3])
+                nums.append(((x0, x1, y0, y1), float(info["kcal"]), False))
         mk = [info.get(k) for k in ("p", "c", "f")]
         if len(rows) >= 3 and all(isinstance(v, (int, float)) for v in mk):
             cl = _clusters(card, *rows[2], gap=int(cw * 0.012), jasna=jasna)
