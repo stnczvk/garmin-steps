@@ -861,6 +861,28 @@ def main():
             ko.rename(day / "kolejnosc_stare.txt")
             rep.append("Stary kolejnosc.txt (od innych klipów) przeniesiony do kolejnosc_stare.txt")
 
+    if use_existing:   # klipy dorzucone po montażu (np. „Dodaj klipy” w Montażowni) – dopisujemy do zachowanego planu
+        _ln = ko.read_text(encoding="utf-8").splitlines()
+        def _nazwa(l):
+            if l.lstrip().startswith("#"):
+                return None
+            try:
+                t = shlex.split(l.split("#", 1)[0])
+            except ValueError:
+                return None
+            return t[0] if t else None
+        w_planie = {_nazwa(l) for l in _ln} - {None}
+        brak = [v for v in videos if v.name not in w_planie]
+        for v in brak:
+            poprz = [u.name for u in videos[:videos.index(v)] if u.name in w_planie]
+            idx = max((i for i, l in enumerate(_ln) if _nazwa(l) == poprz[-1]), default=len(_ln) - 1) + 1 if poprz else \
+                next((i for i, l in enumerate(_ln) if _nazwa(l)), len(_ln))
+            _ln.insert(idx, f"{v.name}   # {times[v][0].strftime('%H:%M')} - dodany później")
+            w_planie.add(v.name)
+        if brak:
+            ko.write_text("\n".join(_ln) + "\n", encoding="utf-8")
+            rep.append(f"Dopisane do planu klipy dodane później: {', '.join(v.name for v in brak)}")
+
     if use_existing and reczne_ciecia:   # plan zachowany (np. po poprawkach) – ręczne przycięcia z Montażowni i tak wchodzą
         nowe, zm = [], 0
         for line in ko.read_text(encoding="utf-8").splitlines():
