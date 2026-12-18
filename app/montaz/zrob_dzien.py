@@ -188,8 +188,8 @@ JEM_RE = re.compile(r"\bzje|\bjem\b|zjadl|jedz|posil|przekask|sniadan|obiad|kola
 def o_jedzeniu(text):
     """Czy w klipie mówisz o jedzeniu (cardio, praca, zakupy = nie). „Spaliłem 300 kalorii na cardio” to trening, nie posiłek."""
     t = ascii_low(text or "")
-    if not t.strip():
-        return True
+    if len(re.findall(r"[a-z]{3,}", t)) < 3:
+        return False   # klip bez mówienia albo samo „35 minut” (np. ekran bieżni) – bez karty posiłku
     if SPORT_RE.search(t) and not JEM_RE.search(t):
         return False
     return bool(JEDZENIE_RE.search(t))
