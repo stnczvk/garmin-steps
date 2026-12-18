@@ -1286,6 +1286,15 @@ async def montaz_napisy_set(jid: str, req: Request):
                 subs.append({"z": z, "na": na, "klip": clip})   # ręczna poprawka dotyczy TYLKO tego klipu
     if not subs:
         return JSONResponse({"error": "Nie widzę zmian w napisach."}, status_code=400)
+    rf = day / "napisy_reczne.json"   # pełny tekst klipu = dokładnie to, co ma być w napisach (zamiany słów bywały gubione)
+    try:
+        R = json.loads(rf.read_text(encoding="utf-8"))
+    except Exception:
+        R = {}
+    for clip, txt in nowe.items():
+        if (N.get(clip) or "").split() != str(txt).split():
+            R[clip] = str(txt).strip()
+    rf.write_text(json.dumps(R, ensure_ascii=False), encoding="utf-8")
     zf = day / "napisy_zamiany.json"
     try:
         old = json.loads(zf.read_text(encoding="utf-8"))

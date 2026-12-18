@@ -693,6 +693,37 @@ def user_subs(trans, day, tylko_dzien=False):
     return trans
 
 
+def napisy_reczne(trans, day):
+    """Tekst klipu wpisany ręcznie w centrum = ostateczne napisy. Czasy słów: ze starych słów (te same zostają, zmienione dzielą czas)."""
+    import difflib
+    try:
+        R = json.loads((day / "napisy_reczne.json").read_text(encoding="utf-8"))
+    except Exception:
+        return trans
+    for clip, txt in R.items():
+        v = trans.get(clip)
+        if not v or not v.get("words"):
+            continue
+        ws = [w for w in v["words"] if _clean(str(w.get("word", "")))]
+        if not ws:
+            continue
+        A = [_clean(w["word"]).lower() for w in ws]
+        B = str(txt).split()
+        out = []
+        for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, A, [_clean(b).lower() for b in B], autojunk=False).get_opcodes():
+            if op == "equal":
+                out += [dict(ws[i1 + k], word=B[j1 + k]) for k in range(i2 - i1)]
+            elif j2 > j1:
+                a = ws[i1]["start"] if i1 < len(ws) else (out[-1]["end"] if out else ws[-1]["end"])
+                b = ws[i2 - 1]["end"] if i2 > i1 else (ws[i1]["start"] if i1 < len(ws) else a + 0.3 * (j2 - j1))
+                b = max(b, a + 0.12 * (j2 - j1))
+                krok = (b - a) / (j2 - j1)
+                out += [{"word": B[j1 + k], "start": round(a + k * krok, 3), "end": round(a + (k + 1) * krok, 3)} for k in range(j2 - j1)]
+        v["words"] = out
+        print(f"Napisy ręczne: {clip}", flush=True)
+    return trans
+
+
 def build_captions(words, hide, work, granice=()):
     """words: [(start, end, słowo)] na osi całego filmu. Zwraca plik ffconcat z PNG albo None.
     granice: czasy końców klipów – napis nigdy nie przechodzi przez cięcie (słowa z następnego klipu nie wskakują na poprzedni)."""
@@ -1870,6 +1901,7 @@ def main():
         trans = user_subs(trans, day)
         trans = clean_words(trans)
         trans = user_subs(trans, day, tylko_dzien=True)   # drugi raz: ręczne poprawki z centrum widzą napisy już po czyszczeniu (cyfry itp.)
+        trans = napisy_reczne(trans, day)
         try:   # dokładnie te napisy, które są na filmie – do ręcznej edycji w centrum
             (day / "napisy_final.json").write_text(json.dumps({n: " ".join(_clean(w["word"]) for w in v.get("words", []) if _clean(str(w.get("word", ""))))
                                                                for n, v in trans.items()}, ensure_ascii=False), encoding="utf-8")
