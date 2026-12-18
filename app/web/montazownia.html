@@ -571,7 +571,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
   <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;flex:none"><button class="btn" id="tlplay" style="min-width:56px;justify-content:center">▶︎</button><b id="tltime" style="font-variant-numeric:tabular-nums;font-size:14px">0:00.0</b><span class="mut" id="tltot" style="font-size:12px"></span><span style="flex:1"></span>
    <span class="mut" style="font-size:12px">🔍</span><input type="range" id="tlzoom" min="6" max="220" step="1" value="${Math.round(G.px)}" style="width:110px"></div>
   <div style="position:relative;flex:none">
-   <div id="tl" style="overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none"><div id="tlin" style="position:relative;height:132px"></div></div>
+   <div id="tl" style="overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none"><div id="tlin" style="position:relative;height:136px"></div></div>
    <div style="position:absolute;top:-4px;bottom:-4px;left:50%;width:2px;margin-left:-1px;background:#fff;border-radius:2px;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.4)"></div>
    <div id="tlbub" style="position:absolute;top:-26px;transform:translateX(-50%);background:#f5c542;color:#412402;font:600 12px system-ui;padding:2px 7px;border-radius:6px;display:none;z-index:4;pointer-events:none"></div></div>
   <div id="tlsel" style="padding:8px 10px 4px;flex:none"></div></div>`;
@@ -596,10 +596,14 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
     ${sel?`<div style="position:absolute;top:0;bottom:0;left:${a*P()}px;width:${(b-a)*P()}px;border:3px solid #f5c542;border-left-width:14px;border-right-width:14px;border-radius:6px;box-sizing:border-box;pointer-events:none"></div>
      <div data-h="L" style="position:absolute;top:0;bottom:0;left:${a*P()-14}px;width:40px;touch-action:none"></div><div data-h="R" style="position:absolute;top:0;bottom:0;left:${b*P()-26}px;width:40px;touch-action:none"></div>`:''}
     <span style="position:absolute;left:4px;top:3px;font-size:11px;background:rgba(0,0,0,.55);padding:0 4px;border-radius:4px">${i+1}${r.hook===k.name?' ★':''}</span></div>
-    ${k.glos?`<div style="position:absolute;left:${pad+(S[i]+Math.max(0,a+gp))*P()}px;top:102px;width:${Math.max(6,k.glos_dur*P()-2)}px;height:22px;border-radius:5px;background:#0F6E56;color:#E1F5EE;font-size:11px;padding:3px 6px;box-sizing:border-box;overflow:hidden;white-space:nowrap">🎙 ${k.glos_dur}s</div>`:''}`}).join('')+(wa!=null?`<div style="position:absolute;left:${pad+X(SEL,wa)}px;top:0;height:96px;width:2px;background:#e5484d"></div>`:'');
+    ${k.glos?`<div data-gv="${i}" title="Przeciągnij, żeby przesunąć głos" style="position:absolute;left:${pad+(S[i]+a+gp)*P()}px;top:100px;width:${Math.max(6,k.glos_dur*P()-2)}px;height:30px;border-radius:6px;background:#0F6E56;box-sizing:border-box;overflow:hidden;touch-action:none;cursor:grab;${i===SEL?'outline:2px solid #5DCAA5':''}">
+     <canvas data-gw="${i}" style="position:absolute;inset:0;width:100%;height:100%"></canvas><span style="position:absolute;left:5px;top:2px;font-size:10px;color:#E1F5EE;text-shadow:0 1px 2px #000;pointer-events:none">🎙 ${gp?(gp>0?'+':'')+gp.toFixed(1)+'s':''}</span></div>`:''}`}).join('')+(wa!=null?`<div style="position:absolute;left:${pad+X(SEL,wa)}px;top:0;height:96px;width:2px;background:#e5484d"></div>`:'');
   tin.querySelectorAll('canvas[data-w]').forEach(cv=>{const i=+cv.dataset.w,k=K[i];const draw=p=>{const Wd=cv.width=Math.min(4000,Math.max(10,cv.offsetWidth)),H=cv.height=34,x=cv.getContext('2d'),c=C[i],a=c.od??0,b=c.do??k.dur,bw=Wd/p.length;
     p.forEach((q,n)=>{const t=(n+.5)/p.length*k.dur,on=t>=a&&t<=b&&!c.wytnij.some(([u,w])=>t>=u&&t<w);x.fillStyle=on?'#5DCAA5':'#3a3a40';const h=Math.max(2,q*H*.9);x.fillRect(n*bw,(H-h)/2,Math.max(1,bw-.5),h)})};
    if(FALA[k.name])draw(FALA[k.name]);else fetch(`/api/mont/${id}/fala?name=${encodeURIComponent(k.name)}&n=${Math.min(600,Math.max(40,Math.round(k.dur*12)))}`).then(x=>x.json()).then(j=>{FALA[k.name]=j.p;if(cv.isConnected)draw(j.p)}).catch(()=>{})});
+  tin.querySelectorAll('canvas[data-gw]').forEach(cv=>{const i=+cv.dataset.gw,k=K[i],kk='g:'+k.glos;const draw=p=>{const Wd=cv.width=Math.min(4000,Math.max(10,cv.offsetWidth)),H=cv.height=30,x=cv.getContext('2d'),bw=Wd/p.length;x.fillStyle='#9FE1CB';
+    p.forEach((q,n)=>{const h=Math.max(1,q*H*.85);x.fillRect(n*bw,(H-h)/2,Math.max(1,bw-.5),h)})};
+   if(FALA[kk])draw(FALA[kk]);else fetch(`/api/mont/${id}/fala?name=${encodeURIComponent(k.glos)}&n=${Math.min(600,Math.max(40,Math.round((k.glos_dur||5)*12)))}`).then(x=>x.json()).then(j=>{FALA[kk]=j.p;if(cv.isConnected)draw(j.p)}).catch(()=>{})});
   selBar()};
  const T=()=>tl.scrollLeft/P();
  const at=t=>{let i=K.length-1;for(let j=0;j<K.length;j++)if(t<S[j]+K[j].dur){i=j;break}return [i,Math.max(0,Math.min(K[i].dur,t-S[i]))]};
@@ -638,6 +642,11 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
    await fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ciecie_klip:K[i].name,ciecie:body})});
    K[i].ciecie=(c.od!=null||c.do!=null||c.wytnij.length||c.gp)?JSON.parse(JSON.stringify(body)):null;
    $('tltot').textContent='/ zostaje '+fmt(K.reduce((s,k,j)=>s+keep(j).reduce((a,[x,y])=>a+y-x,0),0))},350)};
+ tin.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-gv]');if(!g||PLAY)return;e.preventDefault();e.stopPropagation();
+  const i=+g.dataset.gv,c=C[i],x0=e.clientX,g0=c.gp||0;if(i!==SEL){SEL=G.sel=i}tl.style.overflowX='hidden';if(navigator.vibrate)navigator.vibrate(12);const bub=$('tlbub');bub.style.display='block';
+  const mv=ev=>{c.gp=Math.round((g0+(ev.clientX-x0)/P())*10)/10;if(Math.abs(c.gp)<.05)c.gp=0;bub.textContent='głos '+(c.gp>0?'+':'')+c.gp.toFixed(1)+'s';bub.style.left=ev.clientX-tl.getBoundingClientRect().left+'px';if(!G.rr)G.rr=requestAnimationFrame(()=>{G.rr=0;render()})};
+  const up=()=>{bub.style.display='none';tl.style.overflowX='auto';removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);render();save(i)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)},true);
  tin.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-h]');if(!h||PLAY)return;e.preventDefault();e.stopPropagation();const i=SEL,k=K[i],c=C[i],x0=e.clientX,o0=h.dataset.h==='L'?(c.od??0):(c.do??k.dur);
   const hs=h.dataset.h;if(navigator.vibrate)navigator.vibrate(12);const bub=$('tlbub');bub.style.display='block';tl.style.overflowX='hidden';
   const mv=ev=>{const t=Math.round((o0+(ev.clientX-x0)/P())*10)/10;
@@ -651,7 +660,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
   const tr=tl.getBoundingClientRect(),tg=Math.max(0,Math.min(TOT,(tl.scrollLeft+e.clientX-tr.left-tl.clientWidth/2)/P()));   // kliknięcie na taśmie = przejście w to miejsce
   if(i!==SEL){SEL=G.sel=i;wa=null;render()}tl.scrollLeft=tg*P();const [j,t]=at(tg);show(j,t)});
  // pasek narzędzi wybranego klipu
- function selBar(){const k=K[SEL],c=C[SEL];$('tlsel').innerHTML=`<div class="mut" style="font-size:12px;margin-bottom:6px">Klip ${SEL+1}: zostaje ${keep(SEL).reduce((a,[x,y])=>a+y-x,0).toFixed(1)}s z ${k.dur}s${k.glos?` · głos ${k.glos_dur}s${c.gp?` (${c.gp>0?'+':''}${c.gp.toFixed(1)}s)`:''}`:''} · żółte uchwyty = początek/koniec</div>
+ function selBar(){const k=K[SEL],c=C[SEL];$('tlsel').innerHTML=`<div class="mut" style="font-size:12px;margin-bottom:6px">Klip ${SEL+1}: zostaje ${keep(SEL).reduce((a,[x,y])=>a+y-x,0).toFixed(1)}s z ${k.dur}s${k.glos?` · głos ${k.glos_dur}s${c.gp?` (${c.gp>0?'+':''}${c.gp.toFixed(1)}s)`:''}`:''} · żółte uchwyty = początek/koniec${k.glos?' · zielony pasek głosu przeciągnij, żeby go przesunąć':''}</div>
   <div class="row" style="gap:6px;flex-wrap:wrap">
    <button class="btn" data-t="rec" data-rec="${esc(k.name)}" style="${k.glos?'':'background:#e5484d;border-color:#e5484d;color:#fff'}">🎙 ${k.glos?'Nagraj od nowa':'Nagraj głos'}</button>
    <button class="btn" data-t="cut">${wa==null?'✂ Wytnij od suwaka':'✂ …do suwaka'}</button>
@@ -714,7 +723,8 @@ async function startRec(b,name){const id=G.id;AS('play-and-record');
   if(navigator.vibrate)navigator.vibrate(60);
   REC.onstop=async()=>{clearInterval(tm);cancelAnimationFrame(raf);try{ac&&ac.close()}catch(x){}bar.remove();if(v){v.pause();v.muted=false}st.getTracks().forEach(t=>t.stop());const typ=(REC.mimeType||mt).includes('mp4')?'.mp4':'.webm';
    const blob=new Blob(ch,{type:REC.mimeType||mt||'audio/webm'});b.textContent='Wysyłam…';
-   try{await put(`/api/mont/${id}/file?kind=glos&name=${encodeURIComponent(name)}&typ=${typ}`,blob,()=>{});toast('Głos zapisany.')}catch(x){toast('Nie wyszło: '+x.message)}glosLoad()};
+   try{await put(`/api/mont/${id}/file?kind=glos&name=${encodeURIComponent(name)}&typ=${typ}`,blob,()=>{});toast('Głos zapisany.');
+    const kc=(G.r.klipy.find(k=>k.name===name)||{}).ciecie;if(kc&&kc.gp)await fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ciecie_klip:name,ciecie:Object.assign({},kc,{gp:0})})})}catch(x){toast('Nie wyszło: '+x.message)}glosLoad()};
   REC.start()}
 
 // karuzela na Instagram (robi się sama po filmie z jedzeniem)
