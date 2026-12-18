@@ -584,6 +584,40 @@ def liczby_w_slowach(ws):
     return ws
 
 
+_GODZ_PORZ = [("dwudziest", 20), ("dziewiętnast", 19), ("osiemnast", 18), ("siedemnast", 17), ("szesnast", 16), ("piętnast", 15),
+              ("czternast", 14), ("trzynast", 13), ("dwunast", 12), ("jedenast", 11), ("dziesiąt", 10), ("dziewiąt", 9), ("ósm", 8),
+              ("siódm", 7), ("szóst", 6), ("piąt", 5), ("czwart", 4), ("trzeci", 3), ("drugi", 2), ("drug", 2), ("pierwsz", 1)]
+_PRZED_GODZ = {"o", "na", "około", "koło", "do", "od", "po", "przed", "godzinie", "godzina", "godz", "gdzieś"}
+
+
+def godziny_cyframi(ws):
+    """Napisy: godziny cyframi – „około 6.30” → „około 6:30”, „o szóstej trzydzieści” → „o 6:30”, „na dziewiątą” → „na 9:00”."""
+    nrm = lambda w: re.sub(r"[^\wąćęłńóśźż:.,]", "", str(w).lower()).strip(".,")
+    idx = [i for i, w in enumerate(ws) if nrm(w["word"])]
+    for n, i in enumerate(idx):
+        w = nrm(ws[i]["word"]); prev = nrm(ws[idx[n - 1]]["word"]) if n else ""
+        nxt = nrm(ws[idx[n + 1]]["word"]) if n + 1 < len(idx) else ""
+        m = re.fullmatch(r"(\d{1,2})[.,:](\d{2})", w)
+        if m and int(m.group(1)) <= 23 and int(m.group(2)) <= 59 and not re.match(r"kg|kilo|kcal|kalor|gram|g$|%|procent|zł|cm", nxt):
+            ws[i]["word"] = re.sub(r"(\d{1,2})[.,:](\d{2})", r"\1:\2", ws[i]["word"]); continue
+        if prev in _PRZED_GODZ and not w[:1].isdigit():
+            h = next((v for r, v in _GODZ_PORZ if w.startswith(r) and len(w) - len(r) <= 3), None)
+            # godzina = forma żeńska („o szóstej”, „na dziewiątą”), a nie „na drugi dzień” / „trzecią serię”
+            if h is None or not re.search(r"(ej|ą)$", w) or re.match(r"dzie|dnia|raz|seri|tydz|porcj|miejsc|kaw|dani|posił|częś|ćwicz|trening|klip|rok|miesi|godzin", nxt):
+                continue
+            j = n + 1
+            if h == 20 and j < len(idx):   # „dwudziestej pierwszej” → 21
+                h2 = next((v for r, v in _GODZ_PORZ if nrm(ws[idx[j]]["word"]).startswith(r) and v <= 4), None)
+                if h2:
+                    h += h2; ws[idx[j]]["word"] = ""; j += 1
+            mm = "00"
+            if j < len(idx) and re.fullmatch(r"\d{1,2}", nrm(ws[idx[j]]["word"])) and int(nrm(ws[idx[j]]["word"])) < 60:
+                mm = f"{int(nrm(ws[idx[j]]['word'])):02d}"; ws[i]["end"] = ws[idx[j]]["end"]; ws[idx[j]]["word"] = ""
+            tail = re.sub(r"^[\wąćęłńóśźż]+", "", ws[i]["word"])
+            ws[i]["word"] = f"{h}:{mm}{tail}"
+    return ws
+
+
 def clean_words(trans):
     """Stałe poprawki słów + usuwanie „dzięki” wymyślonego przez rozpoznawanie mowy w ciszy."""
     import unicodedata
@@ -592,6 +626,7 @@ def clean_words(trans):
     for v in trans.values():
         ws = v.get("words", [])
         liczby_w_slowach(ws)
+        godziny_cyframi(ws)
         for w in ws:   # śmieci z rozpoznawania: samotna litera („K”) i słowa „trwające” kilka sekund – napis wisiał i rozjeżdżał się z mową
             k = nrm(w["word"])
             if len(k) == 1 and k not in "aiouwz" and not k.isdigit():   # cyfry („4 kanapki”) zostają
