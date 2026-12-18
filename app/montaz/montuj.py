@@ -403,6 +403,7 @@ def ai_fix_words(trans, day):
     except Exception:
         known = []
     # słownik i wersja polecenia w hashu – po nowej poprawce napisy liczą się od nowa, a nie z pamięci
+    known = [k for k in known if _podobne(k.get("z", ""), k.get("na", ""))]   # stare błędne wpisy w słowniku nie podpowiadają AI
     h = hashlib.sha1(json.dumps([clips, known[-80:], "v3"], ensure_ascii=False).encode()).hexdigest()[:12]
     cf = day / "napisy_poprawki.json"
     fixes = None
@@ -455,9 +456,19 @@ def ai_fix_words(trans, day):
             if stare in SLOWA_STALE and stare not in {str(k.get("z", "")).lower() for k in known}:
                 continue      # krótkich, zwykłych słów AI nie zamienia („do tego” ≠ „na to”), chyba że jest to w słowniku poprawek
             if 0 <= i < len(ws) and str(new).strip() and str(new).strip() != ws[i]["word"]:
+                if not _podobne(stare, str(new)):
+                    continue  # AI wstawiło inne słowo zamiast poprawić przekręcone – zostaje to, co powiedziałeś
                 ws[i]["word"] = str(new).strip(); n += 1
     print(f"Poprawki napisów (AI): {n} słów", flush=True)
     return trans
+
+
+def _podobne(a, b, prog=0.55):
+    """Poprawka ma brzmieć podobnie do rozpoznanego słowa („owszanymi” → „owsianymi”), a nie być innym słowem."""
+    import difflib, unicodedata
+    n = lambda t: re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", str(t).lower().replace("ł", "l")).encode("ascii", "ignore").decode())
+    a, b = n(a), n(b)
+    return bool(a and b) and difflib.SequenceMatcher(None, a, b).ratio() >= prog
 
 
 # zwykłe krótkie słowa – zawsze są prawdziwymi słowami, więc AI nie może ich „poprawiać” na inne
@@ -625,7 +636,7 @@ def user_subs(trans, day, tylko_dzien=False):
     for f in ([] if tylko_dzien else [os.environ.get("MONTAZ_SLOWNIK")]) + [day / "napisy_zamiany.json"]:   # stały słownik + poprawki z tego dnia
         try:
             L = json.loads(Path(f).read_text(encoding="utf-8")) if f else []
-            subs += [x for x in L if slownik_ok(x)] if f == os.environ.get("MONTAZ_SLOWNIK") else L
+            subs += [x for x in L if slownik_ok(x) and _podobne(x.get("z", ""), x.get("na", ""))] if f == os.environ.get("MONTAZ_SLOWNIK") else L
         except Exception:
             pass
     subs = [x for x in subs if not (str(x.get("na", "")).lower().strip() == "dzik" and "dzik" not in str(x.get("z", "")).lower())]
