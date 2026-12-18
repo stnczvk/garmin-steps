@@ -527,7 +527,7 @@ def suggest(d: str = ""):
     if ser:
         n = (day - ser[0]).days + 1
     return {"date": day.isoformat(), "n": n, "dziennik": DZ_URL,
-            "title": [l for l in (f"Dzień {n}", ser[2] if ser else "Tyle jem na redukcji", ser[3] if ser and len(ser) > 3 else "przy 163 cm wzrostu") if l]}
+            "title": [l for l in (f"Dzień {n} masy" if ser and ser[1] == "masa" and day >= date(2026, 12, 18) else f"Dzień {n}", ser[2] if ser else "Tyle jem na redukcji", ser[3] if ser and len(ser) > 3 else "przy 163 cm wzrostu") if l]}
 
 
 @router.post("/api/mont-new")
@@ -909,7 +909,8 @@ def start(jid):
     if len(tt) > 1 and tt[1].lower().startswith("spędź"):   # stary tytuł formatu „Spędź…” (z 163 cm) → aktualny z SERIE
         ser = _seria(date(int(jid[:4]), int(jid[4:6]), int(jid[6:8])))
         if ser and ser[2].lower().startswith("spędź"):
-            tt = [l for l in (tt[0], ser[2], ser[3] if len(ser) > 3 else "") if l]
+            t0 = re.sub(r"^(Dzień \d+)$", r"\1 masy", tt[0]) if ser[1] == "masa" and jid[:8] >= "20261218" else tt[0]
+            tt = [l for l in (t0, ser[2], ser[3] if len(ser) > 3 else "") if l]
             (d / "title.json").write_text(json.dumps(tt, ensure_ascii=False))
     (day / "opis.txt").write_text("\n".join(tt) + "\n", encoding="utf-8")
     ko = day / "kolejnosc.txt"
