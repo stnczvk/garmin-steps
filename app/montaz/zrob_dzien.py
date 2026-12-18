@@ -177,6 +177,15 @@ def _czytaj_karty(crops):
     return json.loads(m.group(0)) if m else None
 
 
+JEDZENIE_RE = re.compile(r"kalori|kcal|\bzje|\bjem\b|jedz|posil|przekask|sniadan|obiad|kolacj|deser|bialk|makro|talerz|smacz|pyszn|zamowil")
+
+
+def o_jedzeniu(text):
+    """Czy w klipie mówisz o jedzeniu (cardio, praca, zakupy = nie)."""
+    t = ascii_low(text or "")
+    return not t.strip() or bool(JEDZENIE_RE.search(t))
+
+
 def zjadai_karty(day, ko, videos, times, rep, trans=None):
     """Każdy zrzut listy z Zjadai tniemy na karty posiłków; do klipu idzie karta jego posiłku (po nazwie albo godzinie)."""
     from PIL import Image
@@ -240,7 +249,7 @@ def zjadai_karty(day, ko, videos, times, rep, trans=None):
         _txt = ascii_low((trans or {}).get(v.name, {}).get("text", ""))
         if mw:   # posiłek, który mówisz na początku klipu („na śniadanie…”), ważniejszy niż zgadnięty z godziny
             meal = mw
-        elif _txt.strip() and not re.search(r"kalori|kcal|\bzje|\bjem\b|jedz|posil|przekask|sniadan|obiad|kolacj|deser|bialk|makro", _txt):
+        if not o_jedzeniu(_txt):
             meal = None   # mówisz o czymś innym (cardio, praca, zakupy) – godzina zrzutu nie robi z tego posiłku
         wiersze.append((tok, v, meal, kom))
     przydz, uzyte = {}, set()
@@ -706,7 +715,7 @@ def counter_plan(ko, meals, trans=None):
 
 
 def files_hash(files):
-    return hashlib.md5(("v3|" + "|".join(f"{p.name}:{p.stat().st_size}" for p in files)).encode()).hexdigest()[:10]   # v3: nowe cięcia (szum)
+    return hashlib.md5(("v4|" + "|".join(f"{p.name}:{p.stat().st_size}" for p in files)).encode()).hexdigest()[:10]   # v4: zrzuty tylko do klipów o jedzeniu
 
 
 # ---------------------------------------------------------------------------
@@ -889,13 +898,13 @@ def main():
         pre = {}   # zrzuty bez nazwy (np. z Zjadai) -> do klipu nagranego tuż przed zrobieniem zrzutu
         for img in sorted(unnamed, key=lambda i: i.stat().st_mtime):
             it = dt.datetime.fromtimestamp(img.stat().st_mtime, TZ)
-            cand = [v for v in videos if v not in pre and times[v][0] <= it + dt.timedelta(minutes=2)
+            cand = [v for v in videos if v not in pre and o_jedzeniu(trans.get(v.name, {}).get("text", "")) and times[v][0] <= it + dt.timedelta(minutes=2)
                     and it - times[v][0] <= dt.timedelta(hours=3)]
             if cand:
                 pre[max(cand, key=lambda v: times[v][0])] = img
         unnamed = [i for i in unnamed if i not in pre.values()]
         for v in videos:
-            meals[v] = meal_from_speech(trans.get(v.name, {}).get("text", ""))
+            meals[v] = meal_from_speech(trans.get(v.name, {}).get("text", "")) if o_jedzeniu(trans.get(v.name, {}).get("text", "")) else None   # „cardio na wieczór” ≠ kolacja
             shot = free.pop(meals[v], None) if meals[v] else None
             if v in pre:
                 if shot is not None:
