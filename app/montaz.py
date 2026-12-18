@@ -666,6 +666,7 @@ async def kolejnosc(jid: str, req: Request):
             cc = {}
         c = b.get("ciecie") or {}
         c = {k: v for k, v in {"od": c.get("od"), "do": c.get("do"), "gp": round(float(c["gp"]), 2) if c.get("gp") else None, "gs": round(float(c["gs"]), 2) if c.get("gs") is not None else None,
+                               "vo": round(float(c["vo"]), 2) if c.get("vo") else None, "vd": round(float(c["vd"]), 2) if c.get("vd") is not None else None,
                                "wytnij": [[float(x), float(y)] for x, y in (c.get("wytnij") or []) if float(y) > float(x)]}.items() if v not in (None, [])}
         if c:
             cc[Path(b["ciecie_klip"]).name] = c
@@ -833,8 +834,14 @@ def _wgraj_glosy(day):
         od = float(_c1.get("od") or 0)   # nagrywanie startuje obraz od początku przycięcia
         gs = float(_c1["gs"]) if _c1.get("gs") is not None else od   # gs = miejsce w klipie, od którego leciał obraz przy nagrywaniu (przycinanie go nie rusza)
         dl = gs + float(_c1.get("gp") or 0)   # gp = ręczne przesunięcie głosu w edytorze (s, może być ujemne)
-        pre = f"atrim=start={-dl:.2f},asetpts=PTS-STARTPTS," if dl < 0 else ""
-        dl = max(0.0, dl)
+        vo, vd = float(_c1.get("vo") or 0), _c1.get("vd")   # ucięcie samego głosu (jak klipu): od vo do vd s nagrania
+        st_cut = max(vo, -dl)
+        pre = f"atrim=start={st_cut:.2f}" + (f":end={float(vd):.2f}" if vd is not None else "") + ",asetpts=PTS-STARTPTS," if (st_cut > 0 or vd is not None) else ""
+        dl = max(0.0, dl + st_cut)
+        if vd is not None:
+            gd = max(0.3, min(gd, float(vd)) - st_cut)
+        elif st_cut > 0:
+            gd = max(0.3, gd - st_cut)
         ext_v = max(0.0, gd + dl + 0.4 - cd)
         glos = f"[1:a]{pre}highpass=f=70,adelay={int(dl * 1000)}|{int(dl * 1000)}[g]"   # bez odszumiania tutaj – montaż i tak czyści głos raz
         fc = f"[0:v]tpad=stop_mode=clone:stop_duration={ext_v:.2f}[v];{glos};[g]anull[a]"   # dźwięk z klipu wyłączony – zostaje sam Twój głos
