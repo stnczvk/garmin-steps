@@ -74,6 +74,7 @@ LICZNIK_Y = 170
 KARTY_Z_DZIENNIKA = False # karta posiłku rysowana z danych dziennika (zamiast screena)
 KOLORY = False             # korekcja kolorów wyłączona (17.12: wyglądało nienaturalnie) – kolory jak z telefonu
 EFEKTY_DZWIEKOWE = True    # „pop” przy karcie posiłku + „tik” przy liczeniu kcal, „pyk” przy liczniku
+PRZEJSCIA = True           # szybki „swipe” na cięciu, gdy zaczyna się nowy posiłek
 ZAPETLENIE = 0.5           # s: koniec filmu przenika w pierwszą klatkę (0 = wyłączone)
 OKLADKA = True             # gotowe/<film>_okladka.jpg – klatka z tytułem „Dzień N” (okładka na IG)
 PASEK_POSTEPU = False      # cienki żółty pasek na górze, rośnie przez cały film
@@ -1770,13 +1771,18 @@ def draw_dzien(n, tot, out):
 
 
 def finalize(segments, total, workdir, music, out_path, captions=None, summary_png=None, counter=None,
-             koniec_png=None, sfx=(), dzien=None, wykres=None):
+             koniec_png=None, sfx=(), dzien=None, wykres=None, przejscia=()):
     lst = workdir / "lista.txt"
     lst.write_text("".join(f"file '{s}'\n" for s in segments))
     joined = workdir / "polaczone.mp4"
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(joined)])
 
     inputs, fc, last, n = ["-i", str(joined)], [], "0:v", 1
+    if przejscia:   # „swipe” między posiłkami: 0,15 s poziomego rozmycia ruchu na cięciu (czas filmu bez zmian)
+        en = "+".join(f"between(t,{t - 0.07:.3f},{t + 0.08:.3f})" for t in przejscia)
+        fc.append(f"[0:v]split[pa][pb];[pb]crop=iw*0.94:ih:iw*0.03:0,scale=iw/0.94:ih,gblur=sigma=45:sigmaV=0.5:steps=2,"
+                  f"setsar=1[pc];[pa][pc]overlay=0:0:enable='{en}'[sw]")
+        last = "sw"
     if captions:
         inputs += ["-f", "concat", "-safe", "0", "-i", str(captions)]
         fc.append(f"[{last}][{n}:v]overlay=0:{NAPISY_Y - 160}:eof_action=pass[c{n}]")
@@ -2138,6 +2144,7 @@ def main():
                 print(f"  zrzut Zjadai: {e} – zwykłe podsumowanie", flush=True)
 
         segments, total, cap_words, hide, adds, sfx_at = [], 0.0, [], [], [], []
+        przejscia = []
         granice = []
         licz = (summary or {}).get("licznik") or {}
         teaser = None
@@ -2196,6 +2203,8 @@ def main():
                     adds.append((total + card_at + 0.3, licz[video.name]))
             if prepared and EFEKTY_DZWIEKOWE:
                 sfx_at.append((total + card_at, "whoosh"))
+            if prepared and segments[:-1] and PRZEJSCIA:   # nowy posiłek – szybki „swipe” na cięciu
+                przejscia.append(total)
             if prepared and not str(prepared[0][0]).endswith("_dane.png") \
                     and not (shots and all(Path(x).name.startswith(".zj_") for x in shots)):   # karta z danych / z Zjadai stoi nad napisami – napisy zostają
                 hide.append((total + card_at, total + card_at + len(prepared) * SHOT_SECONDS))
@@ -2255,7 +2264,7 @@ def main():
         except Exception as e:
             print(f"licznik dni: {e}", flush=True)
         finalize(segments, total, work, None, out_path,
-                 captions, summary_png, counter, koniec_png, sfx, dzien, tuple(wykres) if wykres else None)
+                 captions, summary_png, counter, koniec_png, sfx, dzien, tuple(wykres) if wykres else None, przejscia)
         if OKLADKA:
             try:
                 ok = Path(out_path).with_name(Path(out_path).stem + "_okladka.jpg")
