@@ -879,7 +879,11 @@ def main():
             _kr = json.loads((day / "karty_reczne.json").read_text(encoding="utf-8"))
         except Exception:
             _kr = {}
-        _jedz = [v for v in videos if o_jedzeniu(trans.get(v.name, {}).get("text", "")) or _kr.get(v.name) or nagranie_ekranu(v)]   # nagranie ekranu z Zjadai zostaje
+        try:
+            _zdj = set(json.loads((day / "zdjecia_posilkow.json").read_text(encoding="utf-8")))   # zdjęcie posiłku z Centrum = posiłek
+        except Exception:
+            _zdj = set()
+        _jedz = [v for v in videos if o_jedzeniu(trans.get(v.name, {}).get("text", "")) or _kr.get(v.name) or nagranie_ekranu(v) or v.name in _zdj]   # nagranie ekranu z Zjadai zostaje
         _out = [v for v in videos if v not in _jedz]
         if _jedz and _out:
             videos = _jedz
