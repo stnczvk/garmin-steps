@@ -1554,6 +1554,51 @@ def base_filter(transfer, auto=""):
 
 
 def render_segment(video, shots, title_png, workdir, idx, keep=None, tail=0.0, mute=False):
+    """Z pamięcią: klip, którego nic nie zmieniło (plik, cięcia, karty, głośność, ustawienia), nie jest renderowany drugi raz –
+    poprawka jednego klipu = renderuje się tylko on (reszta z pamięci)."""
+    import hashlib, inspect
+    def _sig(x):
+        try:
+            pth = Path(str(x))
+            if pth.exists() and pth.is_file():
+                st = pth.stat()
+                return f"{pth.name}:{st.st_size}:{int(st.st_mtime)}"
+        except Exception:
+            pass
+        return str(x)
+    try:
+        cfg = {k: v for k, v in globals().items() if k.isupper() and isinstance(v, (int, float, str, bool))}
+        key = hashlib.sha1(json.dumps([
+            _sig(video), [[_sig(y) for y in (sh if isinstance(sh, (list, tuple)) else [sh])] for sh in (shots or [])],
+            _sig(title_png) if title_png else None, keep, round(float(tail), 3), mute, glosnosc_reczna(video),
+            (Path(video).parent / f"orig_{Path(video).name}.bak").exists(), cfg,
+            hashlib.sha1(inspect.getsource(_render_segment_raw).encode()).hexdigest()], default=str, sort_keys=True).encode()).hexdigest()[:16]
+        cdir = Path(video).parent / ".seg_cache"
+        cf, cj = cdir / f"{key}.mp4", cdir / f"{key}.json"
+        if cf.exists() and cj.exists():
+            meta = json.loads(cj.read_text())
+            out = Path(workdir) / f"seg_{idx:03d}_c.mp4"
+            shutil.copy(cf, out)
+            print(f"[segment] {Path(video).name}: bez zmian – z pamięci", flush=True)
+            return (out, meta["d"], meta["speed"], [tuple(x) for x in meta["keep"]] if meta["keep"] else meta["keep"], meta["src_dur"], meta["card_at"])
+    except Exception as e:
+        print("[segment] pamięć:", e, flush=True)
+        cf = None
+    res = _render_segment_raw(video, shots, title_png, workdir, idx, keep, tail, mute)
+    try:
+        if cf is not None:
+            cdir.mkdir(exist_ok=True)
+            shutil.copy(res[0], cf)
+            cj.write_text(json.dumps({"d": res[1], "speed": res[2], "keep": res[3], "src_dur": res[4], "card_at": res[5]}))
+            stare = sorted(cdir.glob("*.mp4"), key=lambda q: q.stat().st_mtime)
+            for q in stare[:-80]:   # pamięć ostatnich ~80 kawałków
+                q.unlink(missing_ok=True); q.with_suffix(".json").unlink(missing_ok=True)
+    except Exception as e:
+        print("[segment] zapis pamięci:", e, flush=True)
+    return res
+
+
+def _render_segment_raw(video, shots, title_png, workdir, idx, keep=None, tail=0.0, mute=False):
     dur, has_audio, transfer = probe(video)
     has_audio = has_audio and not mute
     src_dur = dur
