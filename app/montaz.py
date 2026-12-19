@@ -531,7 +531,7 @@ def suggest(d: str = ""):
     if ser:
         n = (day - ser[0]).days + 1
     return {"date": day.isoformat(), "n": n, "dziennik": DZ_URL,
-            "title": [l for l in (f"Dzień {n} masy" if ser and ser[1] == "masa" and day >= date(2026, 12, 18) and "masie" not in ser[2] else f"Dzień {n}", ser[2] if ser else "Tyle jem na redukcji", ser[3] if ser and len(ser) > 3 else "przy 163 cm wzrostu") if l]}
+            "title": [l for l in (f"Dzień {n} masy" if ser and ser[1] == "masa" and day >= date(2026, 12, 18) and "masie" not in (ser[2] + (ser[3] if len(ser) > 3 else "")) else f"Dzień {n}", ser[2] if ser else "Tyle jem na redukcji", ser[3] if ser and len(ser) > 3 else "przy 163 cm wzrostu") if l]}
 
 
 @router.post("/api/mont-new")
@@ -1019,7 +1019,7 @@ def start(jid):
         ser = _seria(date(int(jid[:4]), int(jid[4:6]), int(jid[6:8])))
         if ser:   # tytuł zawsze wg aktualnej serii dla daty filmu
             t0 = re.sub(r"^(Dzień \d+)( masy)?$", r"\1", tt[0])
-            if ser[1] == "masa" and jid[:8] >= "20261218" and "masie" not in ser[2]:
+            if ser[1] == "masa" and jid[:8] >= "20261218" and "masie" not in (ser[2] + (ser[3] if len(ser) > 3 else "")):
                 t0 += " masy"
             tt = [l for l in (t0, ser[2], ser[3] if len(ser) > 3 else "") if l]
             (d / "title.json").write_text(json.dumps(tt, ensure_ascii=False))
