@@ -182,7 +182,7 @@ JEDZENIE_RE = re.compile(r"kalori|kcal|\bzje|\bjem\b|jedz|posil|przekask|sniadan
 
 
 SPORT_RE = re.compile(r"cardio|kardio|biezn|trening|silown|spacer|krok|spalil|spalon|rower|orbitrek|schod|stepper|bieg|cwicz|pompk|przysiad")
-JEM_RE = re.compile(r"\bzje|\bjem\b|zjadl|jedz|posil|przekask|sniadan|obiad|kolacj|deser|talerz|smacz|pyszn|zamowil|na (sniadanie|obiad|kolacje)")
+JEM_RE = re.compile(r"\bzje|\bjem\b|zjadl|jedz|talerz|smacz|pyszn|zamowil|\bmamy\b|na (drugie )?(sniadanie|obiad|kolacje|przekaske)\b")   # „cardio przed drugim śniadaniem” ≠ posiłek
 
 
 def o_jedzeniu(text):

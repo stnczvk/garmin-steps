@@ -56,6 +56,7 @@ YELLOW = (229, 35, 47)   # akcent marki: czerwony (dawniej żółty, nazwa zosta
 
 CZYSTY_GLOS = True         # lekkie odszumienie (lodówka, okap), bez dudnienia, delikatna kompresja – głos równy w każdym klipie
 GLOS_CZYSTY = "highpass=f=80,afftdn=nf=-28:nr=10:tn=1,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=150:makeup=2,"
+GLOS_DOGRANY = "highpass=f=80,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=150:makeup=2,"   # ta sama kompresja co w klipach (równa głośność), bez odszumiania
 NAPISY = True              # napisy z mowy (słowo, które właśnie mówisz, świeci na żółto)
 NAPISY_Y = 1300            # środek napisów (px od góry)
 NAPISY_SIZE = 80
@@ -1617,7 +1618,7 @@ def render_segment(video, shots, title_png, workdir, idx, keep=None, tail=0.0, m
     # audio: dźwięk klipu (albo cisza), zawsze stereo 44.1k - żeby dało się skleić
     if has_audio and CLIP_SOUND_VOLUME > 0:
         tempo = f"atempo={speed}," if speed != 1.0 else ""   # szybciej, ale bez zmiany wysokości głosu
-        fc.append(f"[{asrc}]{tempo}{('highpass=f=80,' if glos_dograny else GLOS_CZYSTY) if CZYSTY_GLOS else ''}volume={CLIP_SOUND_VOLUME},volume={wyrownaj_db(video):.1f}dB,"
+        fc.append(f"[{asrc}]{tempo}{(GLOS_DOGRANY if glos_dograny else GLOS_CZYSTY) if CZYSTY_GLOS else ''}volume={CLIP_SOUND_VOLUME},volume={wyrownaj_db(video, 20.0 if glos_dograny else 14.0):.1f}dB,"
                   f"{'alimiter=limit=0.95,' if CZYSTY_GLOS else ''}aformat=sample_rates=44100:"
                   f"channel_layouts=stereo,apad[a]")
         amap = "[a]"
