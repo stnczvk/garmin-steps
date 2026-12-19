@@ -1520,7 +1520,7 @@ def glosnosc_reczna(video):
     """Głośność klipu/głosówki ustawiona ręcznie w edytorze (dB, „gv” w przyciecia.json) – dodawana po wyrównaniu."""
     try:
         c = json.loads((Path(video).parent / "przyciecia.json").read_text(encoding="utf-8")).get(Path(video).name) or {}
-        return max(-15.0, min(15.0, float(c.get("gv") or 0)))
+        return max(-15.0, min(30.0, float(c.get("gv") or 0)))
     except Exception:
         return 0.0
 
