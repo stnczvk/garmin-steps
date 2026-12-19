@@ -195,12 +195,12 @@ def o_jedzeniu(text):
     return bool(JEDZENIE_RE.search(t))
 
 
-def zjadai_karty(day, ko, videos, times, rep, trans=None):
-    """Każdy zrzut listy z Zjadai tniemy na karty posiłków; do klipu idzie karta jego posiłku (po nazwie albo godzinie)."""
+def zjadai_odczytaj(day, rep):
+    """Karty posiłków ze wszystkich zrzutów Zjadai w folderze dnia (z pamięcią w zjadai.json)."""
     from PIL import Image
     imgs = sorted(p for p in day.iterdir() if p.suffix.lower() in IMAGE_EXT and not p.name.startswith("."))
-    if not imgs or not ko.exists():
-        return
+    if not imgs:
+        return []
     cache_f = day / "zjadai.json"
     try:
         cache = json.loads(cache_f.read_text(encoding="utf-8"))
@@ -232,12 +232,19 @@ def zjadai_karty(day, ko, videos, times, rep, trans=None):
             cache[sig] = wpisy
         karty += cache.get(sig, [])
     cache_f.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
-    if not karty:
-        return
     uniq = {}
     for k in karty:   # ta sama karta na dwóch zrzutach – raz
         uniq.setdefault((ascii_low(str(k["nazwa"])), k.get("godzina")), k)
-    karty = list(uniq.values())
+    return list(uniq.values())
+
+
+def zjadai_karty(day, ko, videos, times, rep, trans=None):
+    """Każdy zrzut listy z Zjadai tniemy na karty posiłków; do klipu idzie karta jego posiłku (po nazwie albo godzinie)."""
+    if not ko.exists():
+        return
+    karty = zjadai_odczytaj(day, rep)
+    if not karty:
+        return
     def minuty(t):
         m = re.match(r"(\d{1,2})[:.](\d{2})", str(t or ""))
         return int(m.group(1)) * 60 + int(m.group(2)) if m else None
@@ -298,6 +305,20 @@ def zjadai_karty(day, ko, videos, times, rep, trans=None):
     rest_v = [v for _, v, meal, _ in wiersze if v is not None and v not in przydz and meal]
     for v, k in zip(rest_v, rest_k):
         przydz[v] = k; uzyte.add(k["plik"])
+    try:   # karty przypisane ręcznie w „Edytuj klipy” – mają ostatnie słowo ("" = bez karty)
+        reczne = json.loads((day / "karty_reczne.json").read_text(encoding="utf-8"))
+    except Exception:
+        reczne = {}
+    if reczne:
+        po_pliku = {k["plik"]: k for k in karty}
+        for v in list(przydz):
+            if v.name in reczne or przydz[v]["plik"] in reczne.values():
+                przydz.pop(v)
+        for v in videos:
+            pl = reczne.get(v.name)
+            if pl and pl in po_pliku:
+                przydz[v] = po_pliku[pl]
+        rep.append(f"Zjadai: karty ułożone ręcznie w edytorze ({len([x for x in reczne.values() if x])})")
     nowe = []
     for tok, v, meal, kom in wiersze:
         if v is None:
@@ -737,6 +758,7 @@ def main():
     ap.add_argument("--tylko-plan", action="store_true", help="bez montażu")
     ap.add_argument("--od-nowa", action="store_true", help="przygotuj kolejnosc.txt od nowa")
     ap.add_argument("--data", action="store_true", help="wypisz tylko datę nagrania klipów (RRRR-MM-DD)")
+    ap.add_argument("--karty", action="store_true", help="tylko odczytaj karty Zjadai ze zrzutów (zjadai.json) – dla edytora")
     args = ap.parse_args()
     day = Path(args.folder).resolve()
     if args.data:
@@ -744,6 +766,16 @@ def main():
         if not vids:
             sys.exit("Brak klipów w folderze.")
         print(min(recorded_at(v)[0] for v in vids).date().isoformat())
+        return
+    if args.karty:   # edytor w Centrum: karty do ręcznego przypisania
+        rep = []
+        try:
+            import zjadai_anim
+            zjadai_anim.wykryj(day, rep)   # zrzut podsumowania dnia to nie lista posiłków
+        except Exception:
+            pass
+        k = zjadai_odczytaj(day, rep)
+        print("KARTY " + json.dumps(k, ensure_ascii=False))
         return
 
     videos = [p for p in day.iterdir() if p.suffix.lower() in VIDEO_EXT and not p.name.startswith(".")]

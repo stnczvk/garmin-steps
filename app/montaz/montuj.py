@@ -1939,8 +1939,14 @@ def main():
             summary_png = work / "podsumowanie.png"
             draw_summary_png(summary, summary_png)
             if KARTY_Z_DZIENNIKA or summary.get("src") == "fitatu":   # karty posiłków z danych (Fitatu) zamiast screenów
+                try:
+                    _kr = json.loads((day / "karty_reczne.json").read_text(encoding="utf-8"))
+                except Exception:
+                    _kr = {}
                 for i, (video, shots, keep) in enumerate(plan):
                     meal = summary["karty"].get(video.name)
+                    if video.name in _kr:   # w edytorze ustawione ręcznie (też „bez karty”) – bez karty z danych
+                        meal = None
                     if meal and not shots:   # wgrany zrzut (np. z Zjadai) ma pierwszeństwo przed kartą z danych
                         png = work / f"karta_dz_{i}_dane.png"
                         prepared_all[i] = [(png, draw_meal_card(meal, png))]
