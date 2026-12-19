@@ -395,7 +395,7 @@ def title_for(plan, day_date, rep=None):
         zrodlo = "grafik + brak treningu w dzienniku"
     rep.append(f"Dzień treningowy: {'TAK' if trening else 'NIE'} (źródło: {zrodlo})")
     # hook zamiast kcal w tytule (kcal i makro są w podsumowaniu na końcu)
-    lines = [f"Dzień {n} masy" if ser and ser[1] == "masa" and day_date >= dt.date(2026, 12, 18) and "masie" not in ser[2] else f"Dzień {n}", ser[2] if ser else "Tyle jem na " + ("masie" if str(plan['nazwa']).lower().startswith("mas") and day_date < dt.date(2026, 9, 1) else "redukcji"),
+    lines = [f"Dzień {n} masy" if ser and ser[1] == "masa" and day_date >= dt.date(2026, 12, 18) and "masie" not in (ser[2] + (ser[3] if len(ser) > 3 else "")) else f"Dzień {n}", ser[2] if ser else "Tyle jem na " + ("masie" if str(plan['nazwa']).lower().startswith("mas") and day_date < dt.date(2026, 9, 1) else "redukcji"),
              ser[3] if ser else "przy 163 cm wzrostu"]
     return n, [l for l in lines if l]
 
