@@ -288,9 +288,67 @@ GRAFIKI = HERE / "grafiki"
 ANIM = {}          # ścieżka PNG -> (klip .mov z przezroczystością, przesunięcie x, y)
 
 
+ANIM_CACHE = None   # folder pamięci animacji (ustawiany w main: <dzień>/.anim_cache)
+
+
+def podpis_pliku(x):
+    """Podpis pliku po treści (małe w całości, duże: rozmiar + początek i koniec)."""
+    import hashlib
+    try:
+        pth = Path(str(x))
+        if not pth.is_file():
+            return str(x)
+        n = pth.stat().st_size
+        h = hashlib.sha1(str(n).encode())
+        with pth.open("rb") as f:
+            if n <= 8_000_000:
+                h.update(f.read())
+            else:
+                h.update(f.read(2_000_000)); f.seek(-2_000_000, 2); h.update(f.read())
+        return h.hexdigest()[:16]
+    except Exception:
+        return str(x)
+
+
+def z_pamieci(klucz, out, zrob):
+    """Wynik (plik) z pamięci, a jak go nie ma – zrob() i zapamiętaj."""
+    import hashlib
+    if ANIM_CACHE is None:
+        return zrob()
+    k = hashlib.sha1(json.dumps(klucz, default=str, sort_keys=True).encode()).hexdigest()[:16]
+    cf = ANIM_CACHE / f"{k}{Path(out).suffix}"
+    if cf.exists():
+        shutil.copy(cf, out)
+        return out
+    r = zrob()
+    try:
+        if r and Path(r).exists():
+            ANIM_CACHE.mkdir(exist_ok=True); shutil.copy(r, cf)
+    except Exception:
+        pass
+    return r
+
+
 def animate(jobs, work):
     if not jobs or os.environ.get("MONTAZ_BEZ_ANIMACJI") or not (GRAFIKI / "node_modules").is_dir() \
             or not shutil.which("node"):
+        return
+    import hashlib
+    def _klucz(j):
+        pr = j["job"].get("props", {})
+        pliki = {k: podpis_pliku(work / v) for k, v in pr.items() if isinstance(v, str) and (work / v).is_file()}
+        return hashlib.sha1(json.dumps([j["job"].get("comp"), pr, pliki], sort_keys=True, default=str).encode()).hexdigest()[:16]
+    reszta = []
+    for j in jobs:
+        cf = ANIM_CACHE / f"{_klucz(j)}.mov" if ANIM_CACHE else None
+        if cf and cf.exists():
+            shutil.copy(cf, j["job"]["out"]); ANIM[j["png"]] = (j["job"]["out"], j["dx"], j["dy"])
+        else:
+            reszta.append(j)
+    if len(reszta) < len(jobs):
+        print(f"Animacje z pamięci: {len(jobs) - len(reszta)}", flush=True)
+    jobs = reszta
+    if not jobs:
         return
     spec = work / "animacje.json"
     spec.write_text(json.dumps({"public": str(work), "jobs": [j["job"] for j in jobs]}, ensure_ascii=False))
@@ -305,6 +363,11 @@ def animate(jobs, work):
     for j in jobs:
         if Path(j["job"]["out"]).exists():
             ANIM[j["png"]] = (j["job"]["out"], j["dx"], j["dy"])
+            if ANIM_CACHE:
+                try:
+                    ANIM_CACHE.mkdir(exist_ok=True); shutil.copy(j["job"]["out"], ANIM_CACHE / f"{_klucz(j)}.mov")
+                except Exception:
+                    pass
     msg = next((l for l in out.splitlines() if l.startswith("animacje:")), out.strip()[-300:])
     print(f"  {msg}", flush=True)
 
@@ -1557,15 +1620,7 @@ def render_segment(video, shots, title_png, workdir, idx, keep=None, tail=0.0, m
     """Z pamięcią: klip, którego nic nie zmieniło (plik, cięcia, karty, głośność, ustawienia), nie jest renderowany drugi raz –
     poprawka jednego klipu = renderuje się tylko on (reszta z pamięci)."""
     import hashlib, inspect
-    def _sig(x):
-        try:
-            pth = Path(str(x))
-            if pth.exists() and pth.is_file():
-                st = pth.stat()
-                return f"{pth.name}:{st.st_size}:{int(st.st_mtime)}"
-        except Exception:
-            pass
-        return str(x)
+    _sig = podpis_pliku
     try:
         cfg = {k: v for k, v in globals().items() if k.isupper() and isinstance(v, (int, float, str, bool))}
         key = hashlib.sha1(json.dumps([
@@ -1871,6 +1926,8 @@ def main():
     args = ap.parse_args()
 
     day = Path(args.folder).resolve()
+    global ANIM_CACHE
+    ANIM_CACHE = day / ".anim_cache"
     if not day.is_dir():
         sys.exit(f"Nie ma folderu: {day}")
 
@@ -2046,8 +2103,10 @@ def main():
                     pass
                 print("Animacje kart z Zjadai…", flush=True)
                 for png, src in zj_src.items():
-                    mov = karta_anim.render(src, work / (Path(png).stem + "_zj.mov"), SHOT_SECONDS, SHOT_WIDTH, SHOT_CORNER, 40,
-                                            zinfo.get(Path(src).name))
+                    _o = work / (Path(png).stem + "_zj.mov")
+                    mov = z_pamieci(["karta_zj", podpis_pliku(src), SHOT_SECONDS, SHOT_WIDTH, SHOT_CORNER, zinfo.get(Path(src).name),
+                                     podpis_pliku(Path(karta_anim.__file__))], _o,
+                                    lambda src=src, _o=_o: karta_anim.render(src, _o, SHOT_SECONDS, SHOT_WIDTH, SHOT_CORNER, 40, zinfo.get(Path(src).name)))
                     if mov:
                         ANIM[png] = (mov, 0, 0)
             except Exception as e:
@@ -2056,8 +2115,11 @@ def main():
             try:
                 import zjadai_anim
                 print("Podsumowanie z zrzutu Zjadai…", flush=True)
-                mp4 = zjadai_anim.render(day, work / "podsumowanie_zjadai.mp4", PODSUMOWANIE_SECONDS,
-                                         (int(m_n0.group(1)) + 1) if m_n0 else None)
+                _o = work / "podsumowanie_zjadai.mp4"
+                _jutro = (int(m_n0.group(1)) + 1) if m_n0 else None
+                mp4 = z_pamieci(["podsum_zj", [podpis_pliku(x) for x in sorted(day.glob(".zjpod_*"))], podpis_pliku(day / "zjadai_podsumowanie.json"),
+                                 PODSUMOWANIE_SECONDS, _jutro, podpis_pliku(Path(zjadai_anim.__file__))], _o,
+                                lambda: zjadai_anim.render(day, _o, PODSUMOWANIE_SECONDS, _jutro))
                 if mp4:
                     ANIM[str(summary_png)] = (str(mp4), 0, 0)
             except Exception as e:
