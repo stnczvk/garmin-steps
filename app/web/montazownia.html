@@ -323,7 +323,7 @@ const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const ST={done:'gotowy',error:'błąd',working:'montuje się',uploading:'wysyłanie klipów',queued:'w kolejce',glos:'czeka na Twój głos'};
 let D=null,SEL=null,J=null;
 try{SEL=localStorage.getItem('mont-sel')}catch(e){}
-const toast=t=>{const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',5000)};
+const toast=t=>{const m=$('msg');m.textContent=t;m.style.display='block';m.style.zIndex='9700';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',5000)};
 const ttl=j=>(j.title||[]).join(' · ')||j.id;
 const when=j=>{const m=j.id.match(/^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})/);return m?`${m[3]}.${m[2]} ${m[4]}:${m[5]}`:''};
 async function ytv(){const el=document.getElementById('ytv');if(!el)return;let P=[];try{P=(await (await fetch('/api/planer')).json()).items||[]}catch(e){return}
@@ -746,7 +746,19 @@ function openEd(j,studio){studio=studio||STUDIO;G.studio=studio;G.kart=null;let 
  document.body.appendChild(ov);document.body.style.overflow='hidden';G.ed=null;G.view='tl';G.sel=0;
  const close=()=>{G.stopTL&&G.stopTL();const v=$('edv');v&&v.pause();document.querySelectorAll('audio').forEach(a=>a.pause());ov.remove();document.body.style.overflow=''};
  if($('edx'))$('edx').onclick=close;if($('edjob'))$('edjob').onchange=e=>{G.stopTL&&G.stopTL();const n=(D.jobs||[]).find(x=>x.id===e.target.value);n&&openEd(n,true)};$('edpv').onclick=()=>{if(G.view!=='lista'&&$('tl')){$('tl').scrollLeft=0;setTimeout(()=>$('tlplay').click(),120)}else podglad()};
- $('edgo').onclick=async()=>{$('edgo').disabled=true;const r=await (await fetch(`/api/mont/${j.id}/${j.state==='glos'?'start':'redo'}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();toast(r.ok?(r.queued?'W kolejce – ruszy po poprzednim montażu.':'Montaż ruszył.'):'Nie wyszło: '+r.error);if(studio){$('edgo').disabled=false;return}close();J=null;load()};
+ $('edgo').onclick=async()=>{const b=$('edgo');b.disabled=true;b.textContent='⏳ Uruchamiam…';
+  const r=await (await fetch(`/api/mont/${j.id}/${j.state==='glos'?'start':'redo'}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json().catch(()=>({error:'brak połączenia'}));
+  if(!r.ok){b.disabled=false;b.textContent='✂️ Zmontuj ponownie';return okno('❌ Montaż nie ruszył',esc(r.error||''),true)}
+  okno('✂️ Montaż ruszył',r.queued?'Jest w kolejce – ruszy zaraz po poprzednim montażu.':'Film się montuje, zwykle 2–5 minut. Możesz dalej poprawiać albo zamknąć – dostaniesz powiadomienie, gdy będzie gotowy.');
+  j.state='working';clearInterval(G.mp);G.mp=setInterval(async()=>{let st;try{st=await (await fetch(`/api/mont/${j.id}`)).json()}catch(e){return}
+   if(!$('edgo')){clearInterval(G.mp);return}
+   if(st.state==='done'){clearInterval(G.mp);b.disabled=false;b.textContent='✂️ Zmontuj ponownie';j.state='done';okno('✅ Film gotowy','Montaż skończony – film jest w Montażowni.')}
+   else if(st.state==='error'){clearInterval(G.mp);b.disabled=false;b.textContent='✂️ Zmontuj ponownie';j.state='error';okno('❌ Montaż nie wyszedł',esc(st.error||''),true)}
+   else b.textContent='⏳ '+String(st.step||'Montuję…').slice(0,38)},5000);
+  if(!studio){close();J=null;load()}};
+ function okno(t,m,zl){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9800;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)';
+  o.innerHTML=`<div style="background:#17171d;border:1px solid ${zl?'#e5484d':'#3a3a46'};border-radius:16px;padding:20px 22px;max-width:360px;margin:16px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)"><div style="font-size:20px;font-weight:700;margin-bottom:8px">${t}</div><div class="mut" style="font-size:14px;line-height:1.45">${m}</div><button class="btn pri" style="margin-top:14px">OK</button></div>`;
+  o.onclick=e=>{if(e.target===o||e.target.tagName==='BUTTON')o.remove()};document.body.appendChild(o);if(!zl)setTimeout(()=>o.isConnected&&o.remove(),6000)}
  glosLoad()}
 
 // ===== „Edytuj klipy”: tabela klipów z kolejnością i kartami posiłków (po lewej) =====
