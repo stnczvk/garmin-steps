@@ -99,7 +99,7 @@ def read_plan(path):
 SERIE = [(dt.date(2026, 12, 11), "masa", "100 dni na masie"),          # konkurs Zjadai (decyzja 10.12); etapy = ten sam klucz, dni liczone dalej
          (dt.date(2026, 12, 12), "masa", "100 dni na masie", "pierwszy tydzień"),
          (dt.date(2026, 12, 16), "masa", "Spędź dzień z kruszynką", ""),
-         (dt.date(2026, 12, 18), "masa", "Cały dzień jedzenia kruszynki na masie", "święta u rodziców · 163 cm")]   # bez 163 cm (17.12)   # nowy format od 16.12 (test tygodniowy)
+         (dt.date(2026, 12, 18), "masa", "Co zjadłem w ciągu dnia", "na masie u rodziców przed świętami")]   # bez 163 cm (17.12)   # nowy format od 16.12 (test tygodniowy)
 # redukcja przedłużona do 19.12 (decyzja 5.12); seria „wychodzenie” ("Tyle jem wychodząc z redukcji") odłożona
 #        np. (dt.date(2027, 1, 5), "utrzymanie", "Tyle jem na utrzymaniu"), (dt.date(2027, 2, 1), "masa", "Epicka masa, tyle jem")
 UTRZYMANIE_OD = SERIE[0][0]   # koniec serii z redukcją
@@ -183,6 +183,9 @@ JEDZENIE_RE = re.compile(r"kalori|kcal|\bzje|\bjem\b|jedz|posil|przekask|sniadan
 
 SPORT_RE = re.compile(r"cardio|kardio|biezn|trening|silown|spacer|krok|spalil|spalon|rower|orbitrek|schod|stepper|bieg|cwicz|pompk|przysiad")
 JEM_RE = re.compile(r"\bzje|\bjem\b|zjadl|jedz|talerz|smacz|pyszn|zamowil|\bmamy\b|na (drugie )?(sniadanie|obiad|kolacje|przekaske)\b")   # „cardio przed drugim śniadaniem” ≠ posiłek
+
+
+TYLKO_JEDZENIE_OD = dt.date(2026, 12, 18)
 
 
 def o_jedzeniu(text):
@@ -859,6 +862,17 @@ def main():
 
     # --- 2. tytuł ---
     day_date = min(t for t, _ in times.values()).date()
+    # seria „co zjadłem w ciągu dnia” (od 18.12): w filmie tylko klipy z jedzeniem, bez vlogowych (praca, cardio, droga)
+    if day_date >= TYLKO_JEDZENIE_OD:
+        try:
+            _kr = json.loads((day / "karty_reczne.json").read_text(encoding="utf-8"))
+        except Exception:
+            _kr = {}
+        _jedz = [v for v in videos if o_jedzeniu(trans.get(v.name, {}).get("text", "")) or _kr.get(v.name)]
+        _out = [v for v in videos if v not in _jedz]
+        if _jedz and _out:
+            videos = _jedz
+            rep.append("Tylko jedzenie: pomijam klipy bez jedzenia – " + ", ".join(v.name for v in _out))
     approx = [n for v, (_, n) in times.items() if n]
     n, title = title_for(read_plan(day.parent / "plan.txt"), day_date, rep)
     opis = day / "opis.txt"
@@ -913,6 +927,8 @@ def main():
             except ValueError:
                 return None
             return t[0] if t else None
+        _vn = {v.name for v in videos}
+        _ln = [l for l in _ln if _nazwa(l) is None or _nazwa(l) in _vn or not _nazwa(l).startswith("klip_")]   # klipy pominięte (np. bez jedzenia) wylatują też z zachowanego planu
         w_planie = {_nazwa(l) for l in _ln} - {None}
         brak = [v for v in videos if v.name not in w_planie]
         for v in brak:
@@ -921,7 +937,7 @@ def main():
                 next((i for i, l in enumerate(_ln) if _nazwa(l)), len(_ln))
             _ln.insert(idx, f"{v.name}   # {times[v][0].strftime('%H:%M')} - dodany później")
             w_planie.add(v.name)
-        if brak:
+        if True:
             ko.write_text("\n".join(_ln) + "\n", encoding="utf-8")
             rep.append(f"Dopisane do planu klipy dodane później: {', '.join(v.name for v in brak)}")
 

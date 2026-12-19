@@ -1887,7 +1887,7 @@ def main():
         _tryb = ("ostatni" if "redukcji" in _t else "start") if forma_start else None
         if _tryb == "ostatni":   # film z 10.12: ostatni dzień redukcji
             title = [title[0], "Ostatni dzień redukcji", "jutro start masy"]
-        _faza = (r"zjada|kruszyn|ca[lł]y dzie[nń] jedzenia|dzie[nń] jedzenia" if "kruszynki" in _t else r"sp[eę]d[zź]|z [lł]ysym|ze mn[aą] dzie" if "spędź" in _t else r"początk|pierwsz" if "pierwszy tydzień" in _t else r"przed święt|rodzin" if "przed świętami" in _t
+        _faza = (r"zjad|kruszyn|ca[lł]y dzie[nń] jedzenia|dzie[nń] jedzenia" if ("kruszynki" in _t or "co zjadłem" in _t) else r"sp[eę]d[zź]|z [lł]ysym|ze mn[aą] dzie" if "spędź" in _t else r"początk|pierwsz" if "pierwszy tydzień" in _t else r"przed święt|rodzin" if "przed świętami" in _t
                  else r"święt" if "świąteczna" in _t else r"liczeni|po święt" if "liczenia" in _t
                  else r"^(?!.*(początk|pierwsz|święt|liczeni)).*\bmas" if "masie" in _t else None)
         glos = przygotuj_glos(int(m_n0.group(1)) if m_n0 else 0, work, tryb=_tryb, faza=_faza) if HOOK_NA_START else None
