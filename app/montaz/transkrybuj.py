@@ -179,10 +179,10 @@ PROMPT = ("Kalorie, kcal, białko. Owsianka z płatkami owsianymi, skyr, twaróg
 PROMPT_SLOWA = set(__import__("re").sub(r"[^\w\s]", " ", PROMPT.lower()).split())
 
 
-def _groq(audio_path, key):
+def _groq(audio_path, key, model=None):
     boundary = uuid.uuid4().hex
     fields = {
-        "model": MODEL,
+        "model": model or MODEL,
         "language": "pl",
         "response_format": "verbose_json",
         "temperature": "0",
@@ -218,6 +218,9 @@ def _groq(audio_path, key):
             return d
         except urllib.error.HTTPError as e:
             msg = e.read().decode("utf-8", "replace")[:500]
+            if e.code == 429 and ("per day" in msg or "RPD" in msg) and not model:   # dzienny limit large-v3 → model turbo ma osobny limit
+                print("[transkrypcja] dzienny limit whisper-large-v3 – używam whisper-large-v3-turbo", flush=True)
+                return _groq(audio_path, key, "whisper-large-v3-turbo")
             if e.code in (429, 500, 502, 503) and attempt < 5:   # limit zapytań / chwilowy błąd
                 wait = float(e.headers.get("retry-after") or 10)
                 time.sleep(min(max(wait, 2), 60))
