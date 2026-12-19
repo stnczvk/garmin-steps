@@ -709,6 +709,11 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
   if(k.glos&&GAS[SEL])wzm(GAS[SEL],c.gv);else if(v.dataset.i===String(SEL))wzm(v,c.gv)};
  $('tlsel').addEventListener('change',e=>{if(e.target.closest('[data-gvol]'))save(SEL)});
 
+ if(G.kd)removeEventListener('keydown',G.kd);   // skróty jak w programie do montażu
+ G.kd=e=>{if(!document.body.contains(tl)||/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))||e.target.isContentEditable)return;
+  if(e.code==='Space'||e.key===' '){e.preventDefault();$('tlplay').click()}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(PLAY)stop();const d=(e.shiftKey?1:.1)*(e.key==='ArrowLeft'?-1:1);tl.scrollLeft=Math.max(0,tl.scrollLeft+d*P())}};
+ addEventListener('keydown',G.kd);
  G.stopTL=stop;
  render();requestAnimationFrame(()=>{tl.scrollLeft=S[SEL]*P();show(SEL,L(SEL))})}
 
