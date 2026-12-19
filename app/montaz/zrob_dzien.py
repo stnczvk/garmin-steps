@@ -188,6 +188,17 @@ JEM_RE = re.compile(r"\bzje|\bjem\b|zjadl|jedz|talerz|smacz|pyszn|zamowil|\bmamy
 TYLKO_JEDZENIE_OD = dt.date(2026, 12, 18)
 
 
+def nagranie_ekranu(v):
+    """Nagranie ekranu telefonu (np. dodawanie posiłku w Zjadai) – nietypowa rozdzielczość, nie z aparatu (1080/720/2160/3840)."""
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                            "-of", "csv=p=0", str(v)], capture_output=True, text=True, timeout=30)
+        w, h = sorted(int(x) for x in r.stdout.strip().split(",")[:2])
+        return w not in (480, 540, 720, 1080, 1440, 2160) and h > w * 1.9   # ekran iPhone'a: ~19,5:9 (np. 886×1920, 1170×2532)
+    except Exception:
+        return False
+
+
 def o_jedzeniu(text):
     """Czy w klipie mówisz o jedzeniu (cardio, praca, zakupy = nie). „Spaliłem 300 kalorii na cardio” to trening, nie posiłek."""
     t = ascii_low(text or "")
@@ -868,7 +879,7 @@ def main():
             _kr = json.loads((day / "karty_reczne.json").read_text(encoding="utf-8"))
         except Exception:
             _kr = {}
-        _jedz = [v for v in videos if o_jedzeniu(trans.get(v.name, {}).get("text", "")) or _kr.get(v.name)]
+        _jedz = [v for v in videos if o_jedzeniu(trans.get(v.name, {}).get("text", "")) or _kr.get(v.name) or nagranie_ekranu(v)]   # nagranie ekranu z Zjadai zostaje
         _out = [v for v in videos if v not in _jedz]
         if _jedz and _out:
             videos = _jedz
