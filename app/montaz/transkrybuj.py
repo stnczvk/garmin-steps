@@ -137,6 +137,28 @@ def _podejrzane(r):
 
 
 def transcribe(audio_path, key):
+    """Z pamięcią po zawartości dźwięku: ten sam klip/głos przy kolejnym montażu nie idzie drugi raz do Scribe/Groq (limit 100 dziennie)."""
+    import hashlib, json as _j
+    from pathlib import Path as _P
+    cd = _P(os.environ.get("MONTAZ_CACHE") or _P.home() / ".cache" / "montaz_transkrypcje")
+    try:
+        h = hashlib.sha1(_P(audio_path).read_bytes()).hexdigest()
+        cf = cd / f"{h}.json"
+        if cf.exists():
+            return _j.loads(cf.read_text(encoding="utf-8"))
+    except Exception:
+        cf = None
+    out = _transcribe(audio_path, key)
+    if cf and out and out.get("words") is not None:
+        try:
+            cd.mkdir(parents=True, exist_ok=True)
+            cf.write_text(_j.dumps(out, ensure_ascii=False), encoding="utf-8")
+        except Exception:
+            pass
+    return out
+
+
+def _transcribe(audio_path, key):
     s = scribe(audio_path)
     if s is not None and not _podejrzane(s):
         return s
