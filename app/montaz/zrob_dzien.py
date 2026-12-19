@@ -182,7 +182,7 @@ JEDZENIE_RE = re.compile(r"kalori|kcal|\bzje|\bjem\b|jedz|posil|przekask|sniadan
 
 
 SPORT_RE = re.compile(r"cardio|kardio|biezn|trening|silown|spacer|krok|spalil|spalon|rower|orbitrek|schod|stepper|bieg|cwicz|pompk|przysiad")
-JEM_RE = re.compile(r"\bzje|\bjem\b|zjadl|jedz|talerz|smacz|pyszn|zamowil|\bmamy\b|na (drugie )?(sniadanie|obiad|kolacje|przekaske)\b")   # „cardio przed drugim śniadaniem” ≠ posiłek
+JEM_RE = re.compile(r"\bzje|\bjem\b|zjadl|jedz|talerz|smacz|pyszn|zamowil|na (drugie )?(sniadanie|obiad|kolacje|przekaske)\b")   # „cardio przed drugim śniadaniem” ≠ posiłek
 
 
 TYLKO_JEDZENIE_OD = dt.date(2026, 12, 18)
