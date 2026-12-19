@@ -1425,7 +1425,7 @@ def przygotuj_glos(n, work, tryb=None, faza=None):
         run(["ffmpeg", "-y", "-i", str(src), "-vn", "-af",
              f"{hp},{poczatek},areverse,{koniec},areverse,afade=t=in:d=0.04,volume={-2 - mx:.1f}dB,"
              "acompressor=threshold=-20dB:ratio=1.8:attack=15:release=200:makeup=1.5,alimiter=limit=0.89,aresample=44100",
-             "-ac", "2", "-t", "20" if tryb else "12", str(out)])   # specjalne (start masy itp.) są dłuższe
+             "-ac", "2", "-t", "20", str(out)])   # specjalne (start masy itp.) są dłuższe
         dur = probe(out)[0]
         if dur > 1.0:   # koniec = ostatnie słowo z transkrypcji + 0,3 s (szuranie/szelest to nie mowa)
             try:
@@ -2132,7 +2132,7 @@ def main():
         if HOOK_NA_START:
             nr = int(m_n.group(1)) if m_n else 0
             dl = TITLE_SECONDS   # wstęp tak długi jak zdanie
-            if forma_start and glos:   # start masy / ostatni dzień redukcji: pozowanie trwa całą dłuższą wypowiedź
+            if glos:   # wstęp trwa całą głosówkę (wcześniej max 7,5 s – dłuższe zdania były ucinane)
                 dl = max(dl, glos[1] + 0.6)
             hk = wybierz_hook(plan, day, nr, licz, dl, forma_start=forma_start,
                               losowy=("spędź" in _t) and not forma_start)
@@ -2142,7 +2142,7 @@ def main():
                 try:
                     seg, d, *_ = render_segment(v, [], title_png, work, 999, [(a, b)],
                                                 tail=max(0.0, dl - (b - a)), mute=not ja)
-                    if forma_start and glos:   # montaż przyspiesza ujęcia – wstęp musi zmieścić całą dłuższą głosówkę
+                    if glos:   # montaż przyspiesza ujęcia – wstęp musi zmieścić całą głosówkę
                         chce = glos[1] + 0.35
                         for _ in range(2):
                             d_r = probe(seg)[0]
