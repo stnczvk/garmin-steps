@@ -636,12 +636,16 @@ def klipy(jid: str):
         ciecia = json.loads((day / "przyciecia.json").read_text(encoding="utf-8"))
     except Exception:
         ciecia = {}
+    try:
+        _tr = json.loads((day / "transkrypcja.json").read_text(encoding="utf-8"))
+    except Exception:
+        _tr = {}
     fs = sorted((x for x in day.iterdir() if x.suffix.lower() in CLIP and x.name.startswith("klip_")),
                 key=lambda x: (order.index(x.name) if x.name in order else 10_000, x.name))
     for f in fs:
         g = next(iter(day.glob(f"glos_{f.stem}.*")), None)
         out.append({"name": f.name, "dur": _dur(f), "glos": g.name if g else None, "glos_dur": _dur(g) if g else 0, "ciecie": ciecia.get(f.name),
-                    "proxy": _proxy_path(d, f).exists()})
+                    "proxy": _proxy_path(d, f).exists(), "tekst": ((_tr.get(f.name) or {}).get("text") or "")[:300]})
     brak = [day / k["name"] for k in out if not k["proxy"]]
     if brak and not _PROXY_LOCK.locked():
         threading.Thread(target=_zrob_podglady, args=(d, brak), daemon=True).start()
@@ -661,6 +665,22 @@ async def kolejnosc(jid: str, req: Request):
             (day / "kolejnosc_klipow.json").write_text(json.dumps([Path(x).name for x in b["order"]]), encoding="utf-8")
         else:
             (day / "kolejnosc_klipow.json").unlink(missing_ok=True)
+    if b.get("karta_klip"):   # {"karta_klip": klip, "karta": plik | "" (bez karty) | null (automat)}
+        f = day / "karty_reczne.json"
+        try:
+            kr = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            kr = {}
+        kl = Path(b["karta_klip"]).name
+        if b.get("karta") is None:
+            kr.pop(kl, None)
+        else:
+            pl = Path(str(b["karta"])).name
+            if pl:
+                for k2 in [k for k, v in kr.items() if v == pl]:   # jedna karta = jeden klip
+                    kr.pop(k2)
+            kr[kl] = pl
+        f.write_text(json.dumps(kr, ensure_ascii=False), encoding="utf-8")
     if b.get("ciecie_klip"):   # ręczne przycięcie klipu: od / do / wytnij [[a, b], …] (sekundy klipu)
         f = day / "przyciecia.json"
         try:
@@ -736,7 +756,7 @@ def klip_plik(jid: str, name: str, thumb: int = 0, t: float = -1, proxy: int = 0
     d = _job(jid)
     day = next(d.glob("dzien_*"), None) if d else None
     f = day / Path(name).name if day else None
-    if not f or not f.exists() or not (f.suffix.lower() in CLIP or f.name.startswith("glos_")):
+    if not f or not f.exists() or not (f.suffix.lower() in CLIP or f.name.startswith(("glos_", ".zj_"))):
         return JSONResponse({"error": "nie ma"}, status_code=404)
     if thumb:   # t >= 0: klatka paska do przycinania (mała), inaczej miniatura z listy
         ss = f"{t:.2f}" if t >= 0 else "0.8"
@@ -753,6 +773,59 @@ def klip_plik(jid: str, name: str, thumb: int = 0, t: float = -1, proxy: int = 0
     if proxy and f.suffix.lower() in CLIP and _proxy_path(d, f).exists():
         return FileResponse(_proxy_path(d, f), media_type="video/mp4")
     return FileResponse(f)
+
+
+_KARTY_RUN, _KARTY_PROBY = set(), {}
+
+
+@router.get("/api/mont/{jid}/karty")
+def mont_karty(jid: str):
+    """Karty posiłków (Zjadai) do ręcznego przypisania w „Edytuj klipy” + obecne przypisanie."""
+    d = _job(jid)
+    day = next(d.glob("dzien_*"), None) if d else None
+    if not day:
+        return JSONResponse({"error": "nie ma"}, status_code=404)
+    try:
+        cache = json.loads((day / "zjadai.json").read_text(encoding="utf-8"))
+    except Exception:
+        cache = {}
+    imgs = [p for p in day.iterdir() if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".heic", ".webp") and not p.name.startswith(".")]
+    brak = [p for p in imgs if f"v2:{p.name}:{p.stat().st_size}" not in cache]
+    sig = "|".join(sorted(p.name for p in brak))
+    if brak and _KARTY_PROBY.get(jid) == sig and jid not in _KARTY_RUN:
+        brak = []   # już czytane – zostały zrzuty, które nie są listą posiłków
+    if brak and jid not in _KARTY_RUN:
+        _KARTY_PROBY[jid] = sig   # odczyt kart przez Dziennik w tle (AI czyta zrzuty, chwilę trwa)
+        _KARTY_RUN.add(jid)
+        py = DZ / "venv" / "bin" / "python"
+        def _run():
+            try:
+                subprocess.run(["nice", "-n", "5", str(py if py.exists() else sys.executable), str(DZ_APP / "montaz" / "zrob_dzien.py"), str(day), "--karty"],
+                               env=_env(), cwd=str(DZ_APP / "montaz"), capture_output=True, timeout=600)
+            finally:
+                _KARTY_RUN.discard(jid)
+        threading.Thread(target=_run, daemon=True).start()
+    czeka = bool(brak) or jid in _KARTY_RUN
+    karty, seen = [], set()
+    for v in cache.values():
+        for k in v:
+            key = (k.get("nazwa"), k.get("godzina"))
+            if key not in seen and (day / k["plik"]).exists():
+                seen.add(key); karty.append(k)
+    try:
+        reczne = json.loads((day / "karty_reczne.json").read_text(encoding="utf-8"))
+    except Exception:
+        reczne = {}
+    auto = {}
+    ko = day / "kolejnosc.txt"
+    if ko.exists():
+        for line in ko.read_text(encoding="utf-8").splitlines():
+            t = line.split("#", 1)[0].split()
+            if len(t) > 1 and t[0].startswith("klip_"):
+                z = next((x for x in t[1:] if x.startswith(".zj_")), None)
+                if z:
+                    auto[t[0]] = z
+    return {"karty": karty, "reczne": reczne, "auto": auto, "czeka": czeka}
 
 
 @router.get("/api/mont/{jid}/fala")

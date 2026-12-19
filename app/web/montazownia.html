@@ -352,6 +352,7 @@ async function load(){
  try{D=await (await fetch('/api/mont/jobs')).json()}catch(e){D={ok:false,error:'Brak połączenia z centrum.',jobs:[]}}
  if(!D.ok&&!D.jobs.length){$('jl').innerHTML=`<p class="mut">${esc(D.error)}</p>`;return}
  if(!SEL&&D.jobs[0])SEL=D.jobs[0].id;
+ if(new URLSearchParams(location.search).has('studio')&&!window.ST_OPEN&&D.jobs.length){window.ST_OPEN=1;const j0=D.jobs.find(x=>x.state!=='error')||D.jobs[0];setTimeout(()=>openEd(j0,true),0)}   // zakładka „Edytuj klipy”
  {const w=D.jobs.find(j=>j.state==='working');window.WS_BUSY=!!w;window.WS_PROG=w?Math.min(.95,((w.lines||[]).length||1)/30):0;window.WS_STATUS=w?('Montuję: '+ttl(w)):D.jobs[0]?('Ostatni: '+ttl(D.jobs[0])):'Montażownia';$('wsst').textContent=(w?'⏳ ':'🎬 ')+window.WS_STATUS}
  liveRender();
  {const row=j=>`<div class="j ${j.id===SEL?'on':''}" data-id="${j.id}"><span class="dot ${j.state||''}"></span>
@@ -567,7 +568,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
  const src=k=>`/api/mont/${id}/klip?name=${encodeURIComponent(k.name)}${k.proxy?'&proxy=1':''}`;
  el.style.padding='0';
  el.innerHTML=`<div style="display:flex;flex-direction:column;height:100%">
-  <div style="position:relative;background:#000;height:34vh;flex:none"><video id="edv" playsinline muted preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></video><video id="edvb" playsinline muted preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden"></video>
+  <div style="position:relative;background:#000;height:${G.studio?(matchMedia('(min-width:900px)').matches?'calc(100vh - 430px)':'38vh'):'34vh'};min-height:240px;flex:none"><video id="edv" playsinline muted preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></video><video id="edvb" playsinline muted preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden"></video>
    <div id="tlscrub" style="position:absolute;inset:0;margin:auto;height:100%;aspect-ratio:9/16;background-repeat:no-repeat;display:none"></div>
    <div id="tlinfo" style="position:absolute;left:8px;top:6px;font-size:12px;color:#ddd;background:rgba(0,0,0,.5);padding:2px 6px;border-radius:6px"></div></div>
   <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;flex:none"><button class="btn" id="tlplay" style="min-width:56px;justify-content:center">▶︎</button><b id="tltime" style="font-variant-numeric:tabular-nums;font-size:14px">0:00.0</b><span class="mut" id="tltot" style="font-size:12px"></span><span style="flex:1"></span>
@@ -670,7 +671,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
   const tr=tl.getBoundingClientRect(),tg=Math.max(0,Math.min(TOT,(tl.scrollLeft+e.clientX-tr.left-tl.clientWidth/2)/P()));   // kliknięcie na taśmie = przejście w to miejsce
   if(i!==SEL){SEL=G.sel=i;wa=null;render()}tl.scrollLeft=tg*P();const [j,t]=at(tg);show(j,t)});
  // pasek narzędzi wybranego klipu
- function selBar(){const k=K[SEL],c=C[SEL];$('tlsel').innerHTML=`<div class="mut" style="font-size:12px;margin-bottom:6px">Klip ${SEL+1}: zostaje ${keep(SEL).reduce((a,[x,y])=>a+y-x,0).toFixed(1)}s z ${k.dur}s${k.glos?` · głos ${k.glos_dur}s${c.gp?` (${c.gp>0?'+':''}${c.gp.toFixed(1)}s)`:''}`:''} · żółte uchwyty = początek/koniec${k.glos?' · zielony pasek głosu przeciągnij, żeby go przesunąć':''}</div>
+ function selBar(){if(G.studio)stList(SEL,i=>{SEL=G.sel=i;wa=null;render();tl.scrollLeft=(S[i]+(C[i].od??0))*P();show(i,C[i].od??0)});const k=K[SEL],c=C[SEL];$('tlsel').innerHTML=`<div class="mut" style="font-size:12px;margin-bottom:6px">Klip ${SEL+1}: zostaje ${keep(SEL).reduce((a,[x,y])=>a+y-x,0).toFixed(1)}s z ${k.dur}s${k.glos?` · głos ${k.glos_dur}s${c.gp?` (${c.gp>0?'+':''}${c.gp.toFixed(1)}s)`:''}`:''} · żółte uchwyty = początek/koniec${k.glos?' · zielony pasek głosu przeciągnij, żeby go przesunąć':''}</div>
   <div class="row" style="gap:6px;flex-wrap:wrap">
    <button class="btn" data-t="rec" data-rec="${esc(k.name)}" style="${k.glos?'':'background:#e5484d;border-color:#e5484d;color:#fff'}">🎙 ${k.glos?'Nagraj od nowa':'Nagraj głos'}</button>
    <button class="btn" data-t="cut">${wa==null?'✂ Wytnij od suwaka':'✂ …do suwaka'}</button>
@@ -688,16 +689,52 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
  G.stopTL=stop;
  render();requestAnimationFrame(()=>{tl.scrollLeft=(S[SEL]+(C[SEL].od??0))*P();show(SEL,C[SEL].od??0)})}
 
-function openEd(j){let ov=$('edov');if(ov)ov.remove();ov=document.createElement('div');ov.id='edov';
+const STUDIO=new URLSearchParams(location.search).has('studio');
+function openEd(j,studio){studio=studio||STUDIO;G.studio=studio;G.kart=null;let ov=$('edov');if(ov)ov.remove();ov=document.createElement('div');ov.id='edov';
  ov.style.cssText='position:fixed;inset:0;z-index:9000;background:#0b0b0e;color:#f4f4f5;display:flex;flex-direction:column';
- ov.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid #222"><button class="btn" id="edx">✕</button><b style="flex:1;text-align:center">🎬 Edytor filmu</b><button class="btn" id="edpv">▶︎ Podgląd</button></div>
- <div id="glosp" data-id="${j.id}" style="flex:1;overflow:auto;padding:0;-webkit-overflow-scrolling:touch;--bg:#0b0b0e">Ładuję klipy…</div>
+ const WIDE=matchMedia('(min-width:900px)').matches;
+ const jobs=studio?(D.jobs||[]).filter(x=>!['error'].includes(x.state)||x.id===j.id).slice(0,30):[];
+ ov.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid #222">${studio?`<select id="edjob" style="max-width:60%;background:#1a1a20;color:#eee;border:1px solid #333;border-radius:8px;padding:6px">${jobs.map(x=>`<option value="${x.id}" ${x.id===j.id?'selected':''}>${esc(x.title||x.id)}</option>`).join('')}</select><b style="flex:1"></b>`:'<button class="btn" id="edx">✕</button><b style="flex:1;text-align:center">🎬 Edytor filmu</b>'}<button class="btn" id="edpv">▶︎ Podgląd</button></div>
+ <div style="flex:1;min-height:0;display:flex;flex-direction:${studio&&WIDE?'row':'column'};overflow:${studio&&!WIDE?'auto':'hidden'}">
+  ${studio?`<aside id="stl" style="${WIDE?'width:360px;flex:none;border-right:1px solid #222;overflow:auto;order:0':'order:2;border-top:1px solid #222'};padding:10px"></aside>`:''}
+  <div id="glosp" data-id="${j.id}" style="flex:1;min-width:0;${studio&&!WIDE?'flex:none;':''}overflow:auto;padding:0;-webkit-overflow-scrolling:touch;--bg:#0b0b0e;order:1">Ładuję klipy…</div></div>
  <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;padding-bottom:${BOT};border-top:1px solid #222;background:#111"><span id="edcount" style="flex:1;font-size:13px;color:#b4b4be"></span><button class="btn pri" id="edgo" style="padding:12px 18px;font-size:15px">✂️ ${j.state==='glos'?'Zmontuj':'Zmontuj ponownie'}</button></div>`;
  document.body.appendChild(ov);document.body.style.overflow='hidden';G.ed=null;G.view='tl';G.sel=0;
  const close=()=>{G.stopTL&&G.stopTL();const v=$('edv');v&&v.pause();document.querySelectorAll('audio').forEach(a=>a.pause());ov.remove();document.body.style.overflow=''};
- $('edx').onclick=close;$('edpv').onclick=()=>{if(G.view!=='lista'&&$('tl')){$('tl').scrollLeft=0;setTimeout(()=>$('tlplay').click(),120)}else podglad()};
- $('edgo').onclick=async()=>{$('edgo').disabled=true;const r=await (await fetch(`/api/mont/${j.id}/${j.state==='glos'?'start':'redo'}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();toast(r.ok?(r.queued?'W kolejce – ruszy po poprzednim montażu.':'Montaż ruszył.'):'Nie wyszło: '+r.error);close();J=null;load()};
+ if($('edx'))$('edx').onclick=close;if($('edjob'))$('edjob').onchange=e=>{G.stopTL&&G.stopTL();const n=(D.jobs||[]).find(x=>x.id===e.target.value);n&&openEd(n,true)};$('edpv').onclick=()=>{if(G.view!=='lista'&&$('tl')){$('tl').scrollLeft=0;setTimeout(()=>$('tlplay').click(),120)}else podglad()};
+ $('edgo').onclick=async()=>{$('edgo').disabled=true;const r=await (await fetch(`/api/mont/${j.id}/${j.state==='glos'?'start':'redo'}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();toast(r.ok?(r.queued?'W kolejce – ruszy po poprzednim montażu.':'Montaż ruszył.'):'Nie wyszło: '+r.error);if(studio){$('edgo').disabled=false;return}close();J=null;load()};
  glosLoad()}
+
+// ===== „Edytuj klipy”: tabela klipów z kolejnością i kartami posiłków (po lewej) =====
+async function kartyLoad(){const id=G.id;try{G.kart=await (await fetch(`/api/mont/${id}/karty`)).json()}catch(e){G.kart={karty:[],reczne:{},auto:{}}}
+ if(G.kart.czeka){clearTimeout(G.kt);G.kt=setTimeout(()=>{if(G.studio&&$('stl'))kartyLoad().then(()=>stList(G.sel,G.stSel))},4000)}}
+async function stList(sel,onSel){const el=$('stl');if(!el)return;G.stSel=onSel;const r=G.r,id=G.id,K=r.klipy;if(!G.kart){el.innerHTML='<p class="mut">Ładuję karty…</p>';await kartyLoad()}
+ const KA=G.kart||{karty:[],reczne:{},auto:{}},kn=p=>KA.karty.find(k=>k.plik===p);
+ const uz=new Set(K.map(k=>k.name in KA.reczne?KA.reczne[k.name]:KA.auto[k.name]).filter(Boolean));
+ const kl=k=>`${esc(k.nazwa)}${k.kcal?' · '+Math.round(k.kcal)+' kcal':''}${k.godzina?' · '+esc(k.godzina):''}`;
+ el.innerHTML=`<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><b style="flex:1">Klipy i karty</b><label class="btn" style="font-size:12px">➕ Dodaj<input type="file" id="stadd" accept="video/*,image/*,.mov,.mp4,.m4v,.png,.jpg,.jpeg" multiple hidden></label></div>
+  ${KA.czeka?'<p class="mut" style="font-size:12px">⏳ Czytam karty ze zrzutów Zjadai…</p>':''}
+  ${K.map((k,i)=>{const cur=k.name in KA.reczne?KA.reczne[k.name]:'__auto',au=KA.auto[k.name],pk=cur==='__auto'?au:cur,kk=pk&&kn(pk);
+   return `<div data-st="${i}" style="display:grid;grid-template-columns:22px 42px 1fr;gap:8px;padding:8px 6px;border-radius:10px;margin-bottom:4px;cursor:pointer;background:${i===sel?'#1d1d26':'transparent'};${i===sel?'outline:1px solid #f5c542':''}">
+    <div style="display:flex;flex-direction:column;gap:2px;align-items:center"><button class="btn" data-up="${i}" style="padding:1px 5px;font-size:11px" ${i?'':'disabled'}>▲</button><span class="mut" style="font-size:11px">${i+1}</span><button class="btn" data-dn="${i}" style="padding:1px 5px;font-size:11px" ${i<K.length-1?'':'disabled'}>▼</button></div>
+    <img src="/api/mont/${id}/klip?name=${encodeURIComponent(k.name)}&thumb=1" style="width:42px;height:74px;object-fit:cover;border-radius:6px;${r.hook===k.name?'outline:2px solid #f5c542':''}" loading="lazy">
+    <div style="min-width:0"><div style="font-size:13px"><b>Klip ${i+1}</b>${r.hook===k.name?' <span style="color:#f5c542">★</span>':''}${k.glos?' 🎙':''} <span class="mut" style="font-size:11px">${fs1(keepLen(k))}</span></div>
+     <div class="mut" style="font-size:11px;line-height:1.3;max-height:2.6em;overflow:hidden">${esc(k.tekst||'— bez mówienia —')}</div>
+     <div style="display:flex;gap:6px;align-items:center;margin-top:5px">${kk?`<img src="/api/mont/${id}/klip?name=${encodeURIComponent(kk.plik)}" style="height:30px;max-width:70px;object-fit:contain;border-radius:4px;background:#fff">`:''}
+      <select data-k="${esc(k.name)}" style="flex:1;min-width:0;background:#1a1a20;color:#eee;border:1px solid #333;border-radius:8px;padding:4px;font-size:12px">
+       <option value="__auto" ${cur==='__auto'?'selected':''}>automat${au&&kn(au)?' ('+esc(kn(au).nazwa)+')':''}</option>
+       <option value="" ${cur===''?'selected':''}>— bez karty —</option>
+       ${KA.karty.map(c=>`<option value="${esc(c.plik)}" ${cur===c.plik?'selected':''}>${kl(c)}${uz.has(c.plik)&&c.plik!==pk?' (użyta)':''}</option>`).join('')}</select></div></div></div>`}).join('')}
+  ${KA.karty.filter(c=>!uz.has(c.plik)).length?`<div class="mut" style="font-size:12px;margin-top:8px">Nieprzypisane karty:</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${KA.karty.filter(c=>!uz.has(c.plik)).map(c=>`<span style="background:#FAEEDA;color:#633806;border-radius:6px;padding:3px 7px;font-size:11px">${kl(c)}</span>`).join('')}</div>`:''}
+  ${!KA.karty.length&&!KA.czeka?'<p class="mut" style="font-size:12px;margin-top:8px">Brak kart Zjadai – wgraj zrzuty listy posiłków przez „➕ Dodaj”.</p>':''}
+  <p class="mut" style="font-size:11px;margin-top:10px">„automat” = system dobiera sam (po tym, co mówisz). Wybór z listy jest ostateczny przy montażu.</p>`;
+ el.onclick=async e=>{const u=e.target.closest('[data-up],[data-dn]');if(u){e.stopPropagation();const i=+(u.dataset.up??u.dataset.dn),j=u.dataset.up!=null?i-1:i+1,o=K.map(k=>k.name);[o[i],o[j]]=[o[j],o[i]];
+   await fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:o})});G.sel=j;return glosLoad()}
+  if(e.target.closest('select,label,input'))return;const row=e.target.closest('[data-st]');if(row&&onSel)onSel(+row.dataset.st)};
+ el.onchange=async e=>{const sc=e.target.closest('select[data-k]');if(sc){const v=sc.value;await fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({karta_klip:sc.dataset.k,karta:v==='__auto'?null:v})});
+   await kartyLoad();toast(v==='__auto'?'Karta: automat.':v?'Karta przypisana.':'Ten klip bez karty.');return stList(G.sel,onSel)}
+  const f=e.target.closest('#stadd');if(f){const fs=[...f.files];if(!fs.length)return;window.BUSY=true;try{for(let i=0;i<fs.length;i++){const x=fs[i],kd=/^image\//.test(x.type)||/\.(png|jpe?g|heic|webp)$/i.test(x.name)?'card':'clip';toast(`Wysyłam ${i+1}/${fs.length}…`);
+    await put(`/api/mont/${id}/file?kind=${kd}&i=0&name=${encodeURIComponent(x.name)}&ts=${Math.round((x.lastModified||0)/1000)}`,x,()=>{})}}catch(x){toast('Nie wyszło: '+x.message)}window.BUSY=false;G.kart=null;glosLoad()}}}
 
 function podglad(){const r=G.r,id=G.id;if(!r)return;AS('playback');const segs=[];const A=new Audio();A.playsInline=true;r.klipy.forEach(k=>keepOf(k).forEach(([a,b],n)=>segs.push({k,a,b,first:n===0})));if(!segs.length)return;
  const ev=$('edv');ev&&ev.pause();
