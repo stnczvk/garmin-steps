@@ -1023,7 +1023,7 @@ def _wgraj_glosy(day):
     try:
         tr = json.loads(tj.read_text(encoding="utf-8"))
         zm = [k for k, v in tr.items() if isinstance(v, dict) and (day / k).exists()
-              and (v.get("size") != (day / k).stat().st_size or (day / f"orig_{k}.bak").exists() or abs((v.get("duration") or 0) - (_dur(day / k) or 0)) > 0.15)]
+              and (v.get("size") != (day / k).stat().st_size or abs((v.get("duration") or 0) - (_dur(day / k) or 0)) > 0.15)]
         if zm:
             for k in zm:
                 tr.pop(k, None)
