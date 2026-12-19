@@ -470,7 +470,7 @@ START_DAY = os.environ.get("MONTAZ_START", "2026-09-08")
 SERIE = [(date(2026, 12, 11), "masa", "100 dni na masie"),          # konkurs Zjadai (decyzja 10.12); etapy = ten sam klucz, dni liczone dalej
          (date(2026, 12, 12), "masa", "100 dni na masie", "pierwszy tydzień"),
          (date(2026, 12, 16), "masa", "Spędź dzień z kruszynką", ""),
-         (date(2026, 12, 18), "masa", "Cały dzień jedzenia kruszynki na masie", "święta u rodziców · 163 cm")]   # nowy format od 16.12
+         (date(2026, 12, 18), "masa", "Co zjadłem w ciągu dnia", "na masie u rodziców przed świętami")]   # nowy format od 16.12
 SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, hasztagi)
     "wychodzenie": ("Wychodzę z redukcji, dzień", "po redukcji", "wychodzenie z redukcji: redukcja się skończyła, stopniowo podnoszę kalorie i pilnuję formy",
                     "#poredukcji #reversediet #cojemwciagudnia #dieta #fit #jedzenie"),
@@ -1015,7 +1015,7 @@ def start(jid):
         (d / "status.json").write_text(json.dumps(keep, ensure_ascii=False))
         return {"ok": True, "queued": True}
     tt = json.loads((d / "title.json").read_text())
-    if len(tt) > 1 and tt[1].lower().startswith("spędź"):   # stary tytuł formatu „Spędź…” (z 163 cm) → aktualny z SERIE
+    if len(tt) > 1 and tt[1].lower().startswith(("spędź", "cały dzień jedzenia")):   # stary tytuł formatu „Spędź…” (z 163 cm) → aktualny z SERIE
         ser = _seria(date(int(jid[:4]), int(jid[4:6]), int(jid[6:8])))
         if ser:   # tytuł zawsze wg aktualnej serii dla daty filmu
             t0 = re.sub(r"^(Dzień \d+)( masy)?$", r"\1", tt[0])
