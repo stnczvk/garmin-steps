@@ -873,6 +873,13 @@ def main():
 
     # --- 2. tytuł ---
     day_date = min(t for t, _ in times.values()).date()
+    try:
+        _pom = set(json.loads((day / "pominiete.json").read_text(encoding="utf-8")))   # „pomiń w filmie” z Edytuj klipy
+    except Exception:
+        _pom = set()
+    if _pom and any(v.name not in _pom for v in videos):
+        rep.append("Pominięte ręcznie: " + ", ".join(v.name for v in videos if v.name in _pom))
+        videos = [v for v in videos if v.name not in _pom]
     # seria „co zjadłem w ciągu dnia” (od 18.12): w filmie tylko klipy z jedzeniem, bez vlogowych (praca, cardio, droga)
     if day_date >= TYLKO_JEDZENIE_OD:
         try:
@@ -883,7 +890,8 @@ def main():
             _zdj = set(json.loads((day / "zdjecia_posilkow.json").read_text(encoding="utf-8")))   # zdjęcie posiłku z Centrum = posiłek
         except Exception:
             _zdj = set()
-        _jedz = [v for v in videos if o_jedzeniu(trans.get(v.name, {}).get("text", "")) or _kr.get(v.name) or nagranie_ekranu(v) or v.name in _zdj]   # nagranie ekranu z Zjadai zostaje
+        _jedz = [v for v in videos if o_jedzeniu(trans.get(v.name, {}).get("text", "")) or _kr.get(v.name) or v.name in _zdj
+                 or (nagranie_ekranu(v) and not SPORT_RE.search(ascii_low(trans.get(v.name, {}).get("text", ""))))]   # nagranie ekranu z krokami/treningiem – nie   # nagranie ekranu z Zjadai zostaje
         _out = [v for v in videos if v not in _jedz]
         if _jedz and _out:
             videos = _jedz
