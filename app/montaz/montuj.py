@@ -65,7 +65,7 @@ NAPISY_PRZES = 0.15        # napisy o tyle później niż znaczniki z rozpoznawa
 
 ZOOM_NA_CIECIACH = 1.0     # „punch-in” co drugi fragment po wycięciu (1.0 = wyłączone)
 
-HOOK_Z_DZIENNIKA = False   # wstęp z nagrań pozowania/siłowni wgranych w Dzienniku – wyłączone (od 16.12 wstęp z klipów dnia)
+HOOK_Z_DZIENNIKA = True    # wstęp z nagrań pozowania wgranych w Dzienniku (od 18.12 znowu – „spędź dzień” z losowym klipem słabo trzymał widzów)
 DZIEN_SEKUNDY = 5.0        # jak długo licznik dni jest na ekranie (po tytule)
 DZIEN_LICZNIK = True       # mały licznik „DZIEŃ N / 100” z kreską postępu w lewym górnym rogu (seria 100 dni na masie)
 LICZNIK = False            # licznik kalorii na górze (rośnie przy każdym posiłku, dane z dziennika)
@@ -1887,7 +1887,7 @@ def main():
         _tryb = ("ostatni" if "redukcji" in _t else "start") if forma_start else None
         if _tryb == "ostatni":   # film z 10.12: ostatni dzień redukcji
             title = [title[0], "Ostatni dzień redukcji", "jutro start masy"]
-        _faza = (r"sp[eę]d[zź]|z [lł]ysym|ze mn[aą] dzie" if "spędź" in _t else r"początk|pierwsz" if "pierwszy tydzień" in _t else r"przed święt|rodzin" if "przed świętami" in _t
+        _faza = (r"tyle zjadam|kruszyn|ca[lł]y dzie[nń] jedzenia" if "kruszynki" in _t else r"sp[eę]d[zź]|z [lł]ysym|ze mn[aą] dzie" if "spędź" in _t else r"początk|pierwsz" if "pierwszy tydzień" in _t else r"przed święt|rodzin" if "przed świętami" in _t
                  else r"święt" if "świąteczna" in _t else r"liczeni|po święt" if "liczenia" in _t
                  else r"^(?!.*(początk|pierwsz|święt|liczeni)).*\bmas" if "masie" in _t else None)
         glos = przygotuj_glos(int(m_n0.group(1)) if m_n0 else 0, work, tryb=_tryb, faza=_faza) if HOOK_NA_START else None
