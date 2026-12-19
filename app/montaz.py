@@ -709,7 +709,7 @@ async def kolejnosc(jid: str, req: Request):
             cc = {}
         c = b.get("ciecie") or {}
         c = {k: v for k, v in {"od": c.get("od"), "do": c.get("do"), "gp": round(float(c["gp"]), 2) if c.get("gp") else None, "gs": round(float(c["gs"]), 2) if c.get("gs") is not None else None,
-                               "vo": round(float(c["vo"]), 2) if c.get("vo") else None, "gv": round(max(-15.0, min(15.0, float(c["gv"]))), 1) if c.get("gv") else None, "vd": round(float(c["vd"]), 2) if c.get("vd") is not None else None,
+                               "vo": round(float(c["vo"]), 2) if c.get("vo") else None, "gv": round(max(-15.0, min(30.0, float(c["gv"]))), 1) if c.get("gv") else None, "vd": round(float(c["vd"]), 2) if c.get("vd") is not None else None,
                                "wytnij": [[float(x), float(y)] for x, y in (c.get("wytnij") or []) if float(y) > float(x)]}.items() if v not in (None, [])}
         if c:
             cc[Path(b["ciecie_klip"]).name] = c

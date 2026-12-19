@@ -352,12 +352,12 @@ async function load(){
  try{D=await (await fetch('/api/mont/jobs')).json()}catch(e){D={ok:false,error:'Brak połączenia z centrum.',jobs:[]}}
  if(!D.ok&&!D.jobs.length){$('jl').innerHTML=`<p class="mut">${esc(D.error)}</p>`;return}
  if(!SEL&&D.jobs[0])SEL=D.jobs[0].id;
- if(new URLSearchParams(location.search).has('studio')&&!window.ST_OPEN&&D.jobs.length){window.ST_OPEN=1;const j0=D.jobs.find(x=>x.state!=='error')||D.jobs[0];setTimeout(()=>openEd(j0,true),0)}   // zakładka „Edytuj klipy”
+ if(new URLSearchParams(location.search).has('studio')&&!window.ST_OPEN&&D.jobs.length){window.ST_OPEN=1;let ej=null;try{ej=localStorage.getItem('ed-job')}catch(x){}const j0=D.jobs.find(x=>x.id===ej)||D.jobs.find(x=>x.state!=='error')||D.jobs[0];setTimeout(()=>openEd(j0,true),0)}   // zakładka „Edytuj klipy”
  {const w=D.jobs.find(j=>j.state==='working');window.WS_BUSY=!!w;window.WS_PROG=w?Math.min(.95,((w.lines||[]).length||1)/30):0;window.WS_STATUS=w?('Montuję: '+ttl(w)):D.jobs[0]?('Ostatni: '+ttl(D.jobs[0])):'Montażownia';$('wsst').textContent=(w?'⏳ ':'🎬 ')+window.WS_STATUS}
  liveRender();
  {const row=j=>`<div class="j ${j.id===SEL?'on':''}" data-id="${j.id}"><span class="dot ${j.state||''}"></span>
   <div><b>${esc(ttl(j))}</b><small>${when(j)} · ${ST[j.state]||j.state||'?'}${j.step&&j.state==='working'?' · '+esc(j.step):''}</small></div>
-  ${j.check?`<span class="tag ${j.check.ok?'ok':'bad'}">${j.check.ok?'OK':'uwagi'}</span>`:''}${j.state==='error'?`<button class="btn pri" data-fredo="${j.id}" title="Spróbuj ponownie" style="padding:4px 10px">↻</button><button class="btn" data-fed="${j.id}" title="Edytuj film" style="padding:4px 9px">🎬</button><button class="btn del" data-fdel="${j.id}" title="Usuń nieudaną próbę" style="padding:4px 9px">🗑</button>`:''}</div>`;
+  ${j.check?`<span class="tag ${j.check.ok?'ok':'bad'}">${j.check.ok?'OK':'uwagi'}</span>`:''}${j.state==='error'?`<button class="btn pri" data-fredo="${j.id}" title="Spróbuj ponownie" style="padding:4px 10px">↻</button><button class="btn del" data-fdel="${j.id}" title="Usuń nieudaną próbę" style="padding:4px 9px">🗑</button>`:''}</div>`;
   const ok=D.jobs.filter(j=>j.state!=='error'),bad=D.jobs.filter(j=>j.state==='error'),N=innerWidth<700?4:6;
   $('jln').textContent=`${ok.length} filmów`+(bad.length?` · ${bad.length} nieudanych`:'');
   $('jl').innerHTML=(ok.slice(0,N).map(row).join('')||'<p class="mut">Brak montaży.</p>')
@@ -383,20 +383,19 @@ async function detail(id,force){
    ${c.review?`<p style="margin-top:6px">${esc(c.review)}</p>`:''}
    <details class="fixd" ${c.fix?'open':''}><summary>✂️ Coś poprawić?</summary><textarea id="fx" placeholder="Co poprawić? (np. wytnij drugie podejście w klipie 2)">${esc(c.fix||'')}</textarea>
    <div class="row"><button class="btn pri" id="fixb" ${act?'':'disabled title="Dopisz DZIENNIK_PASS do .env"'}>✂️ Popraw montaż</button><button class="btn" id="chk">🔁 Sprawdź jeszcze raz</button></div></details>
-   <details class="fixd" id="napd"><summary>📝 Popraw napisy ręcznie</summary><div id="napk" class="mut" style="margin-top:6px">Ładuję napisy z filmu…</div>
-   <div class="row"><button class="btn pri" id="napb" ${act?'':'disabled'}>💾 Zapisz napisy i zmontuj</button></div></details>
    ${act?'':'<p class="mut" style="margin-top:6px">Żeby centrum mogło poprawiać i ponawiać montaż, dopisz do /root/social/.env linię <code>DZIENNIK_PASS=…</code> (hasło do dziennika) i zrób social-update.</p>'}</div>`}
  if(j.state==='done')setTimeout(()=>karuLoad(j.id),0);
  $('det').innerHTML=`<h2>${esc(ttl(j))}</h2>
   ${j.state==='done'?`<div class="vid"><video src="/api/mont/${j.id}/film?v=${j.at||j.done_at||0}" controls playsinline preload="metadata"></video><div>
-   <div class="row" style="margin-top:0"><button class="btn pri" id="edopen">🎬 Edytuj film</button><a class="btn" href="/api/mont/${j.id}/film?dl=1">⬇ Pobierz film</a><button class="btn" id="redo">↻ Zmontuj ponownie</button><button class="btn" id="zjpod" title="Zrzut głównego ekranu Zjadai – animowane podsumowanie na końcu, film zmontuje się od nowa">📊 Wgraj zrzut podsumowania</button><input type="file" id="zjpodf" accept="image/*" hidden>${j.poprawiony?'<button class="btn" id="cofnij" title="Przywraca cięcia sprzed ostatniej poprawki i montuje film jeszcze raz">↩ Cofnij poprawkę</button>':''}<a class="btn" href="/api/mont/${j.id}/capcut" title="Klipy w kolejności montażu + karty, muzyka, plan cięć – do ręcznej poprawki w CapCut">📦 Paczka do CapCut</a></div><div id="karu"></div>${opisBox('jedzenie',j.id).replace('📝 Opis do publikacji','📝 Opis do filmu')}${g}</div></div>`
-  :j.state==='error'?`<div class="g bad"><b>Montaż nie wyszedł</b><p>${esc(j.error)}</p></div><div class="row"><button class="btn pri" id="edopen">🎬 Edytuj film</button><button class="btn" id="redo">↻ Spróbuj ponownie</button><a class="btn" href="/api/mont/${j.id}/capcut">📦 Paczka do CapCut</a></div>`
-  :j.state==='glos'?`<div class="g wait"><b>🎬 Ułóż film</b><p>Ułóż klipy, przytnij je i dograj głos w edytorze, a potem kliknij „Zmontuj”. Niczego nie musisz ruszać – wtedy montaż ułoży wszystko sam.</p></div><button class="btn pri" id="edopen" style="width:100%;justify-content:center;font-size:17px;padding:16px;margin:6px 0 10px">🎬 Edytuj film</button><div class="row"><button class="btn" id="kick">✂️ Zmontuj bez edycji</button><button class="btn del" id="kdel">🗑 Usuń</button></div>`
+   <div class="row" style="margin-top:0"><a class="btn pri" href="/api/mont/${j.id}/film?dl=1">⬇ Pobierz film</a><button class="btn" id="redo">↻ Zmontuj ponownie</button>${j.poprawiony?'<button class="btn" id="cofnij" title="Przywraca cięcia sprzed ostatniej poprawki i montuje film jeszcze raz">↩ Cofnij poprawkę</button>':''}<button class="btn" id="zjpod" title="Zrzut głównego ekranu Zjadai – animowane podsumowanie na końcu, film zmontuje się od nowa">📊 Podsumowanie dnia</button><input type="file" id="zjpodf" accept="image/*" hidden></div>
+   <p class="mut" style="font-size:12px;margin:6px 0 0">Przycinanie, głos, karty i napisy: zakładka <a href="#" id="goed" style="color:#c9c2e3">🎬 Edytuj klipy</a> w pasku bocznym.</p><div id="karu"></div>${opisBox('jedzenie',j.id).replace('📝 Opis do publikacji','📝 Opis do filmu')}${g}</div></div>`
+  :j.state==='error'?`<div class="g bad"><b>Montaż nie wyszedł</b><p>${esc(j.error)}</p></div><div class="row"><button class="btn pri" id="redo">↻ Spróbuj ponownie</button></div>`
+  :j.state==='glos'?`<div class="g wait"><b>🎬 Ułóż film</b><p>Ułóż klipy, przytnij je i dograj głos w zakładce „🎬 Edytuj klipy” (pasek boczny), a potem kliknij tam „Zmontuj”. Niczego nie musisz ruszać – wtedy montaż ułoży wszystko sam.</p></div><button class="btn pri" id="goed" style="width:100%;justify-content:center;font-size:16px;padding:14px;margin:6px 0 10px">🎬 Przejdź do „Edytuj klipy”</button><div class="row"><button class="btn" id="kick">✂️ Zmontuj bez edycji</button><button class="btn del" id="kdel">🗑 Usuń</button></div>`
   :j.stalled?`<div class="g bad"><b>⚠️ Montaż stoi</b><p>${esc(j.step)}</p></div><div class="row">${j.clips?`<button class="btn pri" id="kick">▶ Uruchom montaż</button><a class="btn" href="${D.dziennik||DZU}/#karty-${j.id}-${j.date||''}" target="_blank" rel="noopener">🖼 Dodaj karty w Dzienniku</a>`:''}<button class="btn del" id="kdel">🗑 Usuń</button></div>`
   :`<div class="g wait">⏳ ${esc(j.step||ST[j.state]||'czekam…')}</div>`}
   ${j.raport?`<details><summary>Raport cięć</summary><pre>${esc(j.raport)}</pre></details>`:''}
   ${j.transkrypcja?`<details><summary>Transkrypcja klipów</summary><pre>${esc(j.transkrypcja)}</pre></details>`:''}`;
- $('edopen')&&($('edopen').onclick=()=>openEd(j));
+ $('goed')&&($('goed').onclick=e=>{e.preventDefault();try{localStorage.setItem('ed-job',j.id)}catch(x){}try{parent.setView('edytor',true)}catch(x){location.href='/montazownia?studio=1'}});
  const post=async(a,body)=>{const r=await (await fetch(`/api/mont/${j.id}/${a}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})})).json();return r};
  $('kick')&&($('kick').onclick=async()=>{$('kick').disabled=true;const r=await (await fetch(`/api/mont/${j.id}/start`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();toast(r.ok?(r.queued?'W kolejce – ruszy po poprzednim montażu.':'Montaż ruszył.'):'Nie wyszło: '+r.error);J=null;load()});
  $('kdel')&&($('kdel').onclick=()=>{SEL=null;mclean({job:j.id})});
@@ -563,7 +562,9 @@ const BOT=matchMedia('(max-width:900px)').matches?'calc(104px + var(--sab,0px))'
 // ===== Oś czasu całego filmu (jak w programie do montażu) =====
 function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K[G.sel])G.sel=0;
  const C=K.map(k=>Object.assign({wytnij:[]},JSON.parse(JSON.stringify(k.ciecie||{}))));
- const S=[];let acc=0;K.forEach(k=>{S.push(acc);acc+=k.dur||0});const TOT=acc;
+ const S=[];let TOT=0,DRAG=null;
+ const L=i=>C[i].od??0,R=i=>C[i].do??K[i].dur,LEN=i=>Math.max(.1,R(i)-L(i));   // oś pokazuje tylko to, co zostaje z klipu
+ const calcS=()=>{if(DRAG)return;let a=0;K.forEach((k,i)=>{S[i]=a;a+=LEN(i)});TOT=a};calcS();
  const W0=el.clientWidth||360;if(!G.px)G.px=Math.max(14,Math.min(80,(W0*1.6)/Math.max(TOT,1)));
  const src=k=>`/api/mont/${id}/klip?name=${encodeURIComponent(k.name)}${k.proxy?'&proxy=1':''}`;
  el.style.padding='0';
@@ -586,7 +587,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
  const stripUrl=k=>`/api/mont/${id}/klip?name=${encodeURIComponent(k.name)}&strip=1`;
  const load=(el,i)=>{if(el.dataset.i!==String(i)){el.dataset.i=i;el.src=src(K[i]);el.load()}};
  const front=el=>{if(v!==el){v.pause();v.style.visibility='hidden';el.style.visibility='visible';v=el}};
- const P=()=>G.px,X=(i,t)=>(S[i]+t)*P();
+ const P=()=>G.px,X=(i,t)=>(S[i]+t-L(i)+(DRAG&&DRAG.i===i?DRAG.sh():0))*P();
  const FALA={};
  const keepR=i=>keepOf({dur:K[i].dur,ciecie:C[i]});
  const ciszaAuto=i=>{const k=K[i],c=C[i],cl=FALA[k.name];if(!cl)return [];const n=cl.length,dt=k.dur/n,g=k.glos&&FALA['g:'+k.glos],g0=(c.gs??c.od??0)+(c.gp||0),vo=c.vo||0,vd=c.vd??k.glos_dur;
@@ -598,41 +599,41 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
  $('tltot').textContent='/ zostaje '+fmt(K.reduce((s,k,i)=>s+keep(i).reduce((a,[x,y])=>a+y-x,0),0));
  if($('edcount'))$('edcount').textContent=`${K.length} klipów · ${K.filter(k=>k.glos).length} z głosem`;
 
- const render=()=>{const pad=tl.clientWidth/2;
+ const render=()=>{const pad=tl.clientWidth/2;calcS();
   tin.style.width=(TOT*P()+tl.clientWidth)+'px';
-  tin.innerHTML=K.map((k,i)=>{const c=C[i],w=k.dur*P(),a=c.od??0,b=c.do??k.dur,sel=i===SEL,gp=c.gp||0;
-   return `<div class="tlc" data-i="${i}" style="position:absolute;left:${pad+S[i]*P()}px;top:0;width:${w-2}px;height:96px;border-radius:6px;overflow:hidden;background:#222;${sel?'outline:2px solid #fff;z-index:2':''}">
-    <div style="position:absolute;left:0;top:0;height:62px;width:100%;display:flex;overflow:hidden">${(()=>{const fw=35,n=Math.max(1,Math.ceil(w/fw)),u=`/api/mont/${id}/klip?name=${encodeURIComponent(k.name)}&strip=1`;let h='';for(let q=0;q<n;q++){const f=Math.min(23,Math.floor((q+.5)*fw/Math.max(w,1)*24));h+=`<span style="flex:none;width:${fw}px;height:62px;background:url('${u}') ${f/23*100}% 0/2400% 100% no-repeat"></span>`}return h})()}</div>
+  tin.innerHTML=K.map((k,i)=>{const c=C[i],a=L(i),b=R(i),w=(b-a)*P(),sel=i===SEL,gp=c.gp||0,x0=pad+X(i,a);
+   return `<div class="tlc" data-i="${i}" style="position:absolute;left:${x0}px;top:0;width:${Math.max(4,w-2)}px;height:96px;border-radius:6px;overflow:hidden;background:#222;${sel?'outline:2px solid #fff;z-index:2':''}">
+    <div style="position:absolute;left:0;top:0;height:62px;width:100%;display:flex;overflow:hidden">${(()=>{const fw=35,n=Math.max(1,Math.ceil(w/fw)),u=`/api/mont/${id}/klip?name=${encodeURIComponent(k.name)}&strip=1`;let h='';for(let q=0;q<n;q++){const f=Math.min(23,Math.floor((a+(q+.5)*fw/P())/k.dur*24));h+=`<span style="flex:none;width:${fw}px;height:62px;background:url('${u}') ${f/23*100}% 0/2400% 100% no-repeat"></span>`}return h})()}</div>
     <canvas data-w="${i}" style="position:absolute;left:0;top:62px;width:100%;height:34px;background:#141418"></canvas>
-    <div style="position:absolute;top:0;bottom:0;left:0;width:${a*P()}px;background:rgba(0,0,0,.66)"></div><div style="position:absolute;top:0;bottom:0;right:0;width:${(k.dur-b)*P()}px;background:rgba(0,0,0,.66)"></div>
-    ${c.wytnij.map(([x,y],n)=>`<div data-cut="${i}:${n}" style="position:absolute;top:0;bottom:0;left:${x*P()}px;width:${(y-x)*P()}px;background:rgba(229,72,77,.55);border-left:2px solid #e5484d;border-right:2px solid #e5484d;box-sizing:border-box"></div>`).join('')}
-    ${sel?`<div style="position:absolute;top:0;bottom:0;left:${a*P()}px;width:${(b-a)*P()}px;border:3px solid #f5c542;border-left-width:14px;border-right-width:14px;border-radius:6px;box-sizing:border-box;pointer-events:none"></div>
-     <div data-h="L" style="position:absolute;top:0;bottom:0;left:${a*P()-14}px;width:40px;touch-action:none"></div><div data-h="R" style="position:absolute;top:0;bottom:0;left:${b*P()-26}px;width:40px;touch-action:none"></div>`:''}
+    ${c.wytnij.map(([x,y],n)=>`<div data-cut="${i}:${n}" style="position:absolute;top:0;bottom:0;left:${(x-a)*P()}px;width:${(y-x)*P()}px;background:rgba(229,72,77,.55);border-left:2px solid #e5484d;border-right:2px solid #e5484d;box-sizing:border-box"></div>`).join('')}
+    ${sel?`<div style="position:absolute;top:0;bottom:0;left:0;width:${w}px;border:3px solid #f5c542;border-left-width:14px;border-right-width:14px;border-radius:6px;box-sizing:border-box;pointer-events:none"></div>
+     <div data-h="L" style="position:absolute;top:0;bottom:0;left:-4px;width:40px;touch-action:none"></div><div data-h="R" style="position:absolute;top:0;bottom:0;left:${w-36}px;width:40px;touch-action:none"></div>`:''}
     <span style="position:absolute;left:4px;top:3px;font-size:11px;background:rgba(0,0,0,.55);padding:0 4px;border-radius:4px">${i+1}${r.hook===k.name?' ★':''}</span></div>
-    ${k.glos?`<div data-gv="${i}" title="Przeciągnij, żeby przesunąć głos" style="position:absolute;left:${pad+(S[i]+(c.gs??a)+gp)*P()}px;top:100px;width:${Math.max(6,k.glos_dur*P()-2)}px;height:30px;border-radius:6px;background:#0F6E56;box-sizing:border-box;overflow:hidden;touch-action:none;cursor:grab;${i===SEL?'outline:2px solid #5DCAA5':''}">
+    ${k.glos?`<div data-gv="${i}" title="Przeciągnij, żeby przesunąć głos" style="position:absolute;left:${pad+X(i,(c.gs??a)+gp+(c.vo||0))}px;top:100px;width:${Math.max(6,((c.vd??k.glos_dur)-(c.vo||0))*P()-2)}px;height:30px;border-radius:6px;background:#0F6E56;box-sizing:border-box;overflow:hidden;touch-action:none;cursor:grab;${i===SEL?'outline:2px solid #5DCAA5':''}">
      <canvas data-gw="${i}" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
-     <div style="position:absolute;top:0;bottom:0;left:0;width:${(c.vo||0)*P()}px;background:rgba(0,0,0,.65);pointer-events:none"></div><div style="position:absolute;top:0;bottom:0;right:0;width:${Math.max(0,(k.glos_dur-(c.vd??k.glos_dur)))*P()}px;background:rgba(0,0,0,.65);pointer-events:none"></div>
-     ${i===SEL?`<div style="position:absolute;top:0;bottom:0;left:${(c.vo||0)*P()}px;width:${((c.vd??k.glos_dur)-(c.vo||0))*P()}px;border:2px solid #9FE1CB;border-left-width:10px;border-right-width:10px;border-radius:6px;box-sizing:border-box;pointer-events:none"></div>
-      <div data-vh="L" style="position:absolute;top:0;bottom:0;left:${(c.vo||0)*P()-10}px;width:30px"></div><div data-vh="R" style="position:absolute;top:0;bottom:0;left:${(c.vd??k.glos_dur)*P()-20}px;width:30px"></div>`:''}<span style="position:absolute;left:5px;top:2px;font-size:10px;color:#E1F5EE;text-shadow:0 1px 2px #000;pointer-events:none">🎙 ${gp?(gp>0?'+':'')+gp.toFixed(1)+'s':''}</span></div>`:''}`}).join('')+(wa!=null?`<div style="position:absolute;left:${pad+X(SEL,wa)}px;top:0;height:96px;width:2px;background:#e5484d"></div>`:'');
-  tin.querySelectorAll('canvas[data-w]').forEach(cv=>{const i=+cv.dataset.w,k=K[i];const draw=p=>{const Wd=cv.width=Math.min(4000,Math.max(10,cv.offsetWidth)),H=cv.height=34,x=cv.getContext('2d'),c=C[i],a=c.od??0,b=c.do??k.dur,bw=Wd/p.length;
-    const ca=ciszaAuto(i);p.forEach((q,n)=>{const t=(n+.5)/p.length*k.dur,on=t>=a&&t<=b&&!c.wytnij.some(([u,w])=>t>=u&&t<w),cz=ca.some(([u,w])=>t>=u&&t<w);x.fillStyle=!on?'#3a3a40':cz?'#5a5a66':'#5DCAA5';const h=Math.max(2,q*H*.9);x.fillRect(n*bw,(H-h)/2,Math.max(1,bw-.5),h)})};
+     ${i===SEL?`<div style="position:absolute;top:0;bottom:0;left:0;width:100%;border:2px solid #9FE1CB;border-left-width:10px;border-right-width:10px;border-radius:6px;box-sizing:border-box;pointer-events:none"></div>
+      <div data-vh="L" style="position:absolute;top:0;bottom:0;left:-4px;width:30px"></div><div data-vh="R" style="position:absolute;top:0;bottom:0;right:-4px;width:30px"></div>`:''}<span style="position:absolute;left:5px;top:2px;font-size:10px;color:#E1F5EE;text-shadow:0 1px 2px #000;pointer-events:none">🎙 ${gp?(gp>0?'+':'')+gp.toFixed(1)+'s':''}</span></div>`:''}`}).join('')+(wa!=null?`<div style="position:absolute;left:${pad+X(SEL,wa)}px;top:0;height:96px;width:2px;background:#e5484d"></div>`:'');
+  tin.querySelectorAll('canvas[data-w]').forEach(cv=>{const i=+cv.dataset.w,k=K[i];const draw=p=>{const Wd=cv.width=Math.min(4000,Math.max(10,cv.offsetWidth)),H=cv.height=34,x=cv.getContext('2d'),c=C[i],a=L(i),b=R(i);
+    const n0=Math.floor(a/k.dur*p.length),n1=Math.ceil(b/k.dur*p.length),bw=Wd/Math.max(1,n1-n0),ca=ciszaAuto(i);
+    for(let n=n0;n<n1;n++){const q=p[n]||0,t=(n+.5)/p.length*k.dur,cut=c.wytnij.some(([u,w])=>t>=u&&t<w),cz=ca.some(([u,w])=>t>=u&&t<w);x.fillStyle=cut?'#3a3a40':cz?'#5a5a66':'#5DCAA5';const h=Math.max(2,q*H*.9);x.fillRect((n-n0)*bw,(H-h)/2,Math.max(1,bw-.5),h)}};
    if(FALA[k.name])draw(FALA[k.name]);else fetch(`/api/mont/${id}/fala?name=${encodeURIComponent(k.name)}&n=${Math.min(600,Math.max(40,Math.round(k.dur*12)))}`).then(x=>x.json()).then(j=>{FALA[k.name]=j.p;if(cv.isConnected)draw(j.p)}).catch(()=>{})});
-  tin.querySelectorAll('canvas[data-gw]').forEach(cv=>{const i=+cv.dataset.gw,k=K[i],kk='g:'+k.glos;const draw=p=>{const Wd=cv.width=Math.min(4000,Math.max(10,cv.offsetWidth)),H=cv.height=30,x=cv.getContext('2d'),bw=Wd/p.length;x.fillStyle='#9FE1CB';
-    p.forEach((q,n)=>{const h=Math.max(1,q*H*.85);x.fillRect(n*bw,(H-h)/2,Math.max(1,bw-.5),h)})};
+  tin.querySelectorAll('canvas[data-gw]').forEach(cv=>{const i=+cv.dataset.gw,k=K[i],kk='g:'+k.glos;const draw=p=>{const Wd=cv.width=Math.min(4000,Math.max(10,cv.offsetWidth)),H=cv.height=30,x=cv.getContext('2d'),c=C[i],gd=k.glos_dur||1;x.fillStyle='#9FE1CB';
+    const n0=Math.floor((c.vo||0)/gd*p.length),n1=Math.ceil((c.vd??gd)/gd*p.length),bw=Wd/Math.max(1,n1-n0);
+    for(let n=n0;n<n1;n++){const h=Math.max(1,(p[n]||0)*H*.85);x.fillRect((n-n0)*bw,(H-h)/2,Math.max(1,bw-.5),h)}};
    if(FALA[kk])draw(FALA[kk]);else fetch(`/api/mont/${id}/fala?name=${encodeURIComponent(k.glos)}&n=${Math.min(600,Math.max(40,Math.round((k.glos_dur||5)*12)))}`).then(x=>x.json()).then(j=>{FALA[kk]=j.p;if(cv.isConnected)draw(j.p)}).catch(()=>{})});
   selBar()};
  const T=()=>tl.scrollLeft/P();
- const at=t=>{let i=K.length-1;for(let j=0;j<K.length;j++)if(t<S[j]+K[j].dur){i=j;break}return [i,Math.max(0,Math.min(K[i].dur,t-S[i]))]};
+ const at=t=>{let i=K.length-1;for(let j=0;j<K.length;j++)if(t<S[j]+LEN(j)){i=j;break}return [i,Math.max(L(i),Math.min(R(i),L(i)+t-S[i]))]};
  let sk;const show=(i,t)=>{const k=K[i],sc=$('tlscrub');cur=i;
   sc.style.backgroundImage=`url('${stripUrl(k)}')`;sc.style.backgroundSize='1200% 100%';sc.style.backgroundPosition=`${Math.min(11,Math.floor(t/Math.max(k.dur,.1)*12))/11*100}% 0`;sc.style.display='block';
-  $('tltime').textContent=fmt(S[i]+t);$('tlinfo').textContent=`klip ${i+1}/${K.length}`;
+  $('tltime').textContent=fmt(S[i]+t-L(i));$('tlinfo').textContent=`klip ${i+1}/${K.length}`;
   clearTimeout(sk);sk=setTimeout(()=>{const el=v.dataset.i===String(i)?v:(v===VA?VB:VA);load(el,i);front(el);v.muted=true;
    const go=()=>{v.currentTime=t;v.addEventListener('seeked',()=>sc.style.display='none',{once:true})};v.readyState>=1?go():v.addEventListener('loadedmetadata',go,{once:true})},220)};
  const gaSync=(i,t)=>{Object.entries(GAS).forEach(([j,a])=>+j!==i&&a.pause());GA=GAS[i]||null;clearTimeout(G.gt);if(G.AC||C[i].gv){if(GA)wzm(GA,C[i].gv);else wzm(v,C[i].gv)}if(!GA)return;
   const c=C[i],vo=c.vo||0,vd=c.vd??(K[i].glos_dur||99),o=t-(c.gs??c.od??0)-(c.gp||0);   // o = miejsce w nagraniu głosu
   GA.vd=vd;if(o>=vd)return;if(o>=vo){GA.currentTime=o;GA.play().catch(()=>{})}else{GA.currentTime=vo;G.gt=setTimeout(()=>PLAY&&GA&&GA.play().catch(()=>{}),(vo-o)*1000)}};
  let rq=0;tl.onscroll=()=>{if(PLAY||rq)return;rq=requestAnimationFrame(()=>{rq=0;const [i,t]=at(T());show(i,t)})};
- const seekTo=(i,t)=>{tl.scrollLeft=(S[i]+t)*P()};
+ const seekTo=(i,t)=>{tl.scrollLeft=(S[i]+t-L(i))*P()};
  // odtwarzanie: tylko to, co zostaje (pomija przyciemnione i czerwone)
  const nextKeep=(i,t)=>{for(let j=i;j<K.length;j++){for(const [a,b] of keep(j)){if(j>i||b>t+.05)return [j,j>i?a:Math.max(a,t),b]}}return null};
  let segEnd=0,segI=-1;
@@ -642,7 +643,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
   const go=()=>{el.muted=!!k.glos;el.currentTime=a;front(el);el.play().catch(()=>{});gaSync(i,a);
    const nx=nextKeep(i,b+.01);if(nx&&nx[0]!==i){const o=v===VA?VB:VA;load(o,nx[0])}};   // następny klip już się wczytuje
   el.readyState>=1?go():el.addEventListener('loadedmetadata',go,{once:true})};
- const loop=()=>{if(!PLAY)return;if(GA&&!GA.paused&&GA.vd&&GA.currentTime>=GA.vd)GA.pause();const i=+v.dataset.i,t=v.currentTime;if(i===segI&&!v.seeking){tl.scrollLeft=(S[i]+t)*P();$('tltime').textContent=fmt(S[i]+t);if(t>=segEnd-.04){GA&&GA.pause();startSeg(nextKeep(i,segEnd+.01))}}raf=requestAnimationFrame(loop)};
+ const loop=()=>{if(!PLAY)return;if(GA&&!GA.paused&&GA.vd&&GA.currentTime>=GA.vd)GA.pause();const i=+v.dataset.i,t=v.currentTime;if(i===segI&&!v.seeking){tl.scrollLeft=(S[i]+t-L(i))*P();$('tltime').textContent=fmt(S[i]+t-L(i));if(t>=segEnd-.04){GA&&GA.pause();startSeg(nextKeep(i,segEnd+.01))}}raf=requestAnimationFrame(loop)};
  $('tlplay').onclick=()=>{if(PLAY)return stop();AS('playback');try{if(!G.AC)G.AC=new(window.AudioContext||window.webkitAudioContext)();G.AC.resume()}catch(e){}PLAY=true;$('tlplay').textContent='⏸';const [i,t]=at(T());
   [VA,VB].forEach(e=>{e.muted=false;e.play().then(()=>e!==v&&e.pause()).catch(()=>{})});   // odblokowanie dźwięku na iPhonie (w kliknięciu)
   Object.values(GAS).forEach(a=>{a.muted=true;a.play().then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false})});
@@ -669,26 +670,27 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
   const up=()=>{bub.style.display='none';tl.style.overflowX='auto';removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);render();save(i)};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)},true);
  tin.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-h]');if(!h||PLAY)return;e.preventDefault();e.stopPropagation();const i=SEL,k=K[i],c=C[i],x0=e.clientX,o0=h.dataset.h==='L'?(c.od??0):(c.do??k.dur);if(k.glos&&c.gs==null)c.gs=c.od??0;   // głos przypięty do obrazu, nie do początku przycięcia
-  const hs=h.dataset.h;if(navigator.vibrate)navigator.vibrate(12);const bub=$('tlbub');bub.style.display='block';tl.style.overflowX='hidden';
+  const hs=h.dataset.h;DRAG={i,od0:c.od??0,sh:()=>hs==='L'?(c.od??0)-DRAG.od0:0};if(navigator.vibrate)navigator.vibrate(12);const bub=$('tlbub');bub.style.display='block';tl.style.overflowX='hidden';
   const mv=ev=>{const t=Math.round((o0+(ev.clientX-x0)/P())*10)/10;
    if(hs==='L'){c.od=Math.max(0,Math.min(t,(c.do??k.dur)-.3));if(c.od<.05)c.od=null}else{c.do=Math.min(k.dur,Math.max(t,(c.od??0)+.3));if(c.do>k.dur-.05)c.do=null}
    const tt=hs==='L'?(c.od??0):(c.do??k.dur);bub.textContent=tt.toFixed(1)+'s';bub.style.left=(tl.clientWidth/2+X(i,tt)-tl.scrollLeft)+'px';show(i,tt);if(!G.rr)G.rr=requestAnimationFrame(()=>{G.rr=0;render()})};
   // nasłuch na całym oknie – uchwyt jest przerysowywany w trakcie ciągnięcia (wcześniej ciągnięcie urywało się po 1 ruchu)
-  const up=()=>{bub.style.display='none';tl.style.overflowX='auto';removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);render();save(i)};
+  const up=()=>{bub.style.display='none';tl.style.overflowX='auto';removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+   const sl=tl.scrollLeft-(hs==='L'?((c.od??0)-DRAG.od0)*P():0);DRAG=null;render();tl.scrollLeft=sl;save(i)};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)},true);
  tin.addEventListener('click',e=>{if(PLAY)return;const cu=e.target.closest('[data-cut]');if(cu){const [i,n]=cu.dataset.cut.split(':').map(Number);if(i===SEL){C[i].wytnij.splice(n,1);render();save(i);return}}
   const b=e.target.closest('.tlc');if(!b)return;const i=+b.dataset.i;
   const tr=tl.getBoundingClientRect(),tg=Math.max(0,Math.min(TOT,(tl.scrollLeft+e.clientX-tr.left-tl.clientWidth/2)/P()));   // kliknięcie na taśmie = przejście w to miejsce
   if(i!==SEL){SEL=G.sel=i;wa=null;render()}tl.scrollLeft=tg*P();const [j,t]=at(tg);show(j,t)});
  // pasek narzędzi wybranego klipu
- function selBar(){if(G.studio)stList(SEL,i=>{SEL=G.sel=i;wa=null;render();tl.scrollLeft=(S[i]+(C[i].od??0))*P();show(i,C[i].od??0)});const k=K[SEL],c=C[SEL];$('tlsel').innerHTML=`<div class="mut" style="font-size:12px;margin-bottom:6px">Klip ${SEL+1}: zostaje ${keep(SEL).reduce((a,[x,y])=>a+y-x,0).toFixed(1)}s z ${k.dur}s${k.glos?` · głos ${k.glos_dur}s`:''}</div>
+ function selBar(){if(G.studio)stList(SEL,i=>{SEL=G.sel=i;wa=null;render();tl.scrollLeft=S[i]*P();show(i,L(i))});const k=K[SEL],c=C[SEL];$('tlsel').innerHTML=`<div class="mut" style="font-size:12px;margin-bottom:6px">Klip ${SEL+1}: zostaje ${keep(SEL).reduce((a,[x,y])=>a+y-x,0).toFixed(1)}s z ${k.dur}s${k.glos?` · głos ${k.glos_dur}s`:''}</div>
   <div class="row" style="gap:6px;flex-wrap:wrap">
    <button class="btn" data-t="rec" data-rec="${esc(k.name)}" style="${k.glos?'':'background:#e5484d;border-color:#e5484d;color:#fff'}">🎙 ${k.glos?'Nagraj od nowa':'Nagraj głos'}</button>
    ${k.glos?`<button class="btn del" data-t="gd" title="Usuń głosówkę">🗑</button>`:''}
-   <span style="display:inline-flex;align-items:center;gap:6px;background:#1a1a20;border:1px solid #333;border-radius:10px;padding:3px 10px">🔊 ${k.glos?'głos':'dźwięk'}<input type="range" data-gvol min="-12" max="12" step="1" value="${Math.round(c.gv||0)}" style="width:110px"><b data-gvl style="min-width:42px;font-size:12px">${(c.gv||0)>0?'+':''}${Math.round(c.gv||0)} dB</b></span>
+   <span style="display:inline-flex;align-items:center;gap:6px;background:#1a1a20;border:1px solid #333;border-radius:10px;padding:3px 10px">🔊 ${k.glos?'głos':'dźwięk'}<input type="range" data-gvol min="-12" max="${k.glos?30:12}" step="1" value="${Math.round(c.gv||0)}" style="width:110px"><b data-gvl style="min-width:42px;font-size:12px">${(c.gv||0)>0?'+':''}${Math.round(c.gv||0)} dB</b></span>
    <button class="btn" data-t="hk">${r.hook===k.name?'★ wstęp':'☆ na wstęp'}</button><button class="btn" data-t="nap">📝 napisy${k.napisy_reczne?' ✓':''}</button><button class="btn" data-t="auto" title="Przywróć automatyczne cięcie">↺</button>${G.studio?'':'<button class="btn" data-t="lista">☰ kolejność</button>'}</div>`}
  $('tlsel').onclick=async e=>{const b=e.target.closest('[data-t]');if(!b)return;const a=b.dataset.t,k=K[SEL],c=C[SEL];
-  if(a==='rec'){stop();G.ed=SEL;load(VA,SEL);front(VA);const [i,t]=at(T());if(i!==SEL)seekTo(SEL,c.od??0);return startRec(b,k.name)}
+  if(a==='rec'){stop();G.ed=SEL;load(VA,SEL);front(VA);const [i,t]=at(T());if(i!==SEL)seekTo(SEL,L(SEL));return startRec(b,k.name)}
   if(a==='cut'){const [i,t]=at(T());if(i!==SEL){return toast('Ustaw suwak na wybranym klipie.')}const tt=Math.round(t*10)/10;if(wa==null)wa=tt;else if(tt>wa+.1){c.wytnij.push([wa,tt]);wa=null;save(SEL)}else return toast('Przewiń dalej niż początek wycinania.');return render()}
   if(a==='gm'||a==='gpl'){c.gp=Math.round(((c.gp||0)+(a==='gm'?-.1:.1))*10)/10;if(Math.abs(c.gp)<.05)c.gp=0;render();return save(SEL)}
   if(a==='gd'){await fetch(`/api/mont/${id}/glos?name=${encodeURIComponent(k.name)}`,{method:'DELETE'});return glosLoad()}
@@ -708,9 +710,11 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
  $('tlsel').addEventListener('change',e=>{if(e.target.closest('[data-gvol]'))save(SEL)});
 
  G.stopTL=stop;
- render();requestAnimationFrame(()=>{tl.scrollLeft=(S[SEL]+(C[SEL].od??0))*P();show(SEL,C[SEL].od??0)})}
+ render();requestAnimationFrame(()=>{tl.scrollLeft=S[SEL]*P();show(SEL,L(SEL))})}
 
 const STUDIO=new URLSearchParams(location.search).has('studio');
+addEventListener('message',async e=>{if(!STUDIO||!e.data||!e.data.active)return;let ej=null;try{ej=localStorage.getItem('ed-job')}catch(x){}
+ if(!ej||ej===G.id)return;try{await load()}catch(x){}const n=(D.jobs||[]).find(x=>x.id===ej);if(n){G.stopTL&&G.stopTL();openEd(n,true)}});   // „Przejdź do Edytuj klipy” z Montażowni
 function openEd(j,studio){studio=studio||STUDIO;G.studio=studio;G.kart=null;let ov=$('edov');if(ov)ov.remove();ov=document.createElement('div');ov.id='edov';
  ov.style.cssText='position:fixed;inset:0;z-index:9000;background:#0b0b0e;color:#f4f4f5;display:flex;flex-direction:column';
  const WIDE=matchMedia('(min-width:900px)').matches;
