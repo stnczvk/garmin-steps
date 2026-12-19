@@ -646,7 +646,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
  const pe=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null};tl.addEventListener('pointerup',pe);tl.addEventListener('pointercancel',pe);
  tl.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(G.px*(e.deltaY<0?1.15:.87))}},{passive:false});
  // uchwyty i wybór klipu
- let tmr;const save=i=>{clearTimeout(tmr);tmr=setTimeout(async()=>{const c=C[i],body={od:c.od,do:c.do,wytnij:c.wytnij,gp:c.gp||0,gs:c.gs??null,vo:c.vo||0,vd:c.vd??null};
+ let tmr;const save=i=>{clearTimeout(tmr);tmr=setTimeout(async()=>{const c=C[i],body={od:c.od,do:c.do,wytnij:c.wytnij,gp:c.gp||0,gs:c.gs??null,vo:c.vo||0,vd:c.vd??null,gv:c.gv||0};
    await fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ciecie_klip:K[i].name,ciecie:body})});
    K[i].ciecie=(c.od!=null||c.do!=null||c.wytnij.length||c.gp)?JSON.parse(JSON.stringify(body)):null;
    $('tltot').textContent='/ zostaje '+fmt(K.reduce((s,k,j)=>s+keep(j).reduce((a,[x,y])=>a+y-x,0),0))},350)};
@@ -676,6 +676,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
    <button class="btn" data-t="rec" data-rec="${esc(k.name)}" style="${k.glos?'':'background:#e5484d;border-color:#e5484d;color:#fff'}">🎙 ${k.glos?'Nagraj od nowa':'Nagraj głos'}</button>
    <button class="btn" data-t="cut">${wa==null?'✂ Wytnij od suwaka':'✂ …do suwaka'}</button>
    ${k.glos?`<button class="btn" data-t="gm">◀ głos</button><button class="btn" data-t="gpl">głos ▶</button><button class="btn del" data-t="gd">🗑 głos</button>`:''}
+   <span style="display:inline-flex;align-items:center;gap:6px;background:#1a1a20;border:1px solid #333;border-radius:10px;padding:3px 10px">🔊 ${k.glos?'głos':'dźwięk'}<input type="range" data-gvol min="-12" max="12" step="1" value="${Math.round(c.gv||0)}" style="width:110px"><b data-gvl style="min-width:42px;font-size:12px">${(c.gv||0)>0?'+':''}${Math.round(c.gv||0)} dB</b></span>
    <button class="btn" data-t="hk">${r.hook===k.name?'★ wstęp':'☆ na wstęp'}</button><button class="btn" data-t="auto">↺ auto</button><button class="btn" data-t="klip">🔍 klip osobno</button><button class="btn" data-t="lista">☰ kolejność</button></div>`}
  $('tlsel').onclick=async e=>{const b=e.target.closest('[data-t]');if(!b)return;const a=b.dataset.t,k=K[SEL],c=C[SEL];
   if(a==='rec'){stop();G.ed=SEL;load(VA,SEL);front(VA);const [i,t]=at(T());if(i!==SEL)seekTo(SEL,c.od??0);return startRec(b,k.name)}
@@ -686,6 +687,10 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
   if(a==='auto'){c.od=c.do=null;c.wytnij=[];wa=null;render();save(SEL);return toast('Automatyczne cięcie dla tego klipu.')}
   if(a==='lista'){stop();G.view='lista';return glosLoad()}
   if(a==='klip'){stop();G.view='klip';G.ed=SEL;return glosLoad()}};
+ $('tlsel').oninput=e=>{const g=e.target.closest('[data-gvol]');if(!g)return;const c=C[SEL],k=K[SEL];c.gv=+g.value;$('tlsel').querySelector('[data-gvl]').textContent=(c.gv>0?'+':'')+c.gv+' dB';
+  const vol=Math.min(1,Math.pow(10,c.gv/20));if(k.glos&&GAS[SEL])GAS[SEL].volume=vol;else{VA.volume=vol;VB.volume=vol}};
+ $('tlsel').addEventListener('change',e=>{if(e.target.closest('[data-gvol]'))save(SEL)});
+ Object.entries(GAS).forEach(([i,a])=>{const g=C[i].gv||0;a.volume=Math.min(1,Math.pow(10,g/20))});
  G.stopTL=stop;
  render();requestAnimationFrame(()=>{tl.scrollLeft=(S[SEL]+(C[SEL].od??0))*P();show(SEL,C[SEL].od??0)})}
 
