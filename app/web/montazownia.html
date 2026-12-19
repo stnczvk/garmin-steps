@@ -576,7 +576,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
   <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;flex:none"><button class="btn" id="tlplay" style="min-width:56px;justify-content:center">▶︎</button><b id="tltime" style="font-variant-numeric:tabular-nums;font-size:14px">0:00.0</b><span class="mut" id="tltot" style="font-size:12px"></span><span style="flex:1"></span>
    <span class="mut" style="font-size:12px">🔍</span><input type="range" id="tlzoom" min="6" max="220" step="1" value="${Math.round(G.px)}" style="width:110px"></div>
   <div style="position:relative;flex:none">
-   <div id="tl" style="overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none"><div id="tlin" style="position:relative;height:136px"></div></div>
+   <div id="tl" style="overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none"><div id="tlin" style="position:relative;height:162px"></div></div>
    <div style="position:absolute;top:-4px;bottom:-4px;left:50%;width:2px;margin-left:-1px;background:#fff;border-radius:2px;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.4)"></div>
    <div id="tlbub" style="position:absolute;top:-26px;transform:translateX(-50%);background:#f5c542;color:#412402;font:600 12px system-ui;padding:2px 7px;border-radius:6px;display:none;z-index:4;pointer-events:none"></div></div>
   <div id="tlsel" style="padding:8px 10px 4px;flex:none"></div></div>`;
@@ -609,8 +609,9 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
     ${c.wytnij.map(([x,y],n)=>`<div data-cut="${i}:${n}" style="position:absolute;top:0;bottom:0;left:${(x-a)*P()}px;width:${(y-x)*P()}px;background:rgba(229,72,77,.55);border-left:2px solid #e5484d;border-right:2px solid #e5484d;box-sizing:border-box"></div>`).join('')}
     ${sel?`<div style="position:absolute;top:0;bottom:0;left:0;width:${w}px;border:3px solid #f5c542;border-left-width:14px;border-right-width:14px;border-radius:6px;box-sizing:border-box;pointer-events:none"></div>
      <div data-h="L" style="position:absolute;top:0;bottom:0;left:-4px;width:40px;touch-action:none"></div><div data-h="R" style="position:absolute;top:0;bottom:0;left:${w-36}px;width:40px;touch-action:none"></div>`:''}
-    ${SP[i].filter(t=>t>a&&t<b).map(t=>`<div style="position:absolute;top:0;bottom:0;left:${(t-a)*P()-1}px;width:2px;background:#fff;box-shadow:0 0 0 1px #000"></div>`).join('')}
+    ${''}${SP[i].filter(t=>t>a&&t<b).map(t=>`<div style="position:absolute;top:0;bottom:0;left:${(t-a)*P()-1}px;width:2px;background:#fff;box-shadow:0 0 0 1px #000"></div>`).join('')}
     <span style="position:absolute;left:4px;top:3px;font-size:11px;background:rgba(0,0,0,.55);padding:0 4px;border-radius:4px">${i+1}${r.hook===k.name?' ★':''}</span></div>
+    <div data-nap="${i}" title="Napisy – kliknij, żeby poprawić" style="position:absolute;left:${x0}px;top:134px;width:${Math.max(4,w-2)}px;height:22px;border-radius:5px;background:#26213d;color:#d9d3f5;font-size:11px;line-height:22px;padding:0 6px;box-sizing:border-box;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:text;${k.pominiety?'opacity:.3;':''}${k.napisy_reczne?'border:1px solid #9d8cf0':''}">${esc((k.napisy||k.tekst||'— bez napisów —').toUpperCase())}</div>
     ${k.glos?`<div data-gv="${i}" title="Przeciągnij, żeby przesunąć głos" style="position:absolute;left:${pad+X(i,(c.gs??a)+gp+(c.vo||0))}px;top:100px;width:${Math.max(6,((c.vd??k.glos_dur)-(c.vo||0))*P()-2)}px;height:30px;border-radius:6px;background:#0F6E56;box-sizing:border-box;overflow:hidden;touch-action:none;cursor:grab;${i===SEL?'outline:2px solid #5DCAA5':''}">
      <canvas data-gw="${i}" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
      ${i===SEL?`<div style="position:absolute;top:0;bottom:0;left:0;width:100%;border:2px solid #9FE1CB;border-left-width:10px;border-right-width:10px;border-radius:6px;box-sizing:border-box;pointer-events:none"></div>
@@ -680,7 +681,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
   const up=()=>{bub.style.display='none';tl.style.overflowX='auto';removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
    const sl=tl.scrollLeft-(hs==='L'?((c.od??0)-DRAG.od0)*P():0);DRAG=null;render();tl.scrollLeft=sl;save(i)};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)},true);
- tin.addEventListener('click',e=>{if(PLAY)return;const cu=e.target.closest('[data-cut]');if(cu){const [i,n]=cu.dataset.cut.split(':').map(Number);if(i===SEL){C[i].wytnij.splice(n,1);render();save(i);return}}
+ tin.addEventListener('click',e=>{if(PLAY)return;const np=e.target.closest('[data-nap]');if(np){const i=+np.dataset.nap;SEL=G.sel=i;render();setTimeout(()=>{const b=$('tlsel').querySelector('[data-t=nap]');b&&b.click()},0);return}const cu=e.target.closest('[data-cut]');if(cu){const [i,n]=cu.dataset.cut.split(':').map(Number);if(i===SEL){C[i].wytnij.splice(n,1);render();save(i);return}}
   const b=e.target.closest('.tlc');if(!b)return;const i=+b.dataset.i;
   const tr=tl.getBoundingClientRect(),tg=Math.max(0,Math.min(TOT,(tl.scrollLeft+e.clientX-tr.left-tl.clientWidth/2)/P()));   // kliknięcie na taśmie = przejście w to miejsce
   if(i!==SEL){SEL=G.sel=i;wa=null;render()}tl.scrollLeft=tg*P();const [j,t]=at(tg);show(j,t)});
@@ -704,7 +705,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
     <div class="row" style="gap:6px;margin-top:6px"><button class="btn pri" data-t="napok">💾 Zapisz napisy</button>${k.napisy_reczne?'<button class="btn" data-t="napauto">↺ automat</button>':''}<span class="mut" style="font-size:12px">wejdzie przy „Zmontuj”</span></div>`;
    const old=$('tlsel').querySelector('#naptx');if(old)return old.focus();$('tlsel').appendChild(box);return $('naptx').focus()}
   if(a==='napok'||a==='napauto'){const t=a==='napok'?$('naptx').value:'';await fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({napisy_klip:k.name,napisy:t})});
-   k.napisy_reczne=!!t.trim();if(t.trim())k.napisy=t.trim();toast(t.trim()?'Napisy zapisane – wejdą przy montażu.':'Napisy: znowu automat.');return selBar()}
+   k.napisy_reczne=!!t.trim();if(t.trim())k.napisy=t.trim();toast(t.trim()?'Napisy zapisane – wejdą przy montażu.':'Napisy: znowu automat.');return render()}
   if(a==='lista'){stop();G.view='lista';return glosLoad()}
   if(a==='klip'){stop();G.view='klip';G.ed=SEL;return glosLoad()}};
  $('tlsel').oninput=e=>{const g=e.target.closest('[data-gvol]');if(!g)return;const c=C[SEL],k=K[SEL];c.gv=+g.value;$('tlsel').querySelector('[data-gvl]').textContent=(c.gv>0?'+':'')+c.gv+' dB';
@@ -732,6 +733,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
  render();requestAnimationFrame(()=>{tl.scrollLeft=S[SEL]*P();show(SEL,L(SEL))})}
 
 const STUDIO=new URLSearchParams(location.search).has('studio');
+addEventListener('message',e=>{if(STUDIO||!e.data||!e.data.active)return;let s2=null;try{s2=localStorage.getItem('mont-sel')}catch(x){}if(s2&&s2!==SEL){SEL=s2;J=null;load()}});   // po „Montaż ruszył” z Edytuj klipy – pokaż ten film
 addEventListener('message',async e=>{if(!STUDIO||!e.data||!e.data.active)return;let ej=null;try{ej=localStorage.getItem('ed-job')}catch(x){}
  if(!ej||ej===G.id)return;try{await load()}catch(x){}const n=(D.jobs||[]).find(x=>x.id===ej);if(n){G.stopTL&&G.stopTL();openEd(n,true)}});   // „Przejdź do Edytuj klipy” z Montażowni
 function openEd(j,studio){studio=studio||STUDIO;G.studio=studio;G.kart=null;let ov=$('edov');if(ov)ov.remove();ov=document.createElement('div');ov.id='edov';
@@ -749,16 +751,17 @@ function openEd(j,studio){studio=studio||STUDIO;G.studio=studio;G.kart=null;let 
  $('edgo').onclick=async()=>{const b=$('edgo');b.disabled=true;b.textContent='⏳ Uruchamiam…';
   const r=await (await fetch(`/api/mont/${j.id}/${j.state==='glos'?'start':'redo'}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json().catch(()=>({error:'brak połączenia'}));
   if(!r.ok){b.disabled=false;b.textContent='✂️ Zmontuj ponownie';return okno('❌ Montaż nie ruszył',esc(r.error||''),true)}
-  okno('✂️ Montaż ruszył',r.queued?'Jest w kolejce – ruszy zaraz po poprzednim montażu.':'Film się montuje, zwykle 2–5 minut. Możesz dalej poprawiać albo zamknąć – dostaniesz powiadomienie, gdy będzie gotowy.');
+  okno('✂️ Montaż ruszył',(r.queued?'Jest w kolejce – ruszy zaraz po poprzednim montażu.':'Film się montuje, zwykle 2–5 minut – dostaniesz powiadomienie, gdy będzie gotowy.')+'<br><br>OK przeniesie Cię do Montażowni.',false,
+   ()=>{try{localStorage.setItem('mont-sel',j.id)}catch(x){}try{parent.setView('montazownia',true)}catch(x){}});
   j.state='working';clearInterval(G.mp);G.mp=setInterval(async()=>{let st;try{st=await (await fetch(`/api/mont/${j.id}`)).json()}catch(e){return}
    if(!$('edgo')){clearInterval(G.mp);return}
    if(st.state==='done'){clearInterval(G.mp);b.disabled=false;b.textContent='✂️ Zmontuj ponownie';j.state='done';okno('✅ Film gotowy','Montaż skończony – film jest w Montażowni.')}
    else if(st.state==='error'){clearInterval(G.mp);b.disabled=false;b.textContent='✂️ Zmontuj ponownie';j.state='error';okno('❌ Montaż nie wyszedł',esc(st.error||''),true)}
    else b.textContent='⏳ '+String(st.step||'Montuję…').slice(0,38)},5000);
   if(!studio){close();J=null;load()}};
- function okno(t,m,zl){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9800;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)';
+ function okno(t,m,zl,poOk){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9800;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)';
   o.innerHTML=`<div style="background:#17171d;border:1px solid ${zl?'#e5484d':'#3a3a46'};border-radius:16px;padding:20px 22px;max-width:360px;margin:16px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)"><div style="font-size:20px;font-weight:700;margin-bottom:8px">${t}</div><div class="mut" style="font-size:14px;line-height:1.45">${m}</div><button class="btn pri" style="margin-top:14px">OK</button></div>`;
-  o.onclick=e=>{if(e.target===o||e.target.tagName==='BUTTON')o.remove()};document.body.appendChild(o);if(!zl)setTimeout(()=>o.isConnected&&o.remove(),6000)}
+  o.onclick=e=>{if(e.target.tagName==='BUTTON'){o.remove();poOk&&poOk()}else if(e.target===o)o.remove()};document.body.appendChild(o);if(!zl&&!poOk)setTimeout(()=>o.isConnected&&o.remove(),6000)}
  glosLoad()}
 
 // ===== „Edytuj klipy”: tabela klipów z kolejnością i kartami posiłków (po lewej) =====
