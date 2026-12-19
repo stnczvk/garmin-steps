@@ -675,6 +675,10 @@ def klipy(jid: str):
         _tr = json.loads((day / "transkrypcja.json").read_text(encoding="utf-8"))
     except Exception:
         _tr = {}
+    try:
+        _pom = set(json.loads((day / "pominiete.json").read_text(encoding="utf-8")))
+    except Exception:
+        _pom = set()
     _nap = {}
     for _f in ("napisy_final.json", "napisy_reczne.json"):   # ręczne nadpisują to, co wyszło w ostatnim montażu
         try:
@@ -688,7 +692,7 @@ def klipy(jid: str):
         out.append({"name": f.name, "dur": _dur(f), "glos": g.name if g else None, "glos_dur": _dur(g) if g else 0, "ciecie": ciecia.get(f.name),
                     "proxy": _proxy_path(d, f).exists(), "tekst": ((_tr.get(f.name) or {}).get("text") or "")[:300],
                     "napisy": (_nap.get(f.name) or (None, (_tr.get(f.name) or {}).get("text") or ""))[1],
-                    "napisy_reczne": (_nap.get(f.name) or ("",))[0] == "napisy_reczne.json"})
+                    "napisy_reczne": (_nap.get(f.name) or ("",))[0] == "napisy_reczne.json", "pominiety": f.name in _pom})
     brak = [day / k["name"] for k in out if not k["proxy"]]
     if brak and not _PROXY_LOCK.locked():
         threading.Thread(target=_zrob_podglady, args=(d, brak), daemon=True).start()
@@ -708,6 +712,14 @@ async def kolejnosc(jid: str, req: Request):
             (day / "kolejnosc_klipow.json").write_text(json.dumps([Path(x).name for x in b["order"]]), encoding="utf-8")
         else:
             (day / "kolejnosc_klipow.json").unlink(missing_ok=True)
+    if b.get("pomin_klip"):   # „pomiń w filmie” z Edytuj klipy
+        f = day / "pominiete.json"
+        try:
+            pm = set(json.loads(f.read_text(encoding="utf-8")))
+        except Exception:
+            pm = set()
+        (pm.add if b.get("pomin") else pm.discard)(Path(b["pomin_klip"]).name)
+        f.write_text(json.dumps(sorted(pm)), encoding="utf-8")
     if b.get("napisy_klip"):   # napisy klipu wpisane ręcznie w „Edytuj klipy” (puste = znowu automat)
         f = day / "napisy_reczne.json"
         try:
