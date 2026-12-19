@@ -5,7 +5,7 @@ Strażnik montażu sprawdza każdy gotowy film (obraz, dźwięk, czarne klatki, 
 z cięć; uwagi daje jako gotową poprawkę, którą jednym kliknięciem wysyłasz do montażu w Dzienniku.
 Akcje w Dzienniku (ponów / popraw) wymagają w /root/social/.env:  DZIENNIK_PASS=<hasło do dziennika>
 """
-import json, os, re, subprocess, threading, time
+import asyncio, json, os, re, subprocess, threading, time
 from pathlib import Path
 
 import httpx
@@ -460,7 +460,7 @@ async def act(jid: str, action: str, req: Request):
 
 # ---------- nowy montaż prosto z centrum (silnik montażu Dziennika na tym samym serwerze) ----------
 import secrets, shutil, sys, zipfile
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 
 CLIP, CARD = {".mov", ".mp4", ".m4v"}, {".png", ".jpg", ".jpeg"}
@@ -579,6 +579,37 @@ async def upload(jid: str, req: Request, kind: str = "clip", i: int = 0, name: s
                 f.write(chunk)
         tmp.replace(day / fn)
         return {"ok": True, "name": fn, "dur": _dur(day / fn)}
+    if kind == "foto":   # zdjęcie posiłku → krótki klip (powolne przybliżenie), dalej jak zwykły klip: głos, karta, przycinanie
+        if ext not in CARD:
+            return JSONResponse({"error": "To nie zdjęcie: " + name[:40]}, status_code=400)
+        nums = [int(m.group(1)) for x in day.iterdir() if (m := re.match(r"(?:orig_)?klip_(\d+)", x.name))]
+        fn = f"klip_{max(nums or [0]) + 1:02d}.mp4"
+        src = day / f".foto_{Path(fn).stem}{ext}"
+        with src.open("wb") as f:
+            async for chunk in req.stream():
+                f.write(chunk)
+        when = datetime.fromtimestamp(ts if ts > 1_600_000_000 else time.time(), tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000000Z")
+        vf = ("scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,scale=2160:-2,"
+              "zoompan=z='min(zoom+0.0006,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=180:s=1080x1920:fps=30,format=yuv420p")
+        r = await asyncio.to_thread(subprocess.run, ["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", str(src), "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+                                                     "-vf", vf, "-t", "6", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-shortest",
+                                                     "-metadata", f"creation_time={when}", "-movflags", "+faststart", str(day / fn)],
+                                    capture_output=True, text=True, timeout=300)
+        if r.returncode != 0 or not (day / fn).exists():
+            return JSONResponse({"error": "Nie udało się zrobić klipu ze zdjęcia: " + (r.stderr or "")[-200:]}, status_code=500)
+        zf = day / "zdjecia_posilkow.json"   # dla montażu: to posiłek, nawet bez głosu
+        try:
+            zl = json.loads(zf.read_text(encoding="utf-8"))
+        except Exception:
+            zl = []
+        zf.write_text(json.dumps(zl + [fn]), encoding="utf-8")
+        try:
+            ko_ = day / "kolejnosc_klipow.json"; o_ = json.loads(ko_.read_text(encoding="utf-8"))
+            ko_.write_text(json.dumps(o_ + [fn]), encoding="utf-8")
+        except Exception:
+            pass
+        threading.Thread(target=lambda: (_zrob_strip(d, day / fn), _zrob_podglady(d, [day / fn])), daemon=True).start()
+        return {"ok": True, "name": fn}
     if ext not in (CLIP if kind == "clip" else CARD):
         return JSONResponse({"error": "Nieobsługiwany plik: " + name[:40]}, status_code=400)
     if kind == "clip" and i <= 0:   # dokładanie klipów w ciągu dnia – następny wolny numer
