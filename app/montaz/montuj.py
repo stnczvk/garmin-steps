@@ -1516,6 +1516,15 @@ def lufs(path):
     return _LUFS[k]
 
 
+def glosnosc_reczna(video):
+    """Głośność klipu/głosówki ustawiona ręcznie w edytorze (dB, „gv” w przyciecia.json) – dodawana po wyrównaniu."""
+    try:
+        c = json.loads((Path(video).parent / "przyciecia.json").read_text(encoding="utf-8")).get(Path(video).name) or {}
+        return max(-15.0, min(15.0, float(c.get("gv") or 0)))
+    except Exception:
+        return 0.0
+
+
 def wyrownaj_db(path, maks_plus=14.0):
     """Ile dB dodać/odjąć, żeby nagranie miało GLOSNOSC_LUFS (z limitem, żeby nie pompować szumu)."""
     v = lufs(path)
@@ -1618,7 +1627,7 @@ def render_segment(video, shots, title_png, workdir, idx, keep=None, tail=0.0, m
     # audio: dźwięk klipu (albo cisza), zawsze stereo 44.1k - żeby dało się skleić
     if has_audio and CLIP_SOUND_VOLUME > 0:
         tempo = f"atempo={speed}," if speed != 1.0 else ""   # szybciej, ale bez zmiany wysokości głosu
-        fc.append(f"[{asrc}]{tempo}{(GLOS_DOGRANY if glos_dograny else GLOS_CZYSTY) if CZYSTY_GLOS else ''}volume={CLIP_SOUND_VOLUME},volume={wyrownaj_db(video, 20.0 if glos_dograny else 14.0):.1f}dB,"
+        fc.append(f"[{asrc}]{tempo}{(GLOS_DOGRANY if glos_dograny else GLOS_CZYSTY) if CZYSTY_GLOS else ''}volume={CLIP_SOUND_VOLUME},volume={wyrownaj_db(video, 20.0 if glos_dograny else 14.0) + glosnosc_reczna(video):.1f}dB,"
                   f"{'alimiter=limit=0.95,' if CZYSTY_GLOS else ''}aformat=sample_rates=44100:"
                   f"channel_layouts=stereo,apad[a]")
         amap = "[a]"
