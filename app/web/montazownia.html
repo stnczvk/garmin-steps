@@ -768,7 +768,8 @@ async function stList(sel,onSel){const el=$('stl');if(!el)return;G.stSel=onSel;c
  const KA=G.kart||{karty:[],reczne:{},auto:{}},kn=p=>KA.karty.find(k=>k.plik===p);
  const uz=new Set(K.map(k=>k.name in KA.reczne?KA.reczne[k.name]:KA.auto[k.name]).filter(Boolean));
  const kl=k=>`${esc(k.nazwa)}${k.kcal?' · '+Math.round(k.kcal)+' kcal':''}${k.godzina?' · '+esc(k.godzina):''}`;
- el.innerHTML=`<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><b style="flex:1">Klipy i karty</b><label class="btn" style="font-size:12px">➕ Dodaj<input type="file" id="stadd" accept="video/*,image/*,.mov,.mp4,.m4v,.png,.jpg,.jpeg" multiple hidden></label><label class="btn" style="font-size:12px" title="Zdjęcie posiłku zamieni się w klip – dograj do niego głos">📷 Zdjęcie posiłku<input type="file" id="stfoto" accept="image/*" multiple hidden></label></div>
+ el.innerHTML=`<b style="display:block;margin-bottom:6px">Klipy i karty</b>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><label class="btn" style="font-size:12px">🎬 Dodaj film<input type="file" id="stadd" accept="video/*,.mov,.mp4,.m4v" multiple hidden></label><label class="btn" style="font-size:12px" title="Zdjęcie posiłku zamieni się w klip – dograj do niego głos, długość dopasuje się do głosu">📷 Dodaj zdjęcie<input type="file" id="stfoto" accept="image/*" multiple hidden></label><label class="btn" style="font-size:12px" title="Zrzut listy posiłków / podsumowania z Zjadai">🧾 Zrzut Zjadai<input type="file" id="stzrz" accept="image/*,.png,.jpg,.jpeg" multiple hidden></label></div>
   ${KA.czeka?'<p class="mut" style="font-size:12px">⏳ Czytam karty ze zrzutów Zjadai…</p>':''}
   ${K.map((k,i)=>{const cur=k.name in KA.reczne?KA.reczne[k.name]:'__auto',au=KA.auto[k.name],pk=cur==='__auto'?au:cur,kk=pk&&kn(pk);
    return `<div data-st="${i}" style="display:grid;grid-template-columns:22px 42px 1fr;gap:8px;padding:8px 6px;border-radius:10px;margin-bottom:4px;cursor:pointer;background:${i===sel?'#1d1d26':'transparent'};${i===sel?'outline:1px solid #f5c542':''}">
@@ -792,7 +793,7 @@ async function stList(sel,onSel){const el=$('stl');if(!el)return;G.stSel=onSel;c
   const ff=e.target.closest('#stfoto');if(ff){const fs=[...ff.files];if(!fs.length)return;window.BUSY=true;
    try{for(let i=0;i<fs.length;i++){const x=fs[i];toast(`Robię klip ze zdjęcia ${i+1}/${fs.length}…`);
      await put(`/api/mont/${id}/file?kind=foto&i=0&name=${encodeURIComponent(x.name)}&ts=${Math.round((x.lastModified||0)/1000)}`,x,()=>{})}toast('Gotowe – wybierz klip i nagraj do niego głos 🎙');}catch(x){toast('Nie wyszło: '+x.message)}window.BUSY=false;G.sel=K.length;return glosLoad()}
-  const f=e.target.closest('#stadd');if(f){const fs=[...f.files];if(!fs.length)return;window.BUSY=true;try{for(let i=0;i<fs.length;i++){const x=fs[i],kd=/^image\//.test(x.type)||/\.(png|jpe?g|heic|webp)$/i.test(x.name)?'card':'clip';toast(`Wysyłam ${i+1}/${fs.length}…`);
+  const f=e.target.closest('#stadd,#stzrz');if(f){const fs=[...f.files];if(!fs.length)return;window.BUSY=true;try{for(let i=0;i<fs.length;i++){const x=fs[i],kd=f.id==='stzrz'?'card':'clip';toast(`Wysyłam ${i+1}/${fs.length}…`);
     await put(`/api/mont/${id}/file?kind=${kd}&i=0&name=${encodeURIComponent(x.name)}&ts=${Math.round((x.lastModified||0)/1000)}`,x,()=>{})}}catch(x){toast('Nie wyszło: '+x.message)}window.BUSY=false;G.kart=null;glosLoad()}}}
 
 function podglad(){const r=G.r,id=G.id;if(!r)return;AS('playback');const segs=[];const A=new Audio();A.playsInline=true;r.klipy.forEach(k=>keepOf(k).forEach(([a,b],n)=>segs.push({k,a,b,first:n===0})));if(!segs.length)return;

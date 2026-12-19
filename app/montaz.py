@@ -589,12 +589,8 @@ async def upload(jid: str, req: Request, kind: str = "clip", i: int = 0, name: s
             async for chunk in req.stream():
                 f.write(chunk)
         when = datetime.fromtimestamp(ts if ts > 1_600_000_000 else time.time(), tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000000Z")
-        vf = ("scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,scale=2160:-2,"
-              "zoompan=z='min(zoom+0.0006,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=180:s=1080x1920:fps=30,format=yuv420p")
-        r = await asyncio.to_thread(subprocess.run, ["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", str(src), "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
-                                                     "-vf", vf, "-t", "6", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-shortest",
-                                                     "-metadata", f"creation_time={when}", "-movflags", "+faststart", str(day / fn)],
-                                    capture_output=True, text=True, timeout=300)
+        (day / f".foto_{Path(fn).stem}.when").write_text(when)
+        r = await asyncio.to_thread(_foto_klip, src, day / fn, 4.0, when)   # bez głosu 4 s; z głosem długość = długość głosówki
         if r.returncode != 0 or not (day / fn).exists():
             return JSONResponse({"error": "Nie udało się zrobić klipu ze zdjęcia: " + (r.stderr or "")[-200:]}, status_code=500)
         zf = day / "zdjecia_posilkow.json"   # dla montażu: to posiłek, nawet bez głosu
@@ -634,6 +630,16 @@ async def upload(jid: str, req: Request, kind: str = "clip", i: int = 0, name: s
     if kind == "clip":   # lekka wersja do edytora robi się od razu po wysłaniu, a nie dopiero przy otwarciu edytora
         threading.Thread(target=lambda: (_zrob_strip(d, day / fn), _zrob_podglady(d, [day / fn])), daemon=True).start()
     return {"ok": True, "name": fn, "size": (day / fn).stat().st_size}
+
+
+def _foto_klip(src, out, dur, when):
+    """Zdjęcie → pionowy klip z powolnym przybliżeniem przez cały czas trwania."""
+    n = max(30, int(dur * 30))
+    vf = ("scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,scale=2160:-2,"
+          f"zoompan=z='min(zoom+{0.10 / n:.6f},1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s=1080x1920:fps=30,format=yuv420p")
+    return subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", str(src), "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+                           "-vf", vf, "-t", f"{dur:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-shortest",
+                           "-metadata", f"creation_time={when}", "-movflags", "+faststart", "-f", "mp4", str(out)], capture_output=True, text=True, timeout=600)
 
 
 GLOS_EXT = (".webm", ".m4a", ".mp4", ".ogg", ".wav", ".aac", ".mp3")
@@ -974,6 +980,14 @@ def _wgraj_glosy(day):
         elif st_cut > 0:
             gd = max(0.3, gd - st_cut)
         ext_v = max(0.0, gd + dl + 0.4 - cd)
+        fsrc = next(iter(day.glob(f".foto_{klip.stem}.*[!n]")), None)   # klip ze zdjęcia: robimy go od nowa na długość głosu (przybliżenie przez cały czas)
+        if fsrc and fsrc.suffix != ".when" and abs((gd + dl + 0.4) - cd) > 0.2:
+            try:
+                wh = (day / f".foto_{klip.stem}.when").read_text().strip()
+            except Exception:
+                wh = datetime.fromtimestamp(orig.stat().st_mtime, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000000Z")
+            if _foto_klip(fsrc, orig, gd + dl + 0.4, wh).returncode == 0:
+                cd, ext_v = _dur(orig), 0.0
         glos = f"[1:a]{pre}highpass=f=70,adelay={int(dl * 1000)}|{int(dl * 1000)}[g]"   # bez odszumiania tutaj – montaż i tak czyści głos raz
         fc = f"[0:v]tpad=stop_mode=clone:stop_duration={ext_v:.2f}[v];{glos};[g]anull[a]"   # dźwięk z klipu wyłączony – zostaje sam Twój głos
         tmp = day / f"tmp_{klip.name}"
