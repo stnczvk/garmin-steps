@@ -73,7 +73,9 @@ LICZNIK_Y = 170
 
 KARTY_Z_DZIENNIKA = False # karta posiłku rysowana z danych dziennika (zamiast screena)
 KOLORY = False             # korekcja kolorów wyłączona (17.12: wyglądało nienaturalnie) – kolory jak z telefonu
-EFEKTY_DZWIEKOWE = True    # „whoosh” przy karcie posiłku, „pyk” przy liczniku
+EFEKTY_DZWIEKOWE = True    # „pop” przy karcie posiłku + „tik” przy liczeniu kcal, „pyk” przy liczniku
+ZAPETLENIE = 0.5           # s: koniec filmu przenika w pierwszą klatkę (0 = wyłączone)
+OKLADKA = True             # gotowe/<film>_okladka.jpg – klatka z tytułem „Dzień N” (okładka na IG)
 PASEK_POSTEPU = False      # cienki żółty pasek na górze, rośnie przez cały film
 HOOK_NA_START = True       # pod tytułem: dni parzyste pozowanie, nieparzyste najładniejsze danie (wybiera AI), potem dzień po kolei
 HOOK_POZA_SECONDS = 3.0    # ile sekund pozowania na starcie
@@ -1060,14 +1062,15 @@ def draw_koniec_png(nxt, out):
 
 
 def make_sfx(work):
-    """Krótkie efekty dźwiękowe generowane na miejscu (bez plików z internetu)."""
-    wh, pop = work / "sfx_whoosh.wav", work / "sfx_pop.wav"
-    run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anoisesrc=color=pink:duration=0.45:amplitude=0.6",
-         "-af", "highpass=f=500,lowpass=f=5000,afade=t=in:d=0.18,afade=t=out:st=0.2:d=0.25,volume=0.35",
-         "-ar", "44100", "-ac", "2", str(wh)])
+    """Krótkie efekty dźwiękowe generowane na miejscu (bez plików z internetu): „pop” karty, „pyk” licznika, „tik” liczenia kcal."""
+    wh, pop, tik = work / "sfx_whoosh.wav", work / "sfx_pop.wav", work / "sfx_tik.wav"
+    run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "aevalsrc='0.9*sin(2*PI*(180+700*exp(-t*35))*t)*exp(-t*28)':d=0.18:s=44100",
+         "-af", "volume=0.30", "-ar", "44100", "-ac", "2", str(wh)])   # „pop” – karta wyskakuje
+    run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "aevalsrc='0.6*sin(2*PI*2600*t)*exp(-t*350)':d=0.03:s=44100",
+         "-af", "volume=0.16", "-ar", "44100", "-ac", "2", str(tik)])   # „tik” – liczą się kalorie
     run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=1150:duration=0.09",
          "-af", "afade=t=out:st=0.0:d=0.09,volume=0.30", "-ar", "44100", "-ac", "2", str(pop)])
-    return wh, pop
+    return wh, pop, tik
 
 
 def summary_job(d, png, work):
@@ -1840,6 +1843,15 @@ def finalize(segments, total, workdir, music, out_path, captions=None, summary_p
             inputs += ["-loop", "1", "-t", f"{total:.3f}", "-i", str(png)]
             fc.append(f"[{last}][{n}:v]overlay={x}:230:enable='between(t,{st:.3f},{en:.3f})'[c{n}]")
         last, n = f"c{n}", n + 1
+    if ZAPETLENIE and total > 6:   # koniec płynnie przechodzi w pierwszą klatkę – film „bez szwu” się zapętla
+        first = workdir / "pierwsza_klatka.png"
+        run(["ffmpeg", "-y", "-v", "error", "-i", str(joined), "-frames:v", "1", str(first)])
+        if first.exists():
+            st = total - ZAPETLENIE
+            inputs += ["-loop", "1", "-t", f"{total:.3f}", "-i", str(first)]
+            fc.append(f"[{n}:v]format=rgba,fade=t=in:st={st:.3f}:d={ZAPETLENIE - 0.05:.3f}:alpha=1[lp{n}]")
+            fc.append(f"[{last}][lp{n}]overlay=0:0:enable='gte(t,{st:.3f})'[c{n}]")
+            last, n = f"c{n}", n + 1
     fc.append(f"[{last}]null[v]")
     if music and Path(music).exists():
         inputs += ["-stream_loop", "-1", "-i", str(music)]
@@ -2224,8 +2236,12 @@ def main():
             counter = build_counter(adds, summary.get("goal"), TITLE_SECONDS, end, work)
         sfx = []
         if sfx_at:
-            wh, pop = make_sfx(work)
-            sfx = [(t, wh) for t, _ in sfx_at] + [(t, pop) for t, _ in adds if t < total - end_extra]
+            wh, pop, tik = make_sfx(work)
+            sfx = [(t + 0.02, wh) for t, _ in sfx_at] + [(t, pop) for t, _ in adds if t < total - end_extra]
+            for t, _ in sfx_at:   # liczenie kcal na karcie (0,45–1,45 s po wyskoczeniu): „tik-tik”, coraz rzadziej
+                x, krok = 0.45, 0.06
+                while x < 1.4:
+                    sfx.append((t + x, tik)); x += krok; krok *= 1.12
         # daily jedzenie bez muzyki w tle (na życzenie) – zostaje sam głos i efekty dźwiękowe
         dzien = None
         try:
@@ -2240,6 +2256,13 @@ def main():
             print(f"licznik dni: {e}", flush=True)
         finalize(segments, total, work, None, out_path,
                  captions, summary_png, counter, koniec_png, sfx, dzien, tuple(wykres) if wykres else None)
+        if OKLADKA:
+            try:
+                ok = Path(out_path).with_name(Path(out_path).stem + "_okladka.jpg")
+                run(["ffmpeg", "-y", "-v", "error", "-ss", f"{min(1.2, max(0.3, TITLE_SECONDS * 0.4)):.2f}", "-i", str(out_path),
+                     "-frames:v", "1", "-q:v", "2", str(ok)])
+            except Exception as e:
+                print(f"okładka: {e}", flush=True)
         print(f"\nGOTOWE ({total:.0f} s): {out_path}")
     finally:
         shutil.rmtree(work, ignore_errors=True)
