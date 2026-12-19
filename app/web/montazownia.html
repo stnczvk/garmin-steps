@@ -677,7 +677,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
    <button class="btn" data-t="cut">${wa==null?'✂ Wytnij od suwaka':'✂ …do suwaka'}</button>
    ${k.glos?`<button class="btn" data-t="gm">◀ głos</button><button class="btn" data-t="gpl">głos ▶</button><button class="btn del" data-t="gd">🗑 głos</button>`:''}
    <span style="display:inline-flex;align-items:center;gap:6px;background:#1a1a20;border:1px solid #333;border-radius:10px;padding:3px 10px">🔊 ${k.glos?'głos':'dźwięk'}<input type="range" data-gvol min="-12" max="12" step="1" value="${Math.round(c.gv||0)}" style="width:110px"><b data-gvl style="min-width:42px;font-size:12px">${(c.gv||0)>0?'+':''}${Math.round(c.gv||0)} dB</b></span>
-   <button class="btn" data-t="hk">${r.hook===k.name?'★ wstęp':'☆ na wstęp'}</button><button class="btn" data-t="auto">↺ auto</button><button class="btn" data-t="klip">🔍 klip osobno</button><button class="btn" data-t="lista">☰ kolejność</button></div>`}
+   <button class="btn" data-t="hk">${r.hook===k.name?'★ wstęp':'☆ na wstęp'}</button><button class="btn" data-t="nap">📝 napisy${k.napisy_reczne?' ✓':''}</button><button class="btn" data-t="auto">↺ auto</button><button class="btn" data-t="klip">🔍 klip osobno</button><button class="btn" data-t="lista">☰ kolejność</button></div>`}
  $('tlsel').onclick=async e=>{const b=e.target.closest('[data-t]');if(!b)return;const a=b.dataset.t,k=K[SEL],c=C[SEL];
   if(a==='rec'){stop();G.ed=SEL;load(VA,SEL);front(VA);const [i,t]=at(T());if(i!==SEL)seekTo(SEL,c.od??0);return startRec(b,k.name)}
   if(a==='cut'){const [i,t]=at(T());if(i!==SEL){return toast('Ustaw suwak na wybranym klipie.')}const tt=Math.round(t*10)/10;if(wa==null)wa=tt;else if(tt>wa+.1){c.wytnij.push([wa,tt]);wa=null;save(SEL)}else return toast('Przewiń dalej niż początek wycinania.');return render()}
@@ -685,6 +685,13 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
   if(a==='gd'){await fetch(`/api/mont/${id}/glos?name=${encodeURIComponent(k.name)}`,{method:'DELETE'});return glosLoad()}
   if(a==='hk'){await fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hook:r.hook===k.name?null:k.name})});return glosLoad()}
   if(a==='auto'){c.od=c.do=null;c.wytnij=[];wa=null;render();save(SEL);return toast('Automatyczne cięcie dla tego klipu.')}
+  if(a==='nap'){const box=document.createElement('div');box.style.cssText='margin-top:10px';
+   box.innerHTML=`<div class="mut" style="font-size:12px;margin-bottom:4px">Napisy klipu ${SEL+1} – popraw tekst (słowa zachowają swój czas, zmienione dostaną czas tych, które zastąpiły):</div>
+    <textarea id="naptx" rows="4" style="width:100%;box-sizing:border-box;background:#141418;color:#eee;border:1px solid #333;border-radius:10px;padding:8px;font:14px system-ui">${esc(k.napisy||k.tekst||'')}</textarea>
+    <div class="row" style="gap:6px;margin-top:6px"><button class="btn pri" data-t="napok">💾 Zapisz napisy</button>${k.napisy_reczne?'<button class="btn" data-t="napauto">↺ automat</button>':''}<span class="mut" style="font-size:12px">wejdzie przy „Zmontuj”</span></div>`;
+   const old=$('tlsel').querySelector('#naptx');if(old)return old.focus();$('tlsel').appendChild(box);return $('naptx').focus()}
+  if(a==='napok'||a==='napauto'){const t=a==='napok'?$('naptx').value:'';await fetch(`/api/mont/${id}/kolejnosc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({napisy_klip:k.name,napisy:t})});
+   k.napisy_reczne=!!t.trim();if(t.trim())k.napisy=t.trim();toast(t.trim()?'Napisy zapisane – wejdą przy montażu.':'Napisy: znowu automat.');return selBar()}
   if(a==='lista'){stop();G.view='lista';return glosLoad()}
   if(a==='klip'){stop();G.view='klip';G.ed=SEL;return glosLoad()}};
  $('tlsel').oninput=e=>{const g=e.target.closest('[data-gvol]');if(!g)return;const c=C[SEL],k=K[SEL];c.gv=+g.value;$('tlsel').querySelector('[data-gvl]').textContent=(c.gv>0?'+':'')+c.gv+' dB';

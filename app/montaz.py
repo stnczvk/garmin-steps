@@ -640,12 +640,20 @@ def klipy(jid: str):
         _tr = json.loads((day / "transkrypcja.json").read_text(encoding="utf-8"))
     except Exception:
         _tr = {}
+    _nap = {}
+    for _f in ("napisy_final.json", "napisy_reczne.json"):   # ręczne nadpisują to, co wyszło w ostatnim montażu
+        try:
+            _nap.update({k: (_f, v) for k, v in json.loads((day / _f).read_text(encoding="utf-8")).items()})
+        except Exception:
+            pass
     fs = sorted((x for x in day.iterdir() if x.suffix.lower() in CLIP and x.name.startswith("klip_")),
                 key=lambda x: (order.index(x.name) if x.name in order else 10_000, x.name))
     for f in fs:
         g = next(iter(day.glob(f"glos_{f.stem}.*")), None)
         out.append({"name": f.name, "dur": _dur(f), "glos": g.name if g else None, "glos_dur": _dur(g) if g else 0, "ciecie": ciecia.get(f.name),
-                    "proxy": _proxy_path(d, f).exists(), "tekst": ((_tr.get(f.name) or {}).get("text") or "")[:300]})
+                    "proxy": _proxy_path(d, f).exists(), "tekst": ((_tr.get(f.name) or {}).get("text") or "")[:300],
+                    "napisy": (_nap.get(f.name) or (None, (_tr.get(f.name) or {}).get("text") or ""))[1],
+                    "napisy_reczne": (_nap.get(f.name) or ("",))[0] == "napisy_reczne.json"})
     brak = [day / k["name"] for k in out if not k["proxy"]]
     if brak and not _PROXY_LOCK.locked():
         threading.Thread(target=_zrob_podglady, args=(d, brak), daemon=True).start()
@@ -665,6 +673,18 @@ async def kolejnosc(jid: str, req: Request):
             (day / "kolejnosc_klipow.json").write_text(json.dumps([Path(x).name for x in b["order"]]), encoding="utf-8")
         else:
             (day / "kolejnosc_klipow.json").unlink(missing_ok=True)
+    if b.get("napisy_klip"):   # napisy klipu wpisane ręcznie w „Edytuj klipy” (puste = znowu automat)
+        f = day / "napisy_reczne.json"
+        try:
+            nr = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            nr = {}
+        t = " ".join(str(b.get("napisy") or "").split())
+        if t:
+            nr[Path(b["napisy_klip"]).name] = t
+        else:
+            nr.pop(Path(b["napisy_klip"]).name, None)
+        f.write_text(json.dumps(nr, ensure_ascii=False), encoding="utf-8")
     if b.get("karta_klip"):   # {"karta_klip": klip, "karta": plik | "" (bez karty) | null (automat)}
         f = day / "karty_reczne.json"
         try:
