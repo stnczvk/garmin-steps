@@ -965,6 +965,12 @@ def _wgraj_glosy(day):
         orig = day / f"orig_{klip.name}.bak"
         if not orig.exists():
             klip.replace(orig)
+        # nic się nie zmieniło (oryginał, głosówka, jej ustawienia) → zostaje klip z poprzedniego montażu, bez ponownego kodowania
+        _c0 = {k: v for k, v in (_cc.get(klip.name) or {}).items() if k in ("od", "gs", "gp", "vo", "vd")}
+        _sig = json.dumps([orig.stat().st_size, int(orig.stat().st_mtime), g.stat().st_size, int(g.stat().st_mtime), _c0, "v1"], sort_keys=True)
+        _sf = day / f".glos_sig_{klip.name}.json"
+        if klip.exists() and _sf.exists() and _sf.read_text() == _sig:
+            continue
         # tylko cisza na końcu – początek i pauzy zostają, żeby głos trafiał w obraz tak jak przy nagrywaniu
         # (ciszę z przodu i pauzy i tak wytnie montaż razem z obrazem)
         cz = day / f"tmp_cisza_{stem}.wav"
@@ -1007,6 +1013,10 @@ def _wgraj_glosy(day):
         cz.unlink(missing_ok=True)
         if r.returncode == 0 and tmp.exists():
             tmp.replace(klip)
+            try:   # podpis po przetworzeniu (klip ze zdjęcia mógł zostać zrobiony od nowa)
+                _sf.write_text(json.dumps([orig.stat().st_size, int(orig.stat().st_mtime), g.stat().st_size, int(g.stat().st_mtime), _c0, "v1"], sort_keys=True))
+            except Exception:
+                pass
             st_ = orig.stat(); os.utime(klip, (st_.st_atime, st_.st_mtime))   # godzina nagrania zostaje
         else:
             tmp.unlink(missing_ok=True)
