@@ -633,10 +633,8 @@ async def upload(jid: str, req: Request, kind: str = "clip", i: int = 0, name: s
 
 
 def _foto_klip(src, out, dur, when):
-    """Zdjęcie → pionowy klip z powolnym przybliżeniem przez cały czas trwania."""
-    n = max(30, int(dur * 30))
-    vf = ("scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,scale=2160:-2,"
-          f"zoompan=z='min(zoom+{0.10 / n:.6f},1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s=1080x1920:fps=30,format=yuv420p")
+    """Zdjęcie → pionowy klip (nieruchomy kadr) o zadanej długości."""
+    vf = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuv420p"   # nieruchome zdjęcie, bez przybliżania
     return subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", str(src), "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
                            "-vf", vf, "-t", f"{dur:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-shortest",
                            "-metadata", f"creation_time={when}", "-movflags", "+faststart", "-f", "mp4", str(out)], capture_output=True, text=True, timeout=600)
