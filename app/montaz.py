@@ -732,7 +732,7 @@ def _proxy_path(d, f):
 
 
 def _strip_path(d, f):
-    return d / "miniatury" / f"{f.stem}_{int(f.stat().st_mtime)}_s.jpg"
+    return d / "miniatury" / f"{f.stem}_{int(f.stat().st_mtime)}_s24.jpg"
 
 
 def _zrob_strip(d, f):
@@ -742,7 +742,7 @@ def _zrob_strip(d, f):
         du = _dur(f) or 1
         tmp = sp.with_suffix(".tmp.jpg")
         for skip in (["-skip_frame", "nokey"], []):   # najpierw same klatki kluczowe (szybko); krótki klip ma ich za mało → pełne dekodowanie
-            subprocess.run(["ffmpeg", "-v", "error", "-y", *skip, "-i", str(f), "-vf", f"fps=12/{du:.2f},scale=-2:120,tile=12x1",
+            subprocess.run(["ffmpeg", "-v", "error", "-y", *skip, "-i", str(f), "-vf", f"fps=24/{du:.2f},scale=-2:160,tile=24x1",
                             "-frames:v", "1", "-q:v", "5", str(tmp)], timeout=180)
             if tmp.exists() and tmp.stat().st_size > 0:
                 break
