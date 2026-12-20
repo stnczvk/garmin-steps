@@ -180,3 +180,12 @@ html.sky .cd.post .tm2,html.sky .tm2{color:#fff!important}
 html.sky .cd .st,html.sky [style*="--sc"] .st{background:color-mix(in srgb,var(--sc,#fff) 55%,rgba(24,22,78,.4))!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
 html.sky .pfs b,html.sky .pfs i{background:rgba(255,255,255,.18)!important;color:#fff!important}
 html.sky .rel.hi{background:rgba(70,200,130,.6)!important}html.sky .rel.lo{background:rgba(235,90,90,.6)!important}html.sky .rel{background:rgba(255,255,255,.22)!important}
+/* edytor: trochę mniej powiększony + przyciski dodawania w jednym rzędzie */
+@media (min-width:900px){
+ html.sky #glosp>div>div:has(>#edv){min-height:360px!important}
+ html.sky #glosp>div>div:has(>#tl){margin-top:12px!important}
+ html.sky #naptx{height:70px!important}
+ html.sky #tlsel>*+*{margin-top:8px!important}
+}
+html.sky #stl>div:has(>label.btn){flex-wrap:nowrap!important;gap:6px!important}
+html.sky #stl>div:has(>label.btn)>label.btn{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;padding:7px 8px!important;font-size:12px!important;border-radius:12px!important;overflow:hidden;text-overflow:ellipsis}
