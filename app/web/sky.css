@@ -189,3 +189,9 @@ html.sky .rel.hi{background:rgba(70,200,130,.6)!important}html.sky .rel.lo{backg
 }
 html.sky #stl>div:has(>label.btn){flex-wrap:nowrap!important;gap:6px!important}
 html.sky #stl>div:has(>label.btn)>label.btn{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;padding:7px 8px!important;font-size:12px!important;border-radius:12px!important;overflow:hidden;text-overflow:ellipsis}
+/* edytor (komputer): film wypełnia całe pole podglądu, bez rozmytego tła */
+@media (min-width:900px){
+ html.sky #glosp>div>div:has(>#edv)::before{display:none!important}
+ html.sky #glosp>div>div:has(>#edv) #edv,html.sky #glosp>div>div:has(>#edv) #edvb{left:0!important;top:0!important;transform:none!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important;object-fit:cover!important}
+ html.sky #glosp>div>div:has(>#edv){background:#000!important;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 24px 50px -20px rgba(0,0,0,.6),0 0 60px -14px #f6b48a!important}
+}
