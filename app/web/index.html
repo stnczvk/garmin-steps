@@ -1677,6 +1677,8 @@ function route() {
   }
 }
 route(); addEventListener('hashchange', route);
+// kliknięte powiadomienie z telefonu (service worker) – przejście do zakładki
+try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { const u = e.data && e.data.go; if (!u) return; const h = u.includes('#') ? '#' + u.split('#')[1] : '#home'; if (location.hash !== h) location.hash = h; else route(); }); } catch (e) {}
 async function mBadge(){try{const r=await fetch('/api/mail');if(r.ok){const d=await r.json();const b=document.getElementById('mbadge');if(b){b.className='s-badge'+(d.unread?' w':'');b.textContent=d.unread?(d.unread>99?'99+':d.unread):''}}}catch(e){}}
 setTimeout(mBadge,3000);setInterval(mBadge,120000);
 function nBadgeSet(n) { const b = $('#nbadge'); b.className = 's-badge' + (n ? ' w' : ''); b.textContent = n ? (n > 99 ? '99+' : n) : ''; }
@@ -2209,7 +2211,7 @@ body:not(.s-wide) #snind:before{left:-13px}
 (()=>{
  const box=document.getElementById('tst');
  const emo=t=>{const m=(t||'').match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u);return m?[m[1],t.slice(m[0].length)]:['🔔',t]};
- const goUrl=u=>{const h=(u||'').split('#')[1]||'';const v=h.split('=')[0];if(v&&typeof setView==='function')setView(v,true);else if(u&&u!=='/')location.href=u};
+ const goUrl=u=>{const h=(u||'').split('#')[1]||'';if(h){if(location.hash!=='#'+h)location.hash=h;else if(typeof route==='function')route()}else if(u&&u!=='/')location.href=u};
  window.tst=function(o){
   const [ic,ti]=emo(o.title);const el=document.createElement('div');
   el.className='tst '+(o.kind||'');el.setAttribute('role','status');
@@ -2220,7 +2222,8 @@ body:not(.s-wide) #snind:before{left:-13px}
   let t;const close=()=>{clearTimeout(t);el.classList.add('out');setTimeout(()=>el.remove(),400)};
   const arm=r=>{clearTimeout(t);t=setTimeout(close,r)};let left=ms,st=Date.now();
   el.onmouseenter=()=>{clearTimeout(t);left-=Date.now()-st};el.onmouseleave=()=>{st=Date.now();arm(Math.max(1500,left))};
-  el.querySelector('.x').onclick=close;box.prepend(el);while(box.children.length>3)box.lastChild.remove();
+  el.querySelector('.x').onclick=ev=>{ev.stopPropagation();close()};
+  if(o.url||o.onAction){el.style.cursor='pointer';el.onclick=ev=>{if(ev.target.closest('button'))return;o.url?goUrl(o.url):o.onAction();close()}}box.prepend(el);while(box.children.length>3)box.lastChild.remove();
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));arm(ms);
  };
  const kindOf=t=>/❌|nie wyszł|błąd/i.test(t)?'err':/✅|gotow|Opublikowan|OK/.test(t)?'ok':'';
@@ -2228,7 +2231,7 @@ body:not(.s-wide) #snind:before{left:-13px}
  let last=+(localStorage.getItem('tst-last')||0),first=!last;
  async function poll(){if(document.hidden)return;try{const r=await fetch('/api/notifs?limit=8',{cache:'no-store'});if(!r.ok)return;const L=(await r.json()).items||[];
   const mx=Math.max(last,...L.map(n=>n.id));
-  if(!first){L.filter(n=>n.id>last).reverse().slice(-3).forEach(n=>{const url=/✉️/.test(n.title)?'/#poczta':n.url;window.tst({title:n.title,body:n.body,url,action:actOf({...n,url}),kind:kindOf(n.title)})})}
+  if(!first){L.filter(n=>n.id>last).reverse().slice(-3).forEach(n=>{const url=/✉️/.test(n.title)?'/#poczta':(!n.url||n.url==='/'?'/#powiadomienia='+n.id:n.url.replace('#home','#tresci'));window.tst({title:n.title,body:n.body,url,action:actOf({...n,url}),kind:kindOf(n.title)})})}
   first=false;last=mx;localStorage.setItem('tst-last',String(mx))}catch(e){}}
  setTimeout(poll,2500);setInterval(poll,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
  // nowa wersja aplikacji do zainstalowania

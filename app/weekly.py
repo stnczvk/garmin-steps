@@ -173,7 +173,7 @@ def push(R):
             b += f" · 🏆 {R['best']['title'][:40]} ({R['best']['views']})"
         if R.get("rada"):
             b += f" · 👉 {R['rada'][:140]}"
-        push_all("📊 Raport tygodnia", b, "/#home")
+        push_all("📊 Raport tygodnia", b, "/#stats")
     except Exception as e:
         print("weekly push", e, flush=True)
 

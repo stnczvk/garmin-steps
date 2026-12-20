@@ -123,7 +123,7 @@ def poll(n=120):
     for it in new_imp[:3]:
         try:
             from extra import push_all
-            push_all(f"✉️ {it['from'].split('<')[0].strip()[:40]}", it["summary"] or it["subject"], "/#home")
+            push_all(f"✉️ {it['from'].split('<')[0].strip()[:40]}", it["summary"] or it["subject"], "/#poczta")
         except Exception:
             pass
 

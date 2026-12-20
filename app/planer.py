@@ -276,7 +276,7 @@ def _add(item):
         save(P)
     try:
         from extra import push_all
-        push_all("📤 Post do zatwierdzenia", f"{item['label']} – publikacja {datetime.fromtimestamp(item['when'], TZ):%d.%m %H:%M}", "/#home")
+        push_all("📤 Post do zatwierdzenia", f"{item['label']} – publikacja {datetime.fromtimestamp(item['when'], TZ):%d.%m %H:%M}", "/#tresci")
     except Exception:
         pass
     return item
@@ -522,7 +522,7 @@ async def hook_vlog_blad(req: Request):
             B[b["name"]] = {"blad": str(b["blad"])[:300], "proby": b.get("proby"), "at": time.time()}
             try:
                 from extra import push_all
-                push_all("❌ Vlog się nie przetworzył", f"{b['name']}: {str(b['blad'])[:80]}", "/#montaz")
+                push_all("❌ Vlog się nie przetworzył", f"{b['name']}: {str(b['blad'])[:80]}", "/#montazownia")
             except Exception:
                 pass
         else:
@@ -1231,7 +1231,7 @@ def publish(pid):
                 if "skrzynce" in note:
                     try:
                         from extra import push_all
-                        push_all("🎵 TikTok: film czeka w skrzynce", f"„{it['label']}” – otwórz TikToka → skrzynka i opublikuj", "/#home")
+                        push_all("🎵 TikTok: film czeka w skrzynce", f"„{it['label']}” – otwórz TikToka → skrzynka i opublikuj", "/#tresci")
                     except Exception:
                         pass
                 continue
@@ -1260,7 +1260,7 @@ def publish(pid):
         from extra import push_all
         log("planer", (f"Nie opublikował „{it['label']}”: " + "; ".join(errs)) if errs else f"Opublikował „{it['label']}” ({', '.join(it['platforms'])})",
             "error" if errs else "ok")
-        push_all("❌ Publikacja nie wyszła" if errs else "✅ Opublikowane", it["label"], "/#home")
+        push_all("❌ Publikacja nie wyszła" if errs else "✅ Opublikowane", it["label"], "/#tresci")
     except Exception:
         pass
 

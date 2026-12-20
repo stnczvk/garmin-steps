@@ -11,7 +11,8 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = e.notification.data?.url || '/';
   e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(cs => {
-    for (const c of cs) { if ('focus' in c) { c.navigate(url); return c.focus(); } }
+    // otwarta apka: przechodzimy do zakładki z powiadomienia (wiadomość działa też na iPhonie, gdzie navigate() bywa niedostępne)
+    for (const c of cs) { if ('focus' in c) { try { c.postMessage({go: url}); } catch (err) {} return c.focus().catch(() => {}).then(() => { try { if (c.navigate) return c.navigate(url).catch(() => {}); } catch (err) {} }); } }
     return self.clients.openWindow(url);
   }));
 });
