@@ -160,3 +160,17 @@ html.sky .tst{background:rgba(36,32,96,.72)!important;color:#fff!important;borde
 html.sky .tst .hd{opacity:.75!important}
 html.sky .tst .x{width:24px!important;height:24px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0 0 0 6px!important;border:0!important;border-radius:50%!important;display:inline-grid!important;place-items:center;flex:none!important;font-size:11px!important;line-height:1!important;background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important;position:static!important;transform:none!important}
 html.sky .tst .go{background:#fff!important;color:#1d1a52!important}
+/* czytelność 3: karty z lekkim granatowym przyciemnieniem, żeby biały tekst mocniej odcinał się od jasnego nieba */
+html.sky.sky{--v3-s1:rgba(24,22,78,.26)!important;--v3-s2:rgba(24,22,78,.32)!important;--v3-s3:rgba(255,255,255,.14)!important;--raised:rgba(24,22,78,.3)!important;--surface:rgba(24,22,78,.24)!important;--glass:rgba(24,22,78,.24)!important;--tile:rgba(24,22,78,.22)!important;
+ --soft:rgba(255,255,255,.94)!important;--mut:rgba(255,255,255,.86)!important;--faint:rgba(255,255,255,.78)!important;--o-bg:rgba(24,22,78,.2)!important;--o-bg2:rgba(24,22,78,.26)!important}
+html.sky .glass,html.sky .card,html.sky .kpi,html.sky .stage,html.sky #panel,html.sky .dc,html.sky .panel,html.sky .box,html.sky section.glass{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(24,22,78,.28)!important}
+html.sky .mut,html.sky .muted,html.sky .faint,html.sky .sub,html.sky .hint,html.sky .lab,html.sky .note,html.sky .p-note{color:rgba(255,255,255,.82)!important}
+html.sky th,html.sky thead td{color:rgba(255,255,255,.86)!important}
+/* edytor: luźniej, większy podgląd */
+@media (min-width:900px){
+ html.sky #glosp>div>div:has(>#edv){min-height:440px!important}
+ html.sky #glosp>div>div:has(>#tl){margin-top:18px!important}
+ html.sky #tlsel>*+*{margin-top:10px!important}
+ html.sky #naptx{height:86px!important}
+ html.sky #edov div:has(>#tlplay){margin-bottom:6px!important}
+}
