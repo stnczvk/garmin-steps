@@ -174,3 +174,9 @@ html.sky th,html.sky thead td{color:rgba(255,255,255,.86)!important}
  html.sky #naptx{height:86px!important}
  html.sky #edov div:has(>#tlplay){margin-bottom:6px!important}
 }
+/* Planer: ciemniejsze karty postów, białe godziny, wyraźne plakietki */
+html.sky .cd.post{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),rgba(24,22,78,.34)!important;border-color:rgba(255,255,255,.16)!important}
+html.sky .cd.post .tm2,html.sky .tm2{color:#fff!important}
+html.sky .cd .st,html.sky [style*="--sc"] .st{background:color-mix(in srgb,var(--sc,#fff) 55%,rgba(24,22,78,.4))!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+html.sky .pfs b,html.sky .pfs i{background:rgba(255,255,255,.18)!important;color:#fff!important}
+html.sky .rel.hi{background:rgba(70,200,130,.6)!important}html.sky .rel.lo{background:rgba(235,90,90,.6)!important}html.sky .rel{background:rgba(255,255,255,.22)!important}
