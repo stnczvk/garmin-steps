@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8"><script src="/sky.js?v=1"></script>
+<meta charset="utf-8"><script src="/sky.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Montażownia</title>
 <script>let t='dark';try{t=localStorage.getItem('motyw')||'dark'}catch(e){}if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;</script>
@@ -642,7 +642,7 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
    <span class="mut" style="font-size:12px">🔍</span><input type="range" id="tlzoom" min="6" max="220" step="1" value="${Math.round(G.px)}" style="width:110px"></div>
   <div style="position:relative;flex:none">
    <div id="tl" style="overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none"><div id="tlin" style="position:relative;height:162px"></div></div>
-   <div style="position:absolute;top:-4px;bottom:-4px;left:50%;width:2px;margin-left:-1px;background:#fff;border-radius:2px;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.4)"></div>
+   <div id="tlph" style="position:absolute;top:-4px;bottom:-4px;left:90px;width:2px;margin-left:-1px;background:#fff;border-radius:2px;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.4)"></div>
    <div id="tlbub" style="position:absolute;top:-26px;transform:translateX(-50%);background:#f5c542;color:#412402;font:600 12px system-ui;padding:2px 7px;border-radius:6px;display:none;z-index:4;pointer-events:none"></div></div>
   <div id="tlsel" style="padding:8px 10px 4px;flex:none"></div></div>`;
  const tl=$('tl'),tin=$('tlin'),VA=$('edv'),VB=$('edvb');let v=VA,SEL=G.sel,PLAY=false,raf,GA=null,cur=-1,wa=null;
@@ -665,7 +665,8 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
  $('tltot').textContent='/ zostaje '+fmt(K.reduce((s,k,i)=>s+keep(i).reduce((a,[x,y])=>a+y-x,0),0));
  if($('edcount'))$('edcount').textContent=`${K.length} klipów · ${K.filter(k=>k.glos).length} z głosem`;
 
- const render=()=>{const pad=tl.clientWidth/2;calcS();
+ const TLPAD=90;   // taśma zaczyna się od lewej (miejsce na podpisy pasów), suwak czasu stoi tuż za podpisami
+ const render=()=>{const pad=TLPAD;calcS();if($('tlph'))$('tlph').style.left=(tl.offsetLeft+TLPAD)+'px';
   tin.style.width=(TOT*P()+tl.clientWidth)+'px';
   tin.innerHTML=K.map((k,i)=>{const c=C[i],a=L(i),b=R(i),w=(b-a)*P(),sel=i===SEL,gp=c.gp||0,x0=pad+X(i,a);
    return `<div class="tlc" data-i="${i}" style="position:absolute;left:${x0}px;top:0;width:${Math.max(4,w-2)}px;height:96px;border-radius:6px;overflow:hidden;background:#222;${k.pominiety?'opacity:.3;':''}${sel?'outline:2px solid #fff;z-index:2':''}">
@@ -741,14 +742,14 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
   pushH(i);const hs=h.dataset.h;DRAG={i,od0:c.od??0,sh:()=>hs==='L'?(c.od??0)-DRAG.od0:0};if(navigator.vibrate)navigator.vibrate(12);const bub=$('tlbub');bub.style.display='block';tl.style.overflowX='hidden';
   const mv=ev=>{const t=Math.round((o0+(ev.clientX-x0)/P())*10)/10;
    if(hs==='L'){c.od=Math.max(0,Math.min(t,(c.do??k.dur)-.3));if(c.od<.05)c.od=null}else{c.do=Math.min(k.dur,Math.max(t,(c.od??0)+.3));if(c.do>k.dur-.05)c.do=null}
-   const tt=hs==='L'?(c.od??0):(c.do??k.dur);bub.textContent=tt.toFixed(1)+'s';bub.style.left=(tl.clientWidth/2+X(i,tt)-tl.scrollLeft)+'px';show(i,tt);if(!G.rr)G.rr=requestAnimationFrame(()=>{G.rr=0;render()})};
+   const tt=hs==='L'?(c.od??0):(c.do??k.dur);bub.textContent=tt.toFixed(1)+'s';bub.style.left=(tl.offsetLeft+TLPAD+X(i,tt)-tl.scrollLeft)+'px';show(i,tt);if(!G.rr)G.rr=requestAnimationFrame(()=>{G.rr=0;render()})};
   // nasłuch na całym oknie – uchwyt jest przerysowywany w trakcie ciągnięcia (wcześniej ciągnięcie urywało się po 1 ruchu)
   const up=()=>{bub.style.display='none';tl.style.overflowX='auto';removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
    const sl=tl.scrollLeft-(hs==='L'?((c.od??0)-DRAG.od0)*P():0);DRAG=null;render();tl.scrollLeft=sl;save(i)};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)},true);
  tin.addEventListener('click',e=>{if(PLAY)return;const np=e.target.closest('[data-nap]');if(np){const i=+np.dataset.nap;SEL=G.sel=i;render();setTimeout(()=>{const t=$('naptx');if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus()}},0);return}const cu=e.target.closest('[data-cut]');if(cu){const [i,n]=cu.dataset.cut.split(':').map(Number);if(i===SEL){C[i].wytnij.splice(n,1);render();save(i);return}}
   const b=e.target.closest('.tlc');if(!b)return;const i=+b.dataset.i;
-  const tr=tl.getBoundingClientRect(),tg=Math.max(0,Math.min(TOT,(tl.scrollLeft+e.clientX-tr.left-tl.clientWidth/2)/P()));   // kliknięcie na taśmie = przejście w to miejsce
+  const tr=tl.getBoundingClientRect(),tg=Math.max(0,Math.min(TOT,(tl.scrollLeft+e.clientX-tr.left-TLPAD)/P()));   // kliknięcie na taśmie = przejście w to miejsce
   if(i!==SEL){SEL=G.sel=i;wa=null;render()}tl.scrollLeft=tg*P();const [j,t]=at(tg);show(j,t)});
  // pasek narzędzi wybranego klipu
  function selBar(){if(G.studio)stList(SEL,i=>{SEL=G.sel=i;wa=null;render();tl.scrollLeft=S[i]*P();show(i,L(i))});const k=K[SEL],c=C[SEL];$('tlsel').innerHTML=`<div class="mut" style="font-size:12px;margin-bottom:6px">Klip ${SEL+1}: zostaje ${keep(SEL).reduce((a,[x,y])=>a+y-x,0).toFixed(1)}s z ${k.dur}s${k.glos?` · głos ${k.glos_dur}s`:''}</div>
