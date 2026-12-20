@@ -189,8 +189,11 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
 .ph{overflow:visible}
 .ph .clip{position:absolute;inset:0;border-radius:20px;overflow:hidden}
 .ph .refl{position:absolute;left:6%;right:6%;top:100%;height:38px;margin-top:6px;border-radius:20px;background:inherit;background:var(--rimg) center top/cover;transform:scaleY(-1);opacity:.18;filter:blur(3px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent);pointer-events:none}
-.ph .bar{flex-wrap:wrap;row-gap:6px}
-.ph .bar .sk2{order:-1;flex-basis:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.22);position:relative;cursor:pointer;transition:height .15s}
+.ph .bar{gap:8px;padding:5px}
+.ph .bar .dur{margin-left:0;min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.ph .mx{position:absolute;z-index:3;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:10px;background:rgba(20,18,32,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;display:grid;place-items:center;font-size:15px;opacity:0;transition:opacity .2s}
+.ph:hover .mx{opacity:1}
+.ph .bar .sk2{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.22);position:relative;cursor:pointer;transition:height .15s}
 .ph .bar .sk2:hover{height:6px}
 .ph .bar .sk2 i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:#fff;width:0}
 .ph .bar .sk2 b{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:#fff;transform:translate(-50%,-50%) scale(0);transition:transform .15s;left:0}
@@ -198,7 +201,7 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
 .ph .prog{display:none}
 .ph .bigp{position:absolute;z-index:3;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .25s}
 .ph .bigp i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.35);font-size:24px;color:#fff}
-.ph.paused .bigp{opacity:1}
+.ph.paused .bigp{opacity:1}.ph.paused .clip{filter:brightness(.65)}.ph .clip{transition:filter .25s}
 .ph .bar button i{transition:transform .2s var(--spring)}.ph .bar button:active i{transform:scale(.8)}
 .mchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .mchips span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-size:12.5px;color:rgba(236,235,248,.8)}
@@ -251,7 +254,7 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
     <div class="cta"><button class="b1" data-go="montazownia"><i class="ti ti-movie"></i>Montażownia</button><button class="b2" data-go="edytor"><i class="ti ti-scissors"></i>Edytuj klipy</button></div>
    </div>
    <div class="ph" id="mph" aria-label="Podgląd filmu"><div class="clip"><div class="scr" id="mfg"></div><video id="mvid" muted loop playsinline preload="none"></video></div><span class="refl" id="mrefl"></span><span class="bigp"><i class="ti ti-player-play"></i></span>
-    <div class="bar"><span class="sk2" id="msk"><i id="mprog"></i><b id="mknob"></b></span><button id="mplay" aria-label="Pauza"><i class="ti ti-player-pause"></i></button><span class="pl" id="mpl"></span><span class="dur" id="mdur"></span><button id="msnd" aria-label="Włącz dźwięk"><i class="ti ti-volume-off"></i></button><button data-go="montazownia" aria-label="Otwórz w Montażowni"><i class="ti ti-arrows-maximize"></i></button></div></div>
+    <button class="mx" data-go="montazownia" aria-label="Otwórz w Montażowni"><i class="ti ti-arrows-maximize"></i></button><div class="bar"><button id="mplay" aria-label="Pauza"><i class="ti ti-player-pause"></i></button><span class="sk2" id="msk"><i id="mprog"></i><b id="mknob"></b></span><span class="dur" id="mdur"></span><button id="msnd" aria-label="Włącz dźwięk"><i class="ti ti-volume-off"></i></button></div></div>
   </section>
 
   <section class="card posts" style="animation-delay:.06s" aria-label="Ostatnie posty">
@@ -353,7 +356,7 @@ function mont(){
  $('#mtagt').textContent=err?('Montaż przerwany: '+(j.error||'błąd')).slice(0,70):run?(j.step||'Montaż trwa'):`Gotowe ${hhmm(j.finished||j.at)}`;
  const meta=[];if(false){meta.push(it.status==='published'?`Opublikowany <b>${rel(it.done_at||it.when)}</b>`:`Publikacja <b>${rel(it.when)}</b>`+(it.when-Date.now()/1000<86400?' <span id="cd"></span>':''))}
  if(j.check&&j.check.duration){const t=Math.round(j.check.duration);$('#mdur').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
- $('#mpl').innerHTML=((it&&it.platforms)||['instagram','youtube','tiktok']).map(p=>`<i class="ti ti-${PI[p]||'world'}"></i>`).join('');
+ 
  const v=$('#mvid');if(j.state==='done'&&v.dataset.j!==j.id){v.dataset.j=j.id;v.src=`/api/mont/${j.id}/film`;v.preload='auto';
   v.oncanplay=()=>{v.classList.add('on');v.play().catch(()=>{})};v.ontimeupdate=()=>{if(!v.duration)return;const q=v.currentTime/v.duration*100;$('#mprog').style.width=q+'%';$('#mknob').style.left=q+'%';const r=Math.max(0,Math.ceil(v.duration-v.currentTime));$('#mdur').textContent='-'+Math.floor(r/60)+':'+String(r%60).padStart(2,'0')}}
  $('#msnd').onclick=e=>{e.stopPropagation();v.muted=!v.muted;if(!v.muted)v.play().catch(()=>{});$('#msnd').innerHTML=`<i class="ti ti-volume${v.muted?'-off':''}"></i>`};
@@ -362,7 +365,7 @@ function mont(){
  $('#msk').onclick=e=>{e.stopPropagation();const r=$('#msk').getBoundingClientRect();if(v.duration)v.currentTime=v.duration*Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
  const ch=[];if(it)ch.push(it.status==='published'?`<span><i class="ti ti-circle-check"></i>opublikowany <b>${rel(it.done_at||it.when)}</b></span>`:`<span><i class="ti ti-calendar-event"></i>publikacja <b>${rel(it.when)}</b>${it.when-Date.now()/1000<86400?'<span id="cd" style="padding:0;border:0;background:none"></span>':''}</span>`);if(j.check&&j.check.duration)ch.push(`<span><i class="ti ti-clock"></i><b>${Math.floor(j.check.duration/60)}:${String(Math.round(j.check.duration)%60).padStart(2,'0')}</b></span>`);
  if(j.check&&j.check.problems)ch.push(j.check.problems.length?`<span style="color:#ffb3ab"><i class="ti ti-shield-x"></i>${j.check.problems.length} uwagi strażnika</span>`:`<span><i class="ti ti-shield-check"></i>strażnik OK</span>`);
- $('#mchips').innerHTML=ch.join('');
+ ch.push(`<span>${((it&&it.platforms)||['instagram','youtube','tiktok']).map(p=>`<i class="ti ti-${PI[p]||'world'}"></i>`).join('')}</span>`);$('#mchips').innerHTML=ch.join('');
  $('#mmeta').innerHTML=meta.map(m=>`<span>${m}</span>`).join('');
  if(it&&it.status!=='published'){const tick=()=>{const s=it.when-Date.now()/1000,e=$('#cd');if(!e)return;e.innerHTML=s>86400?'':s>0?`, za <b>${Math.floor(s/3600)} h ${Math.floor(s%3600/60)} min</b>`:'teraz'};tick();clearInterval(window._cd);window._cd=setInterval(tick,30000)}
  
