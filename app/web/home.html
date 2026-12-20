@@ -320,7 +320,7 @@ const J=async u=>{try{const r=await fetch(u,{cache:'no-store'});return r.ok?awai
 const rel=t=>{const d=new Date(t*1000),td=new Date(),tm=new Date(td.getTime()+864e5),yd=new Date(td.getTime()-864e5);return (d.toDateString()===td.toDateString()?'dziś ':d.toDateString()===tm.toDateString()?'jutro ':d.toDateString()===yd.toDateString()?'wczoraj ':d.getDate()+'.'+(d.getMonth()+1)+' ')+hhmm(t)};
 const hhmm=t=>{const d=new Date(t*1000);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const PI={tiktok:'brand-tiktok',instagram:'brand-instagram',youtube:'brand-youtube',facebook:'brand-facebook'};
-document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){e.preventDefault();go(t.dataset.go)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){e.preventDefault();if(t.dataset.job){try{localStorage.setItem('mont-open',t.dataset.job+'|'+Date.now())}catch(x){}}go(t.dataset.go)}});   // data-job: Montażownia otwiera ten film
 const DNI=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'],MS=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
 (()=>{const d=new Date(),h=d.getHours();$('#hello').innerHTML=(h<5?'Dobranoc':h<12?'Dzień dobry':h<18?'Cześć':'Dobry wieczór')+', <em>Bartłomiej</em>';$('#today').textContent=DNI[d.getDay()][0].toUpperCase()+DNI[d.getDay()].slice(1)+', '+d.getDate()+' '+MS[d.getMonth()]})();
 $('#g9').innerHTML='<div class="v9 sk"></div>'.repeat(8);
@@ -337,7 +337,7 @@ async function alerts(){const out=[];const now=Date.now()/1000;
  const drafts=((PL&&PL.items)||[]).filter(x=>x.status==='draft').sort((a,b)=>a.when-b.when);
  for(const x of drafts.slice(0,3))out.push({c:'#9d8cf0',id:'d'+x.id,th:`<img src="/api/planer/${x.id}/${x.kind==='film'?'thumb':'preview'}" alt="" onerror="this.remove()">`,k:'<i class="ti ti-send"></i>Post do zatwierdzenia',
   b:x.label,s:`Publikacja ${rel(x.when)}, ${(x.platforms||[]).map(p=>({instagram:'Instagram',youtube:'YouTube',tiktok:'TikTok',facebook:'Facebook'})[p]||p).join(', ')}`,
-  acts:`<button class="b1 sm" data-ap="${x.id}"><i class="ti ti-check"></i>Zatwierdź</button><button class="b3" data-go="tresci">Podgląd</button>`});
+  acts:`<button class="b1 sm" data-ap="${x.id}"><i class="ti ti-check"></i>Zatwierdź</button>${/^food:/.test(x.src||'')?`<button class="b3" data-go="montazownia" data-job="${x.src.slice(5)}">Podgląd</button>`:`<button class="b3" data-go="tresci">Podgląd</button>`}`});
  const jobs=((JOBS&&JOBS.jobs)||[]).sort((a,b)=>(b.started||b.at||0)-(a.started||a.at||0));const lj=jobs[0];
  if(lj&&lj.state==='error'&&now-(lj.at||0)<2*86400)out.push({c:'#ff8f86',id:'m'+lj.id,th:'<i class="ti ti-movie-off"></i>',ic:1,k:'<i class="ti ti-alert-triangle"></i>Montaż nie wyszedł',b:((lj.title||[]).filter(Boolean)[0]||'Montaż'),s:(lj.error||lj.step||'').slice(0,120),acts:`<button class="b1 sm" data-go="montazownia">Montażownia</button>`});
  if(lj&&lj.state==='ask')out.push({c:'#f2c46d',id:'a'+lj.id,th:'<i class="ti ti-hand-finger"></i>',ic:1,k:'<i class="ti ti-question-mark"></i>Montaż czeka na Ciebie',b:'Wybierz zapowiedź',s:lj.step||'',acts:`<button class="b1 sm" data-go="montazownia">Wybierz</button>`});

@@ -1249,5 +1249,12 @@ L();setInterval(L,8000)})();
  const inf=d.getElementById('tlinfo'),v=d.getElementById('edv');if(inf&&v){const m=(inf.textContent||'').match(/(\d+)\s*\/\s*\d+/),im=m&&[...d.querySelectorAll('#stl>div[style*="grid-template-columns:22px"]>img')][m[1]-1];if(im&&im.src)v.parentElement.style.setProperty('--kbg',`url("${im.src}")`)}};
  new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})})();
 </script>
+<script>
+// otwarcie konkretnego filmu z innej zakładki (np. „Podgląd” przy poście do zatwierdzenia na ekranie głównym)
+(function(){const chk=()=>{let v=null;try{v=localStorage.getItem('mont-open')}catch(e){}if(!v)return;const [id,t]=v.split('|');if(Date.now()-(+t||0)>60000){try{localStorage.removeItem('mont-open')}catch(e){}return}
+  if(typeof detail!=='function'){setTimeout(chk,400);return}try{localStorage.removeItem('mont-open')}catch(e){}
+  try{if(window.setMode)setMode('dash')}catch(e){}detail(id,1);setTimeout(()=>{const d=document.getElementById('det');d&&d.scrollIntoView({behavior:'smooth',block:'start'})},500)};
+ addEventListener('storage',e=>{if(e.key==='mont-open'&&e.newValue)chk()});addEventListener('focus',chk);document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&chk());setTimeout(chk,800)})();
+</script>
 </body>
 </html>
