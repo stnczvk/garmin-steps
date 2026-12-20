@@ -85,3 +85,18 @@ html.sky #tlsel{padding:12px 14px 6px!important}
 html.sky #tlsel .btn[data-t=rec]{background:rgba(255,120,120,.25)!important;border-color:rgba(255,150,150,.6)!important;color:#fff!important}
 html.sky #edv,html.sky #edvb{background:transparent!important}
 html.sky #edgo{background:#fff!important;color:#1d1a52!important;border:0!important;border-radius:14px!important;box-shadow:0 10px 30px -10px rgba(255,255,255,.5)}
+/* edytor – poprawki 2 */
+html.sky #stl>div[style*="outline:1px solid #f5c542"]{background:rgba(255,255,255,.16)!important;outline:1.5px solid #fff!important;box-shadow:0 0 26px -6px #f6b48a}
+html.sky #tlin div[style*="border:3px solid #f5c542"]{border-color:rgba(255,255,255,.95)!important;border-radius:12px!important}
+html.sky #tlin canvas{background:rgba(0,0,0,.18)!important}
+html.sky #tlin .tlc span{background:rgba(0,0,0,.45)!important;border-radius:6px!important;padding:1px 7px!important;font-weight:600}
+html.sky #edov div:has(>#edcount){background:rgba(255,255,255,.07)!important;border-top:1px solid rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html.sky #edov div:has(>#edv)::before{content:"";position:absolute;inset:-50px;background:var(--kbg,none) center/cover;filter:blur(44px) brightness(.62) saturate(1.25);z-index:0;transition:background-image .4s}
+html.sky #edv,html.sky #edvb,html.sky #tlscrub{z-index:1}html.sky #tlinfo{z-index:2}
+html.sky .tllab{position:absolute;left:22px;top:0;pointer-events:none;z-index:4}
+html.sky .tllab span{position:absolute;left:0;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(20,18,60,.55);border:1px solid rgba(255,255,255,.2);color:#fff;white-space:nowrap;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.sky #tltools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 12px 0}
+html.sky #tltools button{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;font:inherit;font-size:12.5px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;cursor:pointer}
+html.sky #tltools button:hover{background:rgba(255,255,255,.18)}
+html.sky #tltools kbd{font:inherit;font-size:10.5px;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.15);color:rgba(255,255,255,.75)}
+html:not(.sky) #tltools,html:not(.sky) .tllab{display:none}

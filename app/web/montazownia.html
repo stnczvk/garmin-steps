@@ -1221,5 +1221,18 @@ async function L(){let r;try{r=await (await fetch('/api/vlogyt')).json()}catch(x
  const b=document.getElementById('vyg');if(b)b.onclick=async()=>{b.disabled=true;const q=await fetch('/api/vlogyt/job',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({folder:document.getElementById('vyf').value})});const x=await q.json();if(x.error)alert(x.error);sig='';L()}}
 L();setInterval(L,8000)})();
 </script>
+<script>
+// motyw Niebo: dodatki do edytora klipów – podpisy pasów, pasek narzędzi ze skrótami, rozmyty kadr za podglądem
+(function(){let q=0;const run=()=>{q=0;const d=document;if(!d.documentElement.classList.contains('sky'))return;const tl=d.getElementById('tl');if(!tl)return;const P=tl.parentElement;
+ let L=P.querySelector('.tllab');if(!L){L=d.createElement('div');L.className='tllab';L.innerHTML='<span data-l="v">Wideo</span><span data-l="n">Napisy</span>';P.appendChild(L)}
+ const pt=parseFloat(getComputedStyle(tl).paddingTop)||0,o=tl.offsetTop+pt;L.querySelector('[data-l=v]').style.top=(o+34)+'px';L.querySelector('[data-l=n]').style.top=(o+136)+'px';
+ const sel=d.getElementById('tlsel');if(sel&&!d.getElementById('tltools')){const T=d.createElement('div');T.id='tltools';
+  const B=[['✂️ Podziel','⌘B',{key:'b',code:'KeyB',metaKey:true,ctrlKey:true}],['🗑 Usuń kawałek','⌫',{key:'Delete',code:'Delete'}],['⇤ Utnij z lewej','Q',{key:'q',code:'KeyQ'}],['⇥ Utnij z prawej','W',{key:'w',code:'KeyW'}],['↶ Cofnij','⌘Z',{key:'z',code:'KeyZ',metaKey:true,ctrlKey:true}],['↷ Ponów','⇧⌘Z',{key:'z',code:'KeyZ',metaKey:true,ctrlKey:true,shiftKey:true}]];
+  T.innerHTML=B.map((b,i)=>`<button type="button" data-i="${i}">${b[0]} <kbd>${b[1]}</kbd></button>`).join('');
+  T.onclick=e=>{const b=e.target.closest('button');if(!b)return;dispatchEvent(new KeyboardEvent('keydown',Object.assign({bubbles:true,cancelable:true},B[+b.dataset.i][2])))};
+  sel.parentElement.insertBefore(T,sel)}
+ const inf=d.getElementById('tlinfo'),v=d.getElementById('edv');if(inf&&v){const m=(inf.textContent||'').match(/(\d+)\s*\/\s*\d+/),im=m&&[...d.querySelectorAll('#stl>div[style*="grid-template-columns:22px"]>img')][m[1]-1];if(im&&im.src)v.parentElement.style.setProperty('--kbg',`url("${im.src}")`)}};
+ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})})();
+</script>
 </body>
 </html>
