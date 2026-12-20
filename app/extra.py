@@ -223,6 +223,7 @@ def detect_alerts(accounts):
             age = f"{hrs} h" if hrs < 48 else f"{round(hrs / 24)} dni"
             title = f"🔥 Post się rozkręca ({NAMES.get(a['platform'], '')})"
             body = f"„{(p.get('title') or 'Bez opisu')[:70]}” – {v:,} wyświetleń w {age}, {ratio:.0f}× więcej niż zwykle na {a.get('name', '')}".replace(",", " ")
+            st["list"] = [x for x in st["list"] if not (x.get("key") == k and x.get("id") == p["id"])]  # ten sam post tylko raz – zostaje najnowszy poziom
             st["list"].insert(0, {"key": k, "id": p["id"], "title": p.get("title"), "platform": a["platform"], "acc": a.get("name"),
                                   "views": v, "ratio": round(ratio, 1), "level": lvl, "at": now,
                                   "url": p.get("url"), "thumb": p.get("thumb"), "date": p.get("date"), "likes": p.get("likes"), "comments": p.get("comments")})

@@ -1959,7 +1959,7 @@ function renderIns() {
 let alertList = [];
 async function loadAlerts() { try { alertList = await api('/api/social/alerts'); } catch (e) { alertList = []; } renderAlerts(); }
 function renderAlerts() {
-  const fresh = alertList.filter(a => Date.now() / 1000 - a.at < 48 * 3600 && (!group || data?.accounts?.[a.key]?.group === group)).slice(0, 2);
+  const seen = new Set(); const fresh = alertList.filter(a => { const id = a.key + '|' + a.id, t = a.key + '|' + (a.title || '').trim().toLowerCase(); if (seen.has(id) || (a.title && seen.has(t))) return false; seen.add(id); seen.add(t); return Date.now() / 1000 - a.at < 48 * 3600 && (!group || data?.accounts?.[a.key]?.group === group); }).slice(0, 2);
   let el = $('#hots'); if (!el) { el = document.createElement('div'); el.id = 'hots'; $('#msg').after(el); }
   el.innerHTML = fresh.map(a => { const th = (alertPost(a) || {}).thumb || a.thumb; return `<div class="hot hot2" data-k="${esc(a.key)}" data-id="${esc(a.id)}"><span class="hth">${th ? `<img src="${esc(th)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : ''}<i>🔥</i></span><span style="min-width:0"><b>${esc((a.title || 'Bez opisu').slice(0, 70))}</b>
     <small>${esc(a.acc)}, ${NAMES[a.platform]}, ${fmt(a.views)} wyświetleń, rośnie</small></span><span class="x num">${x1(a.ratio)}×<small>niż zwykle</small></span></div>`; }).join('');
