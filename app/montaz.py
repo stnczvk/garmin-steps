@@ -675,6 +675,32 @@ def _dur(f):
         return 0
 
 
+_NAGR = {}
+
+
+def _nagrano(f):
+    """Godzina NAGRANIA klipu (z iPhone'a) – ta sama kolejność co w montażu; z pamięcią, ffprobe raz na plik."""
+    k = (str(f), f.stat().st_mtime_ns)
+    if k in _NAGR:
+        return _NAGR[k]
+    t = f.stat().st_mtime
+    try:
+        import datetime as _dt
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format_tags=com.apple.quicktime.creationdate,creation_time",
+                            "-of", "json", str(f)], capture_output=True, text=True, timeout=20)
+        tags = json.loads(r.stdout or "{}").get("format", {}).get("tags", {})
+        for key in ("com.apple.quicktime.creationdate", "creation_time"):
+            v = tags.get(key)
+            if v:
+                v2 = re.sub(r"([+-]\d{2})(\d{2})$", r"\1:\2", v.replace("Z", "+00:00"))
+                t = _dt.datetime.fromisoformat(v2).timestamp()
+                break
+    except Exception:
+        pass
+    _NAGR[k] = t
+    return t
+
+
 @router.get("/api/mont/{jid}/klipy")
 def klipy(jid: str):
     """Klipy montażu z informacją, czy mają dograny głos (do panelu „Dograj głos”)."""
@@ -710,7 +736,7 @@ def klipy(jid: str):
         except Exception:
             pass
     fs = sorted((x for x in day.iterdir() if x.suffix.lower() in CLIP and x.name.startswith("klip_")),
-                key=lambda x: (order.index(x.name) if x.name in order else 10_000, x.name))
+                key=lambda x: (order.index(x.name) if x.name in order else 10_000, _nagrano(x), x.name))   # bez ręcznej kolejności: jak w filmie – od śniadania (godzina nagrania)
     for f in fs:
         g = next(iter(day.glob(f"glos_{f.stem}.*")), None)
         out.append({"name": f.name, "dur": _dur(f), "glos": g.name if g else None, "glos_dur": _dur(g) if g else 0, "ciecie": ciecia.get(f.name),
