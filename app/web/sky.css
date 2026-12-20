@@ -100,3 +100,13 @@ html.sky #tltools button{display:inline-flex;align-items:center;gap:6px;padding:
 html.sky #tltools button:hover{background:rgba(255,255,255,.18)}
 html.sky #tltools kbd{font:inherit;font-size:10.5px;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.15);color:rgba(255,255,255,.75)}
 html:not(.sky) #tltools,html:not(.sky) .tllab{display:none}
+/* edytor – pasy, linijka, pionowy podgląd */
+html.sky #tlin{height:236px!important;margin-top:22px}
+html.sky #tlin .skl{position:absolute;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+html.sky #tlin .sgl{top:166px;height:26px;line-height:24px;padding:0 9px;border-radius:9px;border:1px dashed rgba(255,255,255,.3);color:rgba(255,255,255,.6);cursor:pointer}
+html.sky #tlin .sgl.on{border:1px solid rgba(123,224,160,.6);background:rgba(123,224,160,.22);color:#fff}
+html.sky #tlin .skt{top:198px;height:26px;line-height:24px;padding:0 9px;border-radius:9px;background:rgba(246,180,138,.32);border:1px solid rgba(246,180,138,.6);color:#fff;font-weight:600}
+html.sky #tlin .skr{top:-20px;font-size:10.5px;color:rgba(255,255,255,.55);transform:translateX(-50%);padding-left:0}
+html.sky #tlin .skr:before{content:"";position:absolute;left:50%;top:15px;width:1px;height:5px;background:rgba(255,255,255,.35)}
+html.sky #edv,html.sky #edvb{left:50%!important;right:auto!important;top:14px!important;bottom:auto!important;height:calc(100% - 28px)!important;width:auto!important;aspect-ratio:9/16;transform:translateX(-50%);object-fit:cover!important;border-radius:18px;box-shadow:0 0 0 1px rgba(255,255,255,.3),0 24px 50px -16px rgba(0,0,0,.6),0 0 70px -10px #f6b48a}
+html.sky #edov div:has(>#edv){min-height:360px!important;height:44vh!important}
