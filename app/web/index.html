@@ -759,16 +759,40 @@ body.kb #hm{height:var(--vh,100dvh);bottom:auto;top:0}
 <style id="nox">html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports (overflow:clip){html,body{overflow-x:clip}}img,video,iframe{max-width:100%}</style>
 </head>
 <body>
-<div id="splash" role="status" aria-live="polite"><i class="half t"></i><i class="half b"></i><div class="sp"><i class="wv"></i><i class="wv"></i><i class="wv"></i><div class="gl"><s></s><s></s><s></s></div><b>Centrum dowodzenia</b><small id="sp-t">łączę z agentami…</small></div></div>
+<div id="splash" class="v2" role="status" aria-label="Wczytuję centrum">
+ <div class="sk-side"><span class="sk-logo"></span><i></i><i></i><i></i><i class="g"></i><i></i><i></i><i></i></div>
+ <div class="sk-main"><i class="h"></i><div class="r"><i class="a"></i><i class="b"></i></div><div class="r"><i class="c"></i></div></div>
+ <div class="lgo"><span class="ic"><svg viewBox="0 0 24 24" fill="#fff"><rect x="4" y="13" width="3.6" height="7" rx="1.4"/><rect x="10.2" y="9" width="3.6" height="11" rx="1.4"/><rect x="16.4" y="4" width="3.6" height="16" rx="1.4"/></svg></span><b>Centrum</b></div>
+</div>
+<style>
+#splash.v2{position:fixed;inset:0;z-index:10000;background:radial-gradient(70% 45% at 58% -12%,rgba(124,100,240,.24),transparent 70%),#0b0b12;transition:opacity .45s cubic-bezier(.2,.8,.2,1),visibility .45s}
+:root[data-theme=light] #splash.v2{background:radial-gradient(70% 45% at 58% -12%,rgba(110,86,207,.14),transparent 70%),#f4f2fb}
+#splash.v2.out{opacity:0;visibility:hidden;pointer-events:none}
+#splash.v2 .lgo{position:absolute;left:50%;top:50%;display:flex;align-items:center;gap:12px;transform:translate(-50%,-50%) scale(1.25);transition:all .7s cubic-bezier(.65,0,.25,1);font:650 17px Geist,system-ui;color:var(--ink,#f3f0ff)}
+#splash.v2 .lgo .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(160deg,#3b3aa8,#1d1d63);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 30px -8px rgba(80,80,220,.8)}
+#splash.v2 .lgo .ic svg{width:22px;height:22px}
+#splash.v2.go .lgo{left:34px;top:34px;transform:none;font-size:15px}
+#splash.v2.go .lgo .ic{width:36px;height:36px;border-radius:11px}
+#splash.v2 .sk-side,#splash.v2 .sk-main{position:absolute;opacity:0;transition:opacity .4s .25s}
+#splash.v2.go .sk-side,#splash.v2.go .sk-main{opacity:1}
+#splash.v2 .sk-side{left:12px;top:12px;bottom:12px;width:232px;border-radius:24px;border:1px solid rgba(127,127,150,.14);padding:72px 14px 14px;display:flex;flex-direction:column;gap:12px}
+#splash.v2 .sk-side .sk-logo{display:none}
+#splash.v2 .sk-side i,#splash.v2 .sk-main i{display:block;border-radius:12px;background:linear-gradient(90deg,rgba(127,127,150,.08),rgba(127,127,150,.16),rgba(127,127,150,.08));background-size:200% 100%;animation:skSh 1.2s infinite}
+#splash.v2 .sk-side i{height:30px}#splash.v2 .sk-side i.g{height:12px;width:40%;margin-top:8px}
+#splash.v2 .sk-main{left:268px;right:24px;top:26px;bottom:24px;display:flex;flex-direction:column;gap:16px;max-width:1300px}
+#splash.v2 .sk-main i.h{height:44px;width:42%}
+#splash.v2 .sk-main .r{display:flex;gap:16px}
+#splash.v2 .sk-main i.a{flex:7;height:340px;border-radius:26px}#splash.v2 .sk-main i.b{flex:5;height:340px;border-radius:26px}#splash.v2 .sk-main i.c{flex:1;height:180px;border-radius:26px}
+@keyframes skSh{to{background-position:-200% 0}}
+@media (max-width:900px){#splash.v2 .sk-side{display:none}#splash.v2 .sk-main{left:14px;right:14px;top:70px}#splash.v2 .sk-main .r{flex-direction:column}#splash.v2 .sk-main i.a,#splash.v2 .sk-main i.b{flex:none;height:220px}#splash.v2.go .lgo{left:18px;top:18px}}
+@media (prefers-reduced-motion:reduce){#splash.v2 .lgo{transition:none}}
+</style>
 <script>
-// ekran ładowania: znika, gdy pierwsza zakładka się wczyta (najpóźniej po 7 s)
-(function(){const msgs=['łączę z agentami…','budzę strażników…','sprawdzam skaner…','pobieram statystyki…'];let i=0;
- const t=setInterval(()=>{const el=document.getElementById('sp-t');if(el)el.textContent=msgs[++i%msgs.length]},900);
- const t0=Date.now();
+// ekran startowy: logo odjeżdża w róg, widać zarys ekranu, znika gdy pierwsza zakładka się wczyta (najpóźniej po 6 s)
+(function(){const s=document.getElementById('splash');setTimeout(()=>s&&s.classList.add('go'),250);const t0=Date.now();
  window.hideSplash=()=>{const s=document.getElementById('splash');if(!s||s.classList.contains('out')||s.dataset.w)return;
-  const go=()=>{clearInterval(t);s.classList.add('out');setTimeout(()=>s.remove(),900)};
-  const left=2300-(Date.now()-t0);if(left>0){s.dataset.w=1;setTimeout(()=>{delete s.dataset.w;go()},left)}else go()};
- setTimeout(()=>window.hideSplash(),7000)})();
+  const go=()=>{s.classList.add('out');setTimeout(()=>s.remove(),600)};const left=900-(Date.now()-t0);if(left>0){s.dataset.w=1;setTimeout(()=>{delete s.dataset.w;go()},left)}else go()};
+ setTimeout(()=>window.hideSplash(),6000)})();
 </script>
 <div class="lg-bg" aria-hidden="true"></div>
 

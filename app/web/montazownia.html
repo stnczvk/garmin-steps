@@ -181,6 +181,30 @@ details.grp{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}det
 .gfil button.on{background:rgba(139,124,199,.28);border-color:#8b7cc7}.gfil small{opacity:.6;margin-left:3px}.gj.zw .pv,.gj.zw .fl{display:none}
 .gone{display:none!important}
 .ytv{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}.ytv:first-child{border-top:0}.ytv img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:10px}.ytv b{display:block;font-size:14px}.yta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ytgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}.ytgg img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;cursor:pointer;outline:1px solid rgba(255,255,255,.12);outline-offset:2px}.ytgg img.on{outline:3px solid #ffd600}@media(max-width:600px){.ytv{grid-template-columns:1fr}.ytv>img{width:100%}}.ytv small{opacity:.7}
+
+/* lista montaży jako karty (12.2026) */
+.list #jl{display:flex;flex-direction:column;gap:10px}
+.list .j.mj2{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:center;padding:10px 14px 10px 10px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05);border-top:1px solid rgba(255,255,255,.05);transition:background .2s,transform .25s cubic-bezier(.34,1.45,.64,1),border-color .2s;cursor:pointer}
+.list .j.mj2:hover{background:rgba(255,255,255,.06);transform:translateY(-2px)}
+.list .j.mj2.on{background:rgba(157,140,240,.12);border-color:rgba(157,140,240,.4)}
+.list .j.mj2.run{border-color:rgba(157,140,240,.45);background:linear-gradient(100deg,rgba(157,140,240,.14),rgba(255,255,255,.02))}
+.list .j.mj2.err{border-color:rgba(255,143,134,.35)}
+.mj2 .th{position:relative;width:64px;height:96px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#2a2640,#16141f);display:grid;place-items:center}
+.mj2 .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mj2 .th .ic{font-style:normal;font-size:22px;opacity:.6}
+.mj2 .th em{position:absolute;left:4px;bottom:4px;font:600 10.5px Geist,system-ui;font-style:normal;padding:1px 5px;border-radius:5px;background:rgba(0,0,0,.6);color:#fff}
+.mj2 .mid b{display:block;font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mj2 .mid small{display:block;color:var(--faint);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mj2 .pp{display:flex;align-items:center;margin-top:8px;max-width:340px}
+.mj2 .pp i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 10.5px Geist,system-ui;font-style:normal;background:rgba(255,255,255,.08);color:var(--faint);flex:none}
+.mj2 .pp i.d{background:var(--ok);color:#0f2a1c}.mj2 .pp i.a{background:#fff;color:#14121f;box-shadow:0 0 0 4px rgba(255,255,255,.15)}
+.mj2 .pp s{flex:1;height:2px;background:rgba(255,255,255,.1);text-decoration:none}.mj2 .pp s.d{background:var(--ok)}
+.mj2 .pbar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden;max-width:340px}.mj2 .pbar i{display:block;height:100%;background:linear-gradient(90deg,#9d8cf0,#fff);transition:width 1s}
+.mj2 .rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mj2 .chip{font:600 11.5px Geist,system-ui;padding:3px 9px;border-radius:8px;white-space:nowrap}
+.mj2 .chip.ok{background:rgba(126,226,168,.13);color:var(--ok)}.mj2 .chip.w{background:rgba(242,196,109,.14);color:var(--warn)}.mj2 .chip.r{background:rgba(255,143,134,.14);color:var(--bad)}.mj2 .chip.a{background:rgba(157,140,240,.16);color:var(--acc)}
+.list details.grp .j.mj2{margin-top:10px}
+@media (max-width:600px){.list .j.mj2{grid-template-columns:52px minmax(0,1fr);gap:12px}.mj2 .th{width:52px;height:78px}.mj2 .rt{grid-column:2;flex-direction:row;align-items:center}}
 </style>
 <style id="nox">/*nox-bar*/@media(max-width:900px){body{padding-bottom:calc(100px + var(--sab,0px))!important}}html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports (overflow:clip){html,body{overflow-x:clip}}img,video,iframe{max-width:100%}</style>
 </head>
@@ -355,9 +379,16 @@ async function load(){
  if(new URLSearchParams(location.search).has('studio')&&!window.ST_OPEN&&D.jobs.length){window.ST_OPEN=1;let ej=null;try{ej=localStorage.getItem('ed-job')}catch(x){}const j0=D.jobs.find(x=>x.id===ej)||D.jobs.find(x=>x.state!=='error')||D.jobs[0];setTimeout(()=>openEd(j0,true),0)}   // zakładka „Edytuj klipy”
  {const w=D.jobs.find(j=>j.state==='working');window.WS_BUSY=!!w;window.WS_PROG=w?Math.min(.95,((w.lines||[]).length||1)/30):0;window.WS_STATUS=w?('Montuję: '+ttl(w)):D.jobs[0]?('Ostatni: '+ttl(D.jobs[0])):'Montażownia';$('wsst').textContent=(w?'⏳ ':'🎬 ')+window.WS_STATUS}
  liveRender();
- {const row=j=>`<div class="j ${j.id===SEL?'on':''}" data-id="${j.id}"><span class="dot ${j.state||''}"></span>
-  <div><b>${esc(ttl(j))}</b><small>${when(j)} · ${ST[j.state]||j.state||'?'}${j.step&&j.state==='working'?' · '+esc(j.step):''}</small></div>
-  ${j.check?`<span class="tag ${j.check.ok?'ok':'bad'}">${j.check.ok?'OK':'uwagi'}</span>`:''}${j.state==='error'?`<button class="btn pri" data-fredo="${j.id}" title="Spróbuj ponownie" style="padding:4px 10px">↻</button><button class="btn del" data-fdel="${j.id}" title="Usuń nieudaną próbę" style="padding:4px 9px">🗑</button>`:''}</div>`;
+ {const STP=['Klipy','Napisy','Render','Publikacja'],RUN=['working','queued','uploading','glos','claimed'];
+  const stI=j=>{if(j.state==='done')return 3;const t=(j.step||'').toLowerCase();return t.includes('napis')?1:/render|skład|grafik|animac/.test(t)?2:0};
+  const row=j=>{const T=ttl(j).split(' · '),run=RUN.includes(j.state),err=j.state==='error',idx=stI(j),dur=j.check&&j.check.duration?Math.floor(j.check.duration/60)+':'+String(Math.round(j.check.duration)%60).padStart(2,'0'):'';
+   const pct=run?Math.round(Math.min(.95,((j.lines||[]).length||1)/30)*100):0;
+   const cls=i=>j.state==='done'?(i<3?'d':''):i<idx?'d':i===idx&&run?'a':'';const pp=STP.map((n,i)=>(i?`<s class="${cls(i)==='d'?'d':''}"></s>`:'')+`<i class="${cls(i)}" title="${n}">${cls(i)==='d'?'✓':cls(i)==='a'?'●':''}</i>`).join('');
+   const chip=err?'<span class="chip r">błąd</span>':run?`<span class="chip a">${pct}%</span>`:j.check?(j.check.ok?'<span class="chip ok">strażnik OK</span>':'<span class="chip w">uwagi</span>'):'';
+   return `<div class="j mj2 ${j.id===SEL?'on':''} ${run?'run':''} ${err?'err':''}" data-id="${j.id}">
+    <span class="th">${j.state==='done'?`<img src="/api/mont/${j.id}/kadr" alt="" loading="lazy" onerror="this.remove()">`:''}<i class="ic">${err?'⚠️':run?'⏳':'🎬'}</i>${dur?`<em>${dur}</em>`:''}</span>
+    <div class="mid"><b>${esc(T[0])}</b><small>${esc(T.slice(1).join(' · ')||'')}</small><small>${when(j)}${run&&j.step?' · '+esc(j.step):''}</small><div class="pp">${pp}</div>${run?`<div class="pbar"><i style="width:${pct}%"></i></div>`:''}</div>
+    <div class="rt">${chip}${err?`<span style="display:flex;gap:6px"><button class="btn pri" data-fredo="${j.id}" title="Spróbuj ponownie" style="padding:4px 10px">↻</button><button class="btn del" data-fdel="${j.id}" title="Usuń nieudaną próbę" style="padding:4px 9px">🗑</button></span>`:''}</div></div>`};
   const ok=D.jobs.filter(j=>j.state!=='error'),bad=D.jobs.filter(j=>j.state==='error'),N=innerWidth<700?4:6;
   $('jln').textContent=`${ok.length} filmów`+(bad.length?` · ${bad.length} nieudanych`:'');
   $('jl').innerHTML=(ok.slice(0,N).map(row).join('')||'<p class="mut">Brak montaży.</p>')
