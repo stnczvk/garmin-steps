@@ -65,3 +65,23 @@ html.sky .thumb{background-color:rgba(255,255,255,.1)!important}
 html.sky .rhead button,html.sky .ghost{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.2)!important;color:var(--ink)!important}
 /* Notatki (styl Obsidiana) */
 html.sky.sky{--o-bg:rgba(255,255,255,.04)!important;--o-bg2:rgba(255,255,255,.07)!important;--o-bg3:rgba(255,255,255,.11)!important;--o-tx:#f6f4ff!important;--o-mu:rgba(244,242,255,.74)!important;--o-fa:rgba(244,242,255,.5)!important;--o-div:rgba(255,255,255,.14)!important;--o-hov:rgba(255,255,255,.08)!important;--o-sel:rgba(255,255,255,.16)!important;--o-ac:#d6ceff!important;--o-ac2:#fff!important}
+/* ---- Edytuj klipy: wygląd jak w podglądzie ---- */
+html.sky #edov select,html.sky #edov textarea,html.sky #edov span[style*="#1a1a20"]{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;color:var(--ink)!important;border-radius:12px!important}
+html.sky #edov aside#stl{border-top:1px solid rgba(255,255,255,.12)!important}
+html.sky #stl>div[style*="grid-template-columns:22px"]{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:16px!important;margin-bottom:6px}
+html.sky #stl>div[style*="grid-template-columns:22px"][style*="#f5c542"],html.sky #stl>div[style*="grid-template-columns:22px"][style*="rgb(29, 29, 38)"],html.sky #stl>div[style*="grid-template-columns:22px"][style*="#1d1d26"]{background:rgba(255,255,255,.14)!important;border:1.5px solid #fff!important;box-shadow:0 0 24px -6px #f6b48a}
+html.sky #edov div:has(>#edv){background:rgba(10,8,40,.35)!important;border:1px solid rgba(255,255,255,.16);border-radius:24px;margin:10px 12px 0;overflow:hidden;box-shadow:0 24px 50px -24px rgba(0,0,0,.6),inset 0 0 80px -30px #f6b48a}
+html.sky #tlinfo{background:rgba(0,0,0,.35)!important;border-radius:99px!important;padding:4px 11px!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.sky #edov div:has(>#tlplay){background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;margin:10px 12px 0;padding:8px 14px 8px 8px!important}
+html.sky #tlplay{background:#fff!important;color:#1d1a52!important;border-color:#fff!important;border-radius:13px!important}
+html.sky #tltime{font-size:17px!important}
+html.sky #tlzoom{accent-color:#fff}
+html.sky #tl{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:22px;margin:10px 12px 0;padding:12px 0 6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+html.sky #tlin .tlc{background:rgba(255,255,255,.1)!important;border-radius:12px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+html.sky #tlin .tlc[style*="outline"]{outline:2px solid #fff!important;outline-offset:0;box-shadow:0 0 26px -4px #f6b48a!important}
+html.sky #tlin>div:not(.tlc)[style*="#26213d"]{background:rgba(201,154,232,.3)!important;border:1px solid rgba(201,154,232,.55);color:#fff!important;border-radius:9px!important;font-weight:600}
+html.sky #tlbub{background:#fff!important;color:#1d1a52!important;border-radius:99px!important}
+html.sky #tlsel{padding:12px 14px 6px!important}
+html.sky #tlsel .btn[data-t=rec]{background:rgba(255,120,120,.25)!important;border-color:rgba(255,150,150,.6)!important;color:#fff!important}
+html.sky #edov div:has(>#edcount){margin:0 12px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.16)!important}
+html.sky #edgo{background:#fff!important;color:#1d1a52!important;border:0!important;border-radius:14px!important;box-shadow:0 10px 30px -10px rgba(255,255,255,.5)}
