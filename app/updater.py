@@ -38,7 +38,7 @@ def _info(k, fresh=False):
     ok = os.path.exists(a["cmd"]) and os.path.isdir(a["src"])
     local = _git(a["src"], "rev-parse", "HEAD") if ok else ""
     c = _remote.get(k)
-    if ok and (fresh or not c or time.time() - c[0] > 300):
+    if ok and (fresh or not c or time.time() - c[0] > 60):
         out = _git(a["src"], "ls-remote", "origin", a["branch"])
         c = _remote[k] = (time.time(), out.split()[0] if out else "")
     remote = c[1] if c else ""

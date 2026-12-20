@@ -406,7 +406,7 @@ function reach(){if(!S)return;const acc=Object.values(S.accounts).filter(a=>a.gr
  aw.onmouseleave=()=>cr.style.display='none';
 }
 // aktualizacje
-async function upd(){const U=await J('/api/update');if(!U)return;const ic={centrum:['chart-bar','linear-gradient(160deg,#3b3aa8,#1d1d63)'],dziennik:['barbell','linear-gradient(160deg,#e0603f,#7a2412)']};
+async function upd(fresh){const U=await J('/api/update'+(fresh?'?fresh=1':''));if(!U)return;const ic={centrum:['chart-bar','linear-gradient(160deg,#3b3aa8,#1d1d63)'],dziennik:['barbell','linear-gradient(160deg,#e0603f,#7a2412)']};
  $('#apps').innerHTML=(U.apps||[]).filter(a=>a.installed!==false).map(a=>{const [i,g]=ic[a.id]||['app-window','linear-gradient(160deg,#555,#222)'];
   return `<div class="app ${a.update?'new':''} ${a.running?'ing':''}" data-a="${esc(a.id)}"><span class="aic" style="background:${g}"><i class="ti ti-${i}"></i></span><div><b>${esc(a.name)}</b><small>${a.update?`nowa wersja ${esc(a.remote||'')}, masz ${esc(a.local||'')}`:`wersja ${esc(a.local||'')}`}</small><div class="upb"><i></i></div></div>${a.running?'<span class="ok2" style="color:var(--acc)">aktualizuję…</span>':a.update?`<button class="b1 sm" data-upd="${esc(a.id)}">Aktualizuj</button>`:'<span class="ok2"><i class="ti ti-circle-check"></i>aktualne</span>'}</div>`}).join('');
  $('#usub').textContent=U.apps&&U.apps.some(a=>a.update)?'jest nowa wersja':'wszystko aktualne';
@@ -414,7 +414,7 @@ async function upd(){const U=await J('/api/update');if(!U)return;const ic={centr
  $$('[data-upd]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='…';b.closest('.app').classList.add('ing');await fetch('/api/update/'+b.dataset.upd,{method:'POST'}).catch(()=>null);setTimeout(upd,4000)});
  if((U.apps||[]).some(a=>a.running))setTimeout(upd,5000);
 }
-$('#ucheck').onclick=()=>{$('#usub').textContent='sprawdzam…';upd()};
+$('#ucheck').onclick=()=>{$('#usub').textContent='sprawdzam…';upd(1)};
 // kanały AI
 let CD=7;
 function chans(){if(!S)return;const G=[['osiedle','building-community','linear-gradient(160deg,#6c9a55,#24401c)','osiedle'],['teoria','car','linear-gradient(160deg,#2f8796,#0f2f36)','faceless'],['rekrutacja','briefcase','linear-gradient(160deg,#94507f,#331729)','faceless']];
@@ -443,7 +443,7 @@ function chans(){if(!S)return;const G=[['osiedle','building-community','linear-g
  setTimeout(()=>$$('.vb i').forEach((x,i)=>setTimeout(()=>x.style.width=x.dataset.w+'%',i*90)),400);
 }
 $$('#cseg button').forEach(b=>b.onclick=()=>{$$('#cseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));CD=+b.dataset.d;chans()});
-load();upd();
+load();upd(1);setInterval(()=>upd(),60000);
 setInterval(async()=>{JOBS=await J('/api/mont/jobs');PL=await J('/api/planer');try{mont()}catch(e){}alerts().catch(()=>{})},60000);
 
 </script>
