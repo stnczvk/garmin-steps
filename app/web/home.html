@@ -355,7 +355,11 @@ function guards(){if(!GU)return;const g=GU.guardians||[];$('#ticks').innerHTML=g
 const STEPS=['Klipy','Napisy','Render','Publikacja'];
 function mont(){
  const jobs=((JOBS&&JOBS.jobs)||[]).filter(j=>j.kind==='jedzenie'||!j.kind).sort((a,b)=>(b.started||b.at||0)-(a.started||a.at||0));
- const j=jobs.find(x=>['working','queued','uploading','glos','claimed','ask'].includes(x.state))||jobs[0];
+ // najpierw film, który najwcześniej wychodzi (z planera, jeszcze nieopublikowany); gdy nic nie czeka – trwający albo ostatni montaż
+ const wt=w=>{if(w==null)return NaN;const n=+w;return isNaN(n)?new Date(w).getTime():(n<1e12?n*1000:n)};
+ const up=((PL&&PL.items)||[]).filter(x=>/^food:/.test(x.src||'')&&['draft','approved'].includes(x.status)&&wt(x.when)>Date.now()-3600e3).sort((a,b)=>wt(a.when)-wt(b.when));
+ const nj=up.map(x=>jobs.find(y=>`food:${y.id}`===x.src)).find(Boolean);
+ const j=nj||jobs.find(x=>['working','queued','uploading','glos','claimed','ask'].includes(x.state))||jobs[0];
  const card=$('#mont');if(!j){$('#mtagt').textContent='Brak montaży';return}
  const run=['working','queued','uploading','glos','claimed'].includes(j.state),err=j.state==='error';
  card.classList.toggle('run',run);card.classList.toggle('err',err);
