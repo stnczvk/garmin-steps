@@ -1,19 +1,46 @@
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
-/* Motyw „Niebo” – nakładka na wszystkie zakładki (html.sky). Kolory nieba ustawia sky.js wg pory dnia. */
-html.sky{color-scheme:dark!important;
- --ink:#f6f4ff!important;--txt:#f6f4ff!important;--soft:rgba(244,242,255,.76)!important;--mut:rgba(244,242,255,.62)!important;--faint:rgba(244,242,255,.5)!important;
- --line:rgba(255,255,255,.16)!important;--line2:rgba(255,255,255,.09)!important;--bg:transparent!important;--panel:rgba(255,255,255,.08)!important;
- --v3-s1:rgba(255,255,255,.075)!important;--v3-s2:rgba(255,255,255,.11)!important;--v3-s3:rgba(255,255,255,.16)!important;--v3-hi:rgba(255,255,255,.22)!important;
- --v3-sh:inset 0 1px 0 rgba(255,255,255,.14),0 20px 50px -24px rgba(10,8,40,.55)!important;--v3-bgimg:none!important;
- --glass:rgba(255,255,255,.075)!important;--glass2:rgba(255,255,255,.12)!important;--tile:rgba(255,255,255,.07)!important;--pop:rgba(36,32,88,.82)!important;
- --acc:#d6ceff!important;--ok:#8ff0b4!important;--pos:#8ff0b4!important;--bad:#ffa39b!important;--neg:#ffa39b!important;--fail:#ffa39b!important;--warn:#ffd48a!important;
- --idle:rgba(255,255,255,.3)!important;--tt:#b9aefc!important;--yt:#9fe3f0!important;--ig:#f7b6d0!important;
- --raised:rgba(255,255,255,.09)!important;--surface:rgba(255,255,255,.06)!important;--head:rgba(20,18,60,.35)!important;--card-bg:rgba(255,255,255,.075)!important;--line-soft:rgba(255,255,255,.12)!important;--line-hi:rgba(255,255,255,.3)!important;--grid:rgba(255,255,255,.12)!important;--gridline:rgba(255,255,255,.07)!important;--shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 50px -24px rgba(10,8,40,.55)!important;--aurora:none!important;--accent-soft:rgba(255,255,255,.12)!important;
+/* =====================================================================
+   Motyw „Niebo” – nakładka na wszystkie zakładki (html.sky).
+   Kolory nieba (--sky1..3, --cl1/2, --stars) ustawia sky.js według pory dnia.
+   Układ pliku:
+     1. zmienne (kolory, tekst, szkło)      5. ekran główny i widok filmu
+     2. tło nieba i chmury                  6. Planer, Statystyki, plakietki
+     3. szkło: karty, pasek boczny, paski    7. powiadomienia
+     4. przyciski, pola, nagłówki           8. Edytuj klipy
+   ===================================================================== */
+
+/* ---------- 1. zmienne ---------- */
+html.sky.sky{color-scheme:dark!important;
+ /* tekst: biały, drugi plan wyraźnie jasny (czytelny na jasnym niebie) */
+ --ink:#fff!important;--txt:#fff!important;--soft:rgba(255,255,255,.94)!important;--mut:rgba(255,255,255,.86)!important;--faint:rgba(255,255,255,.78)!important;
+ /* linie i powierzchnie: szkło z lekkim granatowym przyciemnieniem */
+ --line:rgba(255,255,255,.16)!important;--line2:rgba(255,255,255,.09)!important;--line-soft:rgba(255,255,255,.12)!important;--line-hi:rgba(255,255,255,.3)!important;
+ --bg:transparent!important;--panel:rgba(255,255,255,.08)!important;--card-bg:rgba(255,255,255,.075)!important;
+ --v3-s1:rgba(24,22,78,.26)!important;--v3-s2:rgba(24,22,78,.32)!important;--v3-s3:rgba(255,255,255,.14)!important;--v3-hi:rgba(255,255,255,.22)!important;
+ --raised:rgba(24,22,78,.3)!important;--surface:rgba(24,22,78,.24)!important;--glass:rgba(24,22,78,.24)!important;--glass2:rgba(255,255,255,.12)!important;--tile:rgba(24,22,78,.22)!important;
+ --pop:rgba(36,32,88,.82)!important;--head:rgba(20,18,60,.35)!important;--grid:rgba(255,255,255,.12)!important;--gridline:rgba(255,255,255,.07)!important;
+ --v3-sh:inset 0 1px 0 rgba(255,255,255,.14),0 20px 50px -24px rgba(10,8,40,.55)!important;--shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 50px -24px rgba(10,8,40,.55)!important;
+ --v3-bgimg:none!important;--aurora:none!important;--accent-soft:rgba(255,255,255,.12)!important;
+ /* statusy i akcenty – mocne, jasne odcienie */
+ --ok:#a6ffca!important;--pos:#a6ffca!important;--up:#a6ffca!important;--bad:#ffb8b0!important;--neg:#ffb8b0!important;--down:#ffb8b0!important;--fail:#ffb8b0!important;--warn:#ffe39a!important;
+ --up-bg:rgba(123,224,160,.24)!important;--down-bg:rgba(255,143,134,.24)!important;--warn-bg:rgba(255,212,138,.2)!important;--idle:rgba(255,255,255,.3)!important;
+ --acc:#e6e0ff!important;--ac:#e6e0ff!important;--ac2:#fff!important;--accent:#e6e0ff!important;--accent-2:#d9d1ff!important;
+ --tt:#d2c9ff!important;--yt:#bff3fd!important;--ig:#ffd0e2!important;
+ /* stary motyw „Kosmos” */
+ --k-bg:transparent!important;--lg-base:transparent!important;--k-c1:rgba(255,255,255,.075)!important;--k-c2:rgba(255,255,255,.03)!important;--k-ln:rgba(255,255,255,.16)!important;--k-ac:#e6e0ff!important;--k-li:#fff!important;
+ /* Notatki (styl Obsidiana) */
+ --o-bg:rgba(24,22,78,.2)!important;--o-bg2:rgba(24,22,78,.26)!important;--o-bg3:rgba(255,255,255,.11)!important;--o-tx:#f6f4ff!important;--o-mu:rgba(248,246,255,.84)!important;--o-fa:rgba(248,246,255,.66)!important;
+ --o-div:rgba(255,255,255,.14)!important;--o-hov:rgba(255,255,255,.08)!important;--o-sel:rgba(255,255,255,.16)!important;--o-ac:#e6e0ff!important;--o-ac2:#fff!important;
+ /* niebo (nadpisywane przez sky.js) */
  --sky1:#191c56;--sky2:#33388f;--sky3:#5a5fbf;--cl1:#f6b48a;--cl2:#c99ae8;--stars:.5;--serif:'Instrument Serif',Georgia,serif}
+
+/* ---------- 2. tło nieba ---------- */
 html.sky:not(.skytop){background:transparent!important}
-html.sky body,html.sky body.lg,html.sky body.dash{background:transparent!important;background-image:none!important;color:var(--ink)}
+html.sky body,html.sky body.lg,html.sky body.dash{background:transparent!important;background-image:none!important;color:var(--ink);scrollbar-color:rgba(255,255,255,.3) transparent}
 html.sky.skytop{background:linear-gradient(165deg,var(--sky1),var(--sky2) 48%,var(--sky3))!important;background-attachment:fixed!important;transition:background 2s}
+html.sky body:after,html.sky #ktod,html.sky .lg-bg,html.sky #lg-bg{display:none!important}   /* ciemne tła starego motywu */
 #skyl{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+html:not(.sky) #skyl{display:none}
 #skyl i{position:absolute;display:block}
 #skyl .st{inset:0;opacity:var(--stars);transition:opacity 2s;background-image:radial-gradient(1px 1px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 72% 12%,#fff7,transparent),radial-gradient(1.5px 1.5px at 44% 30%,#fff8,transparent),radial-gradient(1px 1px at 88% 40%,#fff6,transparent),radial-gradient(1px 1px at 28% 62%,#fff6,transparent),radial-gradient(1px 1px at 60% 78%,#fff5,transparent),radial-gradient(1px 1px at 6% 46%,#fff6,transparent),radial-gradient(1.5px 1.5px at 94% 70%,#fff6,transparent)}
 #skyl .cl{border-radius:50%;filter:blur(50px);animation:skyDrift 40s ease-in-out infinite alternate}
@@ -23,180 +50,134 @@ html.sky.skytop{background:linear-gradient(165deg,var(--sky1),var(--sky2) 48%,va
 #skyl .d{width:520px;height:300px;left:30%;top:30%;background:radial-gradient(closest-side,var(--cl1),transparent);opacity:.25;animation-duration:62s}
 @keyframes skyDrift{to{transform:translate(-60px,-30px) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){#skyl .cl{animation:none}}
-/* szkło: karty i panele */
+html.sky #splash.v2{background:linear-gradient(165deg,var(--sky1),var(--sky2) 48%,var(--sky3))!important}
+
+/* ---------- 3. szkło ---------- */
 html.sky .glass,html.sky .card,html.sky .kpi,html.sky .stage,html.sky #panel,html.sky .dc,html.sky .panel,html.sky .box,html.sky section.glass{
- background:rgba(255,255,255,.075)!important;border:1px solid rgba(255,255,255,.16)!important;
+ background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(24,22,78,.28)!important;border:1px solid rgba(255,255,255,.16)!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 20px 50px -24px rgba(10,8,40,.55)!important}
 html.sky.skytop .glass,html.sky.skytop .card,html.sky body #side.side,html.sky .lg #side,html.sky .side,html.sky .tbar{-webkit-backdrop-filter:blur(22px) saturate(1.3)!important;backdrop-filter:blur(22px) saturate(1.3)!important}
 html.sky.sky body #side.side,html.sky.sky body.s-wide #side.side,html.sky .lg #side,html.sky .side{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important}
+html.sky body .side:not(#side){background:rgba(255,255,255,.075)!important;border:1px solid rgba(255,255,255,.16)!important}   /* panele boczne w Planerze */
 html.sky .tbar,html.sky #top,html.sky .topbar,html.sky .lg .head{background:rgba(20,18,60,.35)!important}
-/* przyciski: główny biały, reszta szklana */
-html.sky .btn,html.sky .b2,html.sky button.btn{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.2)!important;color:var(--ink)!important}
+html.sky .subt{background:transparent!important;box-shadow:none!important}
+html.sky .thumb{background-color:rgba(255,255,255,.1)!important}
+
+/* ---------- 4. przyciski, pola, teksty ---------- */
+html.sky .btn,html.sky .b2,html.sky button.btn,html.sky .rhead button,html.sky .ghost{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.2)!important;color:var(--ink)!important}
 html.sky .btn.pri,html.sky .btn.primary,html.sky .b1,html.sky button.main,html.sky .wbtn{background:#fff!important;color:#1d1a52!important;border-color:#fff!important}
 html.sky .btn.del{color:#ffc2bb!important}
 html.sky input,html.sky textarea,html.sky select{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:var(--ink)}
 html.sky .seg{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important}
-/* nagłówki z pochyłym akcentem */
+html.sky .seg button,html.sky .seg>span{color:rgba(250,249,255,.85)!important}
 html.sky h1 em,html.sky h2 em,html.sky h3 em,html.sky .serif{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0;color:var(--soft)}
-/* ekran główny */
-html.sky .mont{background:rgba(20,18,60,.3)!important;border:1px solid rgba(255,255,255,.18)!important}
+html.sky .mut,html.sky .muted,html.sky .faint,html.sky .sub,html.sky .hint,html.sky .lab,html.sky .note,html.sky .p-note{color:rgba(255,255,255,.82)!important}
+html.sky th,html.sky thead td{color:rgba(255,255,255,.86)!important}
+html.sky .pill,html.sky .chip,html.sky .tag,html.sky .badge{color:#fff}
+html.sky svg text{fill:rgba(248,246,255,.78)}
+/* kolory wpisane na sztywno w stronach → jaśniejsze odpowiedniki */
+html.sky [style*="color:#8b7cc7"],html.sky [style*="color:#9d8cf0"],html.sky [style*="color:#c9c2e3"],html.sky [style*="color:#b4b4be"],html.sky [style*="color:#888"],html.sky [style*="color:#999"],html.sky [style*="color:#aaa"]{color:#ece8ff!important}
+html.sky [style*="color:#3ddc84"],html.sky [style*="color:#5fe39b"],html.sky [style*="color:#5fbf7f"]{color:#a6ffca!important}
+html.sky [style*="color:#ff6b7a"],html.sky [style*="color:#ff7b70"],html.sky [style*="color:#e5484d"],html.sky [style*="color:#ff8f9b"],html.sky [style*="color:#ff7b8a"]{color:#ffc2bb!important}
+html.sky [style*="color:#6fc3df"]{color:#a8f1ff!important}
+html.sky [style*="color:#ffc24b"],html.sky [style*="color:#f2c46d"]{color:#ffe39a!important}
+
+/* ---------- 5. ekran główny i widok filmu ---------- */
+html.sky .mont{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.18)!important}
+html.sky .mont .img{filter:blur(46px) saturate(1.35) brightness(.95)!important;opacity:.55}
+html.sky .mont:after{background:linear-gradient(90deg,rgba(28,26,92,.62) 0%,rgba(52,56,150,.32) 55%,rgba(246,180,138,.14) 100%)!important}
+html.sky .mont:before{opacity:.55!important}
 html.sky .ph{box-shadow:0 0 0 1px rgba(255,255,255,.3),0 24px 50px -16px rgba(0,0,0,.6),0 0 70px -12px var(--cl1,#f6b48a)!important}
 html.sky .v9{box-shadow:0 0 0 1px rgba(255,255,255,.16)}
 html.sky .now{background:#fff!important;box-shadow:0 0 10px #fff}
-/* splash */
-html.sky #splash.v2{background:linear-gradient(165deg,var(--sky1),var(--sky2) 48%,var(--sky3))!important}
-html.sky body{scrollbar-color:rgba(255,255,255,.3) transparent}
-/* Edytuj klipy (nakładka w Montażowni) */
-html.sky #edov{background:transparent!important;color:var(--ink)!important}
-html.sky #edov>div:first-child{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-html.sky #edov video{border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 24px 50px -16px rgba(0,0,0,.6),0 0 70px -12px #f6b48a}
-/* panele boczne w Planerze i podobne */
-html.sky body .side:not(#side){background:rgba(255,255,255,.075)!important;border:1px solid rgba(255,255,255,.16)!important}
-html.sky #ktod,html.sky .lg-bg,html.sky #lg-bg{display:none!important}
-/* stary motyw „Kosmos” maluje ciemne tło na body:after – w niebie go nie ma */
-html.sky body:after{display:none!important}
-html.sky.sky{--k-bg:transparent!important;--lg-base:transparent!important;--k-c1:rgba(255,255,255,.075)!important;--k-c2:rgba(255,255,255,.03)!important;--k-ln:rgba(255,255,255,.16)!important}
-html.sky .subt{background:transparent!important;box-shadow:none!important}
-html:not(.sky) #skyl{display:none}
-/* gdy otwarty edytor klipów, Montażownia pod spodem znika (tło edytora jest przezroczyste – widać niebo) */
+html.sky .fh{border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 20px 50px -24px rgba(10,8,40,.55)}
+html.sky .fhbg{filter:blur(46px) saturate(1.35) brightness(.95)!important;opacity:.55}
+html.sky .fh:after{background:linear-gradient(90deg,rgba(246,180,138,.12),rgba(52,56,150,.32) 45%,rgba(28,26,92,.6))!important}
+
+/* ---------- 6. Planer, Statystyki, plakietki ---------- */
+/* kolor statusu karty (--sc w stylu karty) → jaśniejszy odcień */
+html.sky [style*="--sc:#6fc3df"]{--sc:#a8f1ff!important}html.sky [style*="--sc:#8b7cc7"]{--sc:#e2dbff!important}html.sky [style*="--sc:#9d8cf0"]{--sc:#e6dfff!important}
+html.sky [style*="--sc:#3ddc84"],html.sky [style*="--sc:#5fe39b"]{--sc:#a6ffca!important}html.sky [style*="--sc:#c9c2e3"]{--sc:#f3f0ff!important}html.sky [style*="--sc:#5ad1ff"]{--sc:#b3ecff!important}
+html.sky [style*="--sc:#ffc24b"],html.sky [style*="--sc:#f2c46d"]{--sc:#ffe39a!important}html.sky [style*="--sc:#ff6b7a"],html.sky [style*="--sc:#ff8f9b"]{--sc:#ffc2bb!important}
+html.sky .cd.post{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),rgba(24,22,78,.34)!important;border-color:rgba(255,255,255,.16)!important}
+html.sky .tm2{color:#fff!important}
+/* plakietka statusu – tylko w kartach Planera (klasa .st jest też w innych miejscach) */
+html.sky .st[style*="--sc"],html.sky [style*="--sc"] .st,html.sky .cd .st{background:color-mix(in srgb,var(--sc,#fff) 55%,rgba(24,22,78,.4))!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+html.sky .pfs b,html.sky .pfs i{background:rgba(255,255,255,.18)!important;color:#fff!important}
+html.sky .rel{color:#fff!important;background:rgba(255,255,255,.22)!important}
+html.sky .rel.hi{background:rgba(70,200,130,.6)!important}
+html.sky .rel.lo{background:rgba(235,90,90,.6)!important}
+
+/* ---------- 7. powiadomienia (toasty) ---------- */
+html.sky .tst{background:rgba(36,32,96,.72)!important;color:#fff!important;border:1px solid rgba(255,255,255,.2)!important;-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 24px 50px -18px rgba(10,8,40,.6)!important}
+html.sky .tst .hd{opacity:.75!important}
+html.sky .tst .x{width:24px!important;height:24px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0 0 0 6px!important;border:0!important;border-radius:50%!important;display:inline-grid!important;place-items:center;flex:none!important;font-size:11px!important;line-height:1!important;background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important;position:static!important;transform:none!important}
+html.sky .tst .go{background:#fff!important;color:#1d1a52!important}
+
+/* ---------- 8. Edytuj klipy (nakładka #edov w Montażowni) ---------- */
+/* Montażownia pod edytorem znika – tło edytora jest przezroczyste, widać niebo */
 html.sky body:has(> #edov) > *:not(#edov){visibility:hidden!important}
 html.sky body:has(#edov) #edov *{visibility:visible}
-html.sky .thumb{background-color:rgba(255,255,255,.1)!important}
-html.sky .rhead button,html.sky .ghost{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.2)!important;color:var(--ink)!important}
-/* Notatki (styl Obsidiana) */
-html.sky.sky{--o-bg:rgba(255,255,255,.04)!important;--o-bg2:rgba(255,255,255,.07)!important;--o-bg3:rgba(255,255,255,.11)!important;--o-tx:#f6f4ff!important;--o-mu:rgba(244,242,255,.74)!important;--o-fa:rgba(244,242,255,.5)!important;--o-div:rgba(255,255,255,.14)!important;--o-hov:rgba(255,255,255,.08)!important;--o-sel:rgba(255,255,255,.16)!important;--o-ac:#d6ceff!important;--o-ac2:#fff!important}
-/* ---- Edytuj klipy: wygląd jak w podglądzie ---- */
+html.sky #edov{background:transparent!important;color:var(--ink)!important}
+html.sky #edov>div:first-child,html.sky #edov div:has(>#edcount){background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html.sky #edov div:has(>#edcount){border-top:1px solid rgba(255,255,255,.14)!important}
 html.sky #edov select,html.sky #edov textarea,html.sky #edov span[style*="#1a1a20"]{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;color:var(--ink)!important;border-radius:12px!important}
+html.sky #edgo{background:#fff!important;color:#1d1a52!important;border:0!important;border-radius:14px!important;box-shadow:0 10px 30px -10px rgba(255,255,255,.5)}
+/* lista klipów */
 html.sky #edov aside#stl{border-top:1px solid rgba(255,255,255,.12)!important}
+html.sky #stl>div:has(>label.btn){flex-wrap:nowrap!important;gap:6px!important}
+html.sky #stl>div:has(>label.btn)>label.btn{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;padding:7px 8px!important;font-size:12px!important;border-radius:12px!important;overflow:hidden;text-overflow:ellipsis}
 html.sky #stl>div[style*="grid-template-columns:22px"]{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:16px!important;margin-bottom:6px}
-html.sky #stl>div[style*="grid-template-columns:22px"][style*="#f5c542"],html.sky #stl>div[style*="grid-template-columns:22px"][style*="rgb(29, 29, 38)"],html.sky #stl>div[style*="grid-template-columns:22px"][style*="#1d1d26"]{background:rgba(255,255,255,.14)!important;border:1.5px solid #fff!important;box-shadow:0 0 24px -6px #f6b48a}
-html.sky #edov div:has(>#edv){background:rgba(10,8,40,.35)!important;border:1px solid rgba(255,255,255,.16);border-radius:24px;margin:10px 12px 0;overflow:hidden;box-shadow:0 24px 50px -24px rgba(0,0,0,.6),inset 0 0 80px -30px #f6b48a}
-html.sky #tlinfo{background:rgba(0,0,0,.35)!important;border-radius:99px!important;padding:4px 11px!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.sky #stl>div[style*="#f5c542"],html.sky #stl>div[style*="245, 197, 66"]{background:rgba(255,255,255,.16)!important;outline:1.5px solid #fff!important;box-shadow:0 0 26px -6px #f6b48a}   /* zaznaczony klip */
+/* podgląd */
+html.sky #edov div:has(>#edv){background:rgba(10,8,40,.35)!important;border:1px solid rgba(255,255,255,.16);border-radius:24px;margin:10px 12px 0;overflow:hidden;min-height:260px!important;height:34vh!important;box-shadow:0 24px 50px -24px rgba(0,0,0,.6),inset 0 0 80px -30px #f6b48a}
+html.sky #edov div:has(>#edv)::before{content:"";position:absolute;inset:-50px;background:var(--kbg,none) center/cover;filter:blur(44px) brightness(.62) saturate(1.25);z-index:0;transition:background-image .4s}
+html.sky #edv,html.sky #edvb{z-index:1;background:transparent!important;left:50%!important;right:auto!important;top:14px!important;bottom:auto!important;height:calc(100% - 28px)!important;width:auto!important;aspect-ratio:9/16;transform:translateX(-50%);object-fit:cover!important;border-radius:18px;box-shadow:0 0 0 1px rgba(255,255,255,.3),0 24px 50px -16px rgba(0,0,0,.6),0 0 70px -10px #f6b48a}
+html.sky #tlscrub{z-index:1}
+html.sky #tlinfo{z-index:2;background:rgba(0,0,0,.35)!important;border-radius:99px!important;padding:4px 11px!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* odtwarzacz i narzędzia */
 html.sky #edov div:has(>#tlplay){background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;margin:10px 12px 0;padding:8px 14px 8px 8px!important}
 html.sky #tlplay{background:#fff!important;color:#1d1a52!important;border-color:#fff!important;border-radius:13px!important}
 html.sky #tltime{font-size:17px!important}
 html.sky #tlzoom{accent-color:#fff}
-html.sky #tl{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:22px;margin:10px 12px 0;padding:12px 0 6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
-html.sky #tlin .tlc{background:rgba(255,255,255,.1)!important;border-radius:12px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
-html.sky #tlin .tlc[style*="outline"]{outline:2px solid #fff!important;outline-offset:0;box-shadow:0 0 26px -4px #f6b48a!important}
-html.sky #tlin>div:not(.tlc)[style*="#26213d"]{background:rgba(201,154,232,.3)!important;border:1px solid rgba(201,154,232,.55);color:#fff!important;border-radius:9px!important;font-weight:600}
-html.sky #tlbub{background:#fff!important;color:#1d1a52!important;border-radius:99px!important}
+html.sky #tltools{display:flex;flex-wrap:wrap;margin:0!important;gap:4px!important;order:5}
+html.sky #tltools button{display:inline-flex;align-items:center;justify-content:center;min-width:32px;padding:5px 8px!important;font:inherit;font-size:13px!important;border-radius:10px!important;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;cursor:pointer}
+html.sky #tltools button:hover{background:rgba(255,255,255,.18)}
+html.sky #tltools kbd{display:none}
+html:not(.sky) #tltools,html:not(.sky) .tllab{display:none}
 html.sky #tlsel{padding:12px 14px 6px!important}
 html.sky #tlsel .btn[data-t=rec]{background:rgba(255,120,120,.25)!important;border-color:rgba(255,150,150,.6)!important;color:#fff!important}
-html.sky #edv,html.sky #edvb{background:transparent!important}
-html.sky #edgo{background:#fff!important;color:#1d1a52!important;border:0!important;border-radius:14px!important;box-shadow:0 10px 30px -10px rgba(255,255,255,.5)}
-/* edytor – poprawki 2 */
-html.sky #stl>div[style*="outline:1px solid #f5c542"]{background:rgba(255,255,255,.16)!important;outline:1.5px solid #fff!important;box-shadow:0 0 26px -6px #f6b48a}
+/* taśma */
+html.sky #tl{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:22px;margin:10px 12px 0;padding:12px 0 6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+html.sky #tlin{height:236px!important;margin-top:22px}
+html.sky #tlin .tlc{background:rgba(255,255,255,.1)!important;border-radius:12px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+html.sky #tlin .tlc[style*="outline"]{outline:2px solid #fff!important;outline-offset:0;box-shadow:0 0 26px -4px #f6b48a!important}
 html.sky #tlin div[style*="border:3px solid #f5c542"]{border-color:rgba(255,255,255,.95)!important;border-radius:12px!important}
 html.sky #tlin canvas{background:rgba(0,0,0,.18)!important}
 html.sky #tlin .tlc>span{background:rgba(0,0,0,.45)!important;border-radius:6px!important;padding:1px 7px!important;font-weight:600}
-html.sky #edov div:has(>#edcount){background:rgba(255,255,255,.07)!important;border-top:1px solid rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-html.sky #edov div:has(>#edv)::before{content:"";position:absolute;inset:-50px;background:var(--kbg,none) center/cover;filter:blur(44px) brightness(.62) saturate(1.25);z-index:0;transition:background-image .4s}
-html.sky #edv,html.sky #edvb,html.sky #tlscrub{z-index:1}html.sky #tlinfo{z-index:2}
-html.sky .tllab{position:absolute;left:22px;top:0;pointer-events:none;z-index:4}
-html.sky .tllab span{position:absolute;left:0;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(20,18,60,.55);border:1px solid rgba(255,255,255,.2);color:#fff;white-space:nowrap;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-html.sky #tltools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 12px 0}
-html.sky #tltools button{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;font:inherit;font-size:12.5px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;cursor:pointer}
-html.sky #tltools button:hover{background:rgba(255,255,255,.18)}
-html.sky #tltools kbd{font:inherit;font-size:10.5px;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.15);color:rgba(255,255,255,.75)}
-html:not(.sky) #tltools,html:not(.sky) .tllab{display:none}
-/* edytor – pasy, linijka, pionowy podgląd */
-html.sky #tlin{height:236px!important;margin-top:22px}
+html.sky #tlin>div:not(.tlc)[style*="#26213d"]{background:rgba(201,154,232,.3)!important;border:1px solid rgba(201,154,232,.55);color:#fff!important;border-radius:9px!important;font-weight:600}
+html.sky #tlbub{background:#fff!important;color:#1d1a52!important;border-radius:99px!important}
+html.sky #tlph{z-index:4}
+/* pasy Głos / Karty i linijka czasu (dokłada je skrypt w montazownia.html) */
 html.sky #tlin .skl{position:absolute;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
 html.sky #tlin .sgl{top:166px;height:26px;line-height:24px;padding:0 9px;border-radius:9px;border:1px dashed rgba(255,255,255,.3);color:rgba(255,255,255,.6);cursor:pointer}
 html.sky #tlin .sgl.on{border:1px solid rgba(123,224,160,.6);background:rgba(123,224,160,.22);color:#fff}
 html.sky #tlin .skt{top:198px;height:26px;line-height:24px;padding:0 9px;border-radius:9px;background:rgba(246,180,138,.32);border:1px solid rgba(246,180,138,.6);color:#fff;font-weight:600}
 html.sky #tlin .skr{top:-20px;font-size:10.5px;color:rgba(255,255,255,.55);transform:translateX(-50%);padding-left:0}
 html.sky #tlin .skr:before{content:"";position:absolute;left:50%;top:15px;width:1px;height:5px;background:rgba(255,255,255,.35)}
-html.sky #edv,html.sky #edvb{left:50%!important;right:auto!important;top:14px!important;bottom:auto!important;height:calc(100% - 28px)!important;width:auto!important;aspect-ratio:9/16;transform:translateX(-50%);object-fit:cover!important;border-radius:18px;box-shadow:0 0 0 1px rgba(255,255,255,.3),0 24px 50px -16px rgba(0,0,0,.6),0 0 70px -10px #f6b48a}
-html.sky #edov div:has(>#edv){min-height:260px!important;height:34vh!important}
-html.sky #stl>div[style*="245, 197, 66"],html.sky #stl>div[style*="#f5c542"]{background:rgba(255,255,255,.16)!important;outline:1.5px solid #fff!important;box-shadow:0 0 26px -6px #f6b48a}
-/* karta filmu (ekran główny) i widok filmu (Montażownia): tło w kolorach nieba zamiast ciemnego */
-html.sky .mont{background:rgba(255,255,255,.06)!important}
-html.sky .mont .img{filter:blur(46px) saturate(1.35) brightness(.95)!important;opacity:.55}
-html.sky .mont:after{background:linear-gradient(90deg,rgba(28,26,92,.62) 0%,rgba(52,56,150,.32) 55%,rgba(246,180,138,.14) 100%)!important}
-html.sky .mont:before{opacity:.55!important}
-html.sky .fh{border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 20px 50px -24px rgba(10,8,40,.55)}
-html.sky .fhbg{filter:blur(46px) saturate(1.35) brightness(.95)!important;opacity:.55}
-html.sky .fh:after{background:linear-gradient(90deg,rgba(246,180,138,.12),rgba(52,56,150,.32) 45%,rgba(28,26,92,.6))!important}
-/* czytelność na niebie: jaśniejsze teksty drugiego planu i mocniejsze kolory statusów */
-html.sky.sky{--soft:rgba(248,246,255,.88)!important;--mut:rgba(248,246,255,.8)!important;--faint:rgba(248,246,255,.68)!important;--txt:#fff!important;--ink:#fff!important;
- --ok:#a6ffca!important;--pos:#a6ffca!important;--up:#a6ffca!important;--bad:#ffb8b0!important;--neg:#ffb8b0!important;--down:#ffb8b0!important;--fail:#ffb8b0!important;--warn:#ffe39a!important;
- --up-bg:rgba(123,224,160,.24)!important;--down-bg:rgba(255,143,134,.24)!important;--warn-bg:rgba(255,212,138,.2)!important;
- --acc:#e6e0ff!important;--ac:#e6e0ff!important;--ac2:#fff!important;--accent:#e6e0ff!important;--accent-2:#d9d1ff!important;--o-ac:#e6e0ff!important;--k-ac:#e6e0ff!important;--k-li:#fff!important;
- --tt:#d2c9ff!important;--yt:#bff3fd!important;--ig:#ffd0e2!important;--o-mu:rgba(248,246,255,.84)!important;--o-fa:rgba(248,246,255,.66)!important}
-html.sky .mut,html.sky .muted,html.sky .faint,html.sky .sub,html.sky .hint,html.sky .lab,html.sky .note,html.sky .p-note{color:rgba(248,246,255,.74)!important}
-html.sky [style*="color:#8b7cc7"],html.sky [style*="color:#9d8cf0"],html.sky [style*="color:#c9c2e3"],html.sky [style*="color:#b4b4be"],html.sky [style*="color:#888"],html.sky [style*="color:#999"],html.sky [style*="color:#aaa"]{color:#ece8ff!important}
-html.sky [style*="color:#3ddc84"],html.sky [style*="color:#5fe39b"],html.sky [style*="color:#5fbf7f"]{color:#a6ffca!important}
-html.sky [style*="color:#ff6b7a"],html.sky [style*="color:#ff7b70"],html.sky [style*="color:#e5484d"]{color:#ffc2bb!important}
-html.sky svg text{fill:rgba(248,246,255,.78)}
-/* czytelność 2: mocniejsze plakietki i kolory w Planerze, Statystykach i reszcie */
-html.sky.sky{--soft:rgba(250,249,255,.92)!important;--mut:rgba(250,249,255,.84)!important;--faint:rgba(250,249,255,.74)!important}
-html.sky [style*="--sc:#6fc3df"]{--sc:#a8f1ff!important}html.sky [style*="--sc:#8b7cc7"]{--sc:#e2dbff!important}html.sky [style*="--sc:#9d8cf0"]{--sc:#e6dfff!important}
-html.sky [style*="--sc:#3ddc84"],html.sky [style*="--sc:#5fe39b"]{--sc:#a6ffca!important}html.sky [style*="--sc:#c9c2e3"]{--sc:#f3f0ff!important}html.sky [style*="--sc:#5ad1ff"]{--sc:#b3ecff!important}
-html.sky [style*="--sc:#ffc24b"],html.sky [style*="--sc:#f2c46d"]{--sc:#ffe39a!important}html.sky [style*="--sc:#ff6b7a"],html.sky [style*="--sc:#ff8f9b"]{--sc:#ffc2bb!important}
-html.sky .st[style*="--sc"],html.sky [style*="--sc"] .st,html.sky .cd .st{background:color-mix(in srgb,var(--sc,#fff) 34%,rgba(255,255,255,.06))!important;color:#fff!important}
-html.sky .rel{color:#fff!important;background:rgba(255,255,255,.18)!important}
-html.sky .rel.hi{background:rgba(110,231,160,.42)!important}html.sky .rel.lo{background:rgba(255,120,120,.42)!important}
-html.sky .seg button,html.sky .seg>span{color:rgba(250,249,255,.85)!important}
-html.sky th,html.sky thead td{color:rgba(250,249,255,.8)!important}
-html.sky .pill,html.sky .chip,html.sky .tag,html.sky .badge{color:#fff}
-html.sky [style*="color:#6fc3df"]{color:#a8f1ff!important}html.sky [style*="color:#ffc24b"],html.sky [style*="color:#f2c46d"]{color:#ffe39a!important}html.sky [style*="color:#ff8f9b"],html.sky [style*="color:#ff7b8a"]{color:#ffc2bb!important}
-/* edytor na jednym ekranie (komputer): podgląd po lewej, sterowanie po prawej, taśma na całą szerokość */
+/* kolumna podpisów pasów – taśma chowa się pod nią */
+html.sky .tllab{position:absolute!important;width:86px;z-index:3!important;border-radius:22px 0 0 22px;background:linear-gradient(90deg,rgba(38,36,104,.96) 78%,rgba(38,36,104,0));pointer-events:none}
+html.sky .tllab span{position:absolute;left:10px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(20,18,60,.55);border:1px solid rgba(255,255,255,.2);color:#fff;white-space:nowrap}
+/* komputer: wszystko na jednym ekranie – podgląd po lewej, sterowanie po prawej, taśma na całą szerokość */
 @media (min-width:900px){
  html.sky #glosp>div{display:grid!important;grid-template-columns:minmax(200px,28%) minmax(0,1fr);grid-template-rows:auto 1fr auto;height:auto!important;align-items:start}
- html.sky #glosp>div>div:has(>#edv){grid-column:1;grid-row:1/3;height:auto!important;min-height:300px!important;align-self:stretch;margin-right:0!important}
- html.sky #glosp>div>div:has(>#tlplay){grid-column:2;grid-row:1;flex-wrap:wrap}
+ html.sky #glosp>div>div:has(>#edv){grid-column:1;grid-row:1/3;height:auto!important;min-height:360px!important;align-self:stretch;margin-right:0!important;background:#000!important;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 24px 50px -20px rgba(0,0,0,.6),0 0 60px -14px #f6b48a!important}
+ html.sky #glosp>div>div:has(>#edv)::before,html.sky #glosp>div>div:has(>#edv) #tlscrub{display:none!important}
+ html.sky #glosp>div>div:has(>#edv) #edv,html.sky #glosp>div>div:has(>#edv) #edvb{left:0!important;top:0!important;transform:none!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important}
+ html.sky #glosp>div>div:has(>#tlplay){grid-column:2;grid-row:1;flex-wrap:wrap;margin-bottom:6px!important}
  html.sky #tlsel{grid-column:2;grid-row:2;padding-top:6px!important}
- html.sky #glosp>div>div:has(>#tl){grid-column:1/3;grid-row:3}
- html.sky #naptx{height:58px!important;min-height:0!important}
+ html.sky #tlsel>*+*{margin-top:8px!important}
+ html.sky #naptx{height:70px!important;min-height:0!important}
+ html.sky #glosp>div>div:has(>#tl){grid-column:1/3;grid-row:3;margin-top:12px!important}
  html.sky #edov div:has(>#edcount){padding-bottom:10px!important}
 }
-html.sky #tltools{margin:0!important;gap:4px!important;order:5}
-html.sky #tltools button{padding:5px 8px!important;font-size:13px!important;border-radius:10px!important;min-width:32px;justify-content:center}
-html.sky #tltools kbd{display:none}
-/* powiadomienia (toasty): szkło nieba i porządny przycisk zamknięcia */
-html.sky .tst{background:rgba(36,32,96,.72)!important;color:#fff!important;border:1px solid rgba(255,255,255,.2)!important;-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 24px 50px -18px rgba(10,8,40,.6)!important}
-html.sky .tst .hd{opacity:.75!important}
-html.sky .tst .x{width:24px!important;height:24px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0 0 0 6px!important;border:0!important;border-radius:50%!important;display:inline-grid!important;place-items:center;flex:none!important;font-size:11px!important;line-height:1!important;background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important;position:static!important;transform:none!important}
-html.sky .tst .go{background:#fff!important;color:#1d1a52!important}
-/* czytelność 3: karty z lekkim granatowym przyciemnieniem, żeby biały tekst mocniej odcinał się od jasnego nieba */
-html.sky.sky{--v3-s1:rgba(24,22,78,.26)!important;--v3-s2:rgba(24,22,78,.32)!important;--v3-s3:rgba(255,255,255,.14)!important;--raised:rgba(24,22,78,.3)!important;--surface:rgba(24,22,78,.24)!important;--glass:rgba(24,22,78,.24)!important;--tile:rgba(24,22,78,.22)!important;
- --soft:rgba(255,255,255,.94)!important;--mut:rgba(255,255,255,.86)!important;--faint:rgba(255,255,255,.78)!important;--o-bg:rgba(24,22,78,.2)!important;--o-bg2:rgba(24,22,78,.26)!important}
-html.sky .glass,html.sky .card,html.sky .kpi,html.sky .stage,html.sky #panel,html.sky .dc,html.sky .panel,html.sky .box,html.sky section.glass{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(24,22,78,.28)!important}
-html.sky .mut,html.sky .muted,html.sky .faint,html.sky .sub,html.sky .hint,html.sky .lab,html.sky .note,html.sky .p-note{color:rgba(255,255,255,.82)!important}
-html.sky th,html.sky thead td{color:rgba(255,255,255,.86)!important}
-/* edytor: luźniej, większy podgląd */
-@media (min-width:900px){
- html.sky #glosp>div>div:has(>#edv){min-height:440px!important}
- html.sky #glosp>div>div:has(>#tl){margin-top:18px!important}
- html.sky #tlsel>*+*{margin-top:10px!important}
- html.sky #naptx{height:86px!important}
- html.sky #edov div:has(>#tlplay){margin-bottom:6px!important}
-}
-/* Planer: ciemniejsze karty postów, białe godziny, wyraźne plakietki */
-html.sky .cd.post{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),rgba(24,22,78,.34)!important;border-color:rgba(255,255,255,.16)!important}
-html.sky .cd.post .tm2,html.sky .tm2{color:#fff!important}
-html.sky .cd .st,html.sky [style*="--sc"] .st{background:color-mix(in srgb,var(--sc,#fff) 55%,rgba(24,22,78,.4))!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
-html.sky .pfs b,html.sky .pfs i{background:rgba(255,255,255,.18)!important;color:#fff!important}
-html.sky .rel.hi{background:rgba(70,200,130,.6)!important}html.sky .rel.lo{background:rgba(235,90,90,.6)!important}html.sky .rel{background:rgba(255,255,255,.22)!important}
-/* edytor: trochę mniej powiększony + przyciski dodawania w jednym rzędzie */
-@media (min-width:900px){
- html.sky #glosp>div>div:has(>#edv){min-height:360px!important}
- html.sky #glosp>div>div:has(>#tl){margin-top:12px!important}
- html.sky #naptx{height:70px!important}
- html.sky #tlsel>*+*{margin-top:8px!important}
-}
-html.sky #stl>div:has(>label.btn){flex-wrap:nowrap!important;gap:6px!important}
-html.sky #stl>div:has(>label.btn)>label.btn{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;padding:7px 8px!important;font-size:12px!important;border-radius:12px!important;overflow:hidden;text-overflow:ellipsis}
-/* edytor (komputer): film wypełnia całe pole podglądu, bez rozmytego tła */
-@media (min-width:900px){
- html.sky #glosp>div>div:has(>#edv)::before{display:none!important}
- html.sky #glosp>div>div:has(>#edv) #edv,html.sky #glosp>div>div:has(>#edv) #edvb{left:0!important;top:0!important;transform:none!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important;object-fit:cover!important}
- html.sky #glosp>div>div:has(>#edv){background:#000!important;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 24px 50px -20px rgba(0,0,0,.6),0 0 60px -14px #f6b48a!important}
-}
-@media (min-width:900px){html.sky #glosp>div>div:has(>#edv) #tlscrub{display:none!important}}
-/* kolumna podpisów pasów: osobny pas po lewej, taśma chowa się pod nim */
-html.sky .tllab{position:absolute!important;width:86px;z-index:3!important;border-radius:22px 0 0 22px;background:linear-gradient(90deg,rgba(38,36,104,.96) 78%,rgba(38,36,104,0));pointer-events:none}
-html.sky .tllab span{left:10px!important}
-html.sky #tlph{z-index:4}

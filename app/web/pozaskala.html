@@ -128,6 +128,19 @@ body:not(.t-long) .pt-long,body:not(.t-today) .pt-today,body:not(.t-lanes) .pt-l
 body.zd .wrap>*:not(#c-zdrowie):not(h1):not(#ptabs):not(#c-stat):not(script){display:none!important}body.zd.t-long #c-zdrowie{display:block!important}body.zd #ptabs{display:none!important}
 body:not(.zd) #c-zdrowie{display:none}
 body.rt .wrap>*:not(#c-long):not(h1):not(script){display:none!important}body.rt #c-long{display:block!important}
+
+.oshero{--c:#7fae4e;margin-bottom:14px;padding:18px;border-radius:24px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:linear-gradient(170deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(255,255,255,.03) 65%);position:relative;overflow:hidden}
+.oshero:before{content:"";position:absolute;right:-50px;top:-50px;width:200px;height:200px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 60%,transparent),transparent);opacity:.7;pointer-events:none}
+.osh{display:flex;align-items:center;gap:12px;position:relative}.osh .cav{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 35%,#14121f)}
+.osh b{display:flex;flex-direction:column;font-size:17px}.osh b small{font-weight:400;font-size:12.5px;color:var(--soft)}
+.osh .stp{margin-left:auto;font-size:12px;font-weight:600;padding:4px 10px;border-radius:9px;background:rgba(255,255,255,.1)}
+.osh .stp.ok{background:rgba(126,226,168,.25);color:#c8ffdc}.osh .stp.bad{background:rgba(255,143,134,.28);color:#ffd2cc}.osh .stp.wr{background:rgba(255,212,138,.25);color:#fff0c8}
+.oshero .kp3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 10px;position:relative}.oshero .kp3 div{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07)}
+.oshero .kp3 small{display:block;color:var(--soft);font-size:11.5px}.oshero .kp3 b{font-size:20px}
+.oserr{position:relative;margin:0 0 10px;font-size:12.5px;color:#ffd2cc}
+.oshero .wbtn{position:relative;width:100%;justify-content:center;padding:11px!important;font-weight:650!important;background:#fff!important;color:#1d1a52!important;border:0!important}
+.osmore{margin-top:4px}
+@media (max-width:600px){.oshero .kp3{grid-template-columns:1fr 1fr}}
 </style>
 <link rel="stylesheet" href="/glass.css"><link rel="stylesheet" href="/v3.css" media="all" id="v3css"><script src="/glass.js"></script>
 <style id="nox">/*nox-bar*/@media(max-width:900px){body{padding-bottom:calc(100px + var(--sab,0px))!important}}html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports (overflow:clip){html,body{overflow-x:clip}}img,video,iframe{max-width:100%}
@@ -163,6 +176,7 @@ html:not([data-theme=light]) .st.ok{background:rgba(61,220,132,.14)!important;co
  <div class="card pt-today" id="c-today"><h2><span>📅 Dziś według harmonogramu</span><small id="tdd" class="mono" style="color:var(--faint);font-weight:400"></small></h2><div id="today"></div></div>
  <div class="card pt-long" id="c-long"><h2><span>🎬 Długie filmy YouTube – historie firm ze Stickiem w czerwonym krawacie</span><button class="btn" id="dlRun">Zrób teraz</button></h2>
   <div class="dlc" id="dlCfg"></div><div id="dlList"><div class="empty">Ładuję…</div></div></div>
+ <div class="oshero" id="oshero" hidden></div>
  <div class="card pt-long" id="c-zdrowie"><h2><span>🩺 Kanał Zdrowie 50+ – Walt (EN, 8–10 min)</span><button class="btn" id="zdRun">Zrób teraz</button></h2>
   <div class="dlc" id="zdCfg"></div><div id="zdList"><div class="empty">Ładuję…</div></div></div>
  <div class="lanes pt-lanes" id="lanes"></div>
@@ -388,8 +402,10 @@ async function dlLoad(API,P){API=API||'/api/dlugi';P=P||'dl';const $p=x=>$(P+x);
  $p('Cfg').querySelectorAll('input').forEach(i=>i.onchange=save);
  $p('Run').disabled=r.busy;$p('Run').textContent=r.busy?'Robi film…':'Zrób teraz';
  const S={working:['w trakcie','wr'],review:['do zatwierdzenia','ok'],uploading:['wysyłam','wr'],published:['opublikowany','ok'],error:['błąd','bad'],rejected:['odrzucony','']};
- $p('List').innerHTML=r.items.length?r.items.map(x=>{const s=S[x.status]||[x.status,''];return `<div class="dli"><div class="h"><span class="st ${s[1]}">${s[0]}</span><b>${esc(x.title||'(scenariusz w drodze)')}</b><small>${new Date(x.at*1000).toLocaleString('pl',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}${x.length?` · ${Math.floor(x.length/60)}:${String(x.length%60).padStart(2,'0')} min`:''}${x.images?` · ${x.images} kadrów`:''}</small></div>
+ const ALL=r.items,MAXI=(window.OSALL||{})[P]?999:4;r={...r,items:ALL.slice(0,MAXI)};$p('List').innerHTML=r.items.length?r.items.map(x=>{const s=S[x.status]||[x.status,''];return `<div class="dli"><div class="h"><span class="st ${s[1]}">${s[0]}</span><b>${esc(x.title||'(scenariusz w drodze)')}</b><small>${new Date(x.at*1000).toLocaleString('pl',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}${x.length?` · ${Math.floor(x.length/60)}:${String(x.length%60).padStart(2,'0')} min`:''}${x.images?` · ${x.images} kadrów`:''}</small></div>
   <small>${esc(x.step||'')}</small>${x.status==='error'?`<div class="h"><button class="btn" data-df="${x.id}">Dokończ film</button><button class="btn" data-dr="${x.id}">Usuń</button></div>`:''}${x.status==='review'?`<video src="${API}/${x.id}/final.mp4" controls preload="none" poster="${API}/${x.id}/thumb.png"></video><div class="h"><button class="btn pri" data-dp="${x.id}">Publikuj na YouTube</button><button class="btn" data-dr="${x.id}">Odrzuć</button></div>`:''}${x.yt?`<a href="https://youtu.be/${x.yt}" target="_blank" rel="noopener">Zobacz na YouTube →</a>`:''}</div>`}).join(''):(P==='zd'&&(CHN==='historia'||CHN==='osiedle')?'<div class="empty">Jeszcze nie ma filmów. Kliknij „Zrób teraz”, film powstaje ok. 30–40 min.</div>':'<div class="empty">Pierwszy film powstanie w najbliższy wtorek albo piątek – albo kliknij „Zrób teraz” (ok. 10–20 min).</div>');
+ if(ALL.length>MAXI){const m=document.createElement('button');m.className='btn osmore';m.textContent=`Pokaż starsze (${ALL.length-MAXI})`;m.onclick=()=>{window.OSALL={...(window.OSALL||{}),[P]:1};dlLoad(API,P)};$p('List').appendChild(m)}
+ if(P==='zd'&&CHN==='osiedle')osHero(r,ALL);
  $p('List').querySelectorAll('[data-dp]').forEach(b=>b.onclick=async()=>{b.disabled=true;await fetch(`${API}/${b.dataset.dp}/publish`,{method:'POST'});setTimeout(()=>dlLoad(API,P),1500)});
  $p('List').querySelectorAll('[data-df]').forEach(b=>b.onclick=async()=>{b.disabled=true;const j=await (await fetch(`${API}/${b.dataset.df}/finish`,{method:'POST'})).json();if(!j.ok)alert(j.error||'Nie da się dokończyć – zrób nowy film');setTimeout(()=>dlLoad(API,P),1500)});
  $p('List').querySelectorAll('[data-dr]').forEach(b=>b.onclick=async()=>{if(!confirm('Odrzucić ten film?'))return;await fetch(`${API}/${b.dataset.dr}/reject`,{method:'POST'});dlLoad(API,P)})}
@@ -397,6 +413,20 @@ const ZDA=CHN==="historia"?'/api/historia':CHN==="osiedle"?'/api/osiedle':'/api/
 for(const [A,P] of [['/api/dlugi','dl'],[ZDA,'zd']]){const b=$(P+'Run');if(b)b.onclick=async()=>{b.disabled=true;await fetch(A+'/run',{method:'POST'});setTimeout(()=>dlLoad(A,P),1500)}}
 const dlAll=()=>{dlLoad('/api/dlugi','dl');if($('zdRun'))dlLoad(ZDA,'zd')};dlAll();setInterval(dlAll,30000);
 
+
+// ---- Osiedle: karta kanału jak w zakładce Kanały (liczby, status, duży przycisk) ----
+let OSS=null;
+async function osHero(r,ALL){const el=$('oshero');if(!el)return;el.hidden=false;
+ if(!OSS){try{const d=await (await fetch('/api/social/summary')).json();const A=Object.values(d.accounts||{}).filter(a=>a.group==='osiedle');
+  const P=A.flatMap(a=>a.posts||[]),wk=P.filter(p=>Date.now()-new Date(p.ts||p.date)<7*864e5);
+  OSS={v7:wk.reduce((s,p)=>s+(p.views||0),0),fol:A.reduce((s,a)=>s+(a.followers||0),0),n:P.length}}catch(e){OSS={v7:0,fol:0,n:0}}}
+ const last=ALL[0],ok=ALL.slice(0,3).some(x=>['published','review'].includes(x.status)),err=last&&last.status==='error',busy=r.busy||(last&&['working','uploading'].includes(last.status));
+ const st=busy?['robi film…','wr']:err?['ostatni film z błędem','bad']:ok?['działa','ok']:['czeka','']; const nf=n=>Number(n||0).toLocaleString('pl-PL');
+ el.innerHTML=`<div class="osh"><span class="cav">🏘</span><b>Osiedle Tłumaczy<small>klockowe osiedle, dialogi postaci, sceny Veo · YouTube, ~9 min</small></b><span class="stp ${st[1]}">● ${st[0]}</span></div>
+  <div class="kp3"><div><small>Wyświetlenia, 7 dni</small><b>${nf(OSS.v7)}</b></div><div><small>Obserwujący</small><b>${nf(OSS.fol)}</b></div><div><small>Filmy na kanale</small><b>${nf(OSS.n)}</b></div></div>
+  ${err&&last.step?`<p class="oserr">Ostatni błąd: ${esc(last.step).slice(0,180)}</p>`:''}
+  <button class="btn wbtn" id="osgo" ${busy?'disabled':''}>${busy?'⏳ Film się robi…':'▶ Zrób film teraz'}</button>`;
+ $('osgo').onclick=()=>$('zdRun').click()}
 // zakładki strony (zapamiętane)
 (function(){const zd=document.body.classList.contains('zd'),K=zd?'pz-tab-zd':'pz-tab';let t=zd?'long':'today';try{t=localStorage.getItem(K)||t}catch(e){}
  if(zd&&!['long'].includes(t))t='long';
