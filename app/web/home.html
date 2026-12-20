@@ -332,7 +332,7 @@ function mont(){
  if(j.check&&j.check.duration){const t=Math.round(j.check.duration);$('#mdur').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
  $('#mpl').innerHTML=((it&&it.platforms)||['instagram','youtube','tiktok']).map(p=>`<i class="ti ti-${PI[p]||'world'}"></i>`).join('');
  const v=$('#mvid');if(j.state==='done'&&v.dataset.j!==j.id){v.dataset.j=j.id;v.src=`/api/mont/${j.id}/film`;v.preload='auto';
-  v.oncanplay=()=>{v.classList.add('on');v.play().catch(()=>{})};v.ontimeupdate=()=>{if(v.duration)$('#mprog').style.width=(v.currentTime/v.duration*100)+'%'}}
+  v.oncanplay=()=>{v.classList.add('on');v.play().catch(()=>{})};v.ontimeupdate=()=>{if(!v.duration)return;$('#mprog').style.width=(v.currentTime/v.duration*100)+'%';const r=Math.max(0,Math.ceil(v.duration-v.currentTime));$('#mdur').textContent='-'+Math.floor(r/60)+':'+String(r%60).padStart(2,'0')}}
  $('#msnd').onclick=e=>{e.stopPropagation();v.muted=!v.muted;if(!v.muted)v.play().catch(()=>{});$('#msnd').innerHTML=`<i class="ti ti-volume${v.muted?'-off':''}"></i>`};
  $('#mph').onclick=e=>{if(e.target.closest('button'))return;v.paused?v.play().catch(()=>{}):v.pause()};
  $('#mmeta').innerHTML=meta.map(m=>`<span>${m}</span>`).join('');
