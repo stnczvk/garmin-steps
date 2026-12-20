@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pl"><head><meta charset="utf-8"><script src="/sky.js?v=1"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ekran główny</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
@@ -235,6 +235,12 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
 }
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card,.ev{opacity:1;transform:none}}
+
+.work{grid-column:span 12}.wg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wc{padding:12px;border-radius:18px;background:var(--tile);border:1px solid var(--line)}.wc h5{margin:0 0 8px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;white-space:nowrap}.wc h5 i{width:7px;height:7px;border-radius:50%}.wc h5 small{margin-left:auto;font-weight:400;font-size:11px;color:var(--faint)}
+.wp{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;padding:6px;border-radius:12px;color:inherit;text-decoration:none}.wp:hover{background:var(--tile)}.wp img{width:40px;height:54px;border-radius:9px;object-fit:cover;background:#2a2640}
+.wp b{display:block;font-size:13px}.wp small{display:block;font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wp u{font-size:11px;text-decoration:none;color:var(--soft)}.mut0{color:var(--faint);font-size:12.5px;margin:6px}
+@media (max-width:760px){.wg{grid-template-columns:1fr}}
 </style></head>
 <body>
 <main>
@@ -264,13 +270,18 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
   </section>
 
   <section class="card posts" style="animation-delay:.06s" aria-label="Ostatnie posty">
-   <div class="ch2"><h2>Ostatnie posty</h2><div class="seg" id="pseg" role="group" aria-label="Platforma"><button aria-pressed="true" data-p="tiktok">TikTok</button><button aria-pressed="false" data-p="">Wszystkie</button><button aria-pressed="false" data-p="instagram">IG</button><button aria-pressed="false" data-p="youtube">YT</button></div></div>
+   <div class="ch2"><h2>Ostatnie <em>posty</em></h2><div class="seg" id="pseg" role="group" aria-label="Platforma"><button aria-pressed="true" data-p="tiktok">TikTok</button><button aria-pressed="false" data-p="">Wszystkie</button><button aria-pressed="false" data-p="instagram">IG</button><button aria-pressed="false" data-p="youtube">YT</button></div></div>
    <div class="g9" id="g9"></div>
    <div class="pfoot" id="pfoot"></div>
   </section>
 
+  <section class="card work" style="animation-delay:.09s" aria-label="Co działa" id="workc" hidden>
+   <div class="ch2"><h2>Co <em>działa</em></h2><span class="sub">ostatnie 30 dni, Twoje konta</span><button class="lk" data-go="stats">Statystyki</button></div>
+   <div class="wg" id="wg"></div>
+  </section>
+
   <section class="card day" style="animation-delay:.12s" aria-label="Twój dzień">
-   <div class="ch2"><h2>Twój dzień</h2><span class="sub" id="dsub"></span><button class="lk" data-go="tresci">Otwórz planer</button></div>
+   <div class="ch2"><h2>Twój <em>dzień</em></h2><span class="sub" id="dsub"></span><button class="lk" data-go="tresci">Otwórz planer</button></div>
    <div class="lwrap"><div class="lanes" id="lanes">
     <div class="lane-l"><i class="ti ti-movie"></i>Montaż</div><div class="track mt" id="tm"></div>
     <div class="lane-l"><i class="ti ti-user"></i>Twoje konta</div><div class="track" id="t1"></div>
@@ -281,7 +292,7 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
   </section>
 
   <section class="card reach" style="animation-delay:.18s" aria-label="Zasięg">
-   <div class="ch2"><h2>Zasięg Twoich kont</h2><span class="sub">28 dni</span><button class="lk" data-go="stats">Statystyki</button></div>
+   <div class="ch2"><h2>Zasięg <em>Twoich kont</em></h2><span class="sub">28 dni</span><button class="lk" data-go="stats">Statystyki</button></div>
    <div class="tot"><b id="tot">–</b><span class="sub2">wyświetleń</span><span class="chip up" id="tchip" hidden></span></div>
    <div class="fol" id="fol"></div>
    <div class="aw" id="aw"><div class="cross" id="cross"><div class="tip" id="tip"></div></div><svg class="area" id="area" viewBox="0 0 400 140" preserveAspectRatio="none"></svg></div>
@@ -289,13 +300,13 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
   </section>
 
   <section class="card upd" style="animation-delay:.24s" aria-label="Aktualizacje">
-   <div class="ch2"><h2>Aktualizacje</h2><span class="sub" id="usub"></span><button class="lk" id="ucheck">Sprawdź</button></div>
+   <div class="ch2"><h2><em>Aktualizacje</em></h2><span class="sub" id="usub"></span><button class="lk" id="ucheck">Sprawdź</button></div>
    <div id="apps"><div class="app sk" style="height:62px"></div><div class="app sk" style="height:62px"></div></div>
    <div class="chl" id="chl"></div>
   </section>
 
   <section class="card chan" style="animation-delay:.3s" aria-label="Kanały AI">
-   <div class="ch2"><h2>Kanały AI</h2><span class="sub" id="csub"></span><div class="seg" id="cseg" role="group" aria-label="Okres"><button aria-pressed="true" data-d="7">7 dni</button><button aria-pressed="false" data-d="28">28 dni</button></div><button class="lk" data-go="faceless">Wszystkie</button></div>
+   <div class="ch2"><h2>Kanały <em>AI</em></h2><span class="sub" id="csub"></span><div class="seg" id="cseg" role="group" aria-label="Okres"><button aria-pressed="true" data-d="7">7 dni</button><button aria-pressed="false" data-d="28">28 dni</button></div><button class="lk" data-go="faceless">Wszystkie</button></div>
    <div class="ctw"><table class="ct"><thead><tr><th>Kanał</th><th class="c-last">Ostatni film</th><th class="r">Wyświetlenia</th><th class="c-tr">Trend</th><th>Następny</th><th></th></tr></thead><tbody id="ctb"></tbody></table></div>
   </section>
  </div>
@@ -311,13 +322,13 @@ const hhmm=t=>{const d=new Date(t*1000);return d.getHours()+':'+String(d.getMinu
 const PI={tiktok:'brand-tiktok',instagram:'brand-instagram',youtube:'brand-youtube',facebook:'brand-facebook'};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){e.preventDefault();go(t.dataset.go)}});
 const DNI=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'],MS=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
-(()=>{const d=new Date(),h=d.getHours();$('#hello').textContent=(h<5?'Dobranoc':h<12?'Dzień dobry':h<18?'Cześć':'Dobry wieczór')+', Bartłomiej';$('#today').textContent=DNI[d.getDay()][0].toUpperCase()+DNI[d.getDay()].slice(1)+', '+d.getDate()+' '+MS[d.getMonth()]})();
+(()=>{const d=new Date(),h=d.getHours();$('#hello').innerHTML=(h<5?'Dobranoc':h<12?'Dzień dobry':h<18?'Cześć':'Dobry wieczór')+', <em>Bartłomiej</em>';$('#today').textContent=DNI[d.getDay()][0].toUpperCase()+DNI[d.getDay()].slice(1)+', '+d.getDate()+' '+MS[d.getMonth()]})();
 $('#g9').innerHTML='<div class="v9 sk"></div>'.repeat(8);
 
 let S=null,PL=null,JOBS=null,GU=null;
 async function load(){
  [S,PL,JOBS,GU]=await Promise.all([J('/api/social/summary'),J('/api/planer'),J('/api/mont/jobs'),J('/api/guardians')]);
- try{guards()}catch(e){console.warn(e)}alerts().catch(e=>console.warn(e));try{mont()}catch(e){console.warn(e)}try{posts()}catch(e){console.warn(e)}
+ try{guards()}catch(e){console.warn(e)}alerts().catch(e=>console.warn(e));try{mont()}catch(e){console.warn(e)}try{posts()}catch(e){console.warn(e)}try{work()}catch(e){console.warn(e)}
  try{day()}catch(e){console.warn(e)}try{reach()}catch(e){console.warn(e)}try{chans()}catch(e){console.warn(e)}
 }
 
@@ -389,6 +400,19 @@ function posts(){if(!S)return;const all=[];
  const flt=p=>{let n=0;(p?[...g9.children]:byDate).forEach(e=>g9.appendChild(e));$$('.v9[data-p]').forEach(v=>{const ok=!p||v.dataset.p===p;const show=ok&&n<8;if(show)n++;v.classList.toggle('hide',!show)})};
  $$('#pseg button').forEach(b=>b.onclick=()=>{$$('#pseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));flt(b.dataset.p)});flt('tiktok');
 }
+
+// co działa: Twoje posty z 30 dni wg wyświetleń względem mediany konta
+function work(){if(!S)return;const L=[];
+ for(const a of Object.values(S.accounts)){if(a.group!=='prywatne')continue;const ps=(a.posts||[]).filter(p=>Date.now()-new Date(p.ts||p.date)<30*864e5);
+  const v=ps.map(p=>p.views||0).sort((x,y)=>x-y),med=v.length?v[v.length>>1]:0;if(ps.length<4||!med)continue;
+  ps.forEach(p=>L.push({...p,pl:a.platform,r:(p.views||0)/med,age:(Date.now()-new Date(p.ts||p.date))/864e5}))}
+ if(L.length<6)return;
+ const C=[['Rób więcej','#8ff0b4','najwięcej wyświetleń','Zrób podobny',L.filter(p=>p.r>=2.5).sort((a,b)=>b.views-a.views)],
+  ['Testuj dalej','#ffcfa8','blisko średniej','Nowy hook',L.filter(p=>p.r>=.9&&p.r<2.5).sort((a,b)=>b.views-a.views)],
+  ['Nie powtarzaj','#ffa39b','dużo poniżej średniej','Czemu nie poszło?',L.filter(p=>p.r<.4&&p.age>2).sort((a,b)=>a.r-b.r)]];
+ const N={tiktok:'TikTok',instagram:'Instagram',youtube:'YouTube',facebook:'Facebook'};
+ $('#wg').innerHTML=C.map(([t,c,s,act,P])=>`<div class="wc"><h5><i style="background:${c};box-shadow:0 0 8px ${c}"></i>${t}<small>${s}</small></h5>${P.slice(0,3).map(p=>`<a class="wp" href="${esc(p.url||'#')}" target="_blank" rel="noopener"><img src="${esc(p.thumb||'')}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.opacity=0"><span><b>${big(p.views||0)} wyśw.</b><small>${esc((p.title||'Bez opisu').slice(0,60))}</small><u>${N[p.pl]||''} · ${act}</u></span></a>`).join('')||'<p class="mut0">Na razie brak takich postów.</p>'}</div>`).join('');
+ $('#workc').hidden=false}
 // twój dzień
 const H0=7,H1=24,pos=h=>Math.max(0,Math.min(100,(h-H0)/(H1-H0)*100));
 function day(){
