@@ -8,6 +8,7 @@ html.sky{color-scheme:dark!important;
  --glass:rgba(255,255,255,.075)!important;--glass2:rgba(255,255,255,.12)!important;--tile:rgba(255,255,255,.07)!important;--pop:rgba(36,32,88,.82)!important;
  --acc:#d6ceff!important;--ok:#8ff0b4!important;--pos:#8ff0b4!important;--bad:#ffa39b!important;--neg:#ffa39b!important;--fail:#ffa39b!important;--warn:#ffd48a!important;
  --idle:rgba(255,255,255,.3)!important;--tt:#b9aefc!important;--yt:#9fe3f0!important;--ig:#f7b6d0!important;
+ --raised:rgba(255,255,255,.09)!important;--surface:rgba(255,255,255,.06)!important;--head:rgba(20,18,60,.35)!important;--card-bg:rgba(255,255,255,.075)!important;--line-soft:rgba(255,255,255,.12)!important;--line-hi:rgba(255,255,255,.3)!important;--grid:rgba(255,255,255,.12)!important;--gridline:rgba(255,255,255,.07)!important;--shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 50px -24px rgba(10,8,40,.55)!important;--aurora:none!important;--accent-soft:rgba(255,255,255,.12)!important;
  --sky1:#191c56;--sky2:#33388f;--sky3:#5a5fbf;--cl1:#f6b48a;--cl2:#c99ae8;--stars:.5;--serif:'Instrument Serif',Georgia,serif}
 html.sky:not(.skytop){background:transparent!important}
 html.sky body,html.sky body.lg,html.sky body.dash{background:transparent!important;background-image:none!important;color:var(--ink)}
@@ -60,3 +61,5 @@ html:not(.sky) #skyl{display:none}
 /* gdy otwarty edytor klipów, Montażownia pod spodem znika (tło edytora jest przezroczyste – widać niebo) */
 html.sky body:has(> #edov) > *:not(#edov){visibility:hidden!important}
 html.sky body:has(#edov) #edov *{visibility:visible}
+html.sky .thumb{background-color:rgba(255,255,255,.1)!important}
+html.sky .rhead button,html.sky .ghost{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.2)!important;color:var(--ink)!important}
