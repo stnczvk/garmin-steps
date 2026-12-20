@@ -61,7 +61,7 @@ NAPISY = True              # napisy z mowy (słowo, które właśnie mówisz, ś
 NAPISY_Y = 1300            # środek napisów (px od góry)
 NAPISY_SIZE = 80
 NAPISY_SLOW = 3            # max słów naraz
-NAPISY_PRZES = 0.15        # napisy o tyle później niż znaczniki z rozpoznawania mowy (te bywają przed głosem)
+NAPISY_PRZES = 0.03        # napisy minimalnie po początku słowa (czas słów jest już dopasowany do dźwięku – wyrownaj_czas)
 
 ZOOM_NA_CIECIACH = 1.0     # „punch-in” co drugi fragment po wycięciu (1.0 = wyłączone)
 
@@ -431,6 +431,47 @@ def map_words(words, keep, speed, src_dur):
     return out
 
 
+def wyrownaj_czas(video, words):
+    """Rozpoznawanie mowy podaje czasy słów z małym przesunięciem (raz za wcześnie, raz za późno – zależnie od silnika i kodowania mp3).
+    Szukamy w dźwięku klipu miejsc, gdzie po ciszy zaczyna się mowa, i porównujemy z czasem słów, które zaczynają się po przerwie.
+    Mediana różnic = przesunięcie całego klipu; poprawiamy nim wszystkie słowa (w granicach -0,35…+0,45 s)."""
+    import array
+    try:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-map", "0:a:0", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"],
+                             capture_output=True, timeout=60).stdout
+    except Exception:
+        return 0.0
+    a = array.array("h", raw)
+    F = 80                                     # 10 ms
+    env = [(sum(x * x for x in a[i:i + F]) / F) ** 0.5 for i in range(0, len(a) - F, F)]
+    if len(env) < 50:
+        return 0.0
+    srt = sorted(env)
+    thr = max(srt[len(srt) // 5] * 3.5, srt[int(len(srt) * 0.98)] * 0.12, 120)
+    ons = [i / 100 for i in range(15, len(env)) if env[i] > thr and env[i - 1] <= thr and max(env[i - 15:i]) < thr]   # mowa po ≥150 ms ciszy
+    if not ons:
+        return 0.0
+    ds, prev_end = [], -9.0
+    for w in sorted(words, key=lambda w: float(w["start"])):
+        st = float(w["start"])
+        if st - prev_end >= 0.25:              # słowo po przerwie – jego początek widać w dźwięku
+            near = min(ons, key=lambda o: abs(o - st))
+            if abs(near - st) <= 0.6:
+                ds.append(near - st)
+        prev_end = float(w["end"])
+    if len(ds) < 2:
+        return 0.0
+    ds.sort()
+    off = max(-0.35, min(0.45, ds[len(ds) // 2]))
+    if abs(off) < 0.02:
+        return 0.0
+    for w in words:
+        w["start"] = round(float(w["start"]) + off, 3)
+        w["end"] = round(float(w["end"]) + off, 3)
+    print(f"[napisy] {Path(video).name}: czas słów przesunięty o {off:+.2f} s do głosu ({len(ds)} punktów)", flush=True)
+    return off
+
+
 def _clean(word):
     w = re.sub(r"^[\"'„”(\[]+|[\"'„”)\],.;:…!]+$", "", word.strip())
     return re.sub(r"(?<!\d)[.,;:…!]+|[.,;:…!]+(?!\d)", "", w).strip()   # kropki i przecinki w napisach precz (zostają tylko w liczbach: 56,7)
@@ -464,7 +505,7 @@ def draw_caption(words, active, out, scale=1.0):
     base.save(out)
 
 
-def ai_fix_words(trans, day):
+def ai_fix_words(trans, day, kontekst=None):
     """Poprawia przekręcone słowa w napisach (np. „owszanymi” → „owsianymi”, „rozdzika” → „z dzika”) przez Claude.
     Czasy słów zostają. Wynik zapamiętany w napisy_poprawki.json. Bez klucza / sieci – napisy bez zmian."""
     import urllib.request, hashlib
@@ -480,7 +521,9 @@ def ai_fix_words(trans, day):
         known = []
     # słownik i wersja polecenia w hashu – po nowej poprawce napisy liczą się od nowa, a nie z pamięci
     known = [k for k in known if _podobne(k.get("z", ""), k.get("na", ""))]   # stare błędne wpisy w słowniku nie podpowiadają AI
-    h = hashlib.sha1(json.dumps([clips, known[-80:], "v3"], ensure_ascii=False).encode()).hexdigest()[:12]
+    kontekst = kontekst or {}
+    wszystkie = sorted({str(x).strip() for v in kontekst.values() for x in v if str(x or "").strip()})
+    h = hashlib.sha1(json.dumps([clips, known[-80:], wszystkie, "v4"], ensure_ascii=False).encode()).hexdigest()[:12]
     cf = day / "napisy_poprawki.json"
     fixes = None
     try:
@@ -502,7 +545,12 @@ def ai_fix_words(trans, day):
                   "Liczebników (trzy, dwa, pięć…) i cyfr nie ruszaj wcale. Gdy nie masz pewności – zostaw słowo. Jedno słowo może "
                   "zostać zastąpione krótką frazą, jeśli rozpoznawanie skleiło słowa.\n"
                   'Odpowiedz wyłącznie JSON-em: {"NAZWA_KLIPU": {"NUMER_SŁOWA": "poprawione"}} – tylko zmienione słowa.\n\n'
-                  + "\n".join(f"### {n}\n" + " ".join(f"{i}:{w}" for i, w in enumerate(ws)) for n, ws in clips.items()))
+                  + (("Kontekst: nazwy posiłków i produktów z dziennika z tego dnia (autor o nich mówi – przekręcone nazwy produktów i marek "
+                      "poprawiaj na te z listy, np. „Miller Mee” → „Müller Milk”, jeśli tak jest na liście): " + "; ".join(wszystkie[:120]) + "\n"
+                      "Typowe przekręcenia tego autora: „Moi elektrodzicy” → „No i elektrolity”, „morerami” → „morelami”.\n\n") if wszystkie else
+                     "Typowe przekręcenia tego autora: „Moi elektrodzicy” → „No i elektrolity”, „morerami” → „morelami”.\n\n")
+                  + "\n".join(f"### {n}" + (f" (posiłek: {', '.join(str(x) for x in kontekst.get(n, []) if x)})" if kontekst.get(n) else "")
+                               + "\n" + " ".join(f"{i}:{w}" for i, w in enumerate(ws)) for n, ws in clips.items()))
         body = {"model": os.environ.get("MODEL_DEFAULT", "claude-sonnet-5"), "max_tokens": 3000, "thinking": {"type": "disabled"},
                 "system": "Odpowiadasz wyłącznie poprawnym JSON, bez żadnego tekstu przed ani po.",
                 "messages": [{"role": "user", "content": prompt}]}
@@ -532,8 +580,9 @@ def ai_fix_words(trans, day):
             if stare in SLOWA_STALE and stare not in {str(k.get("z", "")).lower() for k in known}:
                 continue      # krótkich, zwykłych słów AI nie zamienia („do tego” ≠ „na to”), chyba że jest to w słowniku poprawek
             if 0 <= i < len(ws) and str(new).strip() and str(new).strip() != ws[i]["word"]:
-                if not _podobne(stare, str(new)):
-                    continue  # AI wstawiło inne słowo zamiast poprawić przekręcone – zostaje to, co powiedziałeś
+                z_listy = any(str(new).strip().lower() in str(x).lower() for x in wszystkie)
+                if not _podobne(stare, str(new)) and not (z_listy and _podobne(stare, str(new), 0.35)):
+                    continue  # AI wstawiło inne słowo zamiast poprawić przekręcone – zostaje to, co powiedziałeś (wyjątek: nazwa z dziennika)
                 ws[i]["word"] = str(new).strip(); n += 1
     print(f"Poprawki napisów (AI): {n} słów", flush=True)
     return trans
@@ -2088,11 +2137,22 @@ def main():
             trans = json.loads((day / "transkrypcja.json").read_text(encoding="utf-8")) if NAPISY else {}
         except Exception:
             trans = {}
-        trans = ai_fix_words(trans, day)
+        _kon = {}
+        try:   # posiłki i produkty z dziennika + nazwy z Zjadai – podpowiedź dla AI przy poprawianiu przekręconych nazw
+            for _vn, _m in ((summary or {}).get("karty") or {}).items():
+                _kon[_vn] = [_m.get("name")] + [it.get("name") for it in (_m.get("items") or [])]
+            _zj = json.loads((day / "zjadai.json").read_text(encoding="utf-8"))
+            _kon["_zjadai"] = [w.get("nazwa") for v in _zj.values() for w in v]
+        except Exception:
+            pass
+        trans = ai_fix_words(trans, day, _kon)
         trans = user_subs(trans, day)
         trans = clean_words(trans)
         trans = user_subs(trans, day, tylko_dzien=True)   # drugi raz: ręczne poprawki z centrum widzą napisy już po czyszczeniu (cyfry itp.)
         trans = napisy_reczne(trans, day)
+        for _v, _s, _k in plan:   # czas słów dopasowany do prawdziwego dźwięku klipu (napisy równo z głosem)
+            if (trans.get(_v.name) or {}).get("words"):
+                wyrownaj_czas(_v, trans[_v.name]["words"])
         try:   # dokładnie te napisy, które są na filmie – do ręcznej edycji w centrum
             (day / "napisy_final.json").write_text(json.dumps({n: " ".join(_clean(w["word"]) for w in v.get("words", []) if _clean(str(w.get("word", ""))))
                                                                for n, v in trans.items()}, ensure_ascii=False), encoding="utf-8")
