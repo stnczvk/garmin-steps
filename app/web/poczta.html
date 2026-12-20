@@ -46,6 +46,17 @@ h1{font-size:26px;font-weight:650;margin:0}.sub{color:var(--soft);margin:6px 0 1
  .gr{grid-template-columns:1fr;height:auto}.ls{height:auto;max-height:none}.pv{display:none;height:auto}
  body.det .ls{display:none}body.det .pv{display:block}body.det .bar{display:none}.back{display:inline-flex;margin-bottom:12px}
 }
+
+/* poczta 12.2026 */
+#ls{display:flex;flex-direction:column;gap:6px}
+.it.v4{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 12px;border-radius:16px;border:1px solid transparent}
+.it.v4 .av{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:14.5px;color:#fff;background:linear-gradient(150deg,hsl(var(--h) 55% 45%),hsl(var(--h) 60% 20%));box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.it.v4 b{display:flex;align-items:center;gap:8px}.it.v4 .d{margin:0;width:8px;height:8px;background:#9d8cf0}
+.it.v4.un{background:linear-gradient(100deg,rgba(157,140,240,.12),rgba(255,255,255,.01));border-color:rgba(157,140,240,.3)}
+.it.v4.cat-wspolpraca{box-shadow:inset 3px 0 0 #7ee2a8}
+.it.v4.cat-spam{opacity:.5}.it.v4.cat-spam .av{filter:grayscale(1)}
+.it.v4 .aid{display:inline-block;margin-top:6px;font-size:12px;color:var(--soft);padding:2px 9px;border-radius:8px;background:rgba(157,140,240,.1)}
+.it.v4.on{background:color-mix(in srgb,#9d8cf0 16%,transparent);border-color:color-mix(in srgb,#9d8cf0 45%,transparent)}
 </style>
 </head>
 <body>
@@ -73,7 +84,7 @@ async function load(){const r=await fetch('/api/mail').then(r=>r.json()).catch((
  list();if(SEL)show(SEL,true)}
 function list(){const q=$('q').value.trim().toLowerCase();
  const L=(D?.items||[]).filter(x=>F==='all'||(F==='un'?!x.seen:F==='inne'?!['wspolpraca','etsy','praca'].includes(x.cat):x.cat===F)).filter(x=>!q||(x.from+' '+x.subject+' '+x.body+' '+(x.summary||'')).toLowerCase().includes(q));
- $('ls').innerHTML=L.length?L.map(x=>{const c=CAT[x.cat]||CAT.inne;return `<div class="it${x.seen?'':' un'}${SEL===x.uid?' on':''}" data-u="${esc(x.uid)}"><i class="d"></i><div class="m"><b>${esc(name(x))}</b><small>${esc(x.subject)}</small><p>${esc(x.summary||(x.body||'').slice(0,140))}</p></div><div class="r">${when(x.ts)}<br><span class="ch ${x.replied?'ok':c[1]}">${x.replied?'odpowiedziano':c[0]}</span></div></div>`}).join(''):'<div class="emp">Brak wiadomości.</div>'}
+ $('ls').innerHTML=L.length?L.map(x=>{const c=CAT[x.cat]||CAT.inne;const nm=name(x),ini=(nm.replace(/[^\p{L} ]/gu,'').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2)||'?').toUpperCase(),hue=[...nm].reduce((h,ch)=>(h*31+ch.charCodeAt(0))%360,7);return `<div class="it v4 cat-${esc(x.cat||'inne')}${x.seen?'':' un'}${SEL===x.uid?' on':''}" data-u="${esc(x.uid)}"><span class="av" style="--h:${hue}">${esc(ini)}</span><div class="m"><b>${esc(nm)}<i class="d"></i></b><small>${esc(x.subject)}</small><p>${esc(x.summary||(x.body||'').slice(0,140))}</p>${x.draft&&!x.replied&&x.cat!=='spam'?'<span class="aid">✨ szkic odpowiedzi gotowy</span>':''}</div><div class="r">${when(x.ts)}<br><span class="ch ${x.replied?'ok':c[1]}">${x.replied?'odpowiedziano':c[0]}</span></div></div>`}).join(''):'<div class="emp">Brak wiadomości.</div>'}
 function show(u,keep){const x=(D?.items||[]).find(i=>i.uid===u);if(!x)return;SEL=u;document.body.classList.add('det');
  const draftKeep=keep&&$('rt')?$('rt').value:null;
  $('pv').innerHTML=`<button class="ib back" id="bk">‹ Wróć</button><h2>${esc(x.subject)}</h2><div class="fr"><b style="color:var(--ink)">${esc(name(x))}</b><span>&lt;${esc(x.addr)}&gt;</span><span>· ${new Date(x.ts*1000).toLocaleString('pl',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</span></div>
