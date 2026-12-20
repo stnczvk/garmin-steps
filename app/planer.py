@@ -1594,7 +1594,7 @@ async def api_cfg(req: Request):
 
 
 @router.get("/api/planer/{pid}/preview")
-def api_prev(pid: str, i: int = 0):
+def api_prev(pid: str, req: Request, i: int = 0):
     it = next((x for x in plan() if x["id"] == pid), None)
     if not it:
         return JSONResponse({"error": "nie ma"}, status_code=404)
@@ -1602,8 +1602,8 @@ def api_prev(pid: str, i: int = 0):
     if not f or not os.path.isfile(f):
         return JSONResponse({"error": "plik zniknął"}, status_code=404)
     if it["kind"] == "film":
-        from lite import lite
-        return FileResponse(lite(f), media_type="video/mp4")
+        from lite import stream
+        return stream(f, req)
     return FileResponse(f, media_type="image/jpeg")
 
 @router.get("/api/planer/{pid}/download")

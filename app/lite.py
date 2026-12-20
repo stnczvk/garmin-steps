@@ -48,3 +48,23 @@ def lite(src):
     except Exception:
         pass
     return src
+
+
+def stream(src, req):
+    """Film do odtwarzacza bez „zawieszania się”: kopia lekka robi się w tle, a gdy w połowie oglądania stawała się gotowa,
+    kolejne kawałki filmu (zapytania Range) przychodziły już z INNEGO pliku – odtwarzacz stawał i trzeba było restartować.
+    Teraz pierwsze zapytanie przekierowuje na adres z konkretną wersją pliku (?lv=…) i cały seans idzie z jednego pliku."""
+    from fastapi.responses import FileResponse, RedirectResponse
+    from urllib.parse import urlencode
+    src = str(src)
+    lv = req.query_params.get("lv")
+    if lv is None:
+        cur = lite(src)
+        q = dict(req.query_params)
+        q["lv"] = "o" if cur == src else Path(cur).stem
+        return RedirectResponse(req.url.path + "?" + urlencode(q), status_code=302, headers={"Cache-Control": "no-store"})
+    if lv != "o":
+        p = DIR / (os.path.basename(lv) + ".mp4")
+        if p.is_file():
+            return FileResponse(str(p), media_type="video/mp4", headers={"Cache-Control": "private, max-age=3600"})
+    return FileResponse(src, media_type="video/mp4", headers={"Cache-Control": "no-cache"})

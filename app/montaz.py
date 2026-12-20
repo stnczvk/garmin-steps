@@ -346,15 +346,15 @@ def karuzela_slide(jid: str, name: str):
 
 
 @router.get("/api/mont/{jid}/film")
-def film(jid: str, dl: int = 0):
+def film(jid: str, req: Request, dl: int = 0):
     d = _job(jid)
     f = d and _film(d, _status(d))
     if not f:
         return JSONResponse({"error": "Film nie jest gotowy."}, status_code=404)
     if dl:
         return FileResponse(f, media_type="video/mp4", filename=f.name)
-    from lite import lite
-    return FileResponse(lite(str(f)), media_type="video/mp4", headers={"Cache-Control": "no-cache"})
+    from lite import stream
+    return stream(f, req)
 
 
 # ---------- akcje w Dzienniku (przez jego API, z hasłem z .env) ----------
@@ -1765,10 +1765,10 @@ async def hook_podglad(jid: str, req: Request):
 
 
 @router.get("/api/mont-vlog/{jid}/podglad")
-def vlog_podglad(jid: str):
+def vlog_podglad(jid: str, req: Request):
     f = VPOD / (os.path.basename(jid) + ".mp4")
-    from lite import lite
-    return FileResponse(lite(str(f)), media_type="video/mp4") if f.is_file() else JSONResponse({"error": "nie ma"}, status_code=404)
+    from lite import stream
+    return stream(f, req) if f.is_file() else JSONResponse({"error": "nie ma"}, status_code=404)
 
 
 def vlog_check(jid):

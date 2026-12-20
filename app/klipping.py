@@ -1708,7 +1708,7 @@ def api_thumb(jid: str, name: str):
 
 
 @router.get("/api/klipping/{jid}/clip/{name}")
-def api_clip(jid: str, name: str, dl: int = 0):
+def api_clip(jid: str, name: str, req: Request, dl: int = 0):
     from fastapi.responses import FileResponse
     import os
     f = _dir(jid) / (os.path.basename(name) + ".mp4")
@@ -1716,8 +1716,8 @@ def api_clip(jid: str, name: str, dl: int = 0):
         return JSONResponse({"error": "nie ma"}, status_code=404)
     if dl:
         return FileResponse(f, media_type="video/mp4", filename=f.name)
-    from lite import lite
-    return FileResponse(lite(str(f)), media_type="video/mp4")
+    from lite import stream
+    return stream(f, req)
 
 
 # ---------- statystyki kanału Strimy w Pigułce + pilnowanie blokad (co 6 h) ----------
