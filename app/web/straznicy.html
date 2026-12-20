@@ -77,6 +77,21 @@ body.m-office #c3{height:calc(100vh - 230px);max-height:none;min-height:340px}
  .dot .hist{display:none}
  #c3{height:calc(100vh - 210px)!important}}
 @media(prefers-reduced-motion:reduce){.orb,.orb:after{animation:none}}
+
+/* strażnicy 12.2026 */
+.ph2{font-size:15px;font-weight:650;margin:6px 0 12px;text-transform:none;letter-spacing:0}
+.area h2{text-transform:none!important;letter-spacing:0!important}
+.prob{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:24px}
+.pc{--c:#ff8f86;position:relative;overflow:hidden;border-radius:22px;padding:16px;cursor:pointer;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:linear-gradient(165deg,color-mix(in srgb,var(--c) 16%,transparent),rgba(255,255,255,.02) 70%);display:flex;flex-direction:column;gap:8px;min-height:190px;transition:transform .25s cubic-bezier(.34,1.45,.64,1)}
+.pc.warn{--c:#f2c46d}.pc:hover{transform:translateY(-3px)}
+.pc:before{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 40%,transparent),transparent 70%);animation:pcPu 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes pcPu{50%{opacity:.45;transform:scale(1.1)}}
+.pc .e{font-size:28px;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,#14121f);position:relative}
+.pc b{font-size:16px;position:relative}.pc small{color:var(--soft);font-size:13px;position:relative}.pc .since{color:var(--faint);font-size:12px;position:relative}
+.pc .act{margin-top:auto;display:flex;gap:8px;position:relative;flex-wrap:wrap}
+.pc .gob{background:#fff!important;color:#14121f!important;border:0!important}
+:root[data-theme=light] .pc .gob{background:#15131f!important;color:#fff!important}
+@media (prefers-reduced-motion:reduce){.pc:before{animation:none}}
 </style>
 <style id="nox">/*nox-bar*/@media(max-width:900px){body{padding-bottom:calc(100px + var(--sab,0px))!important}}html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports (overflow:clip){html,body{overflow-x:clip}}img,video,iframe{max-width:100%}</style>
 </head>
@@ -116,8 +131,15 @@ function render(){const G=D.guardians,c=D.count;
  _sig=sig;ring(c);
  $('hd').textContent=c.fail?`${c.fail} ${pl(c.fail,'problem','problemy','problemów')} do sprawdzenia`:c.warn?'Prawie wszystko gra':'Wszystko gra';
  $('chips').innerHTML=['ok','warn','fail','idle'].filter(k=>c[k]).map(k=>`<span class="chip glass"><i style="background:var(--${k})"></i>${c[k]} ${CH[k](c[k])}</span>`).join('');
+ const P=G.filter(g=>g.status==='fail'||g.status==='warn').sort((a,b)=>(a.status==='fail'?0:1)-(b.status==='fail'?0:1));
+ const GO={osiedle:['osiedle','Otwórz Osiedle'],scanner:['skaner','Otwórz skaner'],okx:['skaner','Otwórz skaner'],risk:['skaner','Otwórz skaner'],mac:['montazownia','Montażownia'],macdisk:['montazownia','Montażownia']};
+ const ago=t=>{if(!t)return '';const m=Math.round((Date.now()/1000-t)/60);return m<60?`od ${m} min`:m<1440?`od ${Math.round(m/60)} h`:`od ${Math.round(m/1440)} dni`};
+ let pb=$('probs');if(!pb){pb=document.createElement('div');pb.id='probs';$('areas').before(pb)}
+ pb.innerHTML=P.length?`<h2 class="ph2">Wymaga uwagi</h2><div class="prob">${P.map(g=>{const go=GO[g.id];return `<div class="pc ${g.status}" data-id="${g.id}"><span class="e">${g.icon}</span><b>${esc(g.name)}</b><small>${esc(g.msg||'')}</small><span class="since">${g.status==='fail'?'problem':'uwaga'} ${ago(g.since)}</span><div class="act">${go?`<button class="btn pri gob" data-go="${go[0]}">${go[1]}</button>`:''}<button class="btn gdet" data-id="${g.id}">Szczegóły</button></div></div>`}).join('')}</div>`:'';
+ pb.querySelectorAll('.gob').forEach(b=>b.onclick=e=>{e.stopPropagation();parent.postMessage({go:b.dataset.go},location.origin)});
+ pb.querySelectorAll('.gdet,.pc').forEach(b=>b.onclick=e=>{e.stopPropagation();open_(b.dataset.id)});
  const areas=[...new Set(G.map(g=>g.area))];
- $('areas').innerHTML=areas.map(a=>{const gs=G.filter(g=>g.area===a);return`<section class="area"><h2>${esc(gs[0].areaName)}</h2><div class="dots">${gs.map(g=>
+ $('areas').innerHTML=areas.map(a=>{const gs=G.filter(g=>g.area===a&&!P.includes(g));if(!gs.length)return '';return`<section class="area"><h2>${esc(gs[0].areaName)}</h2><div class="dots">${gs.map(g=>
   `<div class="dot glass ${g.status||'idle'}" data-id="${g.id}"><div class="orb"><span>${g.icon}</span></div><b>${esc(g.name)}</b><small>${esc(g.msg||'czeka na pierwsze sprawdzenie')}</small>${hist(g.hist)}</div>`).join('')}</div></section>`}).join('');
  document.querySelectorAll('.dot').forEach(d=>d.onclick=()=>open_(d.dataset.id));phase()}
 // faza animacji liczona od wspólnego zegara: nowe kółka „oddychają” równo ze starymi, bez skoku
