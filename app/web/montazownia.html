@@ -205,6 +205,36 @@ details.grp{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}det
 .mj2 .chip.ok{background:rgba(126,226,168,.13);color:var(--ok)}.mj2 .chip.w{background:rgba(242,196,109,.14);color:var(--warn)}.mj2 .chip.r{background:rgba(255,143,134,.14);color:var(--bad)}.mj2 .chip.a{background:rgba(157,140,240,.16);color:var(--acc)}
 .list details.grp .j.mj2{margin-top:10px}
 @media (max-width:600px){.list .j.mj2{grid-template-columns:52px minmax(0,1fr);gap:12px}.mj2 .th{width:52px;height:78px}.mj2 .rt{grid-column:2;flex-direction:row;align-items:center}}
+
+/* widok filmu 12.2026 */
+.fh{position:relative;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:center;padding:22px;border-radius:26px;overflow:hidden;isolation:isolate;margin:-4px 0 14px}
+.fhbg{position:absolute;inset:-40px;background:center/cover;filter:blur(46px) saturate(1.3) brightness(.45);z-index:-1;transform:scale(1.1)}
+.fh:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,10,20,.25),rgba(12,10,20,.65));z-index:-1}
+.fhv{transform:rotate(-2deg);transition:transform .4s cubic-bezier(.22,1,.36,1)}.fhv:hover{transform:none}
+.fhv video{width:100%;aspect-ratio:9/16;max-height:520px;object-fit:cover;border-radius:22px;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 30px 70px -20px rgba(0,0,0,.8),0 0 80px -20px rgba(157,140,240,.55);display:block}
+.fhi{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ftag{align-self:flex-start;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(113,214,151,.16);color:#8fe0ac}
+.fht{font-size:clamp(30px,4vw,46px);font-weight:750;letter-spacing:-.03em;line-height:1;margin:0}.fhs{margin:-4px 0 0;color:var(--soft);font-size:15px;text-wrap:balance}
+.fch{display:flex;flex-wrap:wrap;gap:6px}.fch span{font-size:12.5px;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}.fch .ok{color:#8fe0ac}.fch .bad{color:#ff9d94}
+.fpipe{display:flex;gap:6px;flex-wrap:wrap}.fpipe span{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--faint)}.fpipe span:not(:last-child):after{content:"";width:18px;height:2px;border-radius:2px;background:rgba(255,255,255,.14);margin-left:2px}
+.fpipe i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:rgba(255,255,255,.1)}.fpipe .d{color:var(--ink)}.fpipe .d i{background:#71d697;color:#0f1a12}
+.fh .btn.pri{background:#fff!important;color:#14121f!important;border-color:#fff!important}
+.fcard{padding:16px 18px;border-radius:22px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);margin-bottom:14px}.fcard:empty{display:none}
+.fct{font-size:16px;font-weight:650;margin:0 0 10px}
+.ptabs{display:flex;gap:6px;margin-bottom:10px}.ptabs button{display:flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:var(--soft);border-radius:11px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.ptabs button.on{background:rgba(255,255,255,.1);color:var(--ink);border-color:rgba(255,255,255,.22)}
+.pi{font-size:10px;font-weight:700;padding:2px 5px;border-radius:5px;color:#fff}.pi.tt{background:#111;box-shadow:inset 0 0 0 1px #25f4ee}.pi.ig{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af)}
+.capbox{padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.07)}
+.capt{font-size:14px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}.capt .ht{color:#a99af5}
+.capbox textarea{width:100%;font:inherit;font-size:14px;line-height:1.5;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px}
+.capm{display:flex;gap:14px;margin-top:8px;color:var(--faint);font-size:12px}
+.karu summary{font-size:16px;font-weight:650;list-style:none}.karu summary::-webkit-details-marker{display:none}
+.kst{position:relative;height:300px;margin:10px 0 4px;touch-action:pan-y;outline:none}
+.ksc{position:absolute;top:8px;left:50%;width:200px;aspect-ratio:4/5;margin-left:-100px;border-radius:16px;background:#111 center/cover;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 18px 34px -12px #000;transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .35s;cursor:grab;user-select:none;will-change:transform}
+.ksc:active{cursor:grabbing}.ksc em{position:absolute;left:8px;top:8px;font-size:11px;font-weight:600;font-style:normal;padding:2px 8px;border-radius:7px;background:rgba(0,0,0,.6);color:#fff}
+.knav{display:flex;justify-content:center;align-items:center;gap:12px;font-size:13px;color:var(--soft)}.khint{text-align:center;font-size:12px;margin:4px 0 8px}
+:root[data-theme=light] .fh .fht,:root[data-theme=light] .fh .fhs{color:#fff}:root[data-theme=light] .fcard{background:#fff;border-color:rgba(0,0,0,.08)}:root[data-theme=light] .capbox{background:#f6f5fb}
+@media(max-width:900px){.fh{grid-template-columns:minmax(0,1fr);padding:16px}.fhv{max-width:280px;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.ksc,.fhv{transition:none}}
 </style>
 <style id="nox">/*nox-bar*/@media(max-width:900px){body{padding-bottom:calc(100px + var(--sab,0px))!important}}html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports (overflow:clip){html,body{overflow-x:clip}}img,video,iframe{max-width:100%}</style>
 </head>
@@ -415,11 +445,15 @@ async function detail(id,force){
    <details class="fixd" ${c.fix?'open':''}><summary>✂️ Coś poprawić?</summary><textarea id="fx" placeholder="Co poprawić? (np. wytnij drugie podejście w klipie 2)">${esc(c.fix||'')}</textarea>
    <div class="row"><button class="btn pri" id="fixb" ${act?'':'disabled title="Dopisz DZIENNIK_PASS do .env"'}>✂️ Popraw montaż</button><button class="btn" id="chk">🔁 Sprawdź jeszcze raz</button></div></details>
    ${act?'':'<p class="mut" style="margin-top:6px">Żeby centrum mogło poprawiać i ponawiać montaż, dopisz do /root/social/.env linię <code>DZIENNIK_PASS=…</code> (hasło do dziennika) i zrób social-update.</p>'}</div>`}
- if(j.state==='done')setTimeout(()=>karuLoad(j.id),0);
- $('det').innerHTML=`<h2>${esc(ttl(j))}</h2>
-  ${j.state==='done'?`<div class="vid"><video src="/api/mont/${j.id}/film?v=${j.at||j.done_at||0}" controls playsinline preload="metadata"></video><div>
+ const TT=Array.isArray(j.title)?j.title:[];
+ if(j.state==='done')setTimeout(()=>{karuLoad(j.id);opisCard($('opisF'));fPub(j.id)},0);
+ $('det').innerHTML=`${j.state==='done'?'':`<h2>${esc(ttl(j))}</h2>`}
+  ${j.state==='done'?`<div class="fh"><div class="fhbg" style="background-image:url('/api/mont/${j.id}/kadr')"></div><div class="fhv"><video src="/api/mont/${j.id}/film?v=${j.at||j.done_at||0}" poster="/api/mont/${j.id}/kadr" controls playsinline preload="metadata"></video></div><div class="fhi">
+   <span class="ftag">● Gotowy film</span><h3 class="fht">${esc(TT[0]||ttl(j))}</h3>${TT.length>1?`<p class="fhs">${esc(TT.slice(1).join(' '))}</p>`:''}
+   <div class="fch">${c&&c.duration?`<span>⏱ ${c.duration} s</span>`:''}${c?`<span class="${c.ok?'ok':'bad'}">🛡 ${c.ok?'Strażnik OK':'Strażnik: uwagi'}</span>`:'<span>🛡 Strażnik sprawdza…</span>'}<span id="fpub">📅 publikacja…</span></div>
+   <div class="fpipe">${['Klipy','Napisy','Render','Publikacja'].map((x,i)=>`<span class="${i<3?'d':''}" ${i==3?'id="fpp"':''}><i>${i<3?'✓':'›'}</i>${x}</span>`).join('')}</div>
    <div class="row" style="margin-top:0"><a class="btn pri" href="/api/mont/${j.id}/film?dl=1">⬇ Pobierz film</a><button class="btn" id="redo">↻ Zmontuj ponownie</button>${j.poprawiony?'<button class="btn" id="cofnij" title="Przywraca cięcia sprzed ostatniej poprawki i montuje film jeszcze raz">↩ Cofnij poprawkę</button>':''}<button class="btn" id="zjpod" title="Zrzut głównego ekranu Zjadai – animowane podsumowanie na końcu, film zmontuje się od nowa">📊 Podsumowanie dnia</button><input type="file" id="zjpodf" accept="image/*" hidden></div>
-   <p class="mut" style="font-size:12px;margin:6px 0 0">Przycinanie, głos, karty i napisy: zakładka <a href="#" id="goed" style="color:#c9c2e3">🎬 Edytuj klipy</a> w pasku bocznym.</p><div id="karu"></div>${opisBox('jedzenie',j.id).replace('📝 Opis do publikacji','📝 Opis do filmu')}${g}</div></div>`
+   <p class="mut" style="font-size:12px;margin:6px 0 0">Przycinanie, głos, karty i napisy: zakładka <a href="#" id="goed" style="color:#c9c2e3">🎬 Edytuj klipy</a> w pasku bocznym.</p></div></div><div class="fcard" id="opisF" data-ok="jedzenie|${j.id}"></div><div class="fcard"><div id="karu"></div></div>${g}`
   :j.state==='error'?`<div class="g bad"><b>Montaż nie wyszedł</b><p>${esc(j.error)}</p></div><div class="row"><button class="btn pri" id="redo">↻ Spróbuj ponownie</button></div>`
   :j.state==='glos'?`<div class="g wait"><b>🎬 Ułóż film</b><p>Ułóż klipy, przytnij je i dograj głos w zakładce „🎬 Edytuj klipy” (pasek boczny), a potem kliknij tam „Zmontuj”. Niczego nie musisz ruszać – wtedy montaż ułoży wszystko sam.</p></div><button class="btn pri" id="goed" style="width:100%;justify-content:center;font-size:16px;padding:14px;margin:6px 0 10px">🎬 Przejdź do „Edytuj klipy”</button><div class="row"><button class="btn" id="kick">✂️ Zmontuj bez edycji</button><button class="btn del" id="kdel">🗑 Usuń</button></div>`
   :j.stalled?`<div class="g bad"><b>⚠️ Montaż stoi</b><p>${esc(j.step)}</p></div><div class="row">${j.clips?`<button class="btn pri" id="kick">▶ Uruchom montaż</button><a class="btn" href="${D.dziennik||DZU}/#karty-${j.id}-${j.date||''}" target="_blank" rel="noopener">🖼 Dodaj karty w Dzienniku</a>`:''}<button class="btn del" id="kdel">🗑 Usuń</button></div>`
@@ -880,7 +914,7 @@ async function karuLoad(id,force){const el=$('karu');if(!el)return;let r;try{r=a
  const sig=id+'|'+S.join(',')+'|'+V.join(',')+'|'+(r.busy?1:0);if(!force&&el.dataset.sig===sig)return;el.dataset.sig=sig;
  clearTimeout(window._karuT);
  if(!S.length){el.innerHTML=r.busy?'<p class="mut" style="font-size:12.5px;margin:10px 0">🖼 Karuzela się robi… (kilka minut)</p>':'';if(r.busy)window._karuT=setTimeout(()=>karuLoad(id),15000);return}
- el.innerHTML=`<details class="karu" open><summary>🖼 Karuzela na Instagram (${S.length} slajdów)</summary><div class="ks">${S.map((n,i)=>`<img src="/api/mont/${id}/karuzela/${n}?v=${V[i]||0}" loading="lazy" alt="">`).join('')}</div>
+ el.innerHTML=`<details class="karu" open><summary>Karuzela na Instagram <small class="mut">${S.length} slajdów</small></summary><div class="kst" tabindex="0" aria-label="Slajdy karuzeli">${S.map((n,i)=>`<div class="ksc" data-i="${i}" style="background-image:url('/api/mont/${id}/karuzela/${n}?v=${V[i]||0}')"><em>${i?i+' / '+(S.length-1):'okładka'}</em></div>`).join('')}</div><div class="knav"><button class="btn" data-kd="-1" aria-label="Poprzedni">‹</button><span id="kcnt">1 / ${S.length}</span><button class="btn" data-kd="1" aria-label="Następny">›</button></div><p class="mut khint">Przesuń w lewo albo w prawo (gładzik, kółko myszki albo przeciągnij), a zdjęcie poleci na koniec</p>
   <div class="row"><button class="btn pri" id="ksave">📲 Zapisz na telefon</button><button class="btn" id="kpick">🖼 Zmień zdjęcia</button><button class="btn" id="knew">🔄 Zrób od nowa</button></div>
   ${(r.info||[]).length?`<p class="mut" style="font-size:11.5px;margin-top:6px">${r.info.map(x=>esc(x.replace('karuzela: ',''))).join('<br>')}</p>`:''}<div id="kpk"></div><p class="mut" style="font-size:12px;margin-top:6px">Wrzuć jako osobny post (najlepiej następnego dnia rano) – z osobnym opisem poniżej.</p>${opisBox('karuzela',id).replace('📝 Opis do publikacji','📝 Opis do karuzeli')}</details>`;
  $('knew').onclick=async()=>{const b=$('knew');b.disabled=true;b.textContent='Robię… (kilka minut)';try{const x=await (await fetch(`/api/mont/${id}/karu-nowa`,{method:'POST'})).json();if(x.error)throw new Error(x.error)}catch(e){alert('Nie wyszło: '+e.message)}karuLoad(id,true)};
@@ -889,7 +923,47 @@ async function karuLoad(id,force){const el=$('karu');if(!el)return;let r;try{r=a
    if(navigator.canShare&&navigator.canShare({files:fs}))await navigator.share({files:fs});
    else for(const f of fs){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();await new Promise(r=>setTimeout(r,300))}
   }catch(e){if(e.name!=='AbortError')toast('Nie wyszło: '+e.message)}b.disabled=false;b.textContent='📲 Zapisz na telefon'};
- $('kpick').onclick=()=>karuPick(id,false)}
+ $('kpick').onclick=()=>karuPick(id,false);kStack(el.querySelector('.kst'))}
+
+// stos zdjęć karuzeli: przesunięcie = zdjęcie leci na koniec
+function kStack(st){if(!st)return;const EL=[...st.children],Q=EL.map((e,i)=>i),N=EL.length;let busy=0;
+ const pos=d=>{const m=Math.min(d,3);return `translate(${d?(d%2?1:-1)*m*24:0}px,${m*8}px) scale(${1-m*.06}) rotate(${d?(d%2?4:-4)*m:0}deg)`};
+ const lay=()=>{Q.forEach((i,d)=>{const e=EL[i];e.style.zIndex=20-d;e.style.opacity=d>3?0:1;e.style.pointerEvents=d?'none':'auto';if(!e._f)e.style.transform=pos(d)});const c=$('kcnt');if(c)c.textContent=`${Q[0]+1} / ${N}`};
+ const fly=dir=>{if(busy||N<2)return;busy=1;const i=Q[0],e=EL[i];e._f=1;e.style.transition='transform .42s cubic-bezier(.3,.7,.4,1),opacity .3s .12s';e.style.transform=`translate(${dir*340}px,-20px) rotate(${dir*22}deg)`;
+  Q.push(Q.shift());lay();setTimeout(()=>{e.style.transition='none';e.style.zIndex=1;e.style.transform=pos(N-1)+' scale(.9)';e.style.opacity=0;e.offsetWidth;e._f=0;e.style.transition='';lay();busy=0},430)};
+ const back=()=>{if(busy)return;Q.unshift(Q.pop());lay()};
+ EL.forEach(e=>{let sx=null,dx=0;e.onpointerdown=v=>{if(busy)return;sx=v.clientX;dx=0;e.setPointerCapture(v.pointerId);e.style.transition='none'};
+  e.onpointermove=v=>{if(sx==null)return;dx=v.clientX-sx;e.style.transform=`translate(${dx}px,${-Math.abs(dx)/12}px) rotate(${dx/16}deg)`};
+  e.onpointerup=e.onpointercancel=()=>{if(sx==null)return;sx=null;e.style.transition='';if(Math.abs(dx)>60)fly(Math.sign(dx));else e.style.transform=pos(0)}});
+ let le=0,wa=0,lock=0;st.addEventListener('wheel',v=>{const h=Math.abs(v.deltaX)>Math.abs(v.deltaY);if(!h&&!v.shiftKey)return;v.preventDefault();const d=h?v.deltaX:v.deltaY,t=Date.now();if(t-le>220){lock=0;wa=0}le=t;if(lock||busy)return;wa+=d;if(Math.abs(wa)>30){lock=1;fly(wa>0?-1:1);wa=0}},{passive:false});
+ st.onkeydown=v=>{if(v.key==='ArrowRight')fly(1);if(v.key==='ArrowLeft')back()};
+ st.parentElement.querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>+b.dataset.kd>0?fly(1):back());lay()}
+// opisy do filmu: zakładki TikTok / Instagram, edycja w miejscu, licznik znaków
+async function opisCard(el,force,make){if(!el)return;const [kind,id]=el.dataset.ok.split('|');const P=el.dataset.p||'tiktok';
+ if(!el.dataset.done||force)el.innerHTML='<h3 class="fct">Opisy do filmu</h3><p class="mut">'+(force||make?'Piszę opis…':'Ładuję…')+'</p>';
+ let r;try{r=await (await fetch('/api/mont-opis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,id,force:!!force,peek:!force&&!make})})).json()}catch(e){r={ok:false,error:e.message}}
+ if(r.empty){el.innerHTML='<h3 class="fct">Opisy do filmu</h3><p class="mut">Opis jeszcze nie powstał.</p><div class="row"><button class="btn pri" id="opmk">✨ Napisz opis</button></div>';$('opmk').onclick=()=>opisCard(el,false,true);return}
+ if(!r.ok){el.innerHTML=`<h3 class="fct">Opisy do filmu</h3><p class="mut">Nie wyszło: ${esc(r.error||'')}</p><div class="row"><button class="btn" id="opmk">🔁 Spróbuj jeszcze raz</button></div>`;$('opmk').onclick=()=>opisCard(el,false,true);return}
+ const N={tiktok:'TikTok',instagram:'Instagram'};
+ el.innerHTML=`<h3 class="fct">Opisy do filmu</h3><div class="ptabs">${Object.keys(N).map(k=>`<button class="${k===P?'on':''}" data-p="${k}"><b class="pi ${k==='tiktok'?'tt':'ig'}">${k==='tiktok'?'TT':'IG'}</b>${N[k]}</button>`).join('')}</div>
+  <div class="capbox">${Object.keys(N).map(k=>`<div data-pv="${k}" ${k===P?'':'hidden'}><div class="capt" data-k="${k}"></div><textarea data-ta="${k}" rows="${k==='tiktok'?4:8}" hidden>${esc(r[k]||'')}</textarea><div class="capm"></div></div>`).join('')}
+  <div class="row"><button class="btn pri" data-cp>Kopiuj opis</button><button class="btn" data-ed>Edytuj</button><button class="btn" data-again>✨ Napisz inaczej</button></div></div>`;
+ el.dataset.done=1;
+ const paint=k=>{const t=el.querySelector(`[data-ta="${k}"]`).value,v=el.querySelector(`[data-k="${k}"]`);v.innerHTML=esc(t).replace(/#[\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ]+/g,h=>`<span class="ht">${h}</span>`);
+  const n=(t.match(/#[\wąćęłńóśźż]+/gi)||[]).length;v.parentElement.querySelector('.capm').innerHTML=`<span>${t.length} / 2200 znaków</span><span>${n} hashtag${n==1?'':'ów'}</span>`};
+ Object.keys(N).forEach(paint);
+ const cur=()=>el.dataset.p||'tiktok';
+ el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{el.dataset.p=b.dataset.p;el.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));el.querySelectorAll('[data-pv]').forEach(x=>x.hidden=x.dataset.pv!==b.dataset.p)});
+ el.querySelector('[data-cp]').onclick=()=>navigator.clipboard.writeText(el.querySelector(`[data-ta="${cur()}"]`).value).then(()=>{const b=el.querySelector('[data-cp]');b.textContent='Skopiowano ✓';setTimeout(()=>b.textContent='Kopiuj opis',1400)},()=>toast('Zaznacz i skopiuj ręcznie'));
+ el.querySelector('[data-ed]').onclick=e=>{const k=cur(),ta=el.querySelector(`[data-ta="${k}"]`),v=el.querySelector(`[data-k="${k}"]`),on=ta.hidden;ta.hidden=!on;v.hidden=on;e.target.textContent=on?'Gotowe':'Edytuj';if(on)ta.focus();else paint(k)};
+ el.querySelectorAll('textarea').forEach(t=>t.oninput=()=>paint(t.dataset.ta));
+ el.querySelector('[data-again]').onclick=()=>opisCard(el,true)}
+// kiedy film idzie do publikacji (z planera)
+async function fPub(id){const c=$('fpub');if(!c)return;let it=null;try{it=((await (await fetch('/api/planer')).json()).items||[]).find(x=>x.src==='food:'+id)}catch(e){}
+ if(!it){c.textContent='📅 nie ma w planerze';return}const t=it.when?new Date(it.when.length>10?it.when:it.when*1000):null;
+ const S={draft:'do zatwierdzenia',approved:'zaplanowany',published:'opublikowany',error:'błąd publikacji'};
+ c.textContent=`📅 ${t&&!isNaN(t)?t.toLocaleString('pl-PL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+', ':''}${S[it.status]||it.status}`;
+ if(it.status==='published'){const p=$('fpp');if(p){p.className='d';p.querySelector('i').textContent='✓'}}}
 // ręczny wybór zdjęć do karuzeli: kilkanaście klatek z każdego posiłku, klik = nowa karuzela
 async function karuPick(id,fresh){const box=$('kpk');box.innerHTML='<p class="mut">Wyciągam klatki z nagrań… (do minuty)</p>';
  let J;try{J=await (await fetch(`/api/mont/${id}/karu-kand${fresh?'?fresh=1':''}`)).json()}catch(e){box.innerHTML='<p class="mut">Nie wyszło – brak połączenia.</p>';return}

@@ -2342,6 +2342,8 @@ async def mont_opis(req: Request):
     key = ("k:" + jid) if kind == "karuzela" else jid  # karuzela ma własny opis, niezależny od filmu
     if key in cache and not force:
         return {"ok": True, **{k: (human(v) if k in ("tiktok", "instagram") else v) for k, v in cache[key].items()}}
+    if b.get("peek"):   # tylko podgląd zapisanego opisu – bez pisania nowego
+        return {"ok": False, "empty": True}
     from agency import ai_ready_any as ai_ready, claude_first as claude, as_json
     _zj = False   # daily z serii masa = konkurs Zjadai → #zjadaichallenge obowiązkowo
     fb = None   # opis awaryjny bez AI (jedzenie/karuzela), żeby post nigdy nie wyszedł bez opisu
