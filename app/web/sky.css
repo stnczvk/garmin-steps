@@ -196,3 +196,7 @@ html.sky #stl>div:has(>label.btn)>label.btn{flex:1 1 0;min-width:0;justify-conte
  html.sky #glosp>div>div:has(>#edv){background:#000!important;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 24px 50px -20px rgba(0,0,0,.6),0 0 60px -14px #f6b48a!important}
 }
 @media (min-width:900px){html.sky #glosp>div>div:has(>#edv) #tlscrub{display:none!important}}
+/* kolumna podpisów pasów: osobny pas po lewej, taśma chowa się pod nim */
+html.sky .tllab{position:absolute!important;width:86px;z-index:3!important;border-radius:22px 0 0 22px;background:linear-gradient(90deg,rgba(38,36,104,.96) 78%,rgba(38,36,104,0));pointer-events:none}
+html.sky .tllab span{left:10px!important}
+html.sky #tlph{z-index:4}
