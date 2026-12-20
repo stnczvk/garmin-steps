@@ -779,11 +779,9 @@ body.kb #hm{height:var(--vh,100dvh);bottom:auto;top:0}
 #snav .s-more .s-chev{margin-left:auto;font-style:normal;display:grid;place-items:center;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 #snav .s-more .s-chev svg{width:16px;height:16px}
 #snav .s-more[aria-expanded=true] .s-chev{transform:rotate(180deg)}
-#snav .s-morebox{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
-#snav .s-morebox.open{grid-template-rows:1fr}
-#snav .s-morebox>*{min-height:0}
-#snav .s-morebox{overflow:hidden}
-#snav .s-morebox>button{display:flex}
+#snav .s-morebox{display:flex;flex-direction:column;gap:3px;max-height:0;overflow:hidden;opacity:0;flex:none;transition:max-height .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
+#snav .s-morebox.open{max-height:260px;opacity:1}
+#snow{display:none!important}
 body.s-mini #snav .s-cnt,body.s-mini #snav .s-chev{display:none}
 </style>
 <script>
@@ -1687,8 +1685,9 @@ nBadge(); setInterval(nBadge, 60000);
 // samoodświeżanie: po aktualizacji serwera apka przeładowuje się sama, a po powrocie z tła odświeża widoczną zakładkę
 let BOOTV = null, hiddenAt = 0;
 const busy = () => [...document.querySelectorAll('#vframe iframe')].some(f => { try { return f.contentWindow.BUSY; } catch (e) { return false; } });
-async function verCheck() { try { const v = (await (await fetch('/api/version', {cache: 'no-store'})).json()).v; if (BOOTV && v !== BOOTV) { if (busy()) return; location.reload(); } BOOTV = v; } catch (e) {} }
-verCheck(); setInterval(verCheck, 120000);
+let verToast = false;
+async function verCheck() { try { const v = (await (await fetch('/api/version', {cache: 'no-store'})).json()).v; if (BOOTV && v !== BOOTV) { if (busy()) { if (!verToast && window.tst) { verToast = true; tst({title: '⬆️ Centrum zaktualizowane', body: 'Odśwież, gdy skończysz pracę w tej zakładce.', action: 'Odśwież', ms: 60000, onAction: () => location.reload()}); } return; } location.reload(); } BOOTV = v; } catch (e) {} }
+verCheck(); setInterval(verCheck, 20000); addEventListener('focus', verCheck); document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = Date.now(); return; }
   verCheck(); nBadge(); gBadge();

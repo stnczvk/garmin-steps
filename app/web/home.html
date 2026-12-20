@@ -36,7 +36,11 @@ main{padding:18px 22px 90px;max-width:1320px;margin:0 auto}
 
 /* montaż */
 .mont{grid-column:span 7;min-height:360px;padding:0;border:0;background:#111;display:flex;flex-direction:column;justify-content:flex-end;color:#f3f0ff}
-.mont .img{position:absolute;inset:-14px;background:#1a1826 center 30%/cover;transition:transform .7s var(--ease)}
+.mont .img{position:absolute;inset:-40px;background:#1a1826 center/cover;filter:blur(28px) saturate(1.3) brightness(.7);transform:scale(1.1)}
+.mont .fg{position:absolute;z-index:1;right:130px;top:14px;bottom:14px;aspect-ratio:9/16;border-radius:16px;background:#111 center/cover;box-shadow:0 20px 40px -12px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.12);transform:rotate(2.5deg);transition:transform .6s var(--ease);opacity:0}
+.mont .fg.on{opacity:1}
+.mont:hover .fg{transform:rotate(0) scale(1.02)}
+@media (max-width:820px){.mont .fg{right:16px;top:60px;bottom:auto;height:58%}}
 .mont:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,18,.05) 25%,rgba(11,11,18,.93) 100%),linear-gradient(90deg,rgba(11,11,18,.5),transparent 60%)}
 .mont .tag{position:absolute;top:16px;left:18px;z-index:2;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 9px;border-radius:12px;background:rgba(20,18,32,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);font-size:13px;font-weight:500}
 .mont .tag .lv{width:8px;height:8px;border-radius:50%;background:#7ee2a8}.mont.run .tag .lv{background:#ff6f91;animation:pl 1.6s infinite}.mont.err .tag .lv{background:#ff8f86}
@@ -153,6 +157,19 @@ main{padding:18px 22px 90px;max-width:1320px;margin:0 auto}
 .ic2{border:1px solid var(--line);background:none;border-radius:10px;width:32px;height:32px;color:var(--soft)}
 .old{display:block;text-align:center;margin:26px 0 0;color:var(--faint);font-size:13px}.old a{color:var(--soft)}
 
+
+.alerts{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.al{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:10px 12px 10px 10px;border-radius:18px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--c) 14%,transparent),color-mix(in srgb,var(--c) 4%,transparent) 60%);box-shadow:var(--hi);animation:alin .6s var(--spring) both;transition:opacity .3s,transform .35s var(--ease)}
+.al .ath{width:44px;height:58px;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--c) 25%,#1a1826);display:grid;place-items:center;font-size:20px;color:#fff;flex:none}
+.al .ath img{width:100%;height:100%;object-fit:cover}
+.al .ath.ic{width:44px;height:44px;border-radius:13px}
+.al b{display:block;font-weight:650}.al small{display:block;color:var(--soft);font-size:13px}
+.al .k{display:inline-flex;align-items:center;gap:5px;font:600 11.5px Geist;color:var(--c);margin-bottom:2px}
+.al .acts{display:flex;gap:8px;align-items:center}
+.al .b3{border:1px solid var(--line);border-radius:11px;padding:7px 12px;background:none;font-weight:500;font-size:13px;color:var(--soft)}.al .b3:hover{color:var(--ink)}
+.al.gone{opacity:0;transform:translateX(30px)}
+@keyframes alin{from{opacity:0;transform:translateY(-8px) scale(.98)}}
+@media (max-width:640px){.al{grid-template-columns:auto 1fr}.al .acts{grid-column:1/-1}}
 @keyframes in{to{opacity:1;transform:none}}@keyframes pl{50%{opacity:.35}}@keyframes mv{to{background-position:17px 0}}@keyframes shim{to{background-position:-200% 0}}
 @keyframes pp{0%{transform:scale(.6);opacity:0}}@keyframes ind{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
 @media (max-width:1300px){.ct .c-last{display:none}}
@@ -174,9 +191,10 @@ main{padding:18px 22px 90px;max-width:1320px;margin:0 auto}
   </div>
  </div>
 
+ <div class="alerts" id="alerts"></div>
  <div class="bento">
   <section class="card mont" id="mont" aria-label="Montaż">
-   <div class="img" id="mimg"></div>
+   <div class="img" id="mimg"></div><div class="fg" id="mfg"></div>
    <div class="tag" id="mtag"><span class="lv"></span><span id="mtagt">Wczytuję montaż…</span></div>
    <div class="steps" id="msteps"></div>
    <div class="body">
@@ -225,7 +243,6 @@ main{padding:18px 22px 90px;max-width:1320px;margin:0 auto}
    <div class="ctw"><table class="ct"><thead><tr><th>Kanał</th><th class="c-last">Ostatni film</th><th class="r">Wyświetlenia</th><th class="c-tr">Trend</th><th>Następny</th><th></th></tr></thead><tbody id="ctb"></tbody></table></div>
   </section>
  </div>
- <p class="old"><a href="/home-stare">Stary ekran główny</a> (portfele, raporty, Pinterest, poczta)</p>
 </main>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -244,8 +261,25 @@ $('#g9').innerHTML='<div class="v9 sk"></div>'.repeat(8);
 let S=null,PL=null,JOBS=null,GU=null;
 async function load(){
  [S,PL,JOBS,GU]=await Promise.all([J('/api/social/summary'),J('/api/planer'),J('/api/mont/jobs'),J('/api/guardians')]);
- try{guards()}catch(e){console.warn(e)}try{mont()}catch(e){console.warn(e)}try{posts()}catch(e){console.warn(e)}
+ try{guards()}catch(e){console.warn(e)}alerts().catch(e=>console.warn(e));try{mont()}catch(e){console.warn(e)}try{posts()}catch(e){console.warn(e)}
  try{day()}catch(e){console.warn(e)}try{reach()}catch(e){console.warn(e)}try{chans()}catch(e){console.warn(e)}
+}
+
+// komunikaty: rzeczy, które czekają na Ciebie
+async function alerts(){const out=[];const now=Date.now()/1000;
+ const drafts=((PL&&PL.items)||[]).filter(x=>x.status==='draft').sort((a,b)=>a.when-b.when);
+ for(const x of drafts.slice(0,3))out.push({c:'#9d8cf0',id:'d'+x.id,th:`<img src="/api/planer/${x.id}/${x.kind==='film'?'thumb':'preview'}" alt="" onerror="this.remove()">`,k:'<i class="ti ti-send"></i>Post do zatwierdzenia',
+  b:x.label,s:`Publikacja ${rel(x.when)}, ${(x.platforms||[]).map(p=>({instagram:'Instagram',youtube:'YouTube',tiktok:'TikTok',facebook:'Facebook'})[p]||p).join(', ')}`,
+  acts:`<button class="b1 sm" data-ap="${x.id}"><i class="ti ti-check"></i>Zatwierdź</button><button class="b3" data-go="tresci">Podgląd</button>`});
+ const jobs=((JOBS&&JOBS.jobs)||[]).sort((a,b)=>(b.started||b.at||0)-(a.started||a.at||0));const lj=jobs[0];
+ if(lj&&lj.state==='error'&&now-(lj.at||0)<2*86400)out.push({c:'#ff8f86',id:'m'+lj.id,th:'<i class="ti ti-movie-off"></i>',ic:1,k:'<i class="ti ti-alert-triangle"></i>Montaż nie wyszedł',b:((lj.title||[]).filter(Boolean)[0]||'Montaż'),s:(lj.error||lj.step||'').slice(0,120),acts:`<button class="b1 sm" data-go="montazownia">Montażownia</button>`});
+ if(lj&&lj.state==='ask')out.push({c:'#f2c46d',id:'a'+lj.id,th:'<i class="ti ti-hand-finger"></i>',ic:1,k:'<i class="ti ti-question-mark"></i>Montaż czeka na Ciebie',b:'Wybierz zapowiedź',s:lj.step||'',acts:`<button class="b1 sm" data-go="montazownia">Wybierz</button>`});
+ const M=await J('/api/mail');if(M&&M.unread)out.push({c:'#7cc6d6',id:'mail'+M.unread,th:'<i class="ti ti-mail"></i>',ic:1,k:'<i class="ti ti-mail"></i>Poczta',b:M.unread===1?'Nowy mail':`${M.unread} nowe maile`,s:((M.items||[]).find(i=>!i.seen)||{}).subject||'',acts:`<button class="b1 sm" data-go="poczta">Otwórz</button>`});
+ let hid={};try{hid=JSON.parse(sessionStorage.getItem('al-hid')||'{}')}catch(e){}
+ $('#alerts').innerHTML=out.filter(a=>!hid[a.id]).map(a=>`<div class="al" style="--c:${a.c}" data-id="${a.id}"><span class="ath ${a.ic?'ic':''}">${a.th}</span><div><span class="k">${a.k}</span><b>${esc(a.b)}</b><small>${esc(a.s)}</small></div><div class="acts">${a.acts}<button class="b3" data-hide="${a.id}" aria-label="Ukryj"><i class="ti ti-x"></i></button></div></div>`).join('');
+ $$('#alerts [data-ap]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.innerHTML='…';const r=await fetch(`/api/planer/${b.dataset.ap}/approve`,{method:'POST'}).catch(()=>null);
+  const el=b.closest('.al');if(r&&r.ok){b.innerHTML='<i class="ti ti-check"></i>Zatwierdzono';setTimeout(()=>{el.classList.add('gone');setTimeout(()=>el.remove(),350)},900)}else{b.disabled=false;b.textContent='Spróbuj ponownie'}});
+ $$('#alerts [data-hide]').forEach(b=>b.onclick=()=>{hid[b.dataset.hide]=1;try{sessionStorage.setItem('al-hid',JSON.stringify(hid))}catch(e){}const el=b.closest('.al');el.classList.add('gone');setTimeout(()=>el.remove(),350)});
 }
 // strażnicy
 function guards(){if(!GU)return;const g=GU.guardians||[];$('#ticks').innerHTML=g.map(x=>`<i class="${x.status==='fail'?'fail':x.status==='warn'?'warn':''}" title="${esc(x.name)}"></i>`).join('');
@@ -262,7 +296,7 @@ function mont(){
  const it=((PL&&PL.items)||[]).find(x=>x.src===`food:${j.id}`);
  const img=j.state==='done'?`/api/mont/${j.id}/kadr`:it?`/api/planer/${it.id}/thumb`:null;
  const tt=S&&Object.values(S.accounts).find(a=>a.platform==='tiktok'&&a.group==='prywatne');
- const bg=img||(tt&&tt.posts&&tt.posts[0]&&tt.posts[0].thumb);if(bg){const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>$('#mimg').style.backgroundImage=`url("${bg}")`;im.src=bg}
+ const bg=img||(tt&&tt.posts&&tt.posts[0]&&tt.posts[0].thumb);if(bg){const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>{$('#mimg').style.backgroundImage=`url("${bg}")`;const f=$('#mfg');f.style.backgroundImage=`url("${bg}")`;f.classList.add('on')};im.src=bg}
  let pct=100,lab='gotowe';
  if(run){const el=(Date.now()/1000-(j.started||j.at||Date.now()/1000));pct=Math.max(5,Math.min(95,Math.round(el/420*100)));lab=j.state==='queued'?'w kolejce':'montażu'}
  if(err){pct=0;lab='błąd'}
@@ -275,7 +309,7 @@ function mont(){
  if(j.check&&j.check.duration)meta.push(`${j.check.duration} s filmu`);if(j.film)meta.push(esc(j.film));
  $('#mmeta').innerHTML=meta.map(m=>`<span>${m}</span>`).join('');
  if(it&&it.status!=='published'){const tick=()=>{const s=it.when-Date.now()/1000,e=$('#cd');if(!e)return;e.innerHTML=s>86400?'':s>0?`, za <b>${Math.floor(s/3600)} h ${Math.floor(s%3600/60)} min</b>`:'teraz'};tick();clearInterval(window._cd);window._cd=setInterval(tick,30000)}
- const mo=$('#mont'),mi=$('#mimg');mo.onmousemove=e=>{const r=mo.getBoundingClientRect();mi.style.transform=`translate(${((e.clientX-r.left)/r.width-.5)*-14}px,${((e.clientY-r.top)/r.height-.5)*-10}px) scale(1.03)`};mo.onmouseleave=()=>mi.style.transform='';
+ 
 }
 // posty
 function posts(){if(!S)return;const all=[];
@@ -382,7 +416,7 @@ function chans(){if(!S)return;const G=[['osiedle','building-community','linear-g
 }
 $$('#cseg button').forEach(b=>b.onclick=()=>{$$('#cseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));CD=+b.dataset.d;chans()});
 load();upd();
-setInterval(async()=>{JOBS=await J('/api/mont/jobs');PL=await J('/api/planer');try{mont()}catch(e){}},60000);
+setInterval(async()=>{JOBS=await J('/api/mont/jobs');PL=await J('/api/planer');try{mont()}catch(e){}alerts().catch(()=>{})},60000);
 
 </script>
 </body></html>
