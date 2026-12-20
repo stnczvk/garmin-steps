@@ -109,7 +109,7 @@ html.sky #tlin .skt{top:198px;height:26px;line-height:24px;padding:0 9px;border-
 html.sky #tlin .skr{top:-20px;font-size:10.5px;color:rgba(255,255,255,.55);transform:translateX(-50%);padding-left:0}
 html.sky #tlin .skr:before{content:"";position:absolute;left:50%;top:15px;width:1px;height:5px;background:rgba(255,255,255,.35)}
 html.sky #edv,html.sky #edvb{left:50%!important;right:auto!important;top:14px!important;bottom:auto!important;height:calc(100% - 28px)!important;width:auto!important;aspect-ratio:9/16;transform:translateX(-50%);object-fit:cover!important;border-radius:18px;box-shadow:0 0 0 1px rgba(255,255,255,.3),0 24px 50px -16px rgba(0,0,0,.6),0 0 70px -10px #f6b48a}
-html.sky #edov div:has(>#edv){min-height:360px!important;height:44vh!important}
+html.sky #edov div:has(>#edv){min-height:260px!important;height:34vh!important}
 html.sky #stl>div[style*="245, 197, 66"],html.sky #stl>div[style*="#f5c542"]{background:rgba(255,255,255,.16)!important;outline:1.5px solid #fff!important;box-shadow:0 0 26px -6px #f6b48a}
 /* karta filmu (ekran główny) i widok filmu (Montażownia): tło w kolorach nieba zamiast ciemnego */
 html.sky .mont{background:rgba(255,255,255,.06)!important}
