@@ -155,3 +155,8 @@ html.sky [style*="color:#6fc3df"]{color:#a8f1ff!important}html.sky [style*="colo
 html.sky #tltools{margin:0!important;gap:4px!important;order:5}
 html.sky #tltools button{padding:5px 8px!important;font-size:13px!important;border-radius:10px!important;min-width:32px;justify-content:center}
 html.sky #tltools kbd{display:none}
+/* powiadomienia (toasty): szkło nieba i porządny przycisk zamknięcia */
+html.sky .tst{background:rgba(36,32,96,.72)!important;color:#fff!important;border:1px solid rgba(255,255,255,.2)!important;-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 24px 50px -18px rgba(10,8,40,.6)!important}
+html.sky .tst .hd{opacity:.75!important}
+html.sky .tst .x{width:24px!important;height:24px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0 0 0 6px!important;border:0!important;border-radius:50%!important;display:inline-grid!important;place-items:center;flex:none!important;font-size:11px!important;line-height:1!important;background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important;position:static!important;transform:none!important}
+html.sky .tst .go{background:#fff!important;color:#1d1a52!important}
