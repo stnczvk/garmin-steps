@@ -825,7 +825,7 @@ _PROXY_LOCK = threading.Lock()
 
 
 def _proxy_path(d, f):
-    return d / "miniatury" / f"{f.stem}_{int(f.stat().st_mtime)}_p.mp4"
+    return d / "miniatury" / f"{f.stem}_{int(f.stat().st_mtime)}_p2.mp4"   # p2: 720p, wyraźniejszy podgląd w edytorze
 
 
 def _strip_path(d, f):
@@ -859,8 +859,8 @@ def _zrob_podglady(d, files):
                 pp.parent.mkdir(exist_ok=True)
                 if not pp.exists():
                     tmp = pp.with_suffix(".tmp.mp4")
-                    r = subprocess.run(["nice", "-n", "15", "ffmpeg", "-v", "error", "-y", "-i", str(f), "-vf", "scale=-2:480,format=yuv420p", "-c:v", "libx264",
-                                        "-preset", "ultrafast", "-crf", "30", "-g", "8", "-threads", "2", "-c:a", "aac", "-b:a", "96k", "-ac", "1",
+                    r = subprocess.run(["nice", "-n", "15", "ffmpeg", "-v", "error", "-y", "-i", str(f), "-vf", "scale=-2:720:flags=bicubic,format=yuv420p", "-c:v", "libx264",
+                                        "-preset", "veryfast", "-crf", "23", "-g", "8", "-threads", "2", "-c:a", "aac", "-b:a", "96k", "-ac", "1",
                                         "-movflags", "+faststart", str(tmp)], timeout=600)
                     if r.returncode == 0 and tmp.exists():
                         tmp.replace(pp)

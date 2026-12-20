@@ -1256,5 +1256,22 @@ L();setInterval(L,8000)})();
   try{if(window.setMode)setMode('dash')}catch(e){}detail(id,1);setTimeout(()=>{const d=document.getElementById('det');d&&d.scrollIntoView({behavior:'smooth',block:'start'})},500)};
  addEventListener('storage',e=>{if(e.key==='mont-open'&&e.newValue)chk()});addEventListener('focus',chk);document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&chk());setTimeout(chk,800)})();
 </script>
+<script>
+// podgląd jak w gotowym filmie: karta posiłku pojawia się na ostatnie 3 s klipu (tak wstawia ją montaż)
+(function(){const KS=3.0;let el=null,last='';
+ const tick=()=>{const d=document,ov=d.getElementById('edov');if(!ov||typeof G==='undefined'||!G.r||!G.r.klipy){requestAnimationFrame(tick);return}
+  const vs=[d.getElementById('edv'),d.getElementById('edvb')].filter(v=>v&&getComputedStyle(v).visibility!=='hidden'&&v.src);const v=vs[0];
+  if(!el||!el.isConnected){el=d.createElement('img');el.className='kprev';el.alt='';const w=v&&v.parentElement;if(w){w.appendChild(el)}}
+  let show=false;
+  if(v){const m=(v.currentSrc||v.src).match(/name=([^&]+)/),nm=m&&decodeURIComponent(m[1]);const i=G.r.klipy.findIndex(k=>k.name===nm);
+   if(i>=0){const k=G.r.klipy[i];const ks=(typeof keepOf==='function'?keepOf(k):[[0,k.dur||0]]).filter(x=>x[1]>x[0]);const end=ks.length?ks[ks.length-1][1]:(k.dur||0);
+    const rows=[...d.querySelectorAll('#stl>div[style*="grid-template-columns:22px"]')],im=rows[i]&&rows[i].querySelector('img[style*="height:30px"]');
+    if(im&&im.src&&v.currentTime>=end-KS&&v.currentTime<=end+0.2){show=true;if(last!==im.src){el.src=im.src;last=im.src}}}}
+  if(el){el.classList.toggle('on',show)}requestAnimationFrame(tick)};
+ requestAnimationFrame(tick)})();
+</script>
+<style>.kprev{position:absolute;left:50%;top:46%;width:86%;max-height:70%;object-fit:contain;transform:translate(-50%,-50%) scale(.6);opacity:0;z-index:3;pointer-events:none;border-radius:16px;
+ filter:drop-shadow(0 18px 30px rgba(0,0,0,.45));transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.kprev.on{transform:translate(-50%,-50%) scale(1);opacity:1}</style>
 </body>
 </html>
