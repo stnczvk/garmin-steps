@@ -2135,8 +2135,8 @@ body:not(.s-wide) #snind:before{left:-13px}
  const cur=()=>document.body.dataset.view||'home';
  const acts=()=>[
   {g:'Akcje',t:'Odśwież bieżący widok',run:()=>{const f=document.querySelector(`#vframe iframe[data-v="${cur()}"]`);f?f.contentWindow.location.reload():location.reload()}},
-  {g:'Akcje',t:'Planer postów',k:'zatwierdź posty',run:()=>{setView('home',true);const f=document.querySelector('#vframe iframe[data-v="home"]');setTimeout(()=>f?.contentDocument?.getElementById('plc')?.scrollIntoView({behavior:'smooth'}),400)}},
-  {g:'Akcje',t:'Kalendarz treści',run:()=>{setView('home',true);const f=document.querySelector('#vframe iframe[data-v="home"]');setTimeout(()=>f?.contentDocument?.getElementById('kalc')?.scrollIntoView({behavior:'smooth'}),400)}},
+  {g:'Akcje',t:'Planer postów',k:'zatwierdź posty',run:()=>setView('tresci',true)},
+  {g:'Akcje',t:'Kalendarz treści',run:()=>setView('tresci',true)},
   {g:'Akcje',t:'Wyślij raport tygodnia na Telegram',run:async()=>{const r=await fetch('/api/weekly/send',{method:'POST'}).then(r=>r.json()).catch(()=>({}));alert(r.ok?'Wysłano raport':(r.error||'Nie udało się'))}},
   {g:'Akcje',t:'Motyw: ciemny',run:()=>setTheme('dark',true)},{g:'Akcje',t:'Motyw: jasny',run:()=>setTheme('light',true)},{g:'Akcje',t:'Motyw: jak w systemie',run:()=>setTheme('auto',true)}];
  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
@@ -2158,6 +2158,63 @@ body:not(.s-wide) #snind:before{left:-13px}
  $$('kbtn').onclick=open;
  addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();box.classList.contains('on')?close():open()}else if(e.key==='Escape'&&box.classList.contains('on'))close()});
  addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.cmdk)open()});
+})();
+</script>
+
+<!-- wyskakujące powiadomienia (montaż, publikacje, poczta, aktualizacje) -->
+<style>
+#tst{position:fixed;right:18px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:9000;display:flex;flex-direction:column-reverse;gap:10px;pointer-events:none;width:min(380px,calc(100vw - 24px))}
+.tst{pointer-events:auto;position:relative;display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;padding:12px 12px 12px 12px;border-radius:18px;overflow:hidden;
+ background:rgba(24,22,36,.94);color:#f3f0ff;border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 48px -16px rgba(0,0,0,.75);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);
+ font:400 13.5px/1.4 Geist,system-ui,sans-serif;transform:translateX(120%);opacity:0;transition:transform .55s cubic-bezier(.34,1.4,.64,1),opacity .3s}
+:root[data-theme=light] .tst{background:rgba(255,255,255,.96);color:#15131f;border-color:rgba(0,0,0,.08)}
+.tst.on{transform:none;opacity:1}.tst.out{transform:translateX(120%);opacity:0;transition:transform .35s ease-in,opacity .3s}
+.tst .ti0{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:rgba(157,140,240,.16)}
+.tst b{display:block;font-weight:650;font-size:13.5px}.tst span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.7;font-size:12.5px}
+.tst .ac{display:flex;gap:6px;align-items:center}
+.tst .go{border:0;border-radius:10px;padding:6px 11px;background:#fff;color:#14121f;font:600 12.5px Geist,system-ui;cursor:pointer}
+:root[data-theme=light] .tst .go{background:#15131f;color:#fff}
+.tst .x{border:0;background:none;color:inherit;opacity:.5;font-size:16px;cursor:pointer;padding:4px 6px;border-radius:8px}.tst .x:hover{opacity:1}
+.tst .pb{position:absolute;left:0;bottom:0;height:2px;background:#9d8cf0;width:100%;transform-origin:left;animation:tstpb linear forwards}
+.tst:hover .pb{animation-play-state:paused}
+.tst.ok .ti0{background:rgba(126,226,168,.16)}.tst.err .ti0{background:rgba(255,143,134,.16)}.tst.err .pb{background:#ff8f86}.tst.ok .pb{background:#7ee2a8}
+@keyframes tstpb{to{transform:scaleX(0)}}
+@media (max-width:700px){#tst{left:12px;right:12px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.tst{transition:opacity .2s}.tst .pb{display:none}}
+</style>
+<div id="tst" aria-live="polite"></div>
+<script>
+(()=>{
+ const box=document.getElementById('tst');
+ const emo=t=>{const m=(t||'').match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u);return m?[m[1],t.slice(m[0].length)]:['🔔',t]};
+ const goUrl=u=>{const h=(u||'').split('#')[1]||'';const v=h.split('=')[0];if(v&&typeof setView==='function')setView(v,true);else if(u&&u!=='/')location.href=u};
+ window.tst=function(o){
+  const [ic,ti]=emo(o.title);const el=document.createElement('div');
+  el.className='tst '+(o.kind||'');el.setAttribute('role','status');
+  el.innerHTML=`<span class="ti0">${ic}</span><div><b></b><span></span></div><div class="ac">${o.action?'<button class="go"></button>':''}<button class="x" aria-label="Zamknij">✕</button></div><i class="pb"></i>`;
+  el.querySelector('b').textContent=ti;el.querySelector('div span').textContent=o.body||'';
+  if(o.action){const g=el.querySelector('.go');g.textContent=o.action;g.onclick=()=>{o.onAction?o.onAction():goUrl(o.url);close()}}
+  const ms=o.ms||7000;el.querySelector('.pb').style.animationDuration=ms+'ms';
+  let t;const close=()=>{clearTimeout(t);el.classList.add('out');setTimeout(()=>el.remove(),400)};
+  const arm=r=>{clearTimeout(t);t=setTimeout(close,r)};let left=ms,st=Date.now();
+  el.onmouseenter=()=>{clearTimeout(t);left-=Date.now()-st};el.onmouseleave=()=>{st=Date.now();arm(Math.max(1500,left))};
+  el.querySelector('.x').onclick=close;box.prepend(el);while(box.children.length>3)box.lastChild.remove();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));arm(ms);
+ };
+ const kindOf=t=>/❌|nie wyszł|błąd/i.test(t)?'err':/✅|gotow|Opublikowan|OK/.test(t)?'ok':'';
+ const actOf=n=>{const u=n.url||'';if(/montaz/.test(u))return 'Montażownia';if(/post=|planer|#home/.test(u)&&/zatwierdz/i.test(n.title))return 'Zatwierdź';if(/✉️/.test(n.title))return 'Poczta';return u&&u!=='/'?'Otwórz':''};
+ let last=+(localStorage.getItem('tst-last')||0),first=!last;
+ async function poll(){if(document.hidden)return;try{const r=await fetch('/api/notifs?limit=8',{cache:'no-store'});if(!r.ok)return;const L=(await r.json()).items||[];
+  const mx=Math.max(last,...L.map(n=>n.id));
+  if(!first){L.filter(n=>n.id>last).reverse().slice(-3).forEach(n=>{const url=/✉️/.test(n.title)?'/#poczta':n.url;window.tst({title:n.title,body:n.body,url,action:actOf({...n,url}),kind:kindOf(n.title)})})}
+  first=false;last=mx;localStorage.setItem('tst-last',String(mx))}catch(e){}}
+ setTimeout(poll,2500);setInterval(poll,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+ // nowa wersja aplikacji do zainstalowania
+ async function upd(){try{const U=await (await fetch('/api/update',{cache:'no-store'})).json();const seen=JSON.parse(localStorage.getItem('tst-upd')||'{}');
+  for(const a of U.apps||[]){if(a.update&&!a.running&&seen[a.id]!==a.remote){seen[a.id]=a.remote;
+   window.tst({title:'⬆️ Nowa wersja: '+a.name,body:(a.msg||'').split('\n')[0]||('wersja '+a.remote),action:'Aktualizuj',ms:12000,onAction:async()=>{await fetch('/api/update/'+a.id,{method:'POST'}).catch(()=>{});window.tst({title:'⏳ Aktualizuję '+a.name,body:'Zajmie to chwilę, centrum samo się odświeży.'})}})}}
+  localStorage.setItem('tst-upd',JSON.stringify(seen))}catch(e){}}
+ setTimeout(upd,6000);setInterval(upd,300000);
 })();
 </script>
 </body>

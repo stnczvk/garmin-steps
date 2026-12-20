@@ -1098,6 +1098,11 @@ def start(jid):
     keep.update(state="working", step="Start…", at=time.time())
     (d / "status.json").write_text(json.dumps(keep, ensure_ascii=False))
     py = DZ / "venv" / "bin" / "python"
+    try:   # wyskakujące powiadomienie w apce (bez pusha na telefon)
+        from extra import notify_store
+        notify_store("🎬 Montaż ruszył", " ".join(tt[:2]) if tt else d.name, "/#montazownia", kind="montaz", data={"job": d.name})
+    except Exception:
+        pass
 
     def _launch():   # najpierw dograne głosy (ffmpeg, kilkanaście sekund), potem montaż – bez blokowania serwera
         if any(day.glob("glos_klip_*.*")) or any(day.glob("orig_klip_*.bak")):

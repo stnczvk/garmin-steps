@@ -210,7 +210,7 @@ def index():
     return FileResponse(HERE / "web" / "index.html")
 
 
-PAGES = {"home": "home.html", "poczta": "poczta.html", "tresci": "tresci.html", "klipping": "klipping.html", "agencja": "agencja.html", "pozaskala": "pozaskala.html", "skaner": "skaner.html", "skaner-stats": "skaner-stats.html", "skaner-sygnaly": "skaner-sygnaly.html", "skaner-boty": "skaner-boty.html", "straznicy": "straznicy.html", "powiadomienia": "powiadomienia.html", "montazownia": "montazownia.html", "notatki": "notatki.html", "hasla": "hasla.html", "etsy": "etsy.html", "kalendarz-yt": "kalendarz-yt.html", "faceless": "faceless.html", "polaczenia": "polaczenia.html"}
+PAGES = {"home": "home.html", "home-stare": "home-stare.html", "poczta": "poczta.html", "tresci": "tresci.html", "klipping": "klipping.html", "agencja": "agencja.html", "pozaskala": "pozaskala.html", "skaner": "skaner.html", "skaner-stats": "skaner-stats.html", "skaner-sygnaly": "skaner-sygnaly.html", "skaner-boty": "skaner-boty.html", "straznicy": "straznicy.html", "powiadomienia": "powiadomienia.html", "montazownia": "montazownia.html", "notatki": "notatki.html", "hasla": "hasla.html", "etsy": "etsy.html", "kalendarz-yt": "kalendarz-yt.html", "faceless": "faceless.html", "polaczenia": "polaczenia.html"}
 
 
 def _page(req: Request, name: str):
@@ -232,6 +232,11 @@ def pin_image(name: str):
 @app.get("/home")
 def home_page(req: Request):
     return _page(req, "home")
+
+
+@app.get("/home-stare")
+def home_stare(req: Request):
+    return _page(req, "home-stare")
 
 
 @app.get("/agencja")

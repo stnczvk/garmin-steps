@@ -130,3 +130,31 @@ body.dash #dash{padding:12px 26px 48px!important}
 .lg .glass:before,.lg .card:before,.lg .kpi:before,.lg .side:before,.side:before,.spot:before,.spot:after{display:none!important}
 .lg .glass,.lg .card,.lg .kpi{box-shadow:inset 0 1px 0 var(--v3-hi),var(--v3-sh)!important}
 
+
+/* ---------- v4 (12.2026): wygląd jak nowy ekran główny ---------- */
+html:root[data-theme=dark],html:root:not([data-theme=light]){--acc:#9d8cf0;--ok:#7ee2a8;--pos:#7ee2a8;--bad:#ff8f86;--neg:#ff8f86;--fail:#ff8f86;--warn:#f2c46d;--line:rgba(255,255,255,.09)}
+.lg .glass,.lg .card,.lg .kpi,.lg .stage,.lg #panel,.lg .dc{border-radius:26px!important;border:1px solid var(--line)!important;
+ background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 48px -32px #000!important}
+:root[data-theme=light] .lg .glass,:root[data-theme=light] .lg .card,:root[data-theme=light] .lg .kpi,:root[data-theme=light] .lg .stage,:root[data-theme=light] .lg #panel,:root[data-theme=light] .lg .dc{
+ background:linear-gradient(165deg,rgba(255,255,255,.95),rgba(255,255,255,.75))!important;box-shadow:inset 0 1px 0 #fff,0 14px 30px -22px rgba(40,30,90,.35)!important}
+.lg .card .card,.lg .glass .glass,.lg .card .glass{border-radius:16px!important;box-shadow:none!important;background:rgba(127,127,150,.06)!important}
+.lg .btn.pri,.lg .btn.primary,.lg button.main{background:#fff!important;color:#14121f!important}
+:root[data-theme=light] .lg .btn.pri,:root[data-theme=light] .lg .btn.primary,:root[data-theme=light] .lg button.main{background:#15131f!important;color:#fff!important}
+.lg .btn{border-radius:12px!important;transition:transform .15s cubic-bezier(.34,1.45,.64,1),background .15s}
+.lg .btn:hover{transform:translateY(-1px)}
+.lg .seg{border-radius:11px!important}.lg .seg button.on,.lg .seg button[aria-pressed=true]{border-radius:8px!important}
+.lg h2,.lg h3,.lg .lbl,.lg .eyebrow,.lg .cap,.lg .sec-t,.lg .ttl,.lg th{text-transform:none!important;letter-spacing:-.005em!important}
+.lg th{color:var(--faint);font-weight:500}
+.lg tbody tr{transition:background .15s}.lg tbody tr:hover{background:rgba(127,127,150,.06)}
+.lg h1{font-weight:650;letter-spacing:-.025em}
+.lg a{color:inherit}
+/* jedno wejście kart przy otwarciu zakładki */
+@keyframes v4in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.lg .wrap>.card,.lg .wrap>.glass,.lg .grid>.card,.lg .grid>.glass{animation:v4in .6s cubic-bezier(.2,.8,.2,1) both}
+.lg .grid>*:nth-child(2){animation-delay:.04s}.lg .grid>*:nth-child(3){animation-delay:.08s}.lg .grid>*:nth-child(4){animation-delay:.12s}.lg .grid>*:nth-child(n+5){animation-delay:.16s}
+@media (prefers-reduced-motion:reduce){.lg .wrap>.card,.lg .wrap>.glass,.lg .grid>.card,.lg .grid>.glass{animation:none}}
+/* menu boczne */
+.s-grp{text-transform:none!important;letter-spacing:0!important;font-size:12px!important}
+#snav button[aria-current=page]{position:relative}
+#snav button[aria-current=page]:before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:#9d8cf0;box-shadow:0 0 12px rgba(157,140,240,.7)}
+body.s-mini #snav button[aria-current=page]:before{left:-6px}
