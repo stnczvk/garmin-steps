@@ -35,7 +35,7 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
 .sk{background:linear-gradient(90deg,var(--tile),color-mix(in srgb,var(--ink) 9%,transparent),var(--tile));background-size:200% 100%;animation:shim 1.2s infinite;border-radius:10px}
 
 /* montaż */
-.mont{grid-column:span 7;min-height:340px;padding:0;border:0;background:#141221;color:#f3f0ff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:stretch}
+.mont{grid-column:span 7;min-height:400px;padding:0;border:0;background:#141221;color:#f3f0ff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:stretch}
 .mont .img{position:absolute;inset:-60px;background:#1a1826 center/cover;filter:blur(40px) saturate(1.4) brightness(.55);transform:scale(1.15)}
 .mont:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,12,24,.85) 0%,rgba(14,12,24,.55) 55%,rgba(14,12,24,.2) 100%);pointer-events:none}
 .mont .txt{position:relative;z-index:2;padding:20px 0 20px 22px;display:flex;flex-direction:column;min-width:0}
@@ -56,7 +56,7 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
 .mont .b1{background:#fff;color:#14121f}
 .b2{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:9px 15px;background:rgba(255,255,255,.08);color:#fff;font-weight:500;font-size:13.5px}
 .b1:active,.b2:active{transform:scale(.96)}.b1.sm{padding:7px 13px;font-size:13px;white-space:nowrap}
-.ph{position:relative;z-index:2;align-self:center;margin:22px 26px 22px 0;height:calc(100% - 44px);max-height:340px;min-height:260px;aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:#000;
+.ph{position:relative;z-index:2;align-self:center;margin:20px 24px 26px 0;height:calc(100% - 46px);max-height:420px;min-height:320px;aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:#000;
  box-shadow:0 0 0 1px rgba(255,255,255,.16),0 34px 60px -22px rgba(0,0,0,.85),0 0 80px -10px var(--glow,rgba(157,140,240,.45));transform:perspective(900px) rotateY(-8deg) rotateX(2deg);transition:transform .6s var(--spring),box-shadow .4s}
 .ph:hover{transform:perspective(900px) rotateY(0) rotateX(0) translateY(-3px)}
 .ph video,.ph .scr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000 center/cover}
@@ -217,7 +217,7 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
 @media (max-width:640px){
  .top{gap:10px;margin-bottom:12px}.top h1{font-size:21px}.qa{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}.qa button,.guard{justify-content:center;padding:0 8px;height:44px}
  .bento{gap:12px}.card{border-radius:22px;padding:15px 14px}
- .mont{grid-template-columns:1fr;min-height:0}.mont .txt{padding:16px 16px 18px;order:2}.mont .ph{order:1;margin:18px auto 0;height:320px;min-height:0;max-height:none;justify-self:center;transform:none}
+ .mont{grid-template-columns:1fr;min-height:0}.mont .txt{padding:16px 16px 18px;order:2}.mont .ph{order:1;margin:18px auto 0;height:380px;min-height:0;max-height:none;justify-self:center;transform:none}
  .mont h3{font-size:25px;padding-top:12px;margin-top:0}
  .mont .tag{position:static;order:-1}.pipe{max-width:none}.pipe .st{width:56px;font-size:11px}
  .g9{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.v9{border-radius:11px}.v9 .vw{font-size:12px;left:6px}.v9 .pf{width:19px;height:19px;font-size:11px}
