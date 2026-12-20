@@ -128,6 +128,30 @@ def _film(d, st):
     return f if st.get("state") == "done" and f.is_file() else None
 
 
+@router.get("/api/mont/{jid}/kadr")
+def mont_kadr(jid: str):
+    """Ostra klatka ze środka gotowego filmu – tło karty montażu na ekranie głównym."""
+    import shutil
+    d = _job(jid)
+    st = _status(d) if d else {}
+    f = _film(d, st) if d else None
+    if not f:
+        return JSONResponse({"error": "brak filmu"}, status_code=404)
+    out = d / ".kadr.jpg"
+    if not out.exists() or out.stat().st_mtime < f.stat().st_mtime:
+        ff = shutil.which("ffmpeg") or "ffmpeg"
+        try:
+            dur = float(subprocess.run([shutil.which("ffprobe") or "ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)],
+                                       capture_output=True, text=True, timeout=20).stdout.strip() or 20)
+        except Exception:
+            dur = 20.0
+        subprocess.run([ff, "-y", "-v", "error", "-ss", f"{max(1.0, dur * 0.45):.2f}", "-i", str(f), "-frames:v", "1", "-vf", "scale=900:-2", "-q:v", "3", str(out)],
+                       timeout=60, check=False)
+    if not out.exists():
+        return JSONResponse({"error": "nie udało się"}, status_code=500)
+    return FileResponse(out, media_type="image/jpeg", headers={"Cache-Control": "max-age=3600"})
+
+
 @router.get("/api/mont/jobs")
 def jobs():
     out = []

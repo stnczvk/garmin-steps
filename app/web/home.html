@@ -190,7 +190,7 @@ main{padding:18px 22px 90px;max-width:1320px;margin:0 auto}
   </section>
 
   <section class="card posts" style="animation-delay:.06s" aria-label="Ostatnie posty">
-   <div class="ch2"><h2>Ostatnie posty</h2><div class="seg" id="pseg" role="group" aria-label="Platforma"><button aria-pressed="true" data-p="">Wszystkie</button><button aria-pressed="false" data-p="tiktok">TikTok</button><button aria-pressed="false" data-p="instagram">IG</button><button aria-pressed="false" data-p="youtube">YT</button></div></div>
+   <div class="ch2"><h2>Ostatnie posty</h2><div class="seg" id="pseg" role="group" aria-label="Platforma"><button aria-pressed="true" data-p="tiktok">TikTok</button><button aria-pressed="false" data-p="">Wszystkie</button><button aria-pressed="false" data-p="instagram">IG</button><button aria-pressed="false" data-p="youtube">YT</button></div></div>
    <div class="g9" id="g9"></div>
    <div class="pfoot" id="pfoot"></div>
   </section>
@@ -260,7 +260,7 @@ function mont(){
  card.classList.toggle('run',run);card.classList.toggle('err',err);
  const title=(j.title||[]).filter(Boolean);$('#mtitle').innerHTML=esc(title[1]||'Co zjadłem w ciągu dnia')+(title[0]?'<br>'+esc(title[0].toLowerCase().startsWith('dzień')?title[0].toLowerCase():title[0]):'');
  const it=((PL&&PL.items)||[]).find(x=>x.src===`food:${j.id}`);
- const img=it?`/api/planer/${it.id}/thumb`:null;
+ const img=j.state==='done'?`/api/mont/${j.id}/kadr`:it?`/api/planer/${it.id}/thumb`:null;
  const tt=S&&Object.values(S.accounts).find(a=>a.platform==='tiktok'&&a.group==='prywatne');
  const bg=img||(tt&&tt.posts&&tt.posts[0]&&tt.posts[0].thumb);if(bg){const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>$('#mimg').style.backgroundImage=`url("${bg}")`;im.src=bg}
  let pct=100,lab='gotowe';
@@ -280,13 +280,15 @@ function mont(){
 // posty
 function posts(){if(!S)return;const all=[];
  for(const a of Object.values(S.accounts))if(a.group==='prywatne')for(const p of a.posts||[])all.push({...p,pl:a.platform});
- all.sort((a,b)=>new Date(b.ts||b.date)-new Date(a.ts||a.date));const L=all.filter(p=>p.thumb).slice(0,8);
- const top=Math.max(...L.map(p=>p.views||0));
- $('#g9').innerHTML=L.map(p=>`<a class="v9" data-p="${p.pl}" href="${esc(p.url||'#')}" target="_blank" rel="noopener"><img src="${esc(p.thumb)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.opacity=0"><span class="pf"><i class="ti ti-${PI[p.pl]||'world'}"></i></span>${p.views===top&&top>0?'<span class="best"><i class="ti ti-crown"></i>top</span>':''}<span class="vw">${big(p.views)}</span><div class="hov"><b>${esc((p.title||'bez opisu').slice(0,120))}</b><span>${big(p.views)} wyświetleń, ${big(p.likes||0)} polubień</span><span>${esc(p.date||'')}</span></div></a>`).join('')||'<p class="empty">Brak postów</p>';
- const wk=all.filter(p=>Date.now()-new Date(p.ts||p.date)<7*864e5),pw=all.filter(p=>{const a=Date.now()-new Date(p.ts||p.date);return a>=7*864e5&&a<14*864e5});
+ all.sort((a,b)=>new Date(b.ts||b.date)-new Date(a.ts||a.date));const L=[...all.filter(p=>p.thumb&&p.pl==='tiktok').slice(0,8),...all.filter(p=>p.thumb&&p.pl!=='tiktok').slice(0,8)];
+ const top=Math.max(...L.filter(p=>p.pl==='tiktok').map(p=>p.views||0));
+ $('#g9').innerHTML=L.map(p=>`<a class="v9" data-p="${p.pl}" data-t="${new Date(p.ts||p.date).getTime()}" href="${esc(p.url||'#')}" target="_blank" rel="noopener"><img src="${esc(p.thumb)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.opacity=0"><span class="pf"><i class="ti ti-${PI[p.pl]||'world'}"></i></span>${p.views===top&&top>0?'<span class="best"><i class="ti ti-crown"></i>top</span>':''}<span class="vw">${big(p.views)}</span><div class="hov"><b>${esc((p.title||'bez opisu').slice(0,120))}</b><span>${big(p.views)} wyświetleń, ${big(p.likes||0)} polubień</span><span>${esc(p.date||'')}</span></div></a>`).join('')||'<p class="empty">Brak postów</p>';
+ const tk=all.filter(p=>p.pl==='tiktok');const wk=tk.filter(p=>Date.now()-new Date(p.ts||p.date)<7*864e5),pw=tk.filter(p=>{const a=Date.now()-new Date(p.ts||p.date);return a>=7*864e5&&a<14*864e5});
  const avg=a=>a.length?a.reduce((s,p)=>s+(p.views||0),0)/a.length:0,A=avg(wk),B=avg(pw),ch=B?Math.round((A-B)/B*100):null;
- $('#pfoot').innerHTML=`<span>Średnio <b>${big(A)}</b> wyświetleń na post w tym tygodniu</span>${ch!=null?`<span class="${ch>=0?'up':'dn'}">${ch>=0?'+':''}${ch}%</span>`:''}`;
- $$('#pseg button').forEach(b=>b.onclick=()=>{$$('#pseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('.v9[data-p]').forEach(v=>v.classList.toggle('hide',!!b.dataset.p&&v.dataset.p!==b.dataset.p))});
+ $('#pfoot').innerHTML=`<span>TikTok: średnio <b>${big(A)}</b> wyświetleń na film w tym tygodniu</span>${ch!=null?`<span class="${ch>=0?'up':'dn'}">${ch>=0?'+':''}${ch}%</span>`:''}`;
+ const g9=$('#g9');const byDate=[...g9.children].sort((a,b)=>b.dataset.t-a.dataset.t);
+ const flt=p=>{let n=0;(p?[...g9.children]:byDate).forEach(e=>g9.appendChild(e));$$('.v9[data-p]').forEach(v=>{const ok=!p||v.dataset.p===p;const show=ok&&n<8;if(show)n++;v.classList.toggle('hide',!show)})};
+ $$('#pseg button').forEach(b=>b.onclick=()=>{$$('#pseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));flt(b.dataset.p)});flt('tiktok');
 }
 // twój dzień
 const H0=7,H1=24,pos=h=>Math.max(0,Math.min(100,(h-H0)/(H1-H0)*100));
