@@ -119,3 +119,15 @@ html.sky .mont:before{opacity:.55!important}
 html.sky .fh{border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 20px 50px -24px rgba(10,8,40,.55)}
 html.sky .fhbg{filter:blur(46px) saturate(1.35) brightness(.95)!important;opacity:.55}
 html.sky .fh:after{background:linear-gradient(90deg,rgba(246,180,138,.12),rgba(52,56,150,.32) 45%,rgba(28,26,92,.6))!important}
+/* czytelność na niebie: jaśniejsze teksty drugiego planu i mocniejsze kolory statusów */
+html.sky.sky{--soft:rgba(248,246,255,.88)!important;--mut:rgba(248,246,255,.8)!important;--faint:rgba(248,246,255,.68)!important;--txt:#fff!important;--ink:#fff!important;
+ --ok:#a6ffca!important;--pos:#a6ffca!important;--up:#a6ffca!important;--bad:#ffb8b0!important;--neg:#ffb8b0!important;--down:#ffb8b0!important;--fail:#ffb8b0!important;--warn:#ffe39a!important;
+ --up-bg:rgba(123,224,160,.24)!important;--down-bg:rgba(255,143,134,.24)!important;--warn-bg:rgba(255,212,138,.2)!important;
+ --acc:#e6e0ff!important;--ac:#e6e0ff!important;--ac2:#fff!important;--accent:#e6e0ff!important;--accent-2:#d9d1ff!important;--o-ac:#e6e0ff!important;--k-ac:#e6e0ff!important;--k-li:#fff!important;
+ --tt:#d2c9ff!important;--yt:#bff3fd!important;--ig:#ffd0e2!important;--o-mu:rgba(248,246,255,.84)!important;--o-fa:rgba(248,246,255,.66)!important}
+html.sky .mut,html.sky .muted,html.sky .faint,html.sky .sub,html.sky .hint,html.sky .lab,html.sky .note,html.sky .p-note{color:rgba(248,246,255,.74)!important}
+html.sky [style*="color:#8b7cc7"],html.sky [style*="color:#9d8cf0"],html.sky [style*="color:#c9c2e3"],html.sky [style*="color:#b4b4be"],html.sky [style*="color:#888"],html.sky [style*="color:#999"],html.sky [style*="color:#aaa"]{color:#ece8ff!important}
+html.sky [style*="color:#3ddc84"],html.sky [style*="color:#5fe39b"],html.sky [style*="color:#5fbf7f"]{color:#a6ffca!important}
+html.sky [style*="color:#ff6b7a"],html.sky [style*="color:#ff7b70"],html.sky [style*="color:#e5484d"]{color:#ffc2bb!important}
+html.sky svg text{fill:rgba(248,246,255,.78)}
+html.sky a{color:inherit}

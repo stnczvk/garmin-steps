@@ -936,7 +936,9 @@ function kStack(st){if(!st)return;const EL=[...st.children],Q=EL.map((e,i)=>i),N
  EL.forEach(e=>{let sx=null,dx=0;e.onpointerdown=v=>{if(busy)return;sx=v.clientX;dx=0;e.setPointerCapture(v.pointerId);e.style.transition='none'};
   e.onpointermove=v=>{if(sx==null)return;dx=v.clientX-sx;e.style.transform=`translate(${dx}px,${-Math.abs(dx)/12}px) rotate(${dx/16}deg)`};
   e.onpointerup=e.onpointercancel=()=>{if(sx==null)return;sx=null;e.style.transition='';if(Math.abs(dx)>60)fly(Math.sign(dx));else e.style.transform=pos(0)}});
- let le=0,wa=0,lock=0;st.addEventListener('wheel',v=>{const h=Math.abs(v.deltaX)>Math.abs(v.deltaY);if(!h&&!v.shiftKey)return;v.preventDefault();const d=h?v.deltaX:v.deltaY,t=Date.now();if(t-le>220){lock=0;wa=0}le=t;if(lock||busy)return;wa+=d;if(Math.abs(wa)>30){lock=1;fly(wa>0?-1:1);wa=0}},{passive:false});
+ // gładzik: jeden gest = jedno zdjęcie; bezwładność po geście ignorujemy, ale nowy gest (ruch znów przyspiesza) od razu działa
+ let le=0,wa=0,lock=0,lt=0,la=0;st.addEventListener('wheel',v=>{const h=Math.abs(v.deltaX)>Math.abs(v.deltaY);if(!h&&!v.shiftKey)return;v.preventDefault();const d=h?v.deltaX:v.deltaY,a=Math.abs(d),t=Date.now();
+  if(t-le>180||(lock&&t-lt>260&&a>la*1.6&&a>6)){lock=0;wa=0}le=t;la=lock?Math.max(a,la*.85):a;if(lock||busy)return;wa+=d;if(Math.abs(wa)>28){lock=1;lt=t;la=a;fly(wa>0?-1:1);wa=0}},{passive:false});
  st.onkeydown=v=>{if(v.key==='ArrowRight')fly(1);if(v.key==='ArrowLeft')back()};
  st.parentElement.querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>+b.dataset.kd>0?fly(1):back());lay()}
 // opisy do filmu: zakładki TikTok / Instagram, edycja w miejscu, licznik znaków
