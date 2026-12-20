@@ -814,6 +814,27 @@ addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('smoreb
  set(!!localStorage.getItem('s-more'));b.onclick=e=>{e.stopPropagation();set(!m.classList.contains('open'))};
  const chk=()=>{if(m.querySelector('[aria-current=page]'))set(true)};new MutationObserver(chk).observe(m,{subtree:true,attributes:true,attributeFilter:['aria-current']});chk()});
 </script>
+
+<style>
+/* statystyki 12.2026 */
+#app .post .rank.med{font-size:20px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+#hots.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#hots .hot.hot2{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px 10px 10px;margin-bottom:10px;border-radius:18px;background:linear-gradient(100deg,rgba(242,196,109,.13),rgba(242,196,109,.03));border:1px solid rgba(242,196,109,.32)}
+#hots .hot2 .hth{position:relative;width:46px;height:62px;border-radius:10px;overflow:hidden;background:#2a2410;display:grid;place-items:center}
+#hots .hot2 .hth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#hots .hot2 .hth i{font-style:normal;position:absolute;right:2px;bottom:0;font-size:15px;animation:flick 1.6s ease-in-out infinite}
+#hots .hot2 b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hots .hot2 small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hots .hot2 .x{font-size:22px;font-weight:750;color:#f2c46d;text-align:right;line-height:1;letter-spacing:-.02em}#hots .hot2 .x small{font-size:11px;font-weight:500;color:var(--faint);letter-spacing:0;margin-top:3px}
+:root[data-theme=light] #hots .hot2 .x{color:#9a5b00}
+@media (max-width:760px){#hots.two{grid-template-columns:1fr}}
+#chart .chart-box{position:relative}
+#chart .avg{stroke:var(--faint,rgba(236,235,248,.42));stroke-width:1.4;stroke-dasharray:5 5;fill:none}
+#chart .avgl{fill:var(--faint,rgba(236,235,248,.5));font:600 11px Geist,system-ui}
+#chart .ann{position:absolute;display:flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;border-radius:12px;background:rgba(30,27,48,.95);border:1px solid rgba(255,255,255,.1);font-size:12px;white-space:nowrap;transform:translate(14px,-30%);pointer-events:none;animation:annIn .5s .6s cubic-bezier(.34,1.45,.64,1) both;z-index:2;color:#f3f0ff}
+:root[data-theme=light] #chart .ann{background:#fff;color:#15131f;box-shadow:0 10px 24px -10px rgba(60,40,140,.45)}
+#chart .ann img{width:26px;height:36px;border-radius:6px;object-fit:cover}#chart .ann b{display:block;font-size:12.5px}
+#chart .ann.l{transform:translate(calc(-100% - 14px),-30%)}
+@keyframes annIn{from{opacity:0;scale:.85}}
+</style>
 <aside class="side" id="side" aria-label="Menu">
   <div class="s-brand"><img src="/ikona-192.png" alt=""><b>Centrum</b><button class="s-col" id="s-col" title="Zwiń / rozwiń menu" aria-label="Zwiń menu">‹</button></div>
   <nav id="snav">
@@ -1203,6 +1224,7 @@ function drawChart(accs) {
         ${xi.map((i, k) => `<text class="ax" x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="${k === 0 ? 'start' : k === 2 ? 'end' : 'middle'}">${dayName(series[i].date)}</text>`).join('')}
         <polygon class="area" points="${x(0)},${y(lo)} ${line} ${x(series.length - 1)},${y(lo)}"/>
         <polyline class="ln" pathLength="1" points="${line}" vector-effect="non-scaling-stroke"/>
+        <line class="avg" x1="${L}" x2="${W - R}" y1="${y(sum / series.length).toFixed(1)}" y2="${y(sum / series.length).toFixed(1)}" vector-effect="non-scaling-stroke"/><text class="avgl" x="${W - R - 4}" y="${(y(sum / series.length) - 6).toFixed(1)}" text-anchor="end">średnio ${short(Math.round(sum / series.length))}</text>
         <line class="xh" id="xh" y1="${T}" y2="${H - B}"/>
         <circle class="ring" id="rg" r="5"/>
         <circle class="pt" id="pt" r="4.5"/>
@@ -1210,6 +1232,17 @@ function drawChart(accs) {
       <div class="tip" id="tip"></div>
     </div>`;
   const cb = box.querySelector('.chart-box'), svg = cb.querySelector('svg');
+  try {   // podpis najlepszego dnia: film, który go zrobił
+    const bi = series.reduce((b, p, i) => p.v > series[b].v ? i : b, 0), bd = series[bi].date;
+    const posts = accs.filter(([, a]) => a.platform === chartPlat).flatMap(([, a]) => a.posts || []);
+    const near = posts.filter(p => { const d = (Date.parse(bd) - Date.parse((p.date || '').slice(0, 10))) / 864e5; return d >= 0 && d <= 2; }).sort((a, b) => (b.views || 0) - (a.views || 0))[0];
+    if (near && series[bi].v > sum / series.length * 1.6) {
+      const an = document.createElement('div'); const xr = x(bi) / W; an.className = 'ann' + (xr > .7 ? ' l' : '');
+      an.style.left = (xr * 100) + '%'; an.style.top = (y(series[bi].v) / H * 100) + '%';
+      an.innerHTML = `${near.thumb ? `<img src="${esc(near.thumb)}" alt="" referrerpolicy="no-referrer">` : ''}<span><b>${esc((near.title || 'Bez opisu').slice(0, 26))}</b>${fmt(near.views)} wyświetleń</span>`;
+      cb.appendChild(an);
+    }
+  } catch (e) {}
   hookSwitch(); swipe(cb);
   const show = i => {
     i = Math.max(0, Math.min(series.length - 1, i));
@@ -1294,7 +1327,7 @@ function render(changed) {
   const topv = all[0]?.views || 1;
   shown = all;
   const row = (p, i) => `<a class="post rw" data-i="${i}" href="${esc(p.url)}" target="_blank" rel="noopener" style="--pc:var(--${VAR[p.platform]});--d:${Math.min(i, 5) * 50}ms">
-      <span class="rank num">${String(i + 1).padStart(2, '0')}</span>
+      <span class="rank num ${i < 3 ? 'med' : ''}">${i < 3 ? ['🥇', '🥈', '🥉'][i] : String(i + 1).padStart(2, '0')}</span>
       <span class="thumbw">${p.thumb ? `<img class="thumb" src="${esc(p.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-p="${p.platform}">` : `<span class="thumb">${ICON[p.platform]}</span>`}<span class="pbadge">${ICON[p.platform]}</span></span>
       <span style="min-width:0"><span class="pt">${esc(p.title) || 'Bez opisu'}</span>
         <span class="pm"><span>${esc(p.acc)}</span><i class="sep"></i><span class="num">${dmy(p.date)}</span><span class="peng num ms">${p.views ? (((p.likes || 0) + (p.comments || 0) + (p.shares || 0) + (p.saved || 0)) / p.views * 100).toFixed(1).replace('.', ',') + '% zaang.' : ''}</span></span></span>
@@ -1594,6 +1627,7 @@ function vRepaint() { const box = document.getElementById('vframe'); if (!box ||
       const f = box.querySelector('iframe.on'); if (f) { f.style.opacity = '0.999'; requestAnimationFrame(() => { f.style.opacity = ''; }); } }); }); }
 function setView(v, push) {
   v = VIEWS.includes(v) ? v : 'home';
+  const prevV = document.body.dataset.view; try { navAnim(prevV, v); } catch (e) {}
   document.querySelectorAll('#snav button').forEach(x => x.dataset.v === v ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   const isS = v === 'stats' || v === 'stats-ps' || v === 'stats-zd' || v === 'stats-strimy';
   document.body.classList.toggle('v-ext', !isS); document.body.dataset.view = v;
@@ -1608,7 +1642,7 @@ function setView(v, push) {
   vRepaint(); setTimeout(vRepaint, 120); setTimeout(vRepaint, 600);
   if (!isS && !box.querySelector(`iframe[data-v="${v}"]`)) {
     const f = document.createElement('iframe'); f.dataset.v = v; f.className = 'on'; f.src = ({'edytor': '/montazownia?studio=1', 'kalendarz-strimy': '/tresci?group=strimy', 'zdrowie': '/pozaskala?ch=zdrowie', 'historia': '/pozaskala?ch=historia', 'osiedle': '/pozaskala?ch=osiedle'})[v] || ('/' + v); f.setAttribute('aria-label', v); f.style.display = 'block';
-    f.addEventListener('load', () => setTimeout(() => window.hideSplash && hideSplash(), 250), {once: true}); box.appendChild(f);
+    f.addEventListener('load', () => { setTimeout(() => window.hideSplash && hideSplash(), 250); window.navDone && navDone(); }, {once: true}); box.appendChild(f); window.navSkel && navSkel(true);
   }
   if (isS) { setTimeout(() => pills(), 0); setTimeout(() => window.hideSplash && hideSplash(), 600); }
   if (push) history.replaceState(null, '', '#' + v);
@@ -1927,8 +1961,9 @@ async function loadAlerts() { try { alertList = await api('/api/social/alerts');
 function renderAlerts() {
   const fresh = alertList.filter(a => Date.now() / 1000 - a.at < 48 * 3600 && (!group || data?.accounts?.[a.key]?.group === group)).slice(0, 2);
   let el = $('#hots'); if (!el) { el = document.createElement('div'); el.id = 'hots'; $('#msg').after(el); }
-  el.innerHTML = fresh.map(a => `<div class="hot" data-k="${esc(a.key)}" data-id="${esc(a.id)}"><span class="fl">🔥</span><span style="min-width:0"><b>„${esc((a.title || 'Bez opisu').slice(0, 70))}” się rozkręca</b>
-    <small>${esc(a.acc)} · ${NAMES[a.platform]} · ${fmt(a.views)} wyświetleń</small></span><span class="x num">${x1(a.ratio)}× więcej niż zwykle<small class="more">statystyki ›</small></span></div>`).join('');
+  el.innerHTML = fresh.map(a => { const th = (alertPost(a) || {}).thumb || a.thumb; return `<div class="hot hot2" data-k="${esc(a.key)}" data-id="${esc(a.id)}"><span class="hth">${th ? `<img src="${esc(th)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : ''}<i>🔥</i></span><span style="min-width:0"><b>${esc((a.title || 'Bez opisu').slice(0, 70))}</b>
+    <small>${esc(a.acc)}, ${NAMES[a.platform]}, ${fmt(a.views)} wyświetleń, rośnie</small></span><span class="x num">${x1(a.ratio)}×<small>niż zwykle</small></span></div>`; }).join('');
+  el.classList.toggle('two', fresh.length > 1);
   el.querySelectorAll('.hot').forEach((h, i) => { h.setAttribute('role', 'button'); h.tabIndex = 0;
     h.onclick = h.onkeydown = e => { if (e.key && e.key !== 'Enter' && e.key !== ' ') return; openAlert(fresh[i]); }; });
 }
@@ -2168,7 +2203,7 @@ body:not(.s-wide) #snind:before{left:-13px}
 
 /* ===== K2: Statystyki ===== */
 #app .kpi{display:flex;flex-direction:column}
-#app .kpi .k{font-size:12px!important;font-weight:600!important;letter-spacing:.1em;text-transform:uppercase;color:rgba(236,235,248,.62)!important}
+#app .kpi .k{font-size:13px!important;font-weight:600!important;letter-spacing:0;text-transform:none;color:var(--soft,rgba(236,235,248,.66))!important}
 #app .kpi .v{font-family:"Space Grotesk",Geist,sans-serif!important;font-size:28px!important}
 #app .kpi .kspark{position:static!important;width:auto!important;height:54px!important;margin:12px -20px -16px!important;opacity:1!important}
 #app .kpi .kspark polyline,#app .kpi .kspark path{filter:drop-shadow(0 0 3px currentColor)}
@@ -2275,6 +2310,33 @@ body:not(.s-wide) #snind:before{left:-13px}
    window.tst({kind:'upd',cat:'Aktualizacje',title:'⬆️ Nowa wersja: '+a.name,body:(a.msg||'').split('\n')[0]||('wersja '+a.remote),action:'Aktualizuj',ms:12000,onAction:async()=>{await fetch('/api/update/'+a.id,{method:'POST'}).catch(()=>{});window.tst({title:'⏳ Aktualizuję '+a.name,body:'Zajmie to chwilę, centrum samo się odświeży.'})}})}}
   localStorage.setItem('tst-upd',JSON.stringify(seen))}catch(e){}}
  setTimeout(upd,6000);setInterval(upd,300000);
+})();
+</script>
+
+<style>
+/* przejścia między zakładkami */
+#navbar{position:fixed;top:0;left:0;height:2px;width:0;z-index:9500;background:linear-gradient(90deg,#9d8cf0,#fff);box-shadow:0 0 10px #9d8cf0;opacity:0;pointer-events:none}
+#navsk{position:absolute;inset:0;z-index:5;padding:26px;display:none;flex-direction:column;gap:16px;pointer-events:none;opacity:0;transition:opacity .2s}
+#navsk.on{display:flex;opacity:1}
+#navsk i{display:block;border-radius:22px;background:linear-gradient(90deg,rgba(127,127,150,.07),rgba(127,127,150,.15),rgba(127,127,150,.07));background-size:200% 100%;animation:skSh 1.2s infinite}
+#navsk .h{height:40px;width:36%;border-radius:12px}#navsk .r{display:flex;gap:16px}#navsk .a{flex:2;height:300px}#navsk .b{flex:1;height:300px}#navsk .c{height:160px}
+@keyframes skSh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){#navbar{display:none}}
+</style>
+<div id="navbar" aria-hidden="true"></div>
+<script>
+(function(){
+ const order=()=>[...document.querySelectorAll('#snav button[data-v]')].map(b=>b.dataset.v);
+ let sk=null;
+ window.navSkel=on=>{const box=document.getElementById('vframe');if(!box)return;if(!sk){sk=document.createElement('div');sk.id='navsk';sk.innerHTML='<i class="h"></i><div class="r"><i class="a"></i><i class="b"></i></div><i class="c"></i>';box.appendChild(sk)}sk.classList.toggle('on',!!on);if(on)setTimeout(()=>sk.classList.remove('on'),6000)};
+ window.navDone=()=>{navSkel(false);const b=document.getElementById('navbar');b.animate([{width:b.style.width||'60%',opacity:1},{width:'100%',opacity:1},{width:'100%',opacity:0}],{duration:420,easing:'ease-out'});b.style.width='0'};
+ window.navAnim=(from,to)=>{if(!from||from===to||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const o=order(),dir=(o.indexOf(to)>o.indexOf(from))?1:-1;
+  const bar=document.getElementById('navbar');bar.animate([{width:'0%',opacity:1},{width:'70%',opacity:1}],{duration:500,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});bar.style.width='70%';
+  requestAnimationFrame(()=>{const isS=/^stats/.test(to);const el=isS?document.getElementById('app'):document.querySelector('#vframe iframe[data-v="'+to+'"]');
+   if(el)el.animate([{opacity:0,transform:`translateX(${dir*26}px)`,filter:'blur(4px)'},{opacity:1,transform:'none',filter:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'});
+   const fresh=el&&el.tagName==='IFRAME'&&!(el.contentDocument&&el.contentDocument.readyState==='complete');if(!fresh)setTimeout(navDone,260)});
+ };
 })();
 </script>
 </body>

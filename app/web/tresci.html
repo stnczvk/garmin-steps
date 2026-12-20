@@ -149,7 +149,7 @@ h1{font-size:26px;font-weight:650;margin:0}.sub{color:var(--soft);margin:6px 0 1
 /* tydzień zawsze jako lista dni */
  .cal.wkv .wd{display:none}.cal.wkv .wk{grid-template-columns:1fr}.cal.wkv .c{min-height:0}.cal.wkv .c.nil{display:flex}
  .cal.wkv .c .n b{visibility:visible}.cal.wkv .c .n .dl{display:inline}
- .cal.wkv .c{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));align-items:start}.cal.wkv .c .n,.cal.wkv .c .add2{grid-column:1/-1}
+ .cal.wkv .c{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));align-items:start}.cal.wkv .c .n,.cal.wkv .c .add2{grid-column:1/-1}
  .cal.wkv .cd{flex-direction:row}.cal.wkv .cd .th{width:56px;height:80px}.cal.wkv .c .add2{opacity:1}
 @media(max-width:1100px){.gr{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){
@@ -171,6 +171,30 @@ html:not([data-theme=light]) .ch.post.published{background:rgba(111,195,223,.10)
 html:not([data-theme=light]) .ch.post.draft{background:rgba(255,194,75,.11);box-shadow:inset 0 0 0 1px rgba(255,194,75,.35)}.ch.post.draft .tm{color:#ffc24b}
 html:not([data-theme=light]) .ch.post.error{background:rgba(255,107,122,.12);box-shadow:inset 0 0 0 1px rgba(255,107,122,.4)}
 html:not([data-theme=light]) .ch.idea{background:rgba(240,163,196,.10);box-shadow:inset 0 0 0 1px rgba(240,163,196,.28)}
+
+/* planer 12.2026 */
+.wks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.wd2{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:14px;padding:8px 4px;text-align:center;cursor:pointer;color:inherit;font:inherit;transition:background .2s,transform .2s}
+.wd2:hover{transform:translateY(-2px);background:rgba(255,255,255,.06)}
+.wd2 small{display:block;color:var(--faint);font-size:11.5px}.wd2 b{display:block;font-size:17px}
+.wd2 .dt{display:flex;justify-content:center;gap:3px;height:6px;margin-top:4px}.wd2 .dt i{width:6px;height:6px;border-radius:50%}
+.wd2.td{border-color:rgba(157,140,240,.55);background:rgba(157,140,240,.14)}
+.cal.wkv .c.today{border-color:rgba(157,140,240,.45)!important;background:linear-gradient(170deg,rgba(157,140,240,.09),rgba(255,255,255,.02))!important}
+.cal.wkv .cd.post.v4{flex-direction:row;align-items:center;gap:12px;padding:8px 12px 8px 12px;border-radius:15px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);box-shadow:inset 3px 0 0 var(--sc);transition:transform .2s cubic-bezier(.34,1.45,.64,1),background .2s}
+.cal.wkv .cd.post.v4:hover{transform:translateY(-2px);background:rgba(255,255,255,.07)}
+.cal.wkv .cd.post.v4 .th{width:48px;height:64px;border-radius:10px;margin-left:4px}
+.cd.post.v4 .tm2{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.cd.post.v4 .tt{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd.post.v4 .mt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
+.cd.post.v4 .st{font-size:11px;font-weight:600;padding:1px 7px;border-radius:7px;background:color-mix(in srgb,var(--sc) 16%,transparent);color:var(--sc)}
+.cd.post.v4 .apv{margin-left:auto;border:0;border-radius:9px;padding:4px 10px;background:#f2c46d;color:#1a1200;font:600 11.5px Geist,system-ui;cursor:pointer}
+.cd.post.v4 .m{min-width:0;flex:1}
+.nowl{grid-column:1/-1;display:flex;align-items:center;gap:8px;color:#ff9aa8;font:600 11.5px Geist,system-ui;margin:2px 4px}.nowl:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#ff9aa8,transparent)}
+.c.empt{display:flex!important;align-items:center;gap:10px;padding:12px 14px!important;border:1px dashed rgba(255,255,255,.14)!important;background:none!important;color:var(--faint);font-size:13px;min-height:0!important}
+.c.empt .add2{margin-left:auto!important;width:auto!important;opacity:1!important}
+.flash{animation:fl4 .9s}@keyframes fl4{30%{box-shadow:0 0 0 3px #9d8cf0}}
+:root[data-theme=light] .cal.wkv .cd.post.v4{background:#fff;border-color:rgba(60,40,140,.08)}:root[data-theme=light] .wd2{background:#fff}:root[data-theme=light] .c.empt{border-color:rgba(60,40,140,.15)!important}
+@media(max-width:760px){.wks{gap:4px}.wd2{padding:6px 2px}.wd2 b{font-size:15px}}
 </style>
 </head>
 <body>
@@ -251,7 +275,13 @@ function draw(){
   const f=(d,o)=>d.toLocaleDateString('pl-PL',o);$('mn').classList.remove('cap');
   $('mn').textContent=s0.getMonth()===e0.getMonth()?`${s0.getDate()}–${f(e0,{day:'numeric',month:'long'})}`:`${f(s0,{day:'numeric',month:'short'})} – ${f(e0,{day:'numeric',month:'short'})}`;
   $('td').classList.toggle('hide',W===ds(rollStart()));
-  h='<div class="wk">';for(let i=0;i<7;i++){const d=new Date(s0);d.setDate(s0.getDate()+i);days.push(ds(d));h+=cell(d,by,today,false)}h+='</div>';
+  h='<div class="wk">';let run=[];const flush=()=>{if(!run.length)return;const f=run[0],l=run[run.length-1],fd=d=>d.toLocaleDateString('pl-PL',{weekday:'long'});
+   h+=run.length===1?cell(f,by,today,false):`<div class="c nil empt" data-day="${ds(f)}"><span>📭 ${fd(f)} – ${fd(l)} (${f.getDate()}–${l.getDate()}.${String(l.getMonth()+1).padStart(2,'0')}): nic nie jest zaplanowane</span><button class="add2" data-add="${ds(f)}">+ Dodaj post</button></div>`;run=[]};
+  let strip='<div class="wks">';
+  for(let i=0;i<7;i++){const d=new Date(s0);d.setDate(s0.getDate()+i);const k=ds(d);days.push(k);const L=by[k]||[];
+   strip+=`<button class="wd2 ${k===today?'td':''}" data-go="${k}"><small>${d.toLocaleDateString('pl-PL',{weekday:'short'}).replace('.','')}</small><b>${d.getDate()}</b><span class="dt">${L.slice(0,5).map(x=>`<i style="background:${x.t==='i'?'#ffc24b66':(STP[x.o.status]||STP.approved)[1]}"></i>`).join('')}</span></button>`;
+   if(!L.length&&k>today)run.push(d);else{flush();h+=cell(d,by,today,false)}}
+  flush();h=strip+'</div>'+h+'</div>';
  }else{const [y,m]=M.split('-').map(Number),first=new Date(y,m-1,1);
   $('mn').classList.add('cap');$('mn').textContent=first.toLocaleDateString('pl-PL',{month:'long',year:'numeric'});$('td').classList.toggle('hide',M===ym(now));
   const start=wkStart(first);
@@ -265,10 +295,13 @@ function draw(){
  $('bank').innerHTML=bank.length?bank.map(ideaCh).join(''):'<div class="e">Tu lądują pomysły bez daty. Przeciągnij je na dzień w kalendarzu.</div>';
  res();
 }
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-apv]');if(b){e.stopPropagation();e.preventDefault();b.disabled=true;b.textContent='…';const r=await api(`/api/planer/${b.dataset.apv}/approve`,{});
+  if(r&&r.ok!==false){const c=b.closest('.cd');c.style.setProperty('--sc','#9d8cf0');const st=c.querySelector('.st');if(st)st.textContent='Zaplanowany';b.remove();c.classList.add('flash');setTimeout(()=>load(true),900)}else{b.disabled=false;b.textContent='Spróbuj ponownie'}return}
+ const g=e.target.closest('.wd2');if(g){const el=document.querySelector(`.c[data-day="${g.dataset.go}"]`);el&&el.scrollIntoView({behavior:'smooth',block:'start'});el&&el.classList.add('flash')}},true);
 function cell(d,by,today,out){const k=ds(d),L=by[k]||[],big=V==='w';
  const cls=['c',out?'out':'',k===today?'today':'',k<today?'past':'',L.length?'':'nil'].join(' ');
  return `<div class="${cls}" data-day="${k}"><div class="n"><b>${d.getDate()}<span class="dl"> · ${d.toLocaleDateString('pl-PL',{weekday:'long'})}</span></b><span class="tdl">DZIŚ</span><button class="add" data-add="${k}" title="Dodaj pomysł">+</button></div>`+
-  L.map(x=>x.t==='i'?(big?ideaCd(x.o):ideaCh(x.o)):(big?postCd(x.o):postCh(x.o))).join('')+
+  (()=>{let h='',nl=k!==today||!big;const T=Date.now()/1000;L.forEach(x=>{if(!nl&&x.t==='p'&&x.o.t>T){h+=`<div class="nowl">teraz ${hm(T)}</div>`;nl=true}h+=x.t==='i'?(big?ideaCd(x.o):ideaCh(x.o)):(big?postCd(x.o):postCh(x.o))});if(!nl&&L.length)h+=`<div class="nowl">teraz ${hm(T)}</div>`;return h})()+
   (k>=today?`<button class="add2" data-add="${k}">+ pomysł na ten dzień</button>`:'')+'</div>'}
 function chartTip(C){const ch=document.querySelector('#res .chart'),tip=$('ctip');if(!ch)return;let cur=-1;
  const show=a=>{const i=+a.dataset.ci,r=C[i];if(!r)return;cur=i;ch.classList.add('hov');ch.querySelectorAll('a').forEach(x=>x.classList.toggle('on',x===a));
@@ -289,7 +322,7 @@ function stat(days,by){const set=new Set(days);let c={draft:0,approved:0,publish
  $('stat').title='Liczby '+per}
 function postCd(p){const s=STP[p.status]||STP.approved,th=p.thumb?`<img class="th" src="${esc(p.thumb)}" loading="lazy" alt="">`:p.video?`<video class="th" src="${esc(p.video)}#t=1" preload="metadata" muted playsinline></video>`:'';
  const pfs=(p.platforms||[]).map(x=>`<b>${PL[x]||x}</b>`).join(''),lab=p.ext?'Zaplanowany w YT':s[0];
- return `<div class="cd post" data-k="${mk(p)}" data-id="${p.id}" style="--sc:${s[1]}">${th}<div class="m">${p.status!=='published'?`<div class="tm2">${hm(p.t)}</div>`:''}<div class="tt">${esc(p.label)}</div><span class="st">${lab}</span><div class="mt"><span class="pfs">${pfs}</span>${relB(p.rel,p.fresh)}</div></div></div>`}
+ return `<div class="cd post v4" data-k="${mk(p)}" data-id="${p.id}" style="--sc:${s[1]}">${th}<div class="m"><div class="tm2">${hm(p.t)}</div><div class="tt">${esc(p.label)}</div><div class="mt"><span class="st">${lab}</span><span class="pfs">${pfs}</span>${relB(p.rel,p.fresh)}${p.status==='draft'&&!p.ext?`<button class="apv" data-apv="${p.id}">Zatwierdź</button>`:''}</div></div></div>`}
 const mk=p=>p.movable?(p.src==='pub'?'yt':'post'):'';
 function ideaCd(i){const s=STG[i.stage]||STG.pomysl;return `<div class="cd idea" data-k="idea" data-id="${i.id}" style="--sc:${s[1]}"><div class="m"><div class="tt">💡 ${esc(i.title)}</div><span class="st">${s[0]}</span>${i.hook?'<div class="mt">hook gotowy ✓</div>':''}</div></div>`}
 function ideaCh(i){const s=STG[i.stage]||STG.pomysl;return `<div class="ch idea" draggable="false" data-k="idea" data-id="${i.id}" style="--sc:${s[1]}" title="${esc(i.title)} · ${s[0]}"><span class="dot"></span><span class="tx">${esc(i.title)}</span></div>`}
