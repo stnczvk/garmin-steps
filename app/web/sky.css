@@ -135,7 +135,7 @@ html.sky.sky{--soft:rgba(250,249,255,.92)!important;--mut:rgba(250,249,255,.84)!
 html.sky [style*="--sc:#6fc3df"]{--sc:#a8f1ff!important}html.sky [style*="--sc:#8b7cc7"]{--sc:#e2dbff!important}html.sky [style*="--sc:#9d8cf0"]{--sc:#e6dfff!important}
 html.sky [style*="--sc:#3ddc84"],html.sky [style*="--sc:#5fe39b"]{--sc:#a6ffca!important}html.sky [style*="--sc:#c9c2e3"]{--sc:#f3f0ff!important}html.sky [style*="--sc:#5ad1ff"]{--sc:#b3ecff!important}
 html.sky [style*="--sc:#ffc24b"],html.sky [style*="--sc:#f2c46d"]{--sc:#ffe39a!important}html.sky [style*="--sc:#ff6b7a"],html.sky [style*="--sc:#ff8f9b"]{--sc:#ffc2bb!important}
-html.sky .st{background:color-mix(in srgb,var(--sc,#fff) 34%,rgba(255,255,255,.06))!important;color:#fff!important}
+html.sky .st:not(#skyl .st){background:color-mix(in srgb,var(--sc,#fff) 34%,rgba(255,255,255,.06))!important;color:#fff!important}
 html.sky .rel{color:#fff!important;background:rgba(255,255,255,.18)!important}
 html.sky .rel.hi{background:rgba(110,231,160,.42)!important}html.sky .rel.lo{background:rgba(255,120,120,.42)!important}
 html.sky .seg button,html.sky .seg>span{color:rgba(250,249,255,.85)!important}
