@@ -694,10 +694,11 @@ function glosTL(){const el=$('glosp'),r=G.r,id=G.id,K=r.klipy;if(G.sel==null||!K
  const T=()=>tl.scrollLeft/P();
  const at=t=>{let i=K.length-1;for(let j=0;j<K.length;j++)if(t<S[j]+LEN(j)){i=j;break}return [i,Math.max(L(i),Math.min(R(i),L(i)+t-S[i]))]};
  let sk;const show=(i,t)=>{const k=K[i],sc=$('tlscrub');cur=i;
-  sc.style.backgroundImage=`url('${stripUrl(k)}')`;sc.style.backgroundSize='1200% 100%';sc.style.backgroundPosition=`${Math.min(11,Math.floor(t/Math.max(k.dur,.1)*12))/11*100}% 0`;sc.style.display='block';
+  sc.style.backgroundImage=`url('${stripUrl(k)}')`;sc.style.backgroundSize='2400% 100%';sc.style.backgroundPosition=`${Math.min(23,Math.floor(t/Math.max(k.dur,.1)*24))/23*100}% 0`;   // pasek ma 24 klatki (wcześniej liczone jak 12 → dwie klatki obok siebie)
+sc.style.display='block';
   $('tltime').textContent=fmt(S[i]+t-L(i));$('tlinfo').textContent=`klip ${i+1}/${K.length}`;
   clearTimeout(sk);sk=setTimeout(()=>{const el=v.dataset.i===String(i)?v:(v===VA?VB:VA);load(el,i);front(el);v.muted=true;
-   const go=()=>{v.currentTime=t;v.addEventListener('seeked',()=>sc.style.display='none',{once:true})};v.readyState>=1?go():v.addEventListener('loadedmetadata',go,{once:true})},220)};
+   const go=()=>{v.currentTime=t;v.addEventListener('seeked',()=>sc.style.display='none',{once:true})};v.readyState>=1?go():v.addEventListener('loadedmetadata',go,{once:true})},90)};
  const gaSync=(i,t)=>{Object.entries(GAS).forEach(([j,a])=>+j!==i&&a.pause());GA=GAS[i]||null;clearTimeout(G.gt);if(G.AC||C[i].gv){if(GA)wzm(GA,C[i].gv);else wzm(v,C[i].gv)}if(!GA)return;
   const c=C[i],vo=c.vo||0,vd=c.vd??(K[i].glos_dur||99),o=t-(c.gs??c.od??0)-(c.gp||0);   // o = miejsce w nagraniu głosu
   GA.vd=vd;if(o>=vd)return;if(o>=vo){GA.currentTime=o;GA.play().catch(()=>{})}else{GA.currentTime=vo;G.gt=setTimeout(()=>PLAY&&GA&&GA.play().catch(()=>{}),(vo-o)*1000)}};
