@@ -72,7 +72,7 @@ def check_pass(pw):
 @app.middleware("http")
 async def guard(req: Request, call_next):
     # /api/agency/hook/* woła n8n – tam sprawdzany jest token agencji, nie sesja
-    if req.url.path.startswith("/api/") and req.url.path != "/api/login" and not req.url.path.startswith(("/api/agency/hook/", "/api/mont-hook/", "/api/pub/")) and not authed(req):
+    if req.url.path.startswith("/api/") and req.url.path != "/api/login" and not req.url.path.startswith(("/api/agency/hook/", "/api/mont-hook/", "/api/pub/", "/api/passkey/login/")) and not authed(req):
         return JSONResponse({"error": "auth"}, status_code=401)
     try:
         resp = await call_next(req)
@@ -188,6 +188,8 @@ from odpala import router as odpala_router  # noqa: E402
 app.include_router(odpala_router)
 from analiza import router as analiza_router  # noqa: E402
 app.include_router(analiza_router)
+from passkey import router as passkey_router  # noqa: E402
+app.include_router(passkey_router)
 from parking import router as parking_router  # noqa: E402
 # app.include_router(parking_router)  # test parkingu wyłączony (27.11)
 from faceless import router as faceless_router  # noqa: E402

@@ -1122,14 +1122,41 @@ function showLogin() {
   document.body.insertAdjacentHTML('beforeend', `<form class="card login"><img src="/ikona-192.png?v=3" alt="">
     <h1>Centrum dowodzenia</h1><p>Zaloguj się, żeby zobaczyć statystyki.</p>
     <label for="pw">Hasło</label><input type="password" id="pw" autocomplete="current-password" required>
-    <div class="line" style="border:0;padding-bottom:0"><button class="main" type="submit">Zaloguj się</button><span id="lerr" class="when" style="color:var(--down)"></span></div></form>`);
+    <div class="line" style="border:0;padding-bottom:0"><button class="main" type="submit">Zaloguj się</button><button type="button" class="main" id="pkl" hidden style="background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)">🔐 Face ID</button><span id="lerr" class="when" style="color:var(--down)"></span></div></form>`);
   $('.login').onsubmit = async e => {
     e.preventDefault();
     const r = await fetch('/api/login', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({password: $('#pw').value})});
-    if (r.ok) location.reload(); else $('#lerr').textContent = (await r.json()).error || 'Nie udało się zalogować.';
+    if (r.ok) { try { sessionStorage.setItem('pk-offer', '1'); } catch (x) {} location.reload(); } else $('#lerr').textContent = (await r.json()).error || 'Nie udało się zalogować.';
   };
+  // logowanie passkey (Face ID / Touch ID), jeśli to urządzenie ma zapisany klucz
+  (async () => { if (!window.PublicKeyCredential) return; let st; try { st = await (await fetch('/api/passkey/login/start', {method: 'POST'})).json(); } catch (x) { return; } if (!st.ok) return;
+    const go = async () => { $('#lerr').textContent = ''; try { const s2 = await (await fetch('/api/passkey/login/start', {method: 'POST'})).json();
+      const c = await navigator.credentials.get({publicKey: {challenge: pkB(s2.challenge), rpId: s2.rpId, userVerification: 'required', timeout: 60000, allowCredentials: s2.allow.map(id => ({type: 'public-key', id: pkB(id)}))}});
+      const r = await fetch('/api/passkey/login/finish', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: pkS(c.rawId), clientDataJSON: pkS(c.response.clientDataJSON), authenticatorData: pkS(c.response.authenticatorData), signature: pkS(c.response.signature)})});
+      if (r.ok) location.reload(); else $('#lerr').textContent = (await r.json()).error || 'Nie udało się.'; } catch (x) { $('#lerr').textContent = 'Anulowano. Możesz zalogować się hasłem.'; } };
+    $('#pkl').hidden = false; $('#pkl').onclick = go; })();
   $('#pw').focus();
 }
+
+
+// ---- passkey (Face ID): base64url <-> bajty, rejestracja na tym urządzeniu
+const pkB = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
+const pkS = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function pkRegister() {
+  if (!window.PublicKeyCredential) { alert('Ta przeglądarka nie obsługuje logowania Face ID.'); return false; }
+  try { const s = await (await fetch('/api/passkey/register/start', {method: 'POST'})).json();
+    const c = await navigator.credentials.create({publicKey: {challenge: pkB(s.challenge), rp: s.rp, user: {...s.user, id: pkB(s.user.id)}, pubKeyCredParams: [{type: 'public-key', alg: -7}],
+      authenticatorSelection: {authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required'}, timeout: 60000, attestation: 'none', excludeCredentials: (s.exclude || []).map(id => ({type: 'public-key', id: pkB(id)}))}});
+    const nm = /iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) ? 'iPad' : /Mac/.test(navigator.userAgent) ? 'Mac' : /Android/.test(navigator.userAgent) ? 'Android' : 'komputer';
+    const r = await (await fetch('/api/passkey/register/finish', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({clientDataJSON: pkS(c.response.clientDataJSON), attestationObject: pkS(c.response.attestationObject), name: nm})})).json();
+    if (r.ok) { try { localStorage.setItem('pk-ok', '1'); } catch (x) {} window.tst ? tst({title: '🔐 Face ID włączone', body: 'Następnym razem zalogujesz się bez hasła.'}) : alert('Face ID włączone.'); return true; }
+    alert('Nie udało się: ' + (r.error || '')); } catch (e) { if (e && e.name !== 'NotAllowedError') alert('Nie udało się: ' + e.message); }
+  return false;
+}
+setTimeout(async () => { let offer = false; try { offer = sessionStorage.getItem('pk-offer') === '1'; sessionStorage.removeItem('pk-offer'); } catch (x) {}
+  if (!offer || !window.PublicKeyCredential || localStorage.getItem('pk-ok') === '1') return;
+  try { if (!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())) return; } catch (x) { return; }
+  if (confirm('Włączyć logowanie Face ID / odciskiem na tym urządzeniu? Następnym razem nie trzeba będzie wpisywać hasła.')) pkRegister(); }, 1500);
 
 function movePill(box) {
   const b = box.querySelector('[aria-pressed=true]'), p = box.querySelector('.pill');
@@ -2288,6 +2315,7 @@ body:not(.s-wide) #snind:before{left:-13px}
  const views=()=>[...document.querySelectorAll('#snav button[data-v]:not([hidden])')].map(b=>({g:'Przejdź',t:b.querySelector('span')?.textContent.trim()||b.dataset.v,k:({montazownia:'montazownia montaz gotowe vlog jedzenie cheat film karuzela',pomysly:'pomysly widzowie komentarze wyzwania bank',skaner:'krypto trading',etsy:'sklep oferty zamowienia',agencja:'komentarze odpowiedzi',pozaskala:'n8n pipeline',hasla:'haslo',stats:'zasiegi wyswietlenia'})[b.dataset.v]||'',run:()=>setView(b.dataset.v,true)}));
  const cur=()=>document.body.dataset.view||'home';
  const acts=()=>[
+  {g:'Akcje',t:'Włącz logowanie Face ID na tym urządzeniu',k:'passkey face id touch id odcisk haslo logowanie',run:()=>pkRegister()},
   {g:'Akcje',t:'Odśwież bieżący widok',run:()=>{const f=document.querySelector(`#vframe iframe[data-v="${cur()}"]`);f?f.contentWindow.location.reload():location.reload()}},
   {g:'Akcje',t:'Planer postów',k:'zatwierdź posty',run:()=>setView('tresci',true)},
   {g:'Akcje',t:'Kalendarz treści',run:()=>setView('tresci',true)},
