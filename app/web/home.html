@@ -352,7 +352,7 @@ $('#g9').innerHTML='<div class="v9 sk"></div>'.repeat(8);
 
 let S=null,PL=null,JOBS=null,GU=null;
 async function load(){
- [S,PL,JOBS,GU]=await Promise.all([J('/api/social/summary'),J('/api/planer'),J('/api/mont/jobs'),J('/api/guardians')]);
+ [S,PL,JOBS,GU]=await Promise.all([J('/api/social/summary'),J('/api/planer'),J('/api/mont/jobs?lite=1'),J('/api/guardians')]);
  try{guards()}catch(e){console.warn(e)}alerts().catch(e=>console.warn(e));tyd().catch(e=>console.warn(e));zdz().catch(e=>console.warn(e));try{mont()}catch(e){console.warn(e)}try{posts()}catch(e){console.warn(e)}try{work()}catch(e){console.warn(e)}
  try{day()}catch(e){console.warn(e)}try{reach()}catch(e){console.warn(e)}try{chans()}catch(e){console.warn(e)}
 }
@@ -552,7 +552,7 @@ function chans(){if(!S)return;const G=[['osiedle','building-community','linear-g
 }
 $$('#cseg button').forEach(b=>b.onclick=()=>{$$('#cseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));CD=+b.dataset.d;chans()});
 load();upd(1);setInterval(()=>upd(),60000);
-setInterval(async()=>{JOBS=await J('/api/mont/jobs');PL=await J('/api/planer');try{mont()}catch(e){}alerts().catch(()=>{});zdz().catch(()=>{})},60000);
+setInterval(async()=>{JOBS=await J('/api/mont/jobs?lite=1');PL=await J('/api/planer');try{mont()}catch(e){}alerts().catch(()=>{});zdz().catch(()=>{})},60000);
 
 </script>
 </body></html>

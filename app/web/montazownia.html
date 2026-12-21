@@ -349,8 +349,8 @@ details.grp{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}det
   <div class="fb"><div id="wzg" class="mut"></div><div id="arch" class="mut" style="margin-top:12px"></div></div></section>
 </div>
 <div class="msg" id="msg"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="/biuro3d_montaz.js" defer></script>
+
+
 <script>
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -383,7 +383,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ytt]
 document.addEventListener('change',async e=>{const i=e.target.closest('[data-yto]');if(!i||!i.files[0])return;const id=i.dataset.yto;
  const r=await fetch(`/api/planer/${id}/thumb-own`,{method:'POST',body:i.files[0]}).then(r=>r.json()).catch(()=>({ok:false}));if(r.ok===false)return alert(r.error||'Nie udało się');ytg(id)});
 async function load(){
- try{D=await (await fetch('/api/mont/jobs')).json()}catch(e){D={ok:false,error:'Brak połączenia z centrum.',jobs:[]}}
+ try{D=await (await fetch('/api/mont/jobs?lite=1')).json()}catch(e){D={ok:false,error:'Brak połączenia z centrum.',jobs:[]}}
  if(!D.ok&&!D.jobs.length){$('jl').innerHTML=`<p class="mut">${esc(D.error)}</p>`;return}
  if(!SEL&&D.jobs[0])SEL=D.jobs[0].id;
  if(new URLSearchParams(location.search).has('studio')&&!window.ST_OPEN&&D.jobs.length){window.ST_OPEN=1;let ej=null;try{ej=localStorage.getItem('ed-job')}catch(x){}const j0=D.jobs.find(x=>x.id===ej)||D.jobs.find(x=>x.state!=='error')||D.jobs[0];setTimeout(()=>openEd(j0,true),0)}   // zakładka „Edytuj klipy”

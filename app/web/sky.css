@@ -234,3 +234,7 @@ html.sky.sky:not(#z) :is(.b1,.btn.pri,.btn.primary,button.main,.wbtn,.gob,.fab,.
  .st,.stp,.chip,.pill2,.tag,.tg,.pic,.dt,.it,.badge,.s-badge,input,textarea,select,option,code,pre,kbd),
 html.sky.sky:not(#z) :is(.b1,.btn.pri,.btn.primary,button.main,.wbtn,.gob,.ac .ok,.seg button.on,.sg2 button.on,.st,.stp,.chip) *{text-shadow:none!important}
 html.sky.sky:not(#z) [style*="background:#fff"],html.sky.sky:not(#z) [style*="background: #fff"],html.sky.sky:not(#z) [style*="background:#a6ffca"],html.sky.sky:not(#z) [style*="background:#7be0a8"]{text-shadow:none!important}
+
+/* ===== 13. Małe podtytuły i nagłówki tabel normalnymi literami (jak w Skanerze) ===== */
+html.sky.sky:not(#z) :is(h4,h5,h6){text-transform:none!important;letter-spacing:0!important;font-weight:600!important}
+html.sky.sky:not(#z) :is(table th,.tbl th){text-transform:none!important;letter-spacing:0!important;font-size:12px!important}

@@ -153,7 +153,7 @@ def mont_kadr(jid: str):
 
 
 @router.get("/api/mont/jobs")
-def jobs():
+def jobs(lite: int = 0):
     out = []
     hidden = set(_rd("mont_hidden.json", []))
     if JOBS.is_dir():
@@ -162,10 +162,13 @@ def jobs():
                 continue
             st = _status(d)
             st.pop("log", None)
+            if lite:   # ekran Dziś: bez ciężkich pól (raport cięć, transkrypcja)
+                for k in ("raport", "transkrypcja", "napisy", "log_full"):
+                    st.pop(k, None)
             st["check"] = _rd("mont_checks.json", {}).get(d.name)
             out.append(st)
     return {"ok": JOBS.is_dir(), "jobs": out, "dziennik": DZ_URL, "can_act": bool(os.environ.get("DZIENNIK_PASS")),
-            "vlog": _rd("mont_vlog.json", {"helper": None, "jobs": []}),
+            "vlog": {"helper": None, "jobs": []} if lite else _rd("mont_vlog.json", {"helper": None, "jobs": []}),
             "error": None if JOBS.is_dir() else f"Nie widzę montaży Dziennika w {JOBS}"}
 
 
