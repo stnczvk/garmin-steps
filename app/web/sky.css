@@ -185,7 +185,8 @@ html.sky .tllab span{position:absolute;left:10px;font-size:11px;font-weight:600;
 /* ===== 9. Zielony akcent (wybrane napisy, postęp, sukces) ===== */
 html.sky{--zielony:#7be0a8;--zielony-t:rgba(123,224,168,.22)}
 html.sky .card.day h2 em,html.sky .card.work h2 em,html.sky #oshero h2 em,html.sky h1 em{color:var(--zielony)!important}
-html.sky .chip.up,html.sky .fol .up,html.sky .tot .up{color:#0f2a1c!important;background:var(--zielony)!important;border-color:transparent!important}
+html.sky .chip.up,html.sky main .fol span.up{color:#0f2a1c!important;background:var(--zielony)!important;border-color:transparent!important;border-radius:8px!important;padding:1px 8px!important;display:inline-block;width:auto!important;font-weight:650}
+html.sky .fstat b.up{color:var(--zielony)!important;background:none!important}
 html.sky .ftag{color:#d8ffe8!important;background:var(--zielony-t)!important}
 html.sky .fpipe span.d i,html.sky .pp i.d{background:var(--zielony)!important;color:#0f2a1c!important}
 html.sky .pbar i{background:linear-gradient(90deg,#f6b48a,var(--zielony))!important}

@@ -12,10 +12,10 @@
  const norm=p=>AL[String(p||'').toLowerCase().replace(/[^a-z]/g,'')]||null;
  function ico(p,cls){const k=norm(p);if(!k)return '';return `<span class="pic pic-${k}${cls?' '+cls:''}" title="${N[k]}">${I[k]}</span>`}
  if(!document.getElementById('plat-css')){const st=document.createElement('style');st.id='plat-css';st.textContent=
-  '.pic{width:20px;height:20px;border-radius:6px;display:inline-grid;place-items:center;vertical-align:middle;color:#fff;flex:none}'+
-  '.pic svg{width:12px;height:12px}.pic.s{width:16px;height:16px;border-radius:5px}.pic.s svg{width:10px;height:10px}.pic.l{width:28px;height:28px;border-radius:9px}.pic.l svg{width:16px;height:16px}'+
-  '.pic-instagram{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af)}.pic-youtube{background:#e62117}.pic-tiktok{background:#111;box-shadow:inset 0 0 0 1px #25f4ee}.pic-facebook{background:#1877f2}'+
-  '.pis{display:inline-flex;gap:3px;align-items:center;vertical-align:middle}';
+  '.pic{width:20px!important;height:20px!important;padding:0!important;border:0!important;border-radius:6px!important;display:inline-grid!important;place-items:center;vertical-align:middle;color:#fff!important;flex:none;gap:0!important;opacity:1!important}'+
+  '.pic svg{width:12px;height:12px}.pic.s{width:16px!important;height:16px!important;border-radius:5px!important}.pic.s svg{width:10px;height:10px}.pic.l{width:28px!important;height:28px!important;border-radius:9px!important}.pic.l svg{width:16px;height:16px}'+
+  '.pic-instagram{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af)!important}.pic-youtube{background:#e62117!important}.pic-tiktok{background:#111!important;box-shadow:inset 0 0 0 1px #25f4ee!important}.pic-facebook{background:#1877f2!important}.pic svg{display:block;stroke:#fff}'+
+  '.pis{display:inline-flex!important;gap:3px!important;align-items:center;vertical-align:middle;padding:0!important;border:0!important;background:none!important}';
   (document.head||document.documentElement).appendChild(st)}
  window.PLAT={ico,norm,lista:(arr,cls)=>'<span class="pis">'+[...new Set((arr||[]).map(norm).filter(Boolean))].map(p=>ico(p,cls)).join('')+'</span>',N};
 })();
