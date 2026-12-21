@@ -2221,14 +2221,18 @@ def main():
         przejscia = []
         granice = []
         licz = dict((summary or {}).get("licznik") or {})
-        try:   # karty z Zjadai: kcal z odczytu karty, gdy dziennik nie dał licznika dla klipu
-            for _k, _v in json.loads((day / "zjadai.json").read_text(encoding="utf-8")).items():
-                if not licz.get(_k) and isinstance(_v, list):
-                    _s = sum(int(float(e.get("kcal") or 0)) for e in _v if isinstance(e, dict))
-                    if _s:
-                        licz[_k] = _s
-        except Exception:
-            pass
+        try:   # klip z kartą z Zjadai: licznik w rogu = kcal z tej karty (to, co widać na ekranie), nie z dziennika
+            _zk = {}
+            for _v in json.loads((day / "zjadai.json").read_text(encoding="utf-8")).values():
+                for e in (_v if isinstance(_v, list) else []):
+                    if isinstance(e, dict) and e.get("plik") and e.get("kcal") is not None:
+                        _zk[e["plik"]] = int(round(float(e["kcal"])))
+            for _vid, _shots, _cuts in plan:
+                _kc = next((_zk[s.name] for s in _shots if s.name in _zk), None)
+                if _kc:
+                    licz[_vid.name] = _kc
+        except Exception as e:
+            print(f"  licznik z kart Zjadai: {e}", flush=True)
         teaser = None
         if HOOK_NA_START:
             nr = int(m_n.group(1)) if m_n else 0
