@@ -91,14 +91,14 @@ def _cicho(title, body):
     return (h >= CICHO_OD or h < CICHO_DO) and not _WAZNE.search(f"{title} {body}")
 
 
-def push_all(title, body, url="/", kind=None, data=None, _zbiorczy=False):
+def push_all(title, body, url="/", kind=None, data=None, _zbiorczy=False, wazne=False):
     try:
         nid = notify_store(title, body, url, kind, data) if not _zbiorczy else None
         if nid and (url in ("/", "") or url.startswith("/#")):
             url = f"/#powiadomienia={nid}"
     except Exception:
         pass
-    if not _zbiorczy and _cicho(title, body):   # noc: zapisane w centrum, push rano
+    if not _zbiorczy and not wazne and _cicho(title, body):   # noc: zapisane w centrum, push rano
         try:
             Q = _read("cisza.json", [])
             Q.append({"t": time.time(), "title": title[:80]})
@@ -202,7 +202,7 @@ async def push_unsubscribe(req: Request):
 
 @router.post("/api/social/push/test")
 def push_test():
-    n = push_all("Powiadomienia działają ✅", "Test z centrum – jeśli to widzisz, wszystko gra.", "/#straznicy")
+    n = push_all("Powiadomienia działają ✅", "Test z centrum – jeśli to widzisz, wszystko gra.", "/#straznicy", wazne=True)
     last = (_read("push_log.json", []) or [{}])[-1]
     return {"sent": n, "subs": last.get("subs", 0), "results": last.get("results", [])}
 
