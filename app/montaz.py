@@ -589,6 +589,31 @@ async def new(req: Request):
     return {"id": jid}
 
 
+@router.post("/api/mont/dzis")
+def mont_dzis():
+    """„Dodaj klip” z ekranu Dziś: dzisiejszy montaż jedzenia (albo nowy, czekający na edycję), do którego trafią klipy z telefonu."""
+    teraz = datetime.now(ZoneInfo("Europe/Warsaw"))
+    d0 = teraz.date().isoformat()
+    if JOBS.is_dir():
+        for d in sorted((x for x in JOBS.iterdir() if x.is_dir() and JID.match(x.name)), reverse=True)[:10]:
+            st = _status(d)
+            if (st.get("date") == d0 or d.name.startswith(teraz.strftime("%Y%m%d"))) and st.get("state") != "error" and next(d.glob("dzien_*"), None):
+                try:
+                    tyt = (json.loads((d / "title.json").read_text()) or [""])[0]
+                except Exception:
+                    tyt = ""
+                return {"id": d.name, "nowy": False, "stan": st.get("state"), "tytul": tyt}
+    sg = suggest(d0)
+    title = [t for t in (sg.get("title") or []) if t][:3] or ["Dzień"]
+    jid = teraz.strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(2)
+    day = JOBS / jid / f"dzien_{int(sg.get('n') or 0)}"
+    day.mkdir(parents=True)
+    (JOBS / jid / "title.json").write_text(json.dumps(title, ensure_ascii=False))
+    (JOBS / jid / "status.json").write_text(json.dumps({"state": "glos", "step": "Dograj głos do wybranych klipów i kliknij Zmontuj", "src": "centrum",
+                                                       "date": d0, "at": time.time()}, ensure_ascii=False))
+    return {"id": jid, "nowy": True, "stan": "glos", "tytul": title[0]}
+
+
 @router.put("/api/mont/{jid}/file")
 async def upload(jid: str, req: Request, kind: str = "clip", i: int = 0, name: str = "", ts: int = 0):
     d = _job(jid)

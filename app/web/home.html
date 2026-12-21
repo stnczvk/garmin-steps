@@ -5,6 +5,23 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <script>
+// 🎥 Dodaj klip: z telefonu prosto do dzisiejszego montażu
+addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('addk'),fi=document.getElementById('addkf');if(!b)return;
+ const box=document.createElement('div');box.id='upk';box.hidden=true;document.body.appendChild(box);
+ const put=(u,f,on)=>new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',u);x.upload.onprogress=e=>e.lengthComputable&&on(e.loaded/e.total);x.onload=()=>x.status<300?ok(JSON.parse(x.responseText||'{}')):no(new Error((JSON.parse(x.responseText||'{}').error)||('HTTP '+x.status)));x.onerror=()=>no(new Error('przerwane połączenie'));x.send(f)});
+ b.onclick=()=>fi.click();
+ fi.onchange=async()=>{const F=[...fi.files];fi.value='';if(!F.length)return;let wl=null;try{wl=await navigator.wakeLock?.request('screen')}catch(x){}
+  box.hidden=false;box.innerHTML='Przygotowuję dzisiejszy montaż…<div class="bar"><i id="upkb"></i></div>';
+  try{const d=await (await fetch('/api/mont/dzis',{method:'POST'})).json();if(!d.id)throw new Error(d.error||'nie ma montażu');
+   const tot=F.reduce((s,f)=>s+f.size,0);let done=0;
+   for(let i=0;i<F.length;i++){const f=F[i],foto=/^image\//.test(f.type);box.firstChild.textContent=`Wysyłam ${i+1}/${F.length} do „${d.tytul||'dzisiejszego montażu'}”`;
+    for(let a=1;;a++){try{await put(`/api/mont/${d.id}/file?kind=${foto?'foto':'clip'}&i=0&name=${encodeURIComponent(f.name)}&ts=${Math.round((f.lastModified||0)/1000)}`,f,p=>{document.getElementById('upkb').style.width=((done+p*f.size)/tot*100)+'%'});break}
+     catch(x){if(a>=3)throw x;box.firstChild.textContent=`Połączenie przerwane – ponawiam (${a}/3)…`;await new Promise(z=>setTimeout(z,3000))}}done+=f.size}
+   box.innerHTML=`✅ ${F.length===1?'Klip dodany':'Dodano '+F.length+' klipy'} do „${esc(d.tytul||'dzisiejszego montażu')}”<div class="r"><button class="p" id="upke">✂️ Edytuj klipy</button><button class="s" id="upkx">OK</button></div>`;
+   document.getElementById('upke').onclick=()=>{try{localStorage.setItem('ed-job',d.id)}catch(x){}box.hidden=true;go('edytor')};document.getElementById('upkx').onclick=()=>box.hidden=true;window.FX&&FX.confetti(box)}
+  catch(e){box.innerHTML=`Nie wyszło: ${esc(e.message)}<div class="r"><button class="s" id="upkx">Zamknij</button></div>`;document.getElementById('upkx').onclick=()=>box.hidden=true}
+  finally{try{wl&&wl.release()}catch(x){}}}});
+
 addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('fokus');if(!b)return;const set=v=>{document.body.classList.toggle('fokus',v);b.setAttribute('aria-pressed',v);try{localStorage.setItem('fokus',v?1:0)}catch(e){}};
  let v=false;try{v=localStorage.getItem('fokus')==='1'}catch(e){}set(v);b.onclick=()=>set(!document.body.classList.contains('fokus'))});try{const t=parent.document.documentElement.dataset.theme||localStorage.getItem('motyw')||'dark';if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <style>
@@ -234,7 +251,7 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
 @media (max-width:1000px){.mont,.posts{grid-column:span 12}.qa span{display:none}}
 @media (max-width:820px){.ct .c-tr{display:none}.vb{width:70px}main{padding:12px 12px 96px}}
 @media (max-width:640px){
- .top{gap:10px;margin-bottom:12px}.top h1{font-size:21px}.qa{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(5,1fr)}.qa button,.guard{justify-content:center;padding:0 8px;height:44px}
+ .top{gap:10px;margin-bottom:12px}.top h1{font-size:21px}.qa{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.qa button,.guard{justify-content:center;padding:0 8px;height:44px}
  .bento{gap:12px}.card{border-radius:22px;padding:15px 14px}
  .mont{grid-template-columns:1fr;min-height:0}.mont .txt{padding:16px 16px 18px;order:2}.mont .ph{order:1;margin:18px auto 0;height:380px;min-height:0;max-height:none;justify-self:center;transform:none}
  .mont h3{font-size:25px;padding-top:12px;margin-top:0}
@@ -257,12 +274,16 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
 .ph .clip{clip-path:inset(0 round 20px);-webkit-mask-image:-webkit-radial-gradient(white,black);isolation:isolate}.ph .clip video,.ph .clip .scr{border-radius:20px}   /* wszystkie rogi zaokrąglone też w trakcie odtwarzania (Safari/Chrome przy filmie gubiły zaokrąglenie) */
 body.fokus .bento>.card:not(.mont):not(.day){display:none!important}body.fokus .bento>.card.day{grid-column:span 12}
 #fokus[aria-pressed=true]{background:rgba(123,224,168,.22);box-shadow:inset 0 0 0 1px rgba(123,224,168,.5)}
+#upk{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;width:min(420px,calc(100% - 32px));padding:12px 14px;border-radius:16px;background:rgba(36,32,96,.92);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:13.5px;box-shadow:0 20px 40px -14px rgba(0,0,0,.5);backdrop-filter:blur(14px)}
+#upk[hidden]{display:none}#upk .bar{height:7px;border-radius:7px;background:rgba(255,255,255,.18);margin-top:8px;overflow:hidden}#upk .bar i{display:block;height:100%;width:0;background:#7be0a8;transition:width .3s}
+#upk .r{display:flex;gap:8px;margin-top:10px}#upk .r button{flex:1;border:0;border-radius:12px;padding:9px;font:600 13px Geist,system-ui,sans-serif;cursor:pointer}#upk .r .p{background:#fff;color:#1d1a52}#upk .r .s{background:rgba(255,255,255,.16);color:#fff}
 </style></head>
 <body>
 <main>
  <div class="top">
   <div><h1 id="hello">Cześć</h1><p id="today"></p></div>
   <div class="qa">
+   <button id="addk" title="Nagraj albo wybierz klip – trafi do dzisiejszego montażu"><i class="ti ti-camera-plus" style="color:#7be0a8"></i><span>Dodaj klip</span></button><input type="file" id="addkf" accept="video/*,image/*" multiple hidden>
    <button data-go="montazownia"><i class="ti ti-video-plus" style="color:var(--warn)"></i><span>Nowy montaż</span></button>
    <button data-go="edytor"><i class="ti ti-microphone" style="color:#ff8fa6"></i><span>Edytuj klipy</span></button>
    <button data-go="notatki"><i class="ti ti-pencil" style="color:var(--acc)"></i><span>Notatka</span></button>
