@@ -10,13 +10,22 @@ from social import _read, _write, _accounts, _ig_token, _google_access, IG
 router = APIRouter()
 _lock = threading.Lock()
 
+# Filmy z wyzwaniami jedzeniowymi (nie codzienne „dzień N”): tylko pod nimi szukamy pomysłów od widzów
+_DAILY = re.compile(r"^\s*(100 dni na masie|masa dzie|redukcja dzie|daily jedzenie|dzie[nń] \d)", re.I)
+_WYZW = re.compile(r"wyzwan|challenge|cheat|zjad|zje[sś][ćc]|zjem|7 days|drwal|burger|kebab|pizza|xxl|mcdonald|kfc|pasibus|\bvs\b|odpowiada|napiszcie|przek[aą]sk|nażar|naza?r", re.I)
+
+
+def _wyzwanie_post(t):
+    t = t or ""
+    return bool(t) and not _DAILY.search(t) and bool(_WYZW.search(t))
+
 
 # ---------------------------------------------------------------- bank wyzwań z komentarzy
 def _komentarze_ig(key, acc, seen):
     tok = _ig_token(key, acc)
     posty = (_read("cache.json", {}).get("accounts", {}).get(key) or {}).get("posts") or []
     out = []
-    for p in posty[:15]:
+    for p in [p for p in posty[:60] if _wyzwanie_post(p.get("title"))][:20]:
         try:
             r = httpx.get(f"{IG}/{p['id']}/comments", params={"fields": "id,text,like_count,username,timestamp", "access_token": tok},
                           timeout=30).json()
@@ -34,13 +43,23 @@ def _komentarze_yt(acc, seen):
     tok = _google_access(acc)
     r = httpx.get("https://www.googleapis.com/youtube/v3/commentThreads", headers={"Authorization": f"Bearer {tok}"}, timeout=30,
                   params={"part": "snippet", "allThreadsRelatedToChannelId": acc["channel_id"], "maxResults": 100, "order": "time"}).json()
+    tyt = {}
+    for a in (_read("cache.json", {}).get("accounts") or {}).values():
+        if a.get("platform") == "youtube":
+            for p in a.get("posts") or []:
+                m = re.search(r"(?:youtu\.be/|v=|shorts/)([\w-]{11})", p.get("url") or "")
+                if m:
+                    tyt[m.group(1)] = p.get("title")
     out = []
     for t in r.get("items") or []:
         s = t["snippet"]["topLevelComment"]["snippet"]
+        vid = t["snippet"].get("videoId", "")
+        if not _wyzwanie_post(tyt.get(vid)):
+            continue
         if t["id"] in seen or s.get("authorChannelId", {}).get("value") == acc["channel_id"]:
             continue
         out.append({"id": t["id"], "tekst": s.get("textOriginal", ""), "lajki": s.get("likeCount", 0), "autor": s.get("authorDisplayName"),
-                    "platforma": "youtube", "post": f"https://youtu.be/{t['snippet'].get('videoId', '')}"})
+                    "platforma": "youtube", "post": f"https://youtu.be/{vid}", "post_tytul": tyt.get(vid)})
     return out
 
 
@@ -67,7 +86,7 @@ def zbierz():
         W = _read("wyzwania.json", [])
         lista = "\n".join(f"{i}. [{c['platforma']}] {c['tekst'][:200]}" for i, c in enumerate(kand))
         znane = "\n".join(f"- {w['id']}: {w['wyzwanie']}" for w in W[-60:])
-        p = f"""To komentarze pod filmami Bartka (163 cm, robi filmy o jedzeniu na redukcji i wyzwania jedzeniowe od widzów).
+        p = f"""To komentarze pod filmami Bartka z wyzwaniami jedzeniowymi (163 cm, robi wyzwania jedzeniowe od widzów: duże zestawy, serie typu „7 Days z…”, cheat meale, porównania).
 Wybierz TYLKO te, w których widz proponuje wyzwanie albo coś do zjedzenia/sprawdzenia w filmie (np. „zjedz 6 drwali”, „spróbuj kebaba XXL”).
 Pomiń pochwały, pytania, hejt i zwykłe rozmowy.
 Komentarze:
@@ -76,7 +95,7 @@ Komentarze:
 Wyzwania już zapisane (jeśli komentarz proponuje to samo, podaj jego id w "to_samo"):
 {znane or "brak"}
 
-Zwróć TYLKO JSON: {{"wyzwania":[{{"nr":numer komentarza,"wyzwanie":"krótko, np. 6 Drwali z McDonalda","to_samo":"id albo null"}}]}}"""
+Zwróć TYLKO JSON: {{"wyzwania":[{{"nr":numer komentarza,"wyzwanie":"krótko, np. 6 Drwali z McDonalda","typ":"wyzwanie albo seria albo porównanie","emoji":"jedno emoji jedzenia","to_samo":"id albo null"}}]}}"""
         try:
             r = as_json(claude(p, SMART, 2000)) or {}
         except Exception as e:
@@ -89,12 +108,14 @@ Zwróć TYLKO JSON: {{"wyzwania":[{{"nr":numer komentarza,"wyzwanie":"krótko, n
                     c = kand[int(x["nr"])]
                 except Exception:
                     continue
-                gl = {"autor": c["autor"], "tekst": c["tekst"][:300], "lajki": c["lajki"], "platforma": c["platforma"], "post": c["post"], "at": time.time()}
+                gl = {"autor": c["autor"], "tekst": c["tekst"][:300], "lajki": c["lajki"], "platforma": c["platforma"], "post": c["post"],
+                      "post_tytul": c.get("post_tytul"), "at": time.time()}
                 w = next((w for w in W if x.get("to_samo") and w["id"] == x["to_samo"]), None)
                 if w:
                     w["glosy"].append(gl)
                 else:
                     W.append({"id": uuid.uuid4().hex[:8], "wyzwanie": str(x.get("wyzwanie") or c["tekst"])[:120], "status": "nowe",
+                              "typ": str(x.get("typ") or "wyzwanie")[:20], "emoji": str(x.get("emoji") or "🍔")[:4],
                               "glosy": [gl], "at": time.time()})
                 dodane += 1
             _write("wyzwania.json", W[-300:])
@@ -108,6 +129,7 @@ def _ranking(W):
         w["ile"] = len(w["glosy"])
         w["lajki"] = sum(g.get("lajki") or 0 for g in w["glosy"])
         w["punkty"] = w["ile"] * 3 + w["lajki"]
+        w["ocena"] = min(99, 35 + w["ile"] * 12 + w["lajki"] * 2)
     return sorted(W, key=lambda w: (w["status"] != "nowe", -w["punkty"], -w["at"]))
 
 
@@ -123,9 +145,49 @@ async def api_wyzwanie_status(wid: str, req: Request):
         W = _read("wyzwania.json", [])
         W = [w for w in W if not (w["id"] == wid and b.get("usun"))]
         for w in W:
-            if w["id"] == wid and b.get("status") in ("nowe", "zrobione", "odrzucone"):
+            if w["id"] == wid and b.get("status") in ("nowe", "bank", "zrobione", "odrzucone"):
                 w["status"] = b["status"]
         _write("wyzwania.json", W)
+    return {"ok": True}
+
+
+@router.post("/api/widzowie/wyzwania/{wid}/bank")
+def api_do_banku(wid: str):
+    """Pomysł od widzów → Bank pomysłów w Planerze (bez daty), z komentarzami w notatkach."""
+    import tresci
+    with _lock:
+        W = _read("wyzwania.json", [])
+        w = next((w for w in W if w["id"] == wid), None)
+        if not w:
+            return {"ok": False, "error": "Nie ma takiego pomysłu."}
+        if w.get("idea"):
+            return {"ok": True, "idea": w["idea"]}
+        notes = "Pomysł od widzów:\n" + "\n".join(f"„{g.get('tekst', '')}” – {g.get('autor', '')} ({g.get('platforma', '')})" for g in w["glosy"][:8])
+        with tresci._lk:
+            I = tresci._ideas()
+            it = {"id": tresci.secrets.token_hex(4), "stage": "pomysl", "created": time.time(), "title": w["wyzwanie"][:200],
+                  "format": "wyzwanie od widzów", "notes": notes[:4000], "hook": w.get("hook")}
+            I.append(it)
+            tresci._write(tresci.F, I[-300:])
+        w["status"] = "bank"
+        w["idea"] = it["id"]
+        _write("wyzwania.json", W)
+    return {"ok": True, "idea": it["id"]}
+
+
+@router.post("/api/widzowie/dodaj")
+async def api_dodaj(req: Request):
+    """Ręcznie dopisany pomysł (np. komentarz z TikToka, którego API nie daje)."""
+    b = await req.json()
+    t = str(b.get("wyzwanie") or "").strip()
+    if not t:
+        return {"ok": False, "error": "Wpisz pomysł."}
+    with _lock:
+        W = _read("wyzwania.json", [])
+        W.append({"id": uuid.uuid4().hex[:8], "wyzwanie": t[:120], "status": "nowe", "typ": "wyzwanie", "emoji": "🍽",
+                  "glosy": [{"autor": b.get("autor") or "ręcznie", "tekst": str(b.get("komentarz") or t)[:300], "lajki": 0,
+                             "platforma": b.get("platforma") or "tiktok", "post": None, "at": time.time()}], "at": time.time()})
+        _write("wyzwania.json", W[-300:])
     return {"ok": True}
 
 

@@ -1852,7 +1852,7 @@ def vlog_check(jid):
         from extra import push_all
         nm = _kn(j) + f" #{j.get('ep')}"
         push_all(f"🛡️ Strażnik: {nm} – " + ("OK" if res["ok"] and not res["warnings"] else "są uwagi"),
-                 (res["review"] or "; ".join(res["problems"] + res["warnings"]) or "Podgląd gotowy w Montażowni.")[:170],
+                 (res["review"] or "; ".join(res["problems"] + res["warnings"]) or "Podgląd gotowy w Gotowych filmach.")[:170],
                  "/#montazownia", kind="montaz", data={"vjob": jid})
     except Exception:
         pass

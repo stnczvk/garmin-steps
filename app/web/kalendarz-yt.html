@@ -6,7 +6,7 @@
 <title>Kalendarz YT</title>
 <script>let t='dark';try{t=localStorage.getItem('motyw')||'dark'}catch(e){}if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
-<link rel="stylesheet" href="/glass.css"><link rel="stylesheet" href="/v3.css" media="all" id="v3css"><script src="/glass.js"></script>
+<link rel="stylesheet" href="/glass.css"><link rel="stylesheet" href="/v3.css" media="all" id="v3css"><script src="/glass.js"></script><script src="/plat.js"></script><script src="/fx.js"></script>
 <style>
 button,input,select,textarea{font-family:inherit}
 html,body{min-height:100%;color:var(--ink);font:14px/1.45 Geist,system-ui,sans-serif}
@@ -37,7 +37,7 @@ function draw(){const t0=new Date();t0.setHours(0,0,0,0);const mon=new Date(t0);
  $('rng').textContent=days[0].toLocaleDateString('pl',{day:'numeric',month:'short'})+' – '+days[6].toLocaleDateString('pl',{day:'numeric',month:'short'});
  $('kg').innerHTML=days.map((d,i)=>{const a=d.getTime()/1e3,b=a+86400,ev=E.filter(e=>e.t>=a&&e.t<b);
   return `<div class="kc${d.getTime()===t0.getTime()?' today':''}"><h4>${D[i]} ${d.getDate()}.${d.getMonth()+1}</h4>${ev.map(e=>`<div class="kp ${e.ch} ${e.kind}${e.status==='plan'?' plan':''}" style="border-left-color:${({osiedle:'#8b7cc7',teoria:'#ffd600',rekrutacja:'#5fbf7f'})[e.ch]||'#ffd600'}">
-  <small>${new Date(e.t*1e3).toLocaleTimeString('pl',{hour:'2-digit',minute:'2-digit'})} · ${K[e.kind]||e.kind} · ${esc(e.status)}</small><b>${e.yt?`<a href="https://youtu.be/${e.yt}" target="_blank" rel="noopener">${esc(e.title)}</a>`:esc(e.title)}</b></div>`).join('')||'<small class="mut">—</small>'}</div>`}).join('')}
+  <small>${new Date(e.t*1e3).toLocaleTimeString('pl',{hour:'2-digit',minute:'2-digit'})} · ${K[e.kind]||e.kind} · ${esc(e.status)} ${window.PLAT?PLAT.lista(e.platforms||['youtube'],'s'):''}</small><b>${e.yt?`<a href="https://youtu.be/${e.yt}" target="_blank" rel="noopener">${esc(e.title)}</a>`:esc(e.title)}</b></div>`).join('')||'<small class="mut">—</small>'}</div>`}).join('')}
 async function load(){try{E=(await (await fetch('/api/kanaly/kalendarz?days=42')).json()).events||[]}catch(e){}draw()}
 $('prev').onclick=()=>{W--;draw()};$('next').onclick=()=>{W++;draw()};load();setInterval(load,60000);
 </script></body></html>

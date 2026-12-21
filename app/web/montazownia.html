@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"><script src="/sky.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Montażownia</title>
+<title>Gotowe filmy</title>
 <script>let t='dark';try{t=localStorage.getItem('motyw')||'dark'}catch(e){}if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
-<link rel="stylesheet" href="/glass.css"><link rel="stylesheet" href="/v3.css" media="all" id="v3css"><script src="/glass.js"></script>
+<link rel="stylesheet" href="/glass.css"><link rel="stylesheet" href="/v3.css" media="all" id="v3css"><script src="/glass.js"></script><script src="/plat.js"></script><script src="/fx.js"></script>
 <style>
 button,input,select,textarea{font-family:inherit}
 
@@ -37,6 +37,17 @@ video{width:100%;max-height:62vh;border-radius:14px;background:#000;display:bloc
 .vid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .g{border-radius:14px;padding:12px 14px;margin-top:12px;font-size:13.5px;line-height:1.5}
+.lvc{display:grid;grid-template-columns:140px 1fr 200px;gap:22px;align-items:center;padding:20px;border-radius:22px;margin-bottom:12px}
+.lvr{position:relative;width:140px;height:140px}.lvr svg{width:100%;height:100%;transform:rotate(-90deg)}.lvr circle{fill:none;stroke-width:9}.lvr .bg{stroke:color-mix(in srgb,var(--ink) 14%,transparent)}.lvr .fg{stroke:#5fd49a;stroke-linecap:round;stroke-dasharray:327;stroke-dashoffset:327;transition:stroke-dashoffset .8s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 0 8px rgba(95,212,154,.6))}
+.lvr b{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;font-weight:700;margin-top:-10px;font-variant-numeric:tabular-nums}.lvr small{position:absolute;left:0;right:0;top:62%;text-align:center;font-size:11.5px;color:var(--mut)}
+.lvt{display:inline-block;font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(95,212,154,.22);color:var(--ink);animation:lvp 1.6s infinite}@keyframes lvp{50%{opacity:.55}}
+.lvi h3{margin:8px 0 0;font-size:26px;letter-spacing:-.02em}.lvi .mut{margin:2px 0 0}
+.lvs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.lvs span{display:flex;align-items:center;gap:6px;font-size:12.5px;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--mut);transition:all .3s}
+.lvs i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10px;background:color-mix(in srgb,var(--ink) 12%,transparent);color:transparent}
+.lvs span.d{color:var(--ink)}.lvs span.d i{background:#5fd49a;color:#0f1a12}.lvs span.cur{color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 40%,transparent)}.lvs span.cur i{background:transparent;border:2px solid var(--ink);border-top-color:transparent;animation:lvspin .8s linear infinite}@keyframes lvspin{to{transform:rotate(360deg)}}
+.lvl{font-size:12.5px;color:var(--soft);font-family:ui-monospace,monospace;min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvf{position:relative;height:190px}.lvf img{position:absolute;left:0;top:0;width:104px;aspect-ratio:9/16;object-fit:cover;border-radius:13px;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 14px 30px -10px #000;transition:all .7s cubic-bezier(.22,1,.36,1)}
+@media(max-width:800px){.lvc{grid-template-columns:110px 1fr}.lvr{width:110px;height:110px}.lvf{display:none}}
 .g.ok{background:rgba(61,220,132,.10);border:1px solid rgba(61,220,132,.3)}.g.bad{background:rgba(255,92,108,.08);border:1px solid rgba(255,92,108,.3)}.g.wait{background:rgba(158,140,252,.08);border:1px solid rgba(158,140,252,.25)}
 .g ul{margin:6px 0 0 18px}
 textarea{width:100%;min-height:76px;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--ink);font:13.5px Geist,system-ui;padding:10px;resize:vertical}
@@ -242,7 +253,7 @@ details.grp{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}det
 <div class="lg-bg" aria-hidden="true"></div>
 <div class="wrap">
  <div id="liveb"></div>
- <div class="top"><div><h1>Montażownia</h1><p>Filmy montowane automatycznie. Strażnik montażu sprawdza każdy film, zanim go wrzucisz.</p></div>
+ <div class="top"><div><h1>Gotowe filmy</h1><p>Filmy montowane automatycznie. Strażnik montażu sprawdza każdy film, zanim go wrzucisz.</p></div>
   <div class="r"><button class="btn pri qb" id="food"><i style="--c:#ffc24b">🍽</i><span><span class="lg-only">Zmontuj </span>jedzenie</span></button><button class="btn pri qb gone" id="vlogb"><i style="--c:#ff6fa5">🎥</i><span><span class="lg-only">Zmontuj </span>vloga</span></button><button class="btn pri qb gone" id="przb"><i style="--c:#3ddc84">🍳</i><span><span class="lg-only">Zmontuj </span>przepis</span></button><button class="btn pri qb gone" id="cheatb"><i style="--c:#5ad1ff">🍔</i><span><span class="lg-only">Zmontuj cheat meal</span><span class="sm-only">cheat</span></span></button></div></div>
  <div class="bar2"><div class="vt" id="vt"><button data-m="office">🏢 Biuro</button><button data-m="dash">▦ <span class="lg-only">Dashboard</span><span class="sm-only">Lista</span></button></div><div class="vt sec dash-only" id="sec"><button data-s="food" class="on">🍽 Jedzenie</button><button data-s="vlog">🎥 Vlog YT<em id="vbadge" class="gone"></em></button><button data-s="cheat" hidden>🍔 <span class="lg-only">Cheat meal</span><span class="sm-only">Cheat</span><em id="cbadge"></em></button></div></div>
  <div class="stage3d glass office-only"><canvas id="c3" aria-label="Warsztat twórcy – biuro Montażowni"></canvas><span class="h3d">przeciągnij · obróć</span><span class="wsst" id="wsst"></span></div>
@@ -253,38 +264,6 @@ details.grp{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}det
   box.innerHTML=Object.entries(B).map(([n,x])=>`<div class="glass" style="margin-bottom:12px;padding:12px 16px;border:1px solid rgba(255,90,90,.35)"><b>❌ Vlog „${E(n)}” nie przetworzył się</b><div style="opacity:.75;font-size:13px;margin:4px 0 8px">${E(x.blad)}${x.ponowione?' · ponowienie zlecone, Mac zaraz się tym zajmie':''}</div><button class="btn pri" data-vp="${E(n)}" data-t="calosc">🔁 Zrób od nowa (tytuł, opis, miniatury, klipy)</button> <button class="btn" data-vp="${E(n)}" data-t="pakiet">Tylko tytuł, opis i miniatury</button></div>`).join('')}catch(e){}}
  box.onclick=async e=>{const b=e.target.closest('[data-vp]');if(!b)return;b.disabled=true;const r=await (await fetch('/api/planer/vlog-ponow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:b.dataset.vp,typ:b.dataset.t})})).json();if(r.ok===false)alert(r.error);load()};
  load();setInterval(load,60000)})();
-</script>
- <details class="glass" id="wz" style="margin-bottom:14px;padding:14px 16px"><summary style="cursor:pointer;font-weight:600">💡 Wyzwania od widzów <span id="wzn" style="opacity:.6;font-weight:400"></span></summary>
-  <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center"><button class="btn" id="wzr">Sprawdź nowe komentarze</button><span id="wzs" style="opacity:.65;font-size:13px"></span></div>
-  <div id="wzl"></div>
-  <h3 style="margin:16px 0 6px;font-size:15px">📊 Które hooki działają <small style="opacity:.6;font-weight:400">posty starsze niż 3 dni, ostatnie 45 dni</small></h3><div id="hkt" style="opacity:.8">rozwiń, żeby policzyć…</div></details>
-<script>
-(()=>{const $=i=>document.getElementById(i),E=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const ago=t=>{const m=Math.round((Date.now()/1e3-t)/60);return m<60?m+' min temu':m<1440?Math.round(m/60)+' h temu':Math.round(m/1440)+' dni temu'};
- async function load(){const d=await (await fetch('/api/widzowie/wyzwania')).json();const W=d.wyzwania||[],S=d.stan||{};
-  $('wzn').textContent=W.filter(w=>w.status==='nowe').length?'('+W.filter(w=>w.status==='nowe').length+' nowych)':'';
-  $('wzs').textContent=S.t?('sprawdzone '+ago(S.t)+(S.bledy&&S.bledy.length?' · problem: '+S.bledy.join('; '):'')):'jeszcze nie sprawdzane';
-  $('wzl').innerHTML=W.length?W.map(w=>`<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);${w.status!=='nowe'?'opacity:.45':''}"><b>${E(w.wyzwanie)}</b> <span style="opacity:.7;font-size:13px">· ${w.ile} ${w.ile===1?'osoba':'osób'} · ❤ ${w.lajki}${w.status!=='nowe'?' · '+w.status:''}</span><br><span style="opacity:.7;font-size:13px">„${E((w.glosy[0]||{}).tekst)}” – ${E((w.glosy[0]||{}).autor)} (${E((w.glosy[0]||{}).platforma)})</span><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-wh="${w.id}">🎯 Hooki</button>${w.status==='nowe'?`<button class="btn" data-ws="${w.id}" data-v="zrobione">✅ Zrobione</button><button class="btn" data-ws="${w.id}" data-v="odrzucone">✕</button>`:`<button class="btn" data-ws="${w.id}" data-v="nowe">↺</button>`}</div></div>`).join(''):'<p style="opacity:.7">Brak propozycji wyzwań w komentarzach (Instagram i YouTube; TikTok nie udostępnia komentarzy).</p>';
-  $('wzl').onclick=async e=>{const b=e.target.closest('[data-ws],[data-wh]');if(!b)return;const w=W.find(x=>x.id===(b.dataset.ws||b.dataset.wh));
-   if(b.dataset.wh){const hk=$('hk');hk.open=true;$('hkq').value=w.wyzwanie;$('hkx').value=(w.glosy[0]||{}).tekst||'';hk.scrollIntoView({behavior:'smooth'});$('hkb').click();return}
-   await fetch('/api/widzowie/wyzwania/'+w.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:b.dataset.v})});load()}}
- $('wzr').onclick=async()=>{$('wzr').disabled=true;$('wzs').textContent='sprawdzam komentarze…';try{await fetch('/api/widzowie/zbierz',{method:'POST'})}finally{$('wzr').disabled=false;load()}};
- let hz=0;$('wz').addEventListener('toggle',async()=>{if(!$('wz').open||hz)return;hz=1;const d=await (await fetch('/api/widzowie/hooki')).json();const T=d.typy||[];
-  $('hkt').innerHTML=T.length?'<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="opacity:.6;text-align:left"><th>typ hooka</th><th>postów</th><th>śr. wyśw.</th><th>zaangaż.</th></tr>'+T.map((t,i)=>`<tr style="border-top:1px solid rgba(255,255,255,.08)"><td>${i===0?'🏆 ':''}${E(t.typ)}<br><small style="opacity:.6">${E(t.najlepszy&&t.najlepszy.title)}</small></td><td>${t.postow}</td><td>${t.sr_wyswietlen}</td><td>${t.zaangazowanie_proc}%</td></tr>`).join('')+'</table>':'Za mało postów do porównania.'});
- load()})();
-</script>
- <details class="glass" id="hk" style="margin-bottom:14px;padding:14px 16px"><summary style="cursor:pointer;font-weight:600">🎯 Hooki do wyzwania</summary>
-  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="hkq" placeholder="co jem? np. 6 Drwali z McDonalda" style="flex:1 1 240px;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:inherit;font:inherit">
-  <input id="hkx" placeholder="komentarz widza, na który odpowiadasz (wklej)" style="flex:1 1 200px;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:inherit;font:inherit">
-  <button class="btn pri" id="hkb">Wymyśl hooki</button></div><div id="hko" style="margin-top:10px;line-height:1.5"></div></details>
-<script>
-(()=>{const $=i=>document.getElementById(i),E=t=>String(t||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-$('hkb').onclick=async()=>{const q=$('hkq').value.trim();if(!q)return;$('hko').textContent='Wymyślam…';$('hkb').disabled=true;
- try{const r=await fetch('/api/mont/hooki',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({co:q,extra:$('hkx').value})});const d=await r.json();
- if(!d.hooki){$('hko').textContent='Błąd: '+(d.error||r.status);return}
- $('hko').innerHTML=d.hooki.map((h,i)=>`<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)">${d.top&&d.top[0]===i+1?'🏆 ':''}<b>${i+1}. ${E(h.mowa)}</b><br><span style="opacity:.75">ekran: ${E(h.ekran)} · ${E(h.typ)}</span> <button class="btn" style="padding:2px 8px;font-size:12px" onclick="navigator.clipboard.writeText(this.dataset.t)" data-t="${E(h.mowa)}">kopiuj</button></div>`).join('')+(d.dlaczego?`<p style="opacity:.85;margin-top:8px">${E(d.dlaczego)}</p>`:'')}
- catch(e){$('hko').textContent='Błąd: '+e}finally{$('hkb').disabled=false}};
-$('hkq').onkeydown=e=>{if(e.key==='Enter')$('hkb').click()}})();
 </script>
  <section class="glass dash-only s-food" id="newp" hidden style="margin-bottom:14px">
   <h2>Nowy montaż: daily jedzenie</h2>
@@ -431,10 +410,31 @@ async function load(){
  $('jl').querySelectorAll('.j').forEach(el=>el.onclick=()=>{SEL=el.dataset.id;try{localStorage.setItem('mont-sel',SEL)}catch(e){}load();if(innerWidth<900)setTimeout(()=>$('det').scrollIntoView({behavior:'smooth',block:'start'}),250)});
  if(SEL)detail(SEL);
 }
+// ---------- montaż na żywo: pierścień postępu, kroki, ostatnia linia logu i klatki z klipów
+const LSTP=['Klipy','Cięcia','Napisy','Render','Strażnik'];
+function liveIdx(j){const t=((j.step||'')+' '+((j.lines||[]).slice(-1)[0]||'')).toLowerCase();
+ return /strażnik|sprawdz/.test(t)?4:/render|skład|eksport|grafik|animac|kart|ffmpeg/.test(t)?3:/napis|transkr|mow[ęa]|whisper|słow/.test(t)?2:/cię|cisz|powt|wycin|przycin/.test(t)?1:0}
+function livePct(j){if(j.state!=='working')return 0;const n=(j.lines||[]).length;return Math.max(4,Math.min(96,Math.round(Math.max(n/30,(liveIdx(j)+.3)/5)*100)))}
+function liveCard(j){const T=ttl(j).split(' · ');
+ return `<div class="lvc glass"><div class="lvr"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg"/><circle cx="60" cy="60" r="52" class="fg" id="lvfg"/></svg><b id="lvp">0%</b><small id="lveta"></small></div>
+  <div class="lvi"><span class="lvt">● ${j.state==='working'?'Montuje się teraz':esc(ST[j.state]||'czeka')}</span><h3>${esc(T[0])}</h3>${T.length>1?`<p class="mut">${esc(T.slice(1).join(' · '))}</p>`:''}
+  <div class="lvs" id="lvs">${LSTP.map((x,i)=>`<span data-i="${i}"><i>✓</i>${x}</span>`).join('')}</div><div class="lvl" id="lvl"></div></div>
+  <div class="lvf" id="lvf"></div></div>`}
+let LVF={};
+async function liveUp(j){const fg=$('lvfg');if(!fg)return;const p=livePct(j),k=j.state==='working'?liveIdx(j):-1;
+ fg.style.strokeDashoffset=327-327*p/100;$('lvp').textContent=j.state==='working'?p+'%':'…';
+ const el=j.at?Math.max(0,Date.now()/1e3-j.at):0;$('lveta').textContent=j.state==='working'?(p>8&&el>20?'ok. '+Math.max(1,Math.round(el/p*(100-p)/60))+' min':'liczę czas…'):(j.state==='queued'?'w kolejce':'');
+ $('lvs').querySelectorAll('span').forEach(s=>{const i=+s.dataset.i;s.className=i<k?'d':i===k?'cur':''});
+ const L=(j.lines||[]).filter(x=>x&&x.trim());$('lvl').textContent=(L.slice(-1)[0]||j.step||'').slice(0,120);
+ const box=$('lvf');if(!box.dataset.j||box.dataset.j!==j.id){box.dataset.j=j.id;
+  try{const K=LVF[j.id]||(LVF[j.id]=((await (await fetch(`/api/mont/${j.id}/klipy`)).json()).klipy||[]).slice(0,5));
+   box.innerHTML=K.map(x=>`<img src="/api/mont/${j.id}/klip?name=${encodeURIComponent(x.name||x.plik||x)}&thumb=1" alt="" onerror="this.remove()">`).join('')}catch(e){}}
+ clearTimeout(window._lvT);if(['working','queued','uploading','claimed'].includes(j.state))window._lvT=setTimeout(()=>{if(SEL===j.id)detail(j.id)},4000)}
+setInterval(()=>{const F=[...document.querySelectorAll('#lvf img')];F.forEach((im,i)=>{const n=F.length;im._k=((im._k??i)+1)%n;const q=im._k;im.style.transform=`translate(${q*26}px,${q%2?16:0}px) rotate(${(q-(n-1)/2)*4}deg) scale(${.86+q*.04})`;im.style.zIndex=q;im.style.opacity=q===0?.45:1})},1400);
 async function detail(id,force){
  let j;try{j=await (await fetch('/api/mont/'+id)).json()}catch(e){return}
  if(j.error){$('det').innerHTML=`<p class="mut">${esc(j.error)}</p>`;return}
- const same=J&&J.id===j.id&&J.state===j.state&&JSON.stringify(J.check)===JSON.stringify(j.check);J=j;if(same&&!force)return;
+ const same=J&&J.id===j.id&&J.state===j.state&&JSON.stringify(J.check)===JSON.stringify(j.check);J=j;if(same&&!force){liveUp(j);return}
  const c=j.check,act=D.can_act;
  let g='';
  if(j.state==='done'){
@@ -457,9 +457,11 @@ async function detail(id,force){
   :j.state==='error'?`<div class="g bad"><b>Montaż nie wyszedł</b><p>${esc(j.error)}</p></div><div class="row"><button class="btn pri" id="redo">↻ Spróbuj ponownie</button></div>`
   :j.state==='glos'?`<div class="g wait"><b>🎬 Ułóż film</b><p>Ułóż klipy, przytnij je i dograj głos w zakładce „🎬 Edytuj klipy” (pasek boczny), a potem kliknij tam „Zmontuj”. Niczego nie musisz ruszać – wtedy montaż ułoży wszystko sam.</p></div><button class="btn pri" id="goed" style="width:100%;justify-content:center;font-size:16px;padding:14px;margin:6px 0 10px">🎬 Przejdź do „Edytuj klipy”</button><div class="row"><button class="btn" id="kick">✂️ Zmontuj bez edycji</button><button class="btn del" id="kdel">🗑 Usuń</button></div>`
   :j.stalled?`<div class="g bad"><b>⚠️ Montaż stoi</b><p>${esc(j.step)}</p></div><div class="row">${j.clips?`<button class="btn pri" id="kick">▶ Uruchom montaż</button><a class="btn" href="${D.dziennik||DZU}/#karty-${j.id}-${j.date||''}" target="_blank" rel="noopener">🖼 Dodaj karty w Dzienniku</a>`:''}<button class="btn del" id="kdel">🗑 Usuń</button></div>`
+  :['working','queued','uploading','claimed'].includes(j.state)?liveCard(j)
   :`<div class="g wait">⏳ ${esc(j.step||ST[j.state]||'czekam…')}</div>`}
   ${j.raport?`<details><summary>Raport cięć</summary><pre>${esc(j.raport)}</pre></details>`:''}
   ${j.transkrypcja?`<details><summary>Transkrypcja klipów</summary><pre>${esc(j.transkrypcja)}</pre></details>`:''}`;
+ liveUp(j);
  $('goed')&&($('goed').onclick=e=>{e.preventDefault();try{localStorage.setItem('ed-job',j.id)}catch(x){}try{parent.setView('edytor',true)}catch(x){location.href='/montazownia?studio=1'}});
  const post=async(a,body)=>{const r=await (await fetch(`/api/mont/${j.id}/${a}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})})).json();return r};
  $('kick')&&($('kick').onclick=async()=>{$('kick').disabled=true;const r=await (await fetch(`/api/mont/${j.id}/start`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();toast(r.ok?(r.queued?'W kolejce – ruszy po poprzednim montażu.':'Montaż ruszył.'):'Nie wyszło: '+r.error);J=null;load()});
@@ -825,7 +827,7 @@ function openEd(j,studio){studio=studio||STUDIO;G.studio=studio;G.kart=null;let 
    ()=>{try{localStorage.setItem('mont-sel',j.id);localStorage.setItem('mont-open',j.id+'|'+Date.now())}catch(x){}try{parent.setView('montazownia',true)}catch(x){}});
   j.state='working';clearInterval(G.mp);G.mp=setInterval(async()=>{let st;try{st=await (await fetch(`/api/mont/${j.id}`)).json()}catch(e){return}
    if(!$('edgo')){clearInterval(G.mp);return}
-   if(st.state==='done'){clearInterval(G.mp);b.disabled=false;b.textContent='✂️ Zmontuj ponownie';j.state='done';okno('✅ Film gotowy','Montaż skończony – film jest w Montażowni.')}
+   if(st.state==='done'){clearInterval(G.mp);b.disabled=false;b.textContent='✂️ Zmontuj ponownie';j.state='done';okno('✅ Film gotowy','Montaż skończony – film jest w Gotowych filmach.')}
    else if(st.state==='error'){clearInterval(G.mp);b.disabled=false;b.textContent='✂️ Zmontuj ponownie';j.state='error';okno('❌ Montaż nie wyszedł',esc(st.error||''),true)}
    else b.textContent='⏳ '+String(st.step||'Montuję…').slice(0,38)},5000);
   if(!studio){close();J=null;load()}};
@@ -949,7 +951,7 @@ async function opisCard(el,force,make){if(!el)return;const [kind,id]=el.dataset.
  if(r.empty){el.innerHTML='<h3 class="fct">Opisy do filmu</h3><p class="mut">Opis jeszcze nie powstał.</p><div class="row"><button class="btn pri" id="opmk">✨ Napisz opis</button></div>';$('opmk').onclick=()=>opisCard(el,false,true);return}
  if(!r.ok){el.innerHTML=`<h3 class="fct">Opisy do filmu</h3><p class="mut">Nie wyszło: ${esc(r.error||'')}</p><div class="row"><button class="btn" id="opmk">🔁 Spróbuj jeszcze raz</button></div>`;$('opmk').onclick=()=>opisCard(el,false,true);return}
  const N={tiktok:'TikTok',instagram:'Instagram'};
- el.innerHTML=`<h3 class="fct">Opisy do filmu</h3><div class="ptabs">${Object.keys(N).map(k=>`<button class="${k===P?'on':''}" data-p="${k}"><b class="pi ${k==='tiktok'?'tt':'ig'}">${k==='tiktok'?'TT':'IG'}</b>${N[k]}</button>`).join('')}</div>
+ el.innerHTML=`<h3 class="fct">Opisy do filmu</h3><div class="ptabs">${Object.keys(N).map(k=>`<button class="${k===P?'on':''}" data-p="${k}">${PLAT.ico(k)}${N[k]}</button>`).join('')}</div>
   <div class="capbox">${Object.keys(N).map(k=>`<div data-pv="${k}" ${k===P?'':'hidden'}><div class="capt" data-k="${k}"></div><textarea data-ta="${k}" rows="${k==='tiktok'?4:8}" hidden>${esc(r[k]||'')}</textarea><div class="capm"></div></div>`).join('')}
   <div class="row"><button class="btn pri" data-cp>Kopiuj opis</button><button class="btn" data-ed>Edytuj</button><button class="btn" data-again>✨ Napisz inaczej</button></div></div>`;
  el.dataset.done=1;
@@ -973,7 +975,7 @@ async function fPub(id){const c=$('fpub');if(!c)return;let it=null;try{PLI=(awai
  const its=PLI.filter(x=>(x.src==='food:'+id||x.src==='karu:'+id)&&x.status==='draft');const row=document.querySelector('.fhi .row');
  if(its.length&&row&&!document.getElementById('fapv')){const b=document.createElement('button');b.className='btn pri';b.id='fapv';b.textContent=its.length>1?`✓ Zatwierdź posty (${its.length})`:(its[0].kind==='karuzela'?'✓ Zatwierdź karuzelę':'✓ Zatwierdź post');
   b.onclick=async()=>{b.disabled=true;b.textContent='Zatwierdzam…';let ok=true;for(const x of its){try{const r=await fetch(`/api/planer/${x.id}/approve`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});ok=ok&&r.ok}catch(e){ok=false}}
-   b.textContent=ok?'✓ Zatwierdzone':'Nie wyszło – spróbuj w Planerze';if(ok){c.textContent=c.textContent.replace('do zatwierdzenia','zaplanowany');toast('Zatwierdzone – pójdzie o zaplanowanej godzinie')}};
+   b.textContent=ok?'✓ Zatwierdzone':'Nie wyszło – spróbuj w Planerze';if(ok){window.FX&&FX.confetti(b);c.textContent=c.textContent.replace('do zatwierdzenia','zaplanowany');toast('Zatwierdzone – pójdzie o zaplanowanej godzinie')}};
   row.prepend(b)}}
 // ręczny wybór zdjęć do karuzeli: kilkanaście klatek z każdego posiłku, klik = nowa karuzela
 async function karuPick(id,fresh){const box=$('kpk');box.innerHTML='<p class="mut">Wyciągam klatki z nagrań… (do minuty)</p>';

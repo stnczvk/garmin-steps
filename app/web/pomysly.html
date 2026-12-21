@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><script src="/sky.js?v=2"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pomysły od widzów</title>
+<script>let t='dark';try{t=localStorage.getItem('motyw')||'dark'}catch(e){}if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="/glass.css"><link rel="stylesheet" href="/v3.css"><script src="/glass.js"></script><script src="/plat.js"></script><script src="/fx.js"></script>
+<style>
+body{margin:0;color:var(--ink);background:var(--lg-base);font:14px/1.45 Geist,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 26px 60px}
+h1{font-size:28px;font-weight:650;margin:0;letter-spacing:-.02em}h1 em{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic;font-size:1.12em}
+.sub{color:var(--soft);margin:6px 0 18px;font-size:13.5px;max-width:720px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.kp{display:flex;gap:8px;flex:1;flex-wrap:wrap}.kp div{padding:10px 14px;border-radius:14px;background:var(--v3-s1);border:1px solid var(--line);min-width:140px}
+#kt{display:block;font-size:16px;line-height:24px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kp small{display:block;font-size:11.5px;color:var(--mut)}.kp b{font-size:20px;font-variant-numeric:tabular-nums}
+.seg{display:flex;padding:3px;border-radius:12px;background:var(--v3-s1);border:1px solid var(--line)}.seg button{border:0;background:none;color:var(--soft);font:inherit;font-size:13px;padding:6px 12px;border-radius:9px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--lg-base);font-weight:600}
+.btn{border:1px solid var(--line);background:var(--v3-s3);color:var(--ink);font:inherit;font-size:13px;padding:7px 12px;border-radius:11px;cursor:pointer;transition:transform .15s,background .2s}.btn:active{transform:scale(.97)}.btn.pri{background:var(--ink);color:var(--lg-base);border-color:transparent;font-weight:600}.btn.sm{padding:5px 10px;font-size:12.5px}.btn:disabled{opacity:.5}
+.st{font-size:12.5px;color:var(--mut)}
+.ids{display:flex;flex-direction:column;gap:10px}
+.idc{display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:center;padding:14px;border-radius:20px;background:var(--v3-s1);border:1px solid var(--line);transition:transform .25s,opacity .3s}
+.idc:hover{transform:translateY(-2px)}.idc.out{opacity:0;transform:translateX(30px)}
+.ie{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.it{font-size:11px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,#c99ae8 40%,transparent);margin-right:6px;vertical-align:2px}
+.it.bank{background:color-mix(in srgb,#5fd49a 45%,transparent)}
+.ib b{font-size:15.5px;font-weight:600}.ib .q{display:block;color:var(--soft);font-size:12.5px;margin:3px 0 6px;font-style:italic}
+.im{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--mut);flex-wrap:wrap}
+.sc{display:flex;align-items:center;gap:6px}.sc i{width:70px;height:5px;border-radius:5px;background:color-mix(in srgb,var(--ink) 14%,transparent);position:relative;overflow:hidden}.sc i:after{content:"";position:absolute;inset:0;width:var(--v);background:linear-gradient(90deg,#f6b48a,#5fd49a);border-radius:5px}
+.im a{color:inherit}
+.ia{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hk{grid-column:1/-1;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:13px;line-height:1.5}
+.hk div{padding:5px 0;border-bottom:1px solid var(--line)}.hk div:last-child{border:0}
+.e{padding:40px 20px;text-align:center;color:var(--soft);border:1px dashed var(--line);border-radius:20px}
+.add{display:flex;gap:8px;margin:14px 0 0;flex-wrap:wrap}.add input{flex:1 1 220px;min-width:0;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--v3-s3);color:var(--ink);font:inherit}
+@media(max-width:700px){.wrap{padding:16px 14px 50px}.idc{grid-template-columns:44px 1fr}.ie{width:44px;height:44px;font-size:22px}.ia{grid-column:1/-1;justify-content:flex-start}}
+</style>
+</head>
+<body class="lg">
+<div class="wrap">
+ <h1>Pomysły <em>od widzów</em></h1>
+ <p class="sub">AI czyta komentarze pod Twoimi filmami z wyzwaniami jedzeniowymi (Instagram i YouTube, co 6 godzin), wyciąga propozycje i łączy te same. Dobry pomysł jednym kliknięciem trafia do banku pomysłów w Planerze.</p>
+ <div class="top">
+  <div class="kp"><div><small>Nowe pomysły</small><b id="kn" data-cu>0</b></div><div><small>Najczęściej proszą o</small><b id="kt">–</b></div><div><small>W banku pomysłów</small><b id="kb" data-cu>0</b></div></div>
+  <div class="seg" id="seg"><button class="on" data-f="nowe">Najlepsze</button><button data-f="bank">W banku</button><button data-f="zrobione">Zrobione</button><button data-f="odrzucone">Odrzucone</button></div>
+ </div>
+ <div class="top"><button class="btn" id="zb">↻ Sprawdź nowe komentarze</button><span class="st" id="st"></span></div>
+ <div class="ids" id="ids"></div>
+ <details style="margin-top:18px"><summary class="st" style="cursor:pointer">Dopisz pomysł ręcznie (np. z TikToka, którego komentarzy API nie udostępnia)</summary>
+  <div class="add"><input id="aw" placeholder="np. 7 Days z keczupem"><input id="ak" placeholder="komentarz widza (opcjonalnie)"><button class="btn pri" id="ab">Dodaj</button></div></details>
+</div>
+<script>
+const $=i=>document.getElementById(i),E=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let W=[],F='nowe';
+const ago=t=>{const m=Math.round((Date.now()/1e3-t)/60);return m<60?m+' min temu':m<1440?Math.round(m/60)+' h temu':Math.round(m/1440)+' dni temu'};
+const post=(id,b)=>fetch(id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
+async function load(){const d=await (await fetch('/api/widzowie/wyzwania')).json();W=d.wyzwania||[];const S=d.stan||{};
+ $('st').textContent=S.t?('sprawdzone '+ago(S.t)+(S.komentarzy!=null?' · nowych komentarzy: '+S.komentarzy:'')+(S.bledy&&S.bledy.length?' · problem: '+S.bledy.join('; '):'')):'jeszcze nie sprawdzane';
+ const nowe=W.filter(w=>w.status==='nowe');$('kn').dataset.to=nowe.length;$('kb').dataset.to=W.filter(w=>w.status==='bank').length;
+ $('kt').textContent=nowe[0]?nowe[0].wyzwanie:'–';window.FX&&FX.countUp(document);draw()}
+function card(w){const g=w.glosy||[],g0=g[0]||{},pl=[...new Set(g.map(x=>x.platforma))];
+ return `<div class="idc" data-id="${w.id}"><span class="ie">${E(w.emoji||'🍔')}</span><div class="ib"><span class="it ${w.status==='bank'?'bank':''}">${w.status==='bank'?'w banku':E(w.typ||'wyzwanie')}</span><b>${E(w.wyzwanie)}</b>
+ <span class="q">„${E((g0.tekst||'').slice(0,140))}”${g.length>1?' · i '+(g.length-1)+' podobn'+(g.length-1===1?'y':'ych'):''}</span>
+ <div class="im"><span>💬 ${w.ile} ${w.ile===1?'osoba prosi':'osób prosi'}</span><span>❤ ${w.lajki}</span><span class="sc"><i style="--v:${w.ocena||40}%"></i>${w.ocena||40}/100</span>${window.PLAT?PLAT.lista(pl,'s'):''}${g0.post?`<a href="${E(g0.post)}" target="_blank" rel="noopener">${g0.post_tytul?'z filmu „'+E(g0.post_tytul.slice(0,34))+'”':'zobacz film'}</a>`:''}</div></div>
+ <div class="ia">${w.status==='nowe'?`<button class="btn pri sm" data-a="bank">＋ Do banku pomysłów</button>`:''}<button class="btn sm" data-a="hook">✨ Hook</button>${w.status==='bank'?`<button class="btn sm" data-a="planer">Otwórz Planer</button><button class="btn sm" data-a="zrobione">✓ Zrobione</button>`:''}${w.status==='nowe'?`<button class="btn sm" data-a="odrzucone" title="Odrzuć">✕</button>`:`<button class="btn sm" data-a="nowe" title="Przywróć">↺</button>`}</div></div>`}
+function draw(){const L=W.filter(w=>w.status===F);
+ $('ids').innerHTML=L.length?L.map(card).join(''):`<div class="e">${F==='nowe'?'Nie ma nowych pomysłów. Kliknij „Sprawdź nowe komentarze” albo poczekaj na kolejne filmy z wyzwaniami.':'Pusto.'}</div>`}
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;F=b.dataset.f;[...$('seg').children].forEach(x=>x.classList.toggle('on',x===b));draw()};
+$('ids').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const c=b.closest('.idc'),w=W.find(x=>x.id===c.dataset.id),a=b.dataset.a;
+ if(a==='planer'){parent.postMessage({go:'tresci'},'*');return}
+ if(a==='hook'){let h=c.querySelector('.hk');if(h){h.remove();return}h=document.createElement('div');h.className='hk';h.textContent='Wymyślam hooki…';c.appendChild(h);
+  try{const d=await post('/api/mont/hooki',{co:w.wyzwanie,extra:(w.glosy[0]||{}).tekst||''});
+   h.innerHTML=(d.hooki||[]).map((x,i)=>`<div>${d.top&&d.top[0]===i+1?'🏆 ':''}<b>${E(x.mowa)}</b> <span class="st">ekran: ${E(x.ekran)}</span> <button class="btn sm" data-copy="${E(x.mowa)}">kopiuj</button></div>`).join('')||('Błąd: '+E(d.error||''))}catch(er){h.textContent='Błąd: '+er}return}
+ b.disabled=true;
+ if(a==='bank'){const r=await post('/api/widzowie/wyzwania/'+w.id+'/bank');if(!r.ok){alert(r.error);b.disabled=false;return}window.FX&&FX.confetti(b);window.FX&&FX.toast('Dodane do banku pomysłów w Planerze')}
+ else await post('/api/widzowie/wyzwania/'+w.id,{status:a});
+ c.classList.add('out');setTimeout(load,300)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b){navigator.clipboard.writeText(b.dataset.copy);b.textContent='skopiowane'}});
+$('zb').onclick=async()=>{$('zb').disabled=true;$('st').textContent='czytam komentarze…';try{await fetch('/api/widzowie/zbierz',{method:'POST'})}finally{$('zb').disabled=false;load()}};
+$('ab').onclick=async()=>{const t=$('aw').value.trim();if(!t)return;await post('/api/widzowie/dodaj',{wyzwanie:t,komentarz:$('ak').value});$('aw').value=$('ak').value='';F='nowe';load()};
+load();setInterval(load,120000);
+</script>
+</body>
+</html>

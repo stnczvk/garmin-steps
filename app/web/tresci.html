@@ -5,7 +5,7 @@
 <title>Treści</title>
 <script>let t='dark';try{t=localStorage.getItem('motyw')||'dark'}catch(e){}if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
-<link rel="stylesheet" href="/glass.css"><link rel="stylesheet" href="/v3.css"><script src="/glass.js"></script>
+<link rel="stylesheet" href="/glass.css"><link rel="stylesheet" href="/v3.css"><script src="/glass.js"></script><script src="/plat.js"></script><script src="/fx.js"></script>
 <style>
 body{margin:0;color:var(--ink);background:var(--lg-base);font:14px/1.45 Geist,system-ui,sans-serif}
 .wrap{max-width:1560px;margin:0 auto;padding:24px 26px 40px}
@@ -296,7 +296,7 @@ function draw(){
  res();
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-apv]');if(b){e.stopPropagation();e.preventDefault();b.disabled=true;b.textContent='…';const r=await api(`/api/planer/${b.dataset.apv}/approve`,{});
-  if(r&&r.ok!==false){const c=b.closest('.cd');c.style.setProperty('--sc','#9d8cf0');const st=c.querySelector('.st');if(st)st.textContent='Zaplanowany';b.remove();c.classList.add('flash');setTimeout(()=>load(true),900)}else{b.disabled=false;b.textContent='Spróbuj ponownie'}return}
+  if(r&&r.ok!==false){window.FX&&FX.confetti(b);const c=b.closest('.cd');c.style.setProperty('--sc','#9d8cf0');const st=c.querySelector('.st');if(st)st.textContent='Zaplanowany';b.remove();c.classList.add('flash');setTimeout(()=>load(true),900)}else{b.disabled=false;b.textContent='Spróbuj ponownie'}return}
  const g=e.target.closest('.wd2');if(g){const el=document.querySelector(`.c[data-day="${g.dataset.go}"]`);el&&el.scrollIntoView({behavior:'smooth',block:'start'});el&&el.classList.add('flash')}},true);
 function cell(d,by,today,out){const k=ds(d),L=by[k]||[],big=V==='w';
  const cls=['c',out?'out':'',k===today?'today':'',k<today?'past':'',L.length?'':'nil'].join(' ');
@@ -306,7 +306,7 @@ function cell(d,by,today,out){const k=ds(d),L=by[k]||[],big=V==='w';
 function chartTip(C){const ch=document.querySelector('#res .chart'),tip=$('ctip');if(!ch)return;let cur=-1;
  const show=a=>{const i=+a.dataset.ci,r=C[i];if(!r)return;cur=i;ch.classList.add('hov');ch.querySelectorAll('a').forEach(x=>x.classList.toggle('on',x===a));
   const dt=new Date(r.t*1000).toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'short'});
-  tip.innerHTML=`${r.thumb?`<img src="${esc(r.thumb)}" alt="">`:''}<div><b>${esc(r.title||'(bez opisu)')}</b><small>${PL[r.platform]||r.platform} · ${dt}</small><div class="cv"><span class="rel ${relC(r.rel)}">${r.rel.toFixed(2)}×${r.fresh?'…':''}</span><span>${r.views.toLocaleString('pl-PL')} wyśw.</span>${r.likes?`<span>♥ ${r.likes.toLocaleString('pl-PL')}</span>`:''}</div>${r.fresh?'<small>świeży – liczby jeszcze rosną</small>':''}</div>`;
+  tip.innerHTML=`${r.thumb?`<img src="${esc(r.thumb)}" alt="">`:''}<div><b>${esc(r.title||'(bez opisu)')}</b><small>${PLAT.ico(r.platform,'s')||PL[r.platform]||r.platform} · ${dt}</small><div class="cv"><span class="rel ${relC(r.rel)}">${r.rel.toFixed(2)}×${r.fresh?'…':''}</span><span>${r.views.toLocaleString('pl-PL')} wyśw.</span>${r.likes?`<span>♥ ${r.likes.toLocaleString('pl-PL')}</span>`:''}</div>${r.fresh?'<small>świeży – liczby jeszcze rosną</small>':''}</div>`;
   tip.classList.add('on');const cw=ch.clientWidth,tw=tip.offsetWidth,x=a.offsetLeft+a.offsetWidth/2;tip.style.left=Math.max(0,Math.min(cw-tw,x-tw/2))+'px'};
  const hide=()=>{cur=-1;ch.classList.remove('hov');tip.classList.remove('on');ch.querySelectorAll('a.on').forEach(x=>x.classList.remove('on'))};
  ch.querySelectorAll('a').forEach(a=>{a.addEventListener('mouseenter',()=>show(a));a.addEventListener('focus',()=>show(a));
@@ -321,7 +321,7 @@ function stat(days,by){const set=new Set(days);let c={draft:0,approved:0,publish
   (nx?`<span class="k nx">Następny post: <b>${esc(nx.label)}</b> · ${when(nx.t)}${nx.status==='draft'?' · <span style="color:#ffc24b">czeka na Twoje zatwierdzenie</span>':''}</span>`:`<span class="k nx">Brak zaplanowanych postów – dodaj coś do planera.</span>`);
  $('stat').title='Liczby '+per}
 function postCd(p){const s=STP[p.status]||STP.approved,th=p.thumb?`<img class="th" src="${esc(p.thumb)}" loading="lazy" alt="">`:p.video?`<video class="th" src="${esc(p.video)}#t=1" preload="metadata" muted playsinline></video>`:'';
- const pfs=(p.platforms||[]).map(x=>`<b>${PL[x]||x}</b>`).join(''),lab=p.ext?'Zaplanowany w YT':s[0];
+ const pfs=PLAT.lista(p.platforms||[],'s'),lab=p.ext?'Zaplanowany w YT':s[0];
  return `<div class="cd post v4" data-k="${mk(p)}" data-id="${p.id}" style="--sc:${s[1]}">${th}<div class="m"><div class="tm2">${hm(p.t)}</div><div class="tt">${esc(p.label)}</div><div class="mt"><span class="st">${lab}</span><span class="pfs">${pfs}</span>${relB(p.rel,p.fresh)}${p.status==='draft'&&!p.ext?`<button class="apv" data-apv="${p.id}">Zatwierdź</button>`:''}</div></div></div>`}
 const mk=p=>p.movable?(p.src==='pub'?'yt':'post'):'';
 function ideaCd(i){const s=STG[i.stage]||STG.pomysl;return `<div class="cd idea" data-k="idea" data-id="${i.id}" style="--sc:${s[1]}"><div class="m"><div class="tt">💡 ${esc(i.title)}</div><span class="st">${s[0]}</span>${i.hook?'<div class="mt">hook gotowy ✓</div>':''}</div></div>`}
@@ -335,10 +335,10 @@ function res(){const now_=Date.now()/1000,R=(D.results||[]).filter(r=>r.rel!=nul
  const nrm={};(D.results||[]).forEach(r=>{if(r.norm&&!nrm[r.platform])nrm[r.platform]=r.norm});
  const k=n=>n>=1e4?(n/1e3).toFixed(0)+' tys.':n>=1e3?(n/1e3).toFixed(1).replace('.',',')+' tys.':String(n);
  $('sum').innerHTML=`<div class="bignum"><b style="color:${avg>=1.2?'#5fe39b':avg<0.8?'#ff8f9b':'var(--ink)'}">${avg.toFixed(2)}×</b><small>średnio względem normy · ${hits} z ${old.length} postów powyżej 1,5×</small></div>
-  <div class="nrm">${Object.entries(nrm).map(([p,n])=>`<span>Norma ${PL[p]||p}: <b>${k(n)}</b> wyśw.</span>`).join('')}</div>`;
+  <div class="nrm">${Object.entries(nrm).map(([p,n])=>`<span>Norma ${PLAT.ico(p,'s')||PL[p]||p}: <b>${k(n)}</b> wyśw.</span>`).join('')}</div>`;
  const C=R.slice(0,16).reverse(),mx=Math.min(3,Math.max(2,...C.map(r=>r.rel))),H=96;
  const col=r=>r.rel>=1.5?'#3ddc84':r.rel<0.7?'#ff6b7a':'#8b7cc7';
- const row=r=>`<a class="ro" href="${esc(r.url)}" target="_blank" rel="noopener">${r.thumb?`<img src="${esc(r.thumb)}" loading="lazy" alt="">`:'<img alt="">'}<div class="m"><b>${esc(r.title||'(bez opisu)')}</b><small>${PL[r.platform]||r.platform} · ${new Date(r.t*1000).toLocaleDateString('pl-PL',{day:'numeric',month:'short'})} · ${r.views.toLocaleString('pl-PL')} wyśw.</small></div><div class="bx">${relB(r.rel,r.fresh)}</div></a>`;
+ const row=r=>`<a class="ro" href="${esc(r.url)}" target="_blank" rel="noopener">${r.thumb?`<img src="${esc(r.thumb)}" loading="lazy" alt="">`:'<img alt="">'}<div class="m"><b>${esc(r.title||'(bez opisu)')}</b><small>${PLAT.ico(r.platform,'s')||PL[r.platform]||r.platform} · ${new Date(r.t*1000).toLocaleDateString('pl-PL',{day:'numeric',month:'short'})} · ${r.views.toLocaleString('pl-PL')} wyśw.</small></div><div class="bx">${relB(r.rel,r.fresh)}</div></a>`;
  const srt=[...old].sort((a,b)=>b.rel-a.rel);
  $('res').innerHTML=`<div class="chart"><div class="base" style="bottom:${H/mx}px"><span>norma 1×</span></div><div class="ctip" id="ctip"></div>${C.map((r,i)=>`<a href="${esc(r.url)}" target="_blank" rel="noopener" data-ci="${i}" style="height:${Math.max(4,Math.min(r.rel,mx)/mx*H)}px;background:${col(r)};opacity:${r.fresh?.5:1}">${r.rel>mx?`<span style="position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:9.5px;font-weight:700;color:#5fe39b">${Math.round(r.rel)}×</span>`:''}</a>`).join('')}</div>
   <div class="cx"><span>starsze</span><span>${C.length} ostatnich postów</span><span>nowsze</span></div>
@@ -420,7 +420,7 @@ async function openPost(p){if(!p)return;const st={draft:'czeka na zatwierdzenie'
  const media=p.video?`<video class="pvid" src="${esc(p.video)}" controls playsinline preload="metadata"></video>`:p.thumb?`<img class="pvid" style="object-fit:contain" src="${esc(p.thumb)}" alt="">`:'';
  if(!ed){
   $('md').innerHTML=`<h2><span>${esc(p.label)}</span><button class="x" onclick="closeM()">✕</button></h2>${media}
-  <div class="kv"><span>Status</span><b>${p.ext?'zaplanowany w YT Studio':st}</b><span>Platformy</span><b>${(p.platforms||[]).map(x=>PL[x]||x).join(', ')||'–'}</b><span>${p.status==='published'?'Opublikowano':'Publikacja'}</span><b>${dt.toLocaleString('pl-PL',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</b>
+  <div class="kv"><span>Status</span><b>${p.ext?'zaplanowany w YT Studio':st}</b><span>Platformy</span><b>${PLAT.lista(p.platforms||[])||'–'}</b><span>${p.status==='published'?'Opublikowano':'Publikacja'}</span><b>${dt.toLocaleString('pl-PL',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</b>
   ${p.views!=null?`<span>Wyświetlenia</span><b>${(p.views||0).toLocaleString('pl-PL')} ${relB(p.rel,p.fresh)}</b>`:''}</div>
   ${p.movable?`<div class="fl"><label>Przesuń na dzień</label><input type="date" id="pd" value="${ds(dt)}" min="${ds(now)}"></div>`:''}
   <div class="ac">${p.url?`<a class="ib" href="${esc(p.url)}" target="_blank" rel="noopener">Otwórz post ↗</a>`:''}${p.src==='plan'&&p.kind==='film'&&p.file_ok?`<a class="ib" href="/api/planer/${p.id}/download" download style="text-decoration:none">⬇ Pobierz</a>`:''}<span class="sp"></span>${p.movable?`<button class="ib pri" id="pds">Zapisz datę</button>`:''}</div>`;

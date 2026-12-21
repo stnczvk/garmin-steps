@@ -132,7 +132,7 @@ function render(){const G=D.guardians,c=D.count;
  $('hd').textContent=c.fail?`${c.fail} ${pl(c.fail,'problem','problemy','problemów')} do sprawdzenia`:c.warn?'Prawie wszystko gra':'Wszystko gra';
  $('chips').innerHTML=['ok','warn','fail','idle'].filter(k=>c[k]).map(k=>`<span class="chip glass"><i style="background:var(--${k})"></i>${c[k]} ${CH[k](c[k])}</span>`).join('');
  const P=G.filter(g=>g.status==='fail'||g.status==='warn').sort((a,b)=>(a.status==='fail'?0:1)-(b.status==='fail'?0:1));
- const GO={osiedle:['osiedle','Otwórz Osiedle'],scanner:['skaner','Otwórz skaner'],okx:['skaner','Otwórz skaner'],risk:['skaner','Otwórz skaner'],mac:['montazownia','Montażownia'],macdisk:['montazownia','Montażownia']};
+ const GO={osiedle:['osiedle','Otwórz Osiedle'],scanner:['skaner','Otwórz skaner'],okx:['skaner','Otwórz skaner'],risk:['skaner','Otwórz skaner'],mac:['montazownia','Gotowe filmy'],macdisk:['montazownia','Montażownia']};
  const ago=t=>{if(!t)return '';const m=Math.round((Date.now()/1000-t)/60);return m<60?`od ${m} min`:m<1440?`od ${Math.round(m/60)} h`:`od ${Math.round(m/1440)} dni`};
  let pb=$('probs');if(!pb){pb=document.createElement('div');pb.id='probs';$('areas').before(pb)}
  pb.innerHTML=P.length?`<h2 class="ph2">Wymaga uwagi</h2><div class="prob">${P.map(g=>{const go=GO[g.id];return `<div class="pc ${g.status}" data-id="${g.id}"><span class="e">${g.icon}</span><b>${esc(g.name)}</b><small>${esc(g.msg||'')}</small><span class="since">${g.status==='fail'?'problem':'uwaga'} ${ago(g.since)}</span><div class="act">${go?`<button class="btn pri gob" data-go="${go[0]}">${go[1]}</button>`:''}<button class="btn gdet" data-id="${g.id}">Szczegóły</button></div></div>`}).join('')}</div>`:'';

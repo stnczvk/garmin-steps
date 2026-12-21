@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="pl"><head><meta charset="utf-8"><script src="/sky.js?v=2"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pl"><head><meta charset="utf-8"><script src="/sky.js?v=2"></script><script src="/plat.js"></script><script src="/fx.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ekran główny</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<script>try{const t=parent.document.documentElement.dataset.theme||localStorage.getItem('motyw')||'dark';if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<script>
+addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('fokus');if(!b)return;const set=v=>{document.body.classList.toggle('fokus',v);b.setAttribute('aria-pressed',v);try{localStorage.setItem('fokus',v?1:0)}catch(e){}};
+ let v=false;try{v=localStorage.getItem('fokus')==='1'}catch(e){}set(v);b.onclick=()=>set(!document.body.classList.contains('fokus'))});try{const t=parent.document.documentElement.dataset.theme||localStorage.getItem('motyw')||'dark';if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <style>
 :root{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.45,.64,1);--acc:#9d8cf0;--ok:#7ee2a8;--bad:#ff8f86;--warn:#f2c46d;--tt:#a99cf5;--yt:#7cc6d6;--ig:#f0a6c0}
 :root{color-scheme:dark;--bg:transparent;--ink:#f3f0ff;--soft:rgba(236,235,248,.66);--faint:rgba(236,235,248,.42);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.05);
@@ -83,6 +85,7 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
 .v9:hover img{transform:scale(1.07)}
 .v9:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.8))}
 .v9 .vw{position:absolute;left:8px;bottom:7px;z-index:2;font-weight:700;font-size:13.5px}
+.v9 .pf .pic{width:100%;height:100%;border-radius:inherit}
 .v9 .pf{position:absolute;right:6px;top:6px;z-index:2;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:13px;background:rgba(0,0,0,.45);backdrop-filter:blur(6px)}
 .v9 .best{position:absolute;left:6px;top:6px;z-index:2;display:flex;align-items:center;gap:3px;font:600 11px Geist;padding:2px 7px;border-radius:7px;background:#fff;color:#14121f}
 .v9 .hov{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:10px;background:rgba(14,12,24,.86);opacity:0;transition:opacity .2s;font-size:12px;color:rgba(236,235,248,.75)}
@@ -221,7 +224,7 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
 @media (max-width:1000px){.mont,.posts{grid-column:span 12}.qa span{display:none}}
 @media (max-width:820px){.ct .c-tr{display:none}.vb{width:70px}main{padding:12px 12px 96px}}
 @media (max-width:640px){
- .top{gap:10px;margin-bottom:12px}.top h1{font-size:21px}.qa{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}.qa button,.guard{justify-content:center;padding:0 8px;height:44px}
+ .top{gap:10px;margin-bottom:12px}.top h1{font-size:21px}.qa{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(5,1fr)}.qa button,.guard{justify-content:center;padding:0 8px;height:44px}
  .bento{gap:12px}.card{border-radius:22px;padding:15px 14px}
  .mont{grid-template-columns:1fr;min-height:0}.mont .txt{padding:16px 16px 18px;order:2}.mont .ph{order:1;margin:18px auto 0;height:380px;min-height:0;max-height:none;justify-self:center;transform:none}
  .mont h3{font-size:25px;padding-top:12px;margin-top:0}
@@ -242,6 +245,8 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
 .wp b{display:block;font-size:13px}.wp small{display:block;font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wp u{font-size:11px;text-decoration:none;color:var(--soft)}.mut0{color:var(--faint);font-size:12.5px;margin:6px}
 @media (max-width:760px){.wg{grid-template-columns:1fr}}
 .ph .clip{clip-path:inset(0 round 20px);-webkit-mask-image:-webkit-radial-gradient(white,black);isolation:isolate}.ph .clip video,.ph .clip .scr{border-radius:20px}   /* wszystkie rogi zaokrąglone też w trakcie odtwarzania (Safari/Chrome przy filmie gubiły zaokrąglenie) */
+body.fokus .bento>.card:not(.mont):not(.day){display:none}body.fokus .bento>.card.day{grid-column:span 12}
+#fokus[aria-pressed=true]{background:rgba(123,224,168,.22);box-shadow:inset 0 0 0 1px rgba(123,224,168,.5)}
 </style></head>
 <body>
 <main>
@@ -251,6 +256,7 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
    <button data-go="montazownia"><i class="ti ti-video-plus" style="color:var(--warn)"></i><span>Nowy montaż</span></button>
    <button data-go="edytor"><i class="ti ti-microphone" style="color:#ff8fa6"></i><span>Edytuj klipy</span></button>
    <button data-go="notatki"><i class="ti ti-pencil" style="color:var(--acc)"></i><span>Notatka</span></button>
+   <button id="fokus" title="Tryb skupienia: tylko to, co czeka na Ciebie" aria-pressed="false"><i class="ti ti-focus-2" style="color:#7be0a8"></i><span>Skupienie</span></button>
    <button class="guard" data-go="straznicy" id="guard" aria-label="Strażnicy"><span class="ticks" id="ticks"></span><b id="gcount">…</b></button>
   </div>
  </div>
@@ -264,10 +270,10 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
     <h3 id="mtitle">Co zjadłem w ciągu dnia</h3>
     <div class="meta" id="mmeta"></div><div class="mchips" id="mchips"></div>
     <div class="pipe" id="msteps"></div>
-    <div class="cta"><button class="b1" data-go="montazownia"><i class="ti ti-movie"></i>Montażownia</button><button class="b2" data-go="edytor"><i class="ti ti-scissors"></i>Edytuj klipy</button></div>
+    <div class="cta"><button class="b1" data-go="montazownia"><i class="ti ti-movie"></i>Gotowe filmy</button><button class="b2" data-go="edytor"><i class="ti ti-scissors"></i>Edytuj klipy</button></div>
    </div>
    <div class="ph" id="mph" aria-label="Podgląd filmu"><div class="clip"><div class="scr" id="mfg"></div><video id="mvid" muted loop playsinline preload="none"></video></div><span class="refl" id="mrefl"></span><span class="bigp"><i class="ti ti-player-play"></i></span>
-    <button class="mx" data-go="montazownia" aria-label="Otwórz w Montażowni"><i class="ti ti-arrows-maximize"></i></button><div class="bar"><button id="mplay" aria-label="Pauza"><i class="ti ti-player-pause"></i></button><span class="sk2" id="msk"><i id="mprog"></i><b id="mknob"></b></span><span class="dur" id="mdur"></span><button id="msnd" aria-label="Włącz dźwięk"><i class="ti ti-volume-off"></i></button></div></div>
+    <button class="mx" data-go="montazownia" aria-label="Otwórz w Gotowych filmach"><i class="ti ti-arrows-maximize"></i></button><div class="bar"><button id="mplay" aria-label="Pauza"><i class="ti ti-player-pause"></i></button><span class="sk2" id="msk"><i id="mprog"></i><b id="mknob"></b></span><span class="dur" id="mdur"></span><button id="msnd" aria-label="Włącz dźwięk"><i class="ti ti-volume-off"></i></button></div></div>
   </section>
 
   <section class="card posts" style="animation-delay:.06s" aria-label="Ostatnie posty">
@@ -346,7 +352,7 @@ async function alerts(){const out=[];const now=Date.now()/1000;
  let hid={};try{hid=JSON.parse(sessionStorage.getItem('al-hid')||'{}')}catch(e){}
  $('#alerts').innerHTML=out.filter(a=>!hid[a.id]).map(a=>`<div class="al" style="--c:${a.c}" data-id="${a.id}"><span class="ath ${a.ic?'ic':''}">${a.th}</span><div><span class="k">${a.k}</span><b>${esc(a.b)}</b><small>${esc(a.s)}</small></div><div class="acts">${a.acts}<button class="b3" data-hide="${a.id}" aria-label="Ukryj"><i class="ti ti-x"></i></button></div></div>`).join('');
  $$('#alerts [data-ap]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.innerHTML='…';const r=await fetch(`/api/planer/${b.dataset.ap}/approve`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>null);
-  const el=b.closest('.al');if(r&&r.ok){b.innerHTML='<i class="ti ti-check"></i>Zatwierdzono';setTimeout(()=>{el.classList.add('gone');setTimeout(()=>el.remove(),350)},900)}else{b.disabled=false;b.textContent='Spróbuj ponownie'}});
+  const el=b.closest('.al');if(r&&r.ok){window.FX&&FX.confetti(b);b.innerHTML='<i class="ti ti-check"></i>Zatwierdzono';setTimeout(()=>{el.classList.add('gone');setTimeout(()=>el.remove(),350)},900)}else{b.disabled=false;b.textContent='Spróbuj ponownie'}});
  $$('#alerts [data-hide]').forEach(b=>b.onclick=()=>{hid[b.dataset.hide]=1;try{sessionStorage.setItem('al-hid',JSON.stringify(hid))}catch(e){}const el=b.closest('.al');el.classList.add('gone');setTimeout(()=>el.remove(),350)});
 }
 // strażnicy
@@ -387,7 +393,7 @@ function mont(){
  $('#msk').onclick=e=>{e.stopPropagation();const r=$('#msk').getBoundingClientRect();if(v.duration)v.currentTime=v.duration*Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
  const ch=[];if(it)ch.push(it.status==='published'?`<span><i class="ti ti-circle-check"></i>opublikowany <b>${rel(it.done_at||it.when)}</b></span>`:`<span><i class="ti ti-calendar-event"></i>publikacja <b>${rel(it.when)}</b>${it.when-Date.now()/1000<86400?'<span id="cd" style="padding:0;border:0;background:none"></span>':''}</span>`);if(j.check&&j.check.duration)ch.push(`<span><i class="ti ti-clock"></i><b>${Math.floor(j.check.duration/60)}:${String(Math.round(j.check.duration)%60).padStart(2,'0')}</b></span>`);
  if(j.check&&j.check.problems)ch.push(j.check.problems.length?`<span style="color:#ffb3ab"><i class="ti ti-shield-x"></i>${j.check.problems.length} uwagi strażnika</span>`:`<span><i class="ti ti-shield-check"></i>strażnik OK</span>`);
- ch.push(`<span>${((it&&it.platforms)||['instagram','youtube','tiktok']).map(p=>`<i class="ti ti-${PI[p]||'world'}"></i>`).join('')}</span>`);$('#mchips').innerHTML=ch.join('');
+ ch.push(`<span>${PLAT.lista((it&&it.platforms)||['instagram','youtube','tiktok'],'s')}</span>`);$('#mchips').innerHTML=ch.join('');
  $('#mmeta').innerHTML=meta.map(m=>`<span>${m}</span>`).join('');
  if(it&&it.status!=='published'){const tick=()=>{const s=it.when-Date.now()/1000,e=$('#cd');if(!e)return;e.innerHTML=s>86400?'':s>0?`, za <b>${Math.floor(s/3600)} h ${Math.floor(s%3600/60)} min</b>`:'teraz'};tick();clearInterval(window._cd);window._cd=setInterval(tick,30000)}
  
@@ -397,7 +403,7 @@ function posts(){if(!S)return;const all=[];
  for(const a of Object.values(S.accounts))if(a.group==='prywatne')for(const p of a.posts||[])all.push({...p,pl:a.platform});
  all.sort((a,b)=>new Date(b.ts||b.date)-new Date(a.ts||a.date));const L=[...all.filter(p=>p.thumb&&p.pl==='tiktok').slice(0,8),...all.filter(p=>p.thumb&&p.pl!=='tiktok').slice(0,8)];
  const top=Math.max(...L.filter(p=>p.pl==='tiktok').map(p=>p.views||0));
- $('#g9').innerHTML=L.map(p=>`<a class="v9" data-p="${p.pl}" data-t="${new Date(p.ts||p.date).getTime()}" href="${esc(p.url||'#')}" target="_blank" rel="noopener"><img src="${esc(p.thumb)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.opacity=0"><span class="pf"><i class="ti ti-${PI[p.pl]||'world'}"></i></span>${p.views===top&&top>0?'<span class="best"><i class="ti ti-crown"></i>top</span>':''}<span class="vw">${big(p.views)}</span><div class="hov"><b>${esc((p.title||'bez opisu').slice(0,120))}</b><span>${big(p.views)} wyświetleń, ${big(p.likes||0)} polubień</span><span>${esc(p.date||'')}</span></div></a>`).join('')||'<p class="empty">Brak postów</p>';
+ $('#g9').innerHTML=L.map(p=>`<a class="v9 tilt" data-p="${p.pl}" data-t="${new Date(p.ts||p.date).getTime()}" href="${esc(p.url||'#')}" target="_blank" rel="noopener"><img src="${esc(p.thumb)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.opacity=0"><span class="pf">${PLAT.ico(p.pl)||'<i class="ti ti-world"></i>'}</span>${p.views===top&&top>0?'<span class="best"><i class="ti ti-crown"></i>top</span>':''}<span class="vw">${big(p.views)}</span><div class="hov"><b>${esc((p.title||'bez opisu').slice(0,120))}</b><span>${big(p.views)} wyświetleń, ${big(p.likes||0)} polubień</span><span>${esc(p.date||'')}</span></div></a>`).join('')||'<p class="empty">Brak postów</p>';
  const tk=all.filter(p=>p.pl==='tiktok');const wk=tk.filter(p=>Date.now()-new Date(p.ts||p.date)<7*864e5),pw=tk.filter(p=>{const a=Date.now()-new Date(p.ts||p.date);return a>=7*864e5&&a<14*864e5});
  const avg=a=>a.length?a.reduce((s,p)=>s+(p.views||0),0)/a.length:0,A=avg(wk),B=avg(pw),ch=B?Math.round((A-B)/B*100):null;
  $('#pfoot').innerHTML=`<span>TikTok: średnio <b>${big(A)}</b> wyświetleń na film w tym tygodniu</span>${ch!=null?`<span class="${ch>=0?'up':'dn'}">${ch>=0?'+':''}${ch}%</span>`:''}`;
@@ -432,9 +438,10 @@ function day(){
  EV.forEach((e,i)=>{const el=document.createElement('button');el.className='ev '+e.c;el.style.left=pos(e.h)+'%';
   const nxt=EV.filter(o=>o.t===e.t&&o.h>e.h).map(o=>o.h)[0]??Math.min(H1,e.h+4.5);
   el.style.setProperty('--w',(pos(nxt)-pos(e.h))/100*$(e.t).offsetWidth+'px');
-  const st=e.x.status==='published'?'opublikowany':e.c==='bad'?'błąd':(e.x.platforms||[]).map(p=>({instagram:'IG',youtube:'YT',tiktok:'TT',facebook:'FB'})[p]||p).join(', ');
-  el.innerHTML=`<span class="th"><img src="/api/planer/${e.x.id}/${e.x.kind==='film'?'thumb':'preview'}" alt="" loading="lazy" onerror="this.remove()"></span><span><b>${hhmm(e.x.when)} ${esc(lbl(e.x))}</b><small>${esc(st)}</small></span>`;
-  el.title=e.x.label||'';el.onclick=()=>{const sr=String(e.x.src||'');if(e.t==='#t2'){go('kalendarz-yt')}else if(/^(food|karu):/.test(sr)){try{localStorage.setItem('mont-open',sr.split(':')[1]+'|'+Date.now())}catch(x){}go('montazownia')}else go('tresci')};   // kanały AI → ich kalendarz, Twoje filmy → Montażownia$(e.t).appendChild(el);
+  const st=e.x.status==='published'?'opublikowany':e.c==='bad'?'błąd':(e.x.platforms||[]).map(p=>({instagram:'IG',youtube:'YT',tiktok:'TT',facebook:'FB'})[p]||p).join(', '),stH=e.x.status==='published'||e.c==='bad'?'':PLAT.lista(e.x.platforms||[],'s');
+  el.innerHTML=`<span class="th"><img src="/api/planer/${e.x.id}/${e.x.kind==='film'?'thumb':'preview'}" alt="" loading="lazy" onerror="this.remove()"></span><span><b>${hhmm(e.x.when)} ${esc(lbl(e.x))}</b><small>${stH||esc(st)}</small></span>`;
+  el.title=e.x.label||'';el.onclick=()=>{const sr=String(e.x.src||'');if(e.t==='#t2'){go('kalendarz-yt')}else if(/^(food|karu):/.test(sr)){try{localStorage.setItem('mont-open',sr.split(':')[1]+'|'+Date.now())}catch(x){}go('montazownia')}else go('tresci')};   // kanały AI → ich kalendarz, Twoje filmy → Gotowe filmy
+  $(e.t).appendChild(el);
   setTimeout(()=>{el.style.transition+=',opacity .45s,transform .5s var(--spring)';el.style.opacity=1;el.style.transform='none'},500+i*100)});
  const left=EV.filter(e=>e.x.status!=='published').length;$('#dsub').textContent=EV.length?`${EV.length} publikacji, ${left?`zostało ${left}`:'wszystko wyszło'}${firstNext?', kolejna o '+hhmm(firstNext.x.when):''}`:'Dziś nic nie jest zaplanowane';
  // montaże dziś
@@ -456,7 +463,7 @@ function reach(){if(!S)return;const acc=Object.values(S.accounts).filter(a=>a.gr
  const N=T,t0=performance.now()+200;(function f(t){const q=Math.max(0,Math.min(1,(t-t0)/1300));$('#tot').textContent=Math.round(N*(1-Math.pow(1-q,4))).toLocaleString('pl');if(q<1)requestAnimationFrame(f)})(t0);
  const fol=acc.reduce((s,a)=>s+(a.followers||0),0);let fd=0;for(const a of acc){const h=a.history||[];const old=h.find(x=>new Date(x.date)>=new Date(Date.now()-28*864e5));if(old)fd+=(a.followers||0)-(old.followers||0)}
  const posts=acc.flatMap(a=>(a.posts||[]).filter(p=>Date.now()-new Date(p.ts||p.date)<28*864e5));const avg=posts.length?posts.reduce((s,p)=>s+(p.views||0),0)/posts.length:0;
- $('#fol').innerHTML=`<span><b>${fol.toLocaleString('pl')}</b> obserwujących</span>${fd?`<span class="${fd>0?'up':'dn'}">${fd>0?'+':''}${fd}</span>`:''}<span class="sep"></span><span><b>${big(avg)}</b> średnio na post</span><span class="sep"></span><span><b>${posts.length}</b> postów w 28 dni</span>`;
+ $('#fol').innerHTML=`<span><b data-cu>${fol.toLocaleString('pl')}</b> obserwujących</span>${fd?`<span class="${fd>0?'up':'dn'}">${fd>0?'+':''}${fd}</span>`:''}<span class="sep"></span><span><b>${big(avg)}</b> średnio na post</span><span class="sep"></span><span><b data-cu>${posts.length}</b> postów w 28 dni</span>`;window.FX&&FX.countUp($('#fol'));
  // dzienne: wyświetlenia postów wg dnia publikacji
  const days=[...Array(28)].map((_,i)=>{const d=new Date(Date.now()-(27-i)*864e5);return d.toISOString().slice(0,10)});
  const ser=Object.fromEntries(P.map(p=>[p,days.map(d=>by[p].flatMap(a=>a.posts||[]).filter(x=>(x.date||'').slice(0,10)===d).reduce((s,x)=>s+(x.views||0),0))]));
@@ -499,7 +506,7 @@ function chans(){if(!S)return;const G=[['osiedle','building-community','linear-g
  const spark=(a,c)=>{const m=Math.max(1,...a),pts=a.map((v,i)=>`${i*100/(a.length-1)},${24-v/m*20}`).join(' ');return `<svg viewBox="0 0 100 26" preserveAspectRatio="none"><polygon points="0,26 ${pts} 100,26" fill="${c}" opacity=".12"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`};
  const dd=t=>{const d=new Date(t*1000),td=new Date();const sd=d.toDateString()===td.toDateString(),tm=new Date(td.getTime()+864e5).toDateString()===d.toDateString();return (sd?'dziś':tm?'jutro':['nd','pn','wt','śr','czw','pt','sob'][d.getDay()])+' '+hhmm(t)};
  $('#ctb').innerHTML=rows.map(k=>`<tr class="${k.st==='bad'?'bad':''}" data-go="${k.view}">
-  <td><div class="cn"><span class="av" style="background:${k.bg};--s:var(--${k.st})"><i class="ti ti-${k.ic}"></i></span><div><b>${esc(k.name)}</b><small><span class="stx ${k.st}" title="${esc(k.why)}">${esc(k.sl)}</span>${k.pls.map(p=>`<i class="ti ti-${PI[p]}"></i>`).join('')}</small></div></div></td>
+  <td><div class="cn"><span class="av" style="background:${k.bg};--s:var(--${k.st})"><i class="ti ti-${k.ic}"></i></span><div><b>${esc(k.name)}</b><small><span class="stx ${k.st}" title="${esc(k.why)}">${esc(k.sl)}</span>${PLAT.lista(k.pls,'s')}</small></div></div></td>
   <td class="c-last">${k.last?`<div class="lf"><span class="mini">${k.last.thumb?`<img src="${esc(k.last.thumb)}" alt="" referrerpolicy="no-referrer" loading="lazy">`:''}</span><div><b>${esc(k.last.title||'bez tytułu')}</b><small>${big(k.last.views)} wyświetleń</small></div></div>`:'<span class="empty" style="padding:0">brak filmów</span>'}</td>
   <td class="r"><b>${k.v.toLocaleString('pl')}</b><div class="vb"><i data-w="${k.v/MX*100}" style="${k.st==='bad'?'background:var(--bad)':''}"></i></div></td>
   <td class="c-tr"><div class="tr">${spark(k.sp,k.ch!=null&&k.ch<0?'#ff8f86':'#7ee2a8')}${k.ch!=null?`<em class="${k.ch<0?'dn':'up'}">${k.ch>999?'+999%+':(k.ch>0?'+':'')+k.ch+'%'}</em>`:''}</div></td>
