@@ -226,3 +226,11 @@ html.sky,html.sky body{overscroll-behavior-y:none}
 html.sky.skytop{background-color:var(--sky2)!important}
 html.sky.sky:not(#z) #app #refresh{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:none!important;backdrop-filter:blur(10px)}
 html.sky.sky:not(#z) #app #refresh:hover{background:rgba(255,255,255,.24)!important}
+
+/* ===== 12. Delikatny cień pod napisami (czytelność na jasnym niebie) ===== */
+html.sky body{text-shadow:0 1px 2px rgba(20,18,60,.45)}
+/* bez cienia na jasnych, pełnych tłach: białe przyciski, kolorowe plakietki, pola tekstowe */
+html.sky.sky:not(#z) :is(.b1,.btn.pri,.btn.primary,button.main,.wbtn,.gob,.fab,.qb,.ok.done,.ac .ok,.seg button.on,.sg2 button.on,.tabsU button.on,.fcs span.on,
+ .st,.stp,.chip,.pill2,.tag,.tg,.pic,.dt,.it,.badge,.s-badge,input,textarea,select,option,code,pre,kbd),
+html.sky.sky:not(#z) :is(.b1,.btn.pri,.btn.primary,button.main,.wbtn,.gob,.ac .ok,.seg button.on,.sg2 button.on,.st,.stp,.chip) *{text-shadow:none!important}
+html.sky.sky:not(#z) [style*="background:#fff"],html.sky.sky:not(#z) [style*="background: #fff"],html.sky.sky:not(#z) [style*="background:#a6ffca"],html.sky.sky:not(#z) [style*="background:#7be0a8"]{text-shadow:none!important}
