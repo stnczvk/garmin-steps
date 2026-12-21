@@ -82,13 +82,30 @@ def notify_store(title, body, url="/", kind=None, data=None):
     return nid
 
 
-def push_all(title, body, url="/", kind=None, data=None):
+CICHO_OD, CICHO_DO = 23, 7   # ciche godziny: wtedy push tylko dla ważnych, reszta rano w jednym zbiorczym
+_WAZNE = re.compile(r"nie wysz|błąd|bledu|błęd|⚠|❌|odpala|stoi|przestał|pilne|test powiadomie", re.I)
+
+
+def _cicho(title, body):
+    h = datetime.now(ZoneInfo("Europe/Warsaw")).hour
+    return (h >= CICHO_OD or h < CICHO_DO) and not _WAZNE.search(f"{title} {body}")
+
+
+def push_all(title, body, url="/", kind=None, data=None, _zbiorczy=False):
     try:
-        nid = notify_store(title, body, url, kind, data)
-        if url in ("/", "") or url.startswith("/#"):
+        nid = notify_store(title, body, url, kind, data) if not _zbiorczy else None
+        if nid and (url in ("/", "") or url.startswith("/#")):
             url = f"/#powiadomienia={nid}"
     except Exception:
         pass
+    if not _zbiorczy and _cicho(title, body):   # noc: zapisane w centrum, push rano
+        try:
+            Q = _read("cisza.json", [])
+            Q.append({"t": time.time(), "title": title[:80]})
+            _write("cisza.json", Q[-100:])
+        except Exception:
+            pass
+        return 0
     subs = _read("push.json", [])
     if not subs:
         return 0
@@ -462,3 +479,24 @@ def after_refresh(accounts):
         weekly_job()
     except Exception as e:
         print("report error", e, flush=True)
+
+
+
+def _poranny_zbiorczy():
+    """O 7:00 jedno powiadomienie z tym, co przyszło w ciche godziny."""
+    while True:
+        try:
+            now = datetime.now(ZoneInfo("Europe/Warsaw"))
+            Q = _read("cisza.json", [])
+            if Q and CICHO_DO <= now.hour < CICHO_DO + 3:
+                _write("cisza.json", [])
+                tyt = [q["title"] for q in Q]
+                uniq = list(dict.fromkeys(tyt))
+                body = " · ".join(uniq[:4]) + (f" i {len(uniq) - 4} więcej" if len(uniq) > 4 else "")
+                push_all(f"🌙 W nocy: {len(Q)} {'powiadomienie' if len(Q) == 1 else 'powiadomienia' if len(Q) < 5 else 'powiadomień'}", body, "/#powiadomienia", _zbiorczy=True)
+        except Exception as e:
+            print("cisza", e, flush=True)
+        time.sleep(300)
+
+
+threading.Thread(target=_poranny_zbiorczy, daemon=True).start()
