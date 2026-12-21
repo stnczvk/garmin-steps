@@ -130,3 +130,53 @@ def _loop():
 
 
 threading.Thread(target=_loop, daemon=True).start()
+
+
+# ---------------------------------------------------------------- dziennik zdarzeń (co Centrum zrobiło dziś samo)
+IKONY = [("montaż", "✂️"), ("film gotowy", "🎬"), ("opublik", "📤"), ("odpala", "🚀"), ("raport", "📊"), ("zatwierdz", "📝"), ("błąd", "⚠️"),
+         ("nie wyszedł", "⚠️"), ("rekord", "🏆"), ("pomysł", "💡"), ("mail", "✉️"), ("skaner", "📡"), ("sygnał", "📡"), ("strażnik", "🛡")]
+
+
+def _ikona(t):
+    t = t.lower()
+    return next((i for k, i in IKONY if k in t), "•")
+
+
+def zdarzenia(dni=1):
+    from planer import plan, TZ
+    d0 = datetime.now(TZ).replace(hour=0, minute=0, second=0, microsecond=0).timestamp() - (dni - 1) * 86400
+    E = []
+    for n in _read("notifs.json", []):
+        if n.get("t", 0) >= d0:
+            E.append({"t": n["t"], "co": n.get("title", ""), "opis": (n.get("body") or "")[:140], "url": n.get("url") or "", "zr": "powiadomienie"})
+    for x in plan():
+        if x.get("status") == "published" and (x.get("done_at") or 0) >= d0 and (x.get("group") or "prywatne") != "strimy":
+            pl = ", ".join(p for p, r in (x.get("results") or {}).items() if (r or {}).get("ok"))
+            E.append({"t": x["done_at"], "co": f"📤 Opublikowane: {x.get('label', '')}", "opis": pl, "url": "/#tresci", "zr": "planer"})
+        if x.get("status") == "error" and (x.get("done_at") or 0) >= d0:
+            E.append({"t": x["done_at"], "co": f"⚠️ Publikacja nie wyszła: {x.get('label', '')}", "opis": (x.get("step") or "")[:140], "url": "/#tresci", "zr": "planer"})
+    try:
+        import montaz
+        for j in montaz.jobs().get("jobs") or []:
+            t = j.get("finished") or j.get("done_at") or (j.get("at") if j.get("state") in ("done", "error") else None)
+            if t and t >= d0:
+                tt = " ".join((j.get("title") or [])[:1]) or "Montaż"
+                E.append({"t": t, "co": ("✂️ Montaż gotowy: " if j.get("state") == "done" else "⚠️ Montaż nie wyszedł: ") + tt,
+                          "opis": "strażnik OK" if (j.get("check") or {}).get("ok") else "", "url": f"/#montazownia={j.get('id')}", "zr": "montaż"})
+    except Exception:
+        pass
+    seen, out = set(), []
+    for e in sorted(E, key=lambda e: -e["t"]):
+        k = (e["co"][:40], round(e["t"] / 120))
+        if k in seen:
+            continue
+        seen.add(k)
+        e["ikona"] = e["co"][:2] if not e["co"][:1].isalnum() else _ikona(e["co"])
+        e["godz"] = datetime.fromtimestamp(e["t"], TZ).strftime("%H:%M")
+        out.append(e)
+    return out[:60]
+
+
+@router.get("/api/zdarzenia")
+def api_zdarzenia(dni: int = 1):
+    return {"zdarzenia": zdarzenia(max(1, min(7, dni)))}
