@@ -180,3 +180,27 @@ def zdarzenia(dni=1):
 @router.get("/api/zdarzenia")
 def api_zdarzenia(dni: int = 1):
     return {"zdarzenia": zdarzenia(max(1, min(7, dni)))}
+
+
+# ---------------------------------------------------------------- publiczne liczby do widżetu na iPhone'a (bez logowania, tylko zbiorcze; zgoda właściciela 21.12)
+@router.get("/api/pub/widget")
+def api_pub_widget():
+    from planer import plan, TZ
+    teraz = time.time()
+    d0 = datetime.now(TZ).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    wys_dzis, obs = 0, 0
+    for k, a in _konta():
+        obs += a.get("followers") or 0
+        ph = a.get("post_hist") or {}
+        for p in a.get("posts") or []:
+            pts = ph.get(str(p.get("id"))) or []
+            if pts:
+                pub = _ts(p)
+                wys_dzis += max(0, _v_w(pts, teraz, pub) - _v_w(pts, d0, pub))
+    P = [x for x in plan() if (x.get("group") or "prywatne") == "prywatne"]
+    nast = sorted([x for x in P if x.get("status") in ("draft", "approved") and x.get("when", 0) > teraz], key=lambda x: x["when"])
+    t = tydzien()
+    return {"wys_dzis": wys_dzis, "wys_7d": t["wys"]["teraz"], "wys_7d_proc": t["wys"]["proc"], "obserwujacy": obs,
+            "czeka": sum(1 for x in P if x.get("status") == "draft"),
+            "nastepny": ({"kiedy": int(nast[0]["when"] * 1000), "co": str(nast[0].get("label") or "Post")[:40]} if nast else None),
+            "teraz": int(teraz * 1000)}
