@@ -220,3 +220,9 @@ html.sky.sky:not(#z) input[type=checkbox]{accent-color:#7be0a8}
 html.sky.sky:not(#z) :is(.neg,.down,.dn,.red,.loss,.bad-t):not(.chip){color:#ffc6bf!important;text-shadow:0 1px 3px rgba(20,18,60,.5)}
 html.sky.sky:not(#z) :is(.pos,.up:not(.chip):not(span),.green,.gain){color:#a6ffca!important;text-shadow:0 1px 3px rgba(20,18,60,.5)}
 html.sky.sky:not(#z) .vch{text-shadow:0 1px 3px rgba(20,18,60,.5);filter:brightness(1.15)}
+
+/* ===== 11. Bez czarnego tła przy przewijaniu poza stronę + przycisk Odśwież w Statystykach ===== */
+html.sky,html.sky body{overscroll-behavior-y:none}
+html.sky.skytop{background-color:var(--sky2)!important}
+html.sky.sky:not(#z) #app #refresh{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:none!important;backdrop-filter:blur(10px)}
+html.sky.sky:not(#z) #app #refresh:hover{background:rgba(255,255,255,.24)!important}

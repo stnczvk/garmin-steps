@@ -144,7 +144,7 @@ button svg{width:15px;height:15px;flex:none}
 #anwrap[hidden],#anplat[hidden]{display:none!important}
 .an .ty{display:flex;flex-direction:column;gap:12px}.an .ty b{font-size:14px;font-weight:600}.an .ty small{color:var(--faint);font-size:12px;margin-left:6px}
 .an .tyb{display:flex;align-items:center;gap:10px;margin-top:5px}.an .tyb i{display:block;height:22px;border-radius:8px;background:linear-gradient(90deg,rgba(123,224,168,.35),#7be0a8);min-width:42px;font-style:normal;font-size:12px;font-weight:700;color:#0f2a1c;line-height:22px;padding-left:9px}
-.an .tyb i.lo{background:linear-gradient(90deg,rgba(255,176,168,.3),#ffb0a8)}.an .tyb span{display:inline-flex;gap:6px;font-size:12px;color:var(--soft);align-items:center;flex-wrap:wrap}.an .tyb span em{font-style:normal;display:inline-flex;gap:6px;align-items:center;padding:3px 9px 3px 3px;border-radius:9px;background:rgba(255,255,255,.1);font-variant-numeric:tabular-nums;white-space:nowrap}.an .tyb span em .logo.mini2{margin:0;width:20px;height:20px;border-radius:6px;vertical-align:0}.an .tyb span em .logo.mini2 svg{width:12px;height:12px}
+.an .tyb i.lo{background:linear-gradient(90deg,rgba(255,176,168,.3),#ffb0a8)}.an .tyb>span{display:inline-flex;gap:6px;font-size:12px;color:var(--soft);align-items:center;flex-wrap:wrap}.an .tyb>span>em{font-style:normal;display:inline-flex;gap:6px;align-items:center;padding:3px 9px 3px 3px;border-radius:9px;background:rgba(255,255,255,.1);font-variant-numeric:tabular-nums;white-space:nowrap}.an .tyb>span>em>.logo.mini2{margin:0;width:22px;height:22px;border-radius:7px;display:grid;place-items:center}.an .tyb>span>em>.logo.mini2 svg{width:13px;height:13px;display:block}
 .an .rk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.an .rk>div{padding:12px;border-radius:16px;background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid var(--line);min-width:0}
 .an .rk em{font-style:normal;font-size:20px}.an .rk b{display:block;font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}.an .rk small{display:block;font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .an .rk .nx{border-style:dashed;opacity:.8}.an .bd{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.an .bd span{font-size:11.5px;padding:4px 9px;border-radius:99px;background:rgba(123,224,168,.18);color:var(--ink)}
@@ -1761,7 +1761,8 @@ function route() {
   const q = new URLSearchParams(location.search);
   if (q.get('embed') === 'stats') { setView(({zdrowie: 'stats-zd', pozaskala: 'stats-ps', prywatne: 'stats'})[q.get('g')] || 'stats-ps'); return; }
   const [v, id] = location.hash.slice(1).split('=');
-  if (v === 'montazownia' && id) { try { localStorage.setItem('mont-open', decodeURIComponent(id) + '|' + Date.now()); } catch (e) {} }   // #montazownia=<film> otwiera ten film
+  if (v === 'montazownia' && id) { try { localStorage.setItem('mont-open', decodeURIComponent(id) + '|' + Date.now()); } catch (e) {} }
+  if (v === 'agencja' && id) { try { localStorage.setItem('agencja-open', decodeURIComponent(id) + '|' + Date.now()); } catch (e) {} }   // #montazownia=<film> otwiera ten film
   setView(v);
   if (v === 'powiadomienia' && id) {
     const f = $('#vframe').querySelector('iframe[data-v="powiadomienia"]');

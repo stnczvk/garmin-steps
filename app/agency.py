@@ -900,7 +900,7 @@ Każdy punkt od „• ”. Bez wstępu, bez ogólników, nie wymyślaj liczb sp
         hist.append(rep)
         _write("agency_private.json", hist[-8:])
         log("private", f"Raport kont prywatnych gotowy ({len(accs)} kont, {len(posts)} postów)", "ok")
-        push_all("👤 Raport Twoich kont", "Analityk przygotował wnioski i plan postów na tydzień.", "/#agencja")
+        push_all("👤 Raport Twoich kont", "Analityk przygotował wnioski i plan postów na tydzień.", "/#agencja=private")
         return 1
     except Exception as e:
         log("private", f"Raport prywatny nie zadziałał: {e}", "error")

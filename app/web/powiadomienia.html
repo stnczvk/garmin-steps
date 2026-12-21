@@ -88,7 +88,7 @@ function render(){
   if(n&&!n.data?.signal&&openUrl(n)){return}toggle(+el.dataset.id)});
  if(OPEN)fill(OPEN);
 }
-function openUrl(n){const h=String(n.url||'').split('#')[1]||'';const v=h||VIEW[n.kind];if(!v)return false;
+function openUrl(n){let h=String(n.url||'').split('#')[1]||'';if(h==='agencja'&&/Raport Twoich kont/.test(n.title||''))h='agencja=private';const v=h||VIEW[n.kind];if(!v)return false;
  if(!n.read){n.read=true;D.unread=Math.max(0,D.unread-1);fetch('/api/notifs/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:n.id})}).catch(()=>{});badge()}
  parent.postMessage(h?{hash:h}:{go:v},location.origin);return true}
 async function toggle(id,force){

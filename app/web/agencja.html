@@ -433,10 +433,14 @@ function deptMetric(i){const d=DEPTS[i],L=(A?.log||[]).find(e=>(AG_DEPT[e.agent]
   case 'private':{const r=A?.private?.[0];return{v:r?r.accounts.reduce((s,a)=>s+(a.followers||0),0).toLocaleString('pl'):'–',l:r?'obserwujących · raport '+ago(r.at)+' temu':'brak raportu',x}}
  }return{x}}
 // ===== DASHBOARD agentów (widok kart zamiast biura 3D) =====
-let MODE='office';try{MODE=localStorage.getItem('view-'+location.pathname)||'office'}catch(e){}if(matchMedia('(max-width: 700px)').matches)MODE='dash';  // telefon: zawsze od dashboardu
+let MODE='dash';try{MODE=localStorage.getItem('view-'+location.pathname)||'dash'}catch(e){}if(matchMedia('(max-width: 700px)').matches)MODE='dash';  // telefon: zawsze od dashboardu
 function setMode(m){MODE=m;document.body.classList.toggle('dash',m==='dash');document.querySelectorAll('#vt button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
  try{localStorage.setItem('view-'+location.pathname,m)}catch(e){}if(m==='dash')renderDash()}
 document.querySelectorAll('#vt button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+// powiadomienie „Raport Twoich kont” → od razu panel z raportem (zamiast biura 3D)
+function agOpen(){let v='';try{v=localStorage.getItem('agencja-open')||''}catch(e){}const [what,ts]=v.split('|');if(!what||Date.now()-(+ts||0)>60000)return;
+ try{localStorage.removeItem('agencja-open')}catch(e){}const i=DEPTS.findIndex(d=>d.panel===what);if(i<0)return;setMode('dash');setTimeout(()=>openPanel(i),300)}
+addEventListener('storage',agOpen);addEventListener('focus',agOpen);document.addEventListener('visibilitychange',agOpen);setTimeout(agOpen,800);
 function renderDash(){if(MODE!=='dash')return;
  $('dg').innerHTML=DEPTS.map((d,i)=>{const run=d.agents.filter(a=>a.st===2).length,on=d.agents.filter(a=>a.st).length,m=deptMetric(i)||{};
   return `<div class="dc" data-i="${i}" style="--c:${d.color}"><div class="dh"><span class="ic">${d.icon}</span><div><b>${esc(d.name)}</b><small>${esc(d.sub)}</small></div>
