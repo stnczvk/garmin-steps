@@ -254,7 +254,7 @@ details.grp{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}det
 <div class="wrap">
  <div id="liveb"></div>
  <div class="top"><div><h1>Gotowe filmy</h1><p>Filmy montowane automatycznie. Strażnik montażu sprawdza każdy film, zanim go wrzucisz.</p></div>
-  <div class="r"><button class="btn pri qb" id="food"><i style="--c:#ffc24b">🍽</i><span><span class="lg-only">Zmontuj </span>jedzenie</span></button><button class="btn pri qb gone" id="vlogb"><i style="--c:#ff6fa5">🎥</i><span><span class="lg-only">Zmontuj </span>vloga</span></button><button class="btn pri qb gone" id="przb"><i style="--c:#3ddc84">🍳</i><span><span class="lg-only">Zmontuj </span>przepis</span></button><button class="btn pri qb gone" id="cheatb"><i style="--c:#5ad1ff">🍔</i><span><span class="lg-only">Zmontuj cheat meal</span><span class="sm-only">cheat</span></span></button></div></div>
+  <div class="r"><button class="btn qb" id="telb" title="Filmy do zatwierdzenia na pełnym ekranie, jak na TikToku"><i style="--c:#7be0a8">📱</i><span>Przeglądaj<em id="telc"></em></span></button><button class="btn pri qb" id="food"><i style="--c:#ffc24b">🍽</i><span><span class="lg-only">Zmontuj </span>jedzenie</span></button><button class="btn pri qb gone" id="vlogb"><i style="--c:#ff6fa5">🎥</i><span><span class="lg-only">Zmontuj </span>vloga</span></button><button class="btn pri qb gone" id="przb"><i style="--c:#3ddc84">🍳</i><span><span class="lg-only">Zmontuj </span>przepis</span></button><button class="btn pri qb gone" id="cheatb"><i style="--c:#5ad1ff">🍔</i><span><span class="lg-only">Zmontuj cheat meal</span><span class="sm-only">cheat</span></span></button></div></div>
  <div class="bar2"><div class="vt" id="vt"><button data-m="office">🏢 Biuro</button><button data-m="dash">▦ <span class="lg-only">Dashboard</span><span class="sm-only">Lista</span></button></div><div class="vt sec dash-only" id="sec"><button data-s="food" class="on">🍽 Jedzenie</button><button data-s="vlog">🎥 Vlog YT<em id="vbadge" class="gone"></em></button><button data-s="cheat" hidden>🍔 <span class="lg-only">Cheat meal</span><span class="sm-only">Cheat</span><em id="cbadge"></em></button></div></div>
  <div class="stage3d glass office-only"><canvas id="c3" aria-label="Warsztat twórcy – biuro Montażowni"></canvas><span class="h3d">przeciągnij · obróć</span><span class="wsst" id="wsst"></span></div>
  <div id="vbl"></div>
@@ -1287,5 +1287,61 @@ L();setInterval(L,8000)})();
 <style>.kprev{position:absolute;left:50%;top:46%;width:86%;max-height:70%;object-fit:contain;transform:translate(-50%,-50%) scale(.6);opacity:0;z-index:3;pointer-events:none;border-radius:16px;
  filter:drop-shadow(0 18px 30px rgba(0,0,0,.45));transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
 .kprev.on{transform:translate(-50%,-50%) scale(1);opacity:1}</style>
+
+<div id="tel" hidden><div class="tfeed" id="tfeed"></div><button class="tx" id="tx" aria-label="Zamknij">✕</button><div class="tdots" id="tdots"></div></div>
+<style>
+#telb{position:relative}#telc:not(:empty){position:absolute;top:6px;right:6px;font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:#7be0a8;color:#0f2a1c}
+#tel{position:fixed;inset:0;z-index:9600;background:#000}#tel[hidden]{display:none}
+.tfeed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}.tfeed::-webkit-scrollbar{display:none}
+.ti{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;overflow:hidden}
+.ti video,.ti .ki img{width:100%;height:100%;object-fit:contain;background:#000}.ti .bgb{position:absolute;inset:-40px;background:center/cover;filter:blur(40px) brightness(.45);transform:scale(1.1)}
+.ti video,.ti .ki{position:relative;max-width:min(100%,calc(100dvh*9/16))}
+.ti .ki{height:100%;width:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.ti .ki::-webkit-scrollbar{display:none}.ti .ki img{flex:none;scroll-snap-align:center}
+.ti .gr{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%,transparent 50%,rgba(0,0,0,.82))}
+.ti .tp{position:absolute;top:calc(14px + env(safe-area-inset-top));left:60px;right:14px;display:flex;justify-content:flex-end;gap:6px;font:600 12px Geist,system-ui,sans-serif;color:#fff}
+.ti .tp span{padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.4);backdrop-filter:blur(8px)}
+.ti .bt{position:absolute;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));color:#fff;max-width:560px;margin:0 auto}
+.ti .bt b{display:block;font:650 17px Geist,system-ui,sans-serif}.ti .bt .op{font:400 13px/1.4 Geist,system-ui,sans-serif;opacity:.88;margin:4px 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.ti .bt .op.full{-webkit-line-clamp:12}
+.ti .pl{display:flex;gap:5px;margin-bottom:8px}.ti .ac{display:flex;gap:8px}.ti .ac button{flex:1;border:0;border-radius:14px;padding:13px;font:650 15px Geist,system-ui,sans-serif;cursor:pointer}
+.ti .ac .ok{background:#fff;color:#1d1a52}.ti .ac .ok.done{background:#7be0a8;color:#0f2a1c}.ti .ac .ed{background:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(10px)}
+.ti .snd{position:absolute;right:14px;bottom:calc(150px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:17px;backdrop-filter:blur(8px)}
+.ti .pz{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;color:#fff;opacity:0;pointer-events:none;transition:opacity .2s}.ti.paused .pz{opacity:.8}
+.tx{position:fixed;top:calc(12px + env(safe-area-inset-top));left:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:17px;backdrop-filter:blur(8px)}
+.tdots{position:fixed;right:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px;z-index:2}.tdots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.4)}.tdots i.on{background:#fff;height:14px;border-radius:4px}
+.ti .end{color:#fff;text-align:center;font:500 15px Geist,system-ui,sans-serif;padding:20px}.ti .end b{display:block;font-size:22px;margin-bottom:6px}
+</style>
+<script>
+(()=>{const $=i=>document.getElementById(i),E=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let L=[],muted=false,io=null;
+ const when=t=>{const d=new Date(t*1000),n=new Date(),j=new Date(n);j.setDate(n.getDate()+1);const hm=d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?'dziś '+hm:d.toDateString()===j.toDateString()?'jutro '+hm:d.toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'numeric'})+' '+hm};
+ async function lista(){const d=await fetch('/api/planer').then(r=>r.json()).catch(()=>({}));return (d.items||[]).filter(x=>x.status==='draft'&&['film','karuzela'].includes(x.kind)&&(x.group||'prywatne')==='prywatne').sort((a,b)=>a.when-b.when)}
+ async function licz(){try{const n=(await lista()).length;$('telc').textContent=n||''}catch(e){}}
+ licz();setInterval(licz,120000);
+ function item(x,i){const film=x.kind==='film',n=(x.files||[]).length||1;
+  return `<section class="ti" data-i="${i}"><div class="bgb" style="background-image:url('/api/planer/${x.id}/${film?'thumb':'preview'}')"></div>
+   ${film?`<video src="/api/planer/${x.id}/preview" poster="/api/planer/${x.id}/thumb" playsinline loop preload="metadata"></video><div class="pz">❚❚</div><button class="snd" aria-label="Dźwięk">${muted?'🔇':'🔊'}</button>`
+    :`<div class="ki">${Array.from({length:n},(_,k)=>`<img src="/api/planer/${x.id}/preview?i=${k}" alt="" loading="lazy">`).join('')}</div>`}
+   <div class="gr"></div><div class="tp"><span>${film?'Film':'Karuzela · '+n+' zdj.'} ${i+1}/${L.length}</span><span>📅 ${when(x.when)}</span></div>
+   <div class="bt"><div class="pl">${window.PLAT?PLAT.lista(x.platforms||[]):''}</div><b>${E(x.label)}</b><div class="op">${E(x.caption||'(bez opisu)')}</div>
+   <div class="ac"><button class="ok">✓ Zatwierdź</button><button class="ed">✂️ Popraw</button></div></div></section>`}
+ function play(sec){document.querySelectorAll('#tfeed video').forEach(v=>{if(v.closest('.ti')!==sec){v.pause()}});const v=sec&&sec.querySelector('video');if(!v)return;v.muted=muted;
+  v.play().catch(()=>{muted=true;v.muted=true;sec.querySelector('.snd').textContent='🔇';v.play().catch(()=>{})});sec.classList.remove('paused')}
+ async function otworz(){L=await lista();const F=$('tfeed');
+  F.innerHTML=L.map(item).join('')+`<section class="ti"><div class="end"><b>${L.length?'To wszystko 🎉':'Nic nie czeka'}</b>${L.length?'Wszystkie filmy przejrzane.':'Brak postów do zatwierdzenia.'}</div></section>`;
+  $('tdots').innerHTML='<i></i>'.repeat(L.length+1);$('tel').hidden=false;try{const pd=parent.document;if(!pd.getElementById('telcss')){const st=pd.createElement('style');st.id='telcss';st.textContent='body.tel-open .tbar,body.tel-open #hm-fab,body.tel-open #qfab{display:none!important}';pd.head.appendChild(st)}pd.body.classList.add('tel-open')}catch(z){}document.documentElement.style.overflow='hidden';F.scrollTop=0;
+  io&&io.disconnect();io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){play(e.target);const k=[...F.children].indexOf(e.target);[...$('tdots').children].forEach((d,j)=>d.classList.toggle('on',j===k))}}),{root:F,threshold:[.6]});
+  [...F.children].forEach(c=>io.observe(c));setTimeout(()=>play(F.children[0]),50)}
+ function zamknij(){$('tel').hidden=true;try{parent.document.body.classList.remove('tel-open')}catch(z){}document.documentElement.style.overflow='';document.querySelectorAll('#tfeed video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});$('tfeed').innerHTML='';io&&io.disconnect();licz()}
+ $('telb').onclick=otworz;$('tx').onclick=zamknij;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tel').hidden)zamknij()});
+ $('tfeed').addEventListener('click',async e=>{const sec=e.target.closest('.ti');if(!sec||sec.dataset.i==null)return;const x=L[+sec.dataset.i];
+  if(e.target.closest('.snd')){muted=!muted;document.querySelectorAll('#tfeed video').forEach(v=>v.muted=muted);document.querySelectorAll('#tfeed .snd').forEach(b=>b.textContent=muted?'🔇':'🔊');return}
+  if(e.target.closest('.op')){e.target.closest('.op').classList.toggle('full');return}
+  const ok=e.target.closest('.ok');if(ok){if(ok.classList.contains('done'))return;ok.disabled=true;ok.textContent='…';
+   const r=await fetch(`/api/planer/${x.id}/approve`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>null);
+   if(r&&r.ok){ok.textContent='✓ Zatwierdzone';ok.classList.add('done');window.FX&&FX.confetti(ok);setTimeout(()=>$('tfeed').scrollBy({top:innerHeight,behavior:'smooth'}),700)}else{ok.disabled=false;ok.textContent='Spróbuj ponownie'}return}
+  if(e.target.closest('.ed')){const jid=String(x.src||'').split(':')[1];zamknij();if(/^food:/.test(x.src||'')&&jid){try{localStorage.setItem('ed-job',jid)}catch(z){}try{parent.setView('edytor',true)}catch(z){location.href='/montazownia?studio=1'}}else if(jid){try{localStorage.setItem('mont-open',jid+'|'+Date.now())}catch(z){}}return}
+  const v=sec.querySelector('video');if(v&&!e.target.closest('.bt,.ki')){if(v.paused){v.play();sec.classList.remove('paused')}else{v.pause();sec.classList.add('paused')}}});
+})();
+</script>
 </body>
 </html>
