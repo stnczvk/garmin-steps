@@ -6,8 +6,8 @@
 <title>Centrum dowodzenia</title>
 <meta name="description" content="Statystyki YouTube, Instagrama i TikToka w jednym miejscu.">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" href="/ikona-64.png">
-<link rel="apple-touch-icon" href="/ikona-180.png">
+<link rel="icon" type="image/png" href="/ikona-64.png?v=3">
+<link rel="apple-touch-icon" href="/ikona-180.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Centrum">
@@ -861,7 +861,7 @@ addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('smoreb
 @keyframes annIn{from{opacity:0;scale:.85}}
 </style>
 <aside class="side" id="side" aria-label="Menu">
-  <div class="s-brand"><img src="/ikona-192.png" alt=""><b>Centrum</b><button class="s-col" id="s-col" title="Zwiń / rozwiń menu" aria-label="Zwiń menu">‹</button></div>
+  <div class="s-brand"><img src="/ikona-192.png?v=3" alt=""><b>Centrum</b><button class="s-col" id="s-col" title="Zwiń / rozwiń menu" aria-label="Zwiń menu">‹</button></div>
   <nav id="snav">
     <button data-v="home"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></i><span>Dziś</span></button>
     <button data-v="powiadomienia"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></i><span>Powiadomienia</span><em class="s-badge" id="nbadge"></em></button>
@@ -977,7 +977,7 @@ addEventListener('DOMContentLoaded',()=>{const nav=document.getElementById('snav
 <header class="head" id="head">
   <div class="head-in">
     <button class="burger" id="burger" aria-label="Menu">☰</button>
-    <div class="brand"><img src="/ikona-192.png" alt=""><b><span class="b-long">Centrum dowodzenia</span><span class="b-short">Centrum</span></b><span>PozaSkala i konta prywatne</span></div>
+    <div class="brand"><img src="/ikona-192.png?v=3" alt=""><b><span class="b-long">Centrum dowodzenia</span><span class="b-short">Centrum</span></b><span>PozaSkala i konta prywatne</span></div>
     <button class="kbtn" id="kbtn" aria-label="Szukaj (Ctrl+K)" title="Szukaj (⌘K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Szukaj</span><kbd>⌘K</kbd></button>
     <div class="seg icons" role="group" aria-label="Motyw" id="theme">
       <span class="pill"></span>
@@ -1118,7 +1118,7 @@ function showLogin() {
   window.hideSplash && hideSplash();
   if ($('.login')) return;
   $('#app').hidden = true; $('#head').hidden = true; document.body.classList.add('needs-login');
-  document.body.insertAdjacentHTML('beforeend', `<form class="card login"><img src="/ikona-192.png" alt="">
+  document.body.insertAdjacentHTML('beforeend', `<form class="card login"><img src="/ikona-192.png?v=3" alt="">
     <h1>Centrum dowodzenia</h1><p>Zaloguj się, żeby zobaczyć statystyki.</p>
     <label for="pw">Hasło</label><input type="password" id="pw" autocomplete="current-password" required>
     <div class="line" style="border:0;padding-bottom:0"><button class="main" type="submit">Zaloguj się</button><span id="lerr" class="when" style="color:var(--down)"></span></div></form>`);
