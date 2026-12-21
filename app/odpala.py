@@ -1,4 +1,5 @@
 """„Post odpala” (świeży post wyraźnie ponad normą → powiadomienie + karta na Dziś) i „Tydzień do tygodnia” (kafelek na Dziś)."""
+import re
 import statistics as st
 import threading, time
 from datetime import datetime, timedelta
@@ -15,7 +16,7 @@ OKNO_H = 36         # post nie starszy niż tyle godzin
 
 def _ts(p):
     try:
-        return datetime.fromisoformat(str(p.get("ts") or "").replace("Z", "+00:00")).timestamp()
+        return datetime.fromisoformat(re.sub(r"([+-]\d\d)(\d\d)$", r"\1:\2", str(p.get("ts") or "").replace("Z", "+00:00"))).timestamp()
     except Exception:
         return None
 

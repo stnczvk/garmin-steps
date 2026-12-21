@@ -139,6 +139,20 @@ button svg{width:15px;height:15px;flex:none}
 .kspark{position:absolute;right:16px;bottom:16px;width:42%;height:38px;pointer-events:none}
 .kspark svg{display:block;width:100%;height:100%;overflow:visible}
 
+
+/* ---------- analizy: typ treści, rekordy, ten sam film na platformach, krzywa posta ---------- */
+#anwrap[hidden],#anplat[hidden]{display:none!important}
+.an .ty{display:flex;flex-direction:column;gap:12px}.an .ty b{font-size:14px;font-weight:600}.an .ty small{color:var(--faint);font-size:12px;margin-left:6px}
+.an .tyb{display:flex;align-items:center;gap:10px;margin-top:5px}.an .tyb i{display:block;height:22px;border-radius:8px;background:linear-gradient(90deg,rgba(123,224,168,.35),#7be0a8);min-width:42px;font-style:normal;font-size:12px;font-weight:700;color:#0f2a1c;line-height:22px;padding-left:9px}
+.an .tyb i.lo{background:linear-gradient(90deg,rgba(255,176,168,.3),#ffb0a8)}.an .tyb span{display:inline-flex;gap:8px;font-size:11.5px;color:var(--mut);align-items:center}.an .tyb span em{font-style:normal;display:inline-flex;gap:3px;align-items:center}
+.an .rk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.an .rk>div{padding:12px;border-radius:16px;background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid var(--line);min-width:0}
+.an .rk em{font-style:normal;font-size:20px}.an .rk b{display:block;font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}.an .rk small{display:block;font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an .rk .nx{border-style:dashed;opacity:.8}.an .bd{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.an .bd span{font-size:11.5px;padding:4px 9px;border-radius:99px;background:rgba(123,224,168,.18);color:var(--ink)}
+.an .pt{display:table!important;max-width:none!important;width:100%!important;border-collapse:collapse;font-size:13px;table-layout:fixed}.an .pt th:first-child{width:34%}.an .pt .vb b{white-space:nowrap}.an .pt th{font-weight:500;color:var(--faint);text-align:left;padding:6px 8px;font-size:12px}.an .pt td{padding:8px;border-top:1px solid var(--line);vertical-align:middle}
+.an .pt td.v{width:22%}.an .pt .vb{display:flex;align-items:center;gap:8px}.an .pt .vb i{display:block;height:7px;border-radius:7px;background:var(--pc);min-width:4px}.an .pt .vb i.top{box-shadow:0 0 0 2px #7be0a8}.an .pt .vb b{font-variant-numeric:tabular-nums;font-weight:600}
+.an .pt td.t{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.an .wn{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 6px}.an .wn span{font-size:12.5px;padding:7px 11px;border-radius:12px;background:rgba(123,224,168,.16)}
+.pk{margin-top:14px}.pk h4{margin:0 0 6px;font-size:13px;font-weight:600;display:flex;justify-content:space-between}.pk h4 b{color:#7be0a8}.pk h4 b.lo{color:#ffb0a8}.pk svg{width:100%;height:120px;display:block}.pk small{color:var(--faint);font-size:11.5px}
+@media (max-width:760px){.an .pt td.t{max-width:120px}.an .rk b{font-size:18px}}
 /* ---------- wykres + platformy ---------- */
 .mid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
 .chart{padding-bottom:12px}
@@ -1010,6 +1024,12 @@ addEventListener('DOMContentLoaded',()=>{const nav=document.getElementById('snav
     <div class="card ins reveal" id="ins"><div class="card-h"><div class="sk" style="height:14px;width:42%"></div></div><div class="cpad"><div class="sk" style="height:300px;margin-top:16px"></div><div class="sk" style="height:12px;width:70%;margin-top:14px"></div></div></div>
   </section>
 
+  <section class="duo an" id="anwrap" hidden>
+    <div class="card" id="antyp"></div>
+    <div class="card" id="anrek"></div>
+  </section>
+  <section class="card an" id="anplat" hidden style="margin-bottom:34px"></section>
+
   <div class="sec-h reveal">
     <div><h2 id="posts-h">Najlepsze posty</h2><div class="when" style="margin-top:2px">Kliknij post, żeby zobaczyć jego statystyki</div></div>
     <div class="seg" role="group" aria-label="Okres" id="range">
@@ -1494,7 +1514,7 @@ function openPost(p) {
       <div style="--i:1"><div class="p-sec"><span>Wyświetlenia posta <small id="p-chart-note"></small></span><span class="p-ctl">
         <span class="seg mini" role="group" aria-label="Rodzaj wykresu" id="p-mode"><span class="pill"></span><button data-v="day" aria-pressed="true">Dziennie</button><button data-v="total" aria-pressed="false">Łącznie</button></span>
         <span class="seg mini" role="group" aria-label="Zakres" id="p-range"><span class="pill"></span><button data-v="7" aria-pressed="false">7 dni</button><button data-v="28" aria-pressed="true">28 dni</button><button data-v="0" aria-pressed="false">Całość</button></span>
-      </span></div><div class="p-chart" id="p-chart"><div class="sk" style="height:260px"></div></div></div>
+      </span></div><div class="p-chart" id="p-chart"><div class="sk" style="height:260px"></div></div><div class="pk" id="pkrz"></div></div>
       <div id="p-extra" style="--i:3"></div>
       <div class="p-cta" style="--i:4"><a href="${esc(p.url)}" target="_blank" rel="noopener">${PLAT_OPEN[p.platform]}<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>
     </div>`;
@@ -1506,6 +1526,7 @@ function openPost(p) {
   requestAnimationFrame(() => requestAnimationFrame(() => sh.classList.add('open')));
   const saveFirst = first; first = true; countUp($('#panel')); first = saveFirst;
   $('#p-close').onclick = closePost; $('#p-close').focus({preventScroll: true});
+  krzywa(p).catch(() => {});
   // historia z kolejnych odświeżeń centrum (Instagram, TikTok – i zapas dla YouTube)
   // seria dzienna posta: {date, day (przybyło tego dnia), total (łącznie)}
   postSeries = null; postMode = 'day'; postRange = 28;
@@ -1938,6 +1959,36 @@ async function loadInsights(force) {
   try { ins = await api('/api/social/insights?group=pozaskala' + (force ? '&force=1' : '')); } catch (e) { ins = null; }
   insLoading = false; renderIns();
 }
+
+// ---------- analizy (konta prywatne): typ treści, rekordy, ten sam film na kilku platformach
+let AN_T=0;
+async function renderAn(){const on=group==='prywatne';$('#anwrap').hidden=!on;$('#anplat').hidden=!on;if(!on)return;if(Date.now()-AN_T<300000&&$('#antyp').dataset.ok)return;AN_T=Date.now();
+ const J=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);const [T,R,P]=await Promise.all([J('/api/analiza/typy'),J('/api/analiza/rekordy'),J('/api/analiza/platformy')]);
+ const pl=p=>ICON[p]?`<span class="logo mini2">${ICON[p]}</span>`:'';
+ if(T){const L=T.typy||[],mx=Math.max(1,...L.map(x=>x.razy));$('#antyp').dataset.ok=1;
+  $('#antyp').innerHTML=`<div class="card-h"><h2>Co działa: typ treści</h2><small>wyświetlenia względem Twojego typowego posta</small></div><div class="cpad"><div class="ty">${L.map(x=>`<div><b>${esc(x.typ)}</b><small>${x.postow} postów</small>
+   <div class="tyb"><i class="${x.razy<1?'lo':''}" style="width:${Math.max(12,x.razy/mx*70).toFixed(0)}%">${String(x.razy).replace('.',',')}×</i><span>${Object.entries(x.platformy).map(([p,v])=>`<em title="${NAMES[p]}: ${v.postow} postów">${pl(p)}${String(v.razy).replace('.',',')}×</em>`).join('')}</span></div></div>`).join('')||'<div class="empty">Za mało postów.</div>'}</div>
+   <div class="when" style="margin-top:12px">1× = tyle co zwykle. Typ rozpoznawany z opisu (np. „dzień N” = daily, „odpowiadanie użytkownikowi” = wyzwanie).</div></div>`}
+ if(R){const n=R.najwiecej||{},bd=(R.zdobyte_progi||[]).map(p=>`<span>🎯 ${fmt(p)} obserwujących</span>`).join('')+(R.najdluzsza_seria>=7?`<span>🔥 seria ${R.najdluzsza_seria} dni</span>`:'')+((n.views||0)>=100000?'<span>🏆 100 tys. wyświetleń</span>':(n.views||0)>=10000?'<span>🏆 10 tys. wyświetleń</span>':'');
+  $('#anrek').innerHTML=`<div class="card-h"><h2>Rekordy i odznaki</h2></div><div class="cpad"><div class="rk">
+   <div><em>🏆</em><b>${fmt(n.views)}</b><small title="${esc(n.tytul)}">najwięcej wyświetleń · ${esc(n.tytul||'')}</small></div>
+   <div><em>🔥</em><b>${R.seria} ${R.seria===1?'dzień':'dni'}</b><small>seria dni z nowym postem${R.najdluzsza_seria>R.seria?` (rekord ${R.najdluzsza_seria})`:''}</small></div>
+   <div><em>📈</em><b>+${fmt(R.najlepszy_tydzien)}</b><small>najlepszy tydzień obserwujących</small></div>
+   ${R.nastepny_prog?`<div class="nx"><em>🎯</em><b>${fmt(R.nastepny_prog)}</b><small>obserwujących razem, brakuje ${fmt(R.brakuje)}</small></div>`:''}</div>${bd?`<div class="bd">${bd}</div>`:''}</div>`;
+  try{const k='rek-widziane',st=JSON.parse(localStorage.getItem(k)||'{}');if(st.v&&(n.views>st.v||R.najlepszy_tydzien>st.w)&&window.FX)FX.confetti($('#anrek'));localStorage.setItem(k,JSON.stringify({v:n.views,w:R.najlepszy_tydzien}))}catch(e){}}
+ if(P){const F=P.filmy||[];const W=(P.wnioski||[]).map(w=>{const s=Object.entries(w.udzial).sort((a,b)=>b[1]-a[1]);return `<span><b>${esc(w.typ)}</b>: najlepiej ${NAMES[w.najlepiej]} (${s.map(([p,v])=>NAMES[p]+' '+v+'%').join(', ')})</span>`}).join('');
+  $('#anplat').innerHTML=`<div class="card-h"><h2>Ten sam film, kilka platform</h2><small>filmy starsze niż 2 dni, dopasowane po dniu i opisie</small></div>${W?`<div class="wn" style="margin-top:10px">${W}</div>`:''}
+   <div class="cpad" style="overflow-x:auto"><table class="pt"><tr><th>Film</th>${['tiktok','instagram','youtube'].map(p=>`<th>${pl(p)}${NAMES[p]}</th>`).join('')}</tr>
+   ${F.map(f=>{const mx=Math.max(...Object.values(f.plat).map(x=>x.views));return `<tr><td class="t" title="${esc(f.tytul)}"><small class="faint">${f.data}</small> ${esc(f.tytul)}</td>${['tiktok','instagram','youtube'].map(p=>{const x=f.plat[p];return `<td class="v">${x?`<div class="vb" style="--pc:var(--${VAR[p]})"><i class="${x.views===mx?'top':''}" style="width:${(x.views/mx*70).toFixed(0)}%"></i><b>${short(x.views)}</b></div>`:'<span class="faint">–</span>'}</td>`}).join('')}</tr>`}).join('')||'<tr><td colspan="4" class="empty">Brak dopasowanych filmów.</td></tr>'}</table></div>`}}
+// krzywa posta na tle normy (w panelu posta)
+async function krzywa(p){const box=document.getElementById('pkrz');if(!box)return;const r=await fetch(`/api/analiza/krzywa?key=${encodeURIComponent(p.key)}&id=${encodeURIComponent(p.id)}`).then(r=>r.json()).catch(()=>null);
+ if(!r||!r.ok||!r.norma||r.norma.length<3){box.innerHTML=r&&r.error?`<small>${esc(r.error)}</small>`:'';return}
+ const P=r.post,N=r.norma,H=Math.min(48,Math.max(24,...P.map(x=>x[0]))),mx=Math.max(...P.filter(x=>x[0]<=H).map(x=>x[1]),...N.filter(x=>x[0]<=H).map(x=>x[1]))||1,w=300,h=110;
+ const xy=(a)=>a.filter(x=>x[0]<=H).map(([x,y])=>`${(x/H*w).toFixed(1)},${(h-4-y/mx*(h-12)).toFixed(1)}`);
+ const np=['0,'+(h-4),...xy(N)].join(' '),pp=['0,'+(h-4),...xy(P)].join(' '),last=xy(P).slice(-1)[0]||'0,0';
+ box.innerHTML=`<h4>Pierwsze ${H} h na tle normy ${r.razy?`<b class="${r.razy<1?'lo':''}">${String(r.razy).replace('.',',')}× normy</b>`:''}</h4>
+  <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${np}" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/><polyline points="${pp}" fill="none" stroke="#7be0a8" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="${last.split(',')[0]}" cy="${last.split(',')[1]}" r="4" fill="#7be0a8"/></svg>
+  <small>Zielona: ten post · przerywana: Twój typowy post (mediana z ${r.postow_w_normie} postów)</small>`}
 function renderIns() {
   const box = $('#ins'), wrap = $('#rwrap'); if (!box) return;
   const show = group !== 'prywatne';
@@ -2007,7 +2058,7 @@ $('#bell').onclick = async () => {
 };
 
 function renderExtras(accs) {
-  renderFol(accs); renderHeat(accs); renderReport(); renderIns(); renderAlerts();
+  renderFol(accs); renderHeat(accs); renderReport(); renderIns(); renderAlerts(); renderAn().catch(e => console.warn(e));
 }
 
 const qs = new URLSearchParams(location.search);

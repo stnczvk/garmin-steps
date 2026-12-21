@@ -186,6 +186,8 @@ app.include_router(widzowie_router)
 import wieczor  # noqa: E402,F401  – podsumowanie dnia o 21:00
 from odpala import router as odpala_router  # noqa: E402
 app.include_router(odpala_router)
+from analiza import router as analiza_router  # noqa: E402
+app.include_router(analiza_router)
 from parking import router as parking_router  # noqa: E402
 # app.include_router(parking_router)  # test parkingu wyłączony (27.11)
 from faceless import router as faceless_router  # noqa: E402

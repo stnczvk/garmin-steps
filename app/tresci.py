@@ -270,7 +270,7 @@ def _godziny(platform=""):
         posty = []
         for p in a.get("posts") or []:
             try:
-                d = datetime.fromisoformat(str(p.get("ts") or "").replace("Z", "+00:00"))
+                d = datetime.fromisoformat(__import__("re").sub(r"([+-]\d\d)(\d\d)$", r"\1:\2", str(p.get("ts") or "").replace("Z", "+00:00")))
                 if d.tzinfo is None:
                     continue
             except Exception:
