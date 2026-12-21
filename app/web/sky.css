@@ -65,7 +65,7 @@ html.sky .thumb{background-color:rgba(255,255,255,.1)!important}
 
 /* ---------- 4. przyciski, pola, teksty ---------- */
 html.sky .btn,html.sky .b2,html.sky button.btn,html.sky .rhead button,html.sky .ghost{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.2)!important;color:var(--ink)!important}
-html.sky .btn.pri,html.sky .btn.primary,html.sky .b1,html.sky button.main,html.sky .wbtn{background:#fff!important;color:#1d1a52!important;border-color:#fff!important}
+html.sky .btn.pri,html.sky .ib.pri,html.sky .btn.primary,html.sky .b1,html.sky button.main,html.sky .wbtn{background:#fff!important;color:#1d1a52!important;border-color:#fff!important}
 html.sky .btn.del{color:#ffc2bb!important}
 html.sky input,html.sky textarea,html.sky select{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:var(--ink)}
 html.sky .seg{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important}
@@ -238,3 +238,11 @@ html.sky.sky:not(#z) [style*="background:#fff"],html.sky.sky:not(#z) [style*="ba
 /* ===== 13. Małe podtytuły i nagłówki tabel normalnymi literami (jak w Skanerze) ===== */
 html.sky.sky:not(#z) :is(h4,h5,h6){text-transform:none!important;letter-spacing:0!important;font-weight:600!important}
 html.sky.sky:not(#z) :is(table th,.tbl th){text-transform:none!important;letter-spacing:0!important;font-size:12px!important}
+
+/* 14. Tytuły z gradientem w tekście (background-clip:text) – cień przebijał przez przezroczysty tekst i robił go szarym */
+html.sky.sky:not(#z) :is(h1,.grad,.kpi .v,.p-hero b,.tot b){background:none!important;-webkit-text-fill-color:#fff!important;color:#fff!important}
+html.sky.sky:not(#z) :is(h1,.grad) :is(em,i,.serif){-webkit-text-fill-color:currentColor!important}
+/* 15. Zwykłe linki w treści – fiolet akcentu ginął na fioletowym niebie */
+html.sky.sky:not(#z) a:not([class]):not(:has(*)){color:#b8ffd6!important;text-decoration-color:rgba(184,255,214,.45)}
+/* 16. Ukryte elementy zostają ukryte (reguły sky z display:… !important pokazywały np. pusty zielony chip przy Zasięgu) */
+html.sky.sky:not(#z) [hidden]:not(#z){display:none!important}

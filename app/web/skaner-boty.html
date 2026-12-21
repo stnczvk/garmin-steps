@@ -83,7 +83,7 @@ function chart(bots,start){const cv=$('eq'),w=$('eqw'),dpr=devicePixelRatio||1,r
  if(all.length<2){x.fillStyle='#7A7A86';x.font='13px Geist';x.fillText('Boty nie zamknęły jeszcze żadnej transakcji.',P.l,H/2);return}
  const mn=Math.min(...all),mx=Math.max(...all),rg=(mx-mn)||1,Y=v=>P.t+(mx-v)/rg*(H-P.t-P.b);
  const ts=bots.flatMap(b=>b.equity_curve.map(p=>Date.parse(p.t))).filter(Boolean),t0=Math.min(...ts),t1=Math.max(...ts),X=t=>P.l+((t-t0)/((t1-t0)||1))*(W-P.l-P.r);
- x.font='11px JetBrains Mono';for(let k=0;k<=4;k++){const v=mn+rg*k/4;x.strokeStyle='rgba(255,255,255,.06)';x.beginPath();x.moveTo(P.l,Y(v));x.lineTo(W-P.r,Y(v));x.stroke();x.fillStyle='#7A7A86';x.fillText(v.toFixed(1),4,Y(v)+4)}
+ x.font='11px Geist, system-ui, sans-serif';for(let k=0;k<=4;k++){const v=mn+rg*k/4;x.strokeStyle='rgba(255,255,255,.06)';x.beginPath();x.moveTo(P.l,Y(v));x.lineTo(W-P.r,Y(v));x.stroke();x.fillStyle='rgba(255,255,255,.72)';x.fillText(v.toFixed(1),4,Y(v)+4)}
  x.strokeStyle='rgba(255,255,255,.25)';x.setLineDash([3,4]);x.beginPath();x.moveTo(P.l,Y(start));x.lineTo(W-P.r,Y(start));x.stroke();x.setLineDash([]);
  bots.forEach((b,i)=>{if(!b.equity_curve.length)return;x.strokeStyle=COL[i%8];x.lineWidth=2;x.beginPath();x.moveTo(X(Date.parse(b.equity_curve[0].t)),Y(start));
   b.equity_curve.forEach(p=>x.lineTo(X(Date.parse(p.t)),Y(p.equity)));x.stroke()})}

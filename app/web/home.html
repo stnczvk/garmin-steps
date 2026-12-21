@@ -121,6 +121,7 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
 .past{position:absolute;left:0;top:0;bottom:0;border-radius:14px 0 0 14px;background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--ink) 4%,transparent) 0 6px,transparent 6px 12px)}
 .hours{grid-column:2;position:relative;height:18px}.hours span{position:absolute;transform:translateX(-50%);font-size:11.5px;color:var(--faint);top:2px}
 .ev{position:absolute;top:6px;bottom:6px;display:flex;align-items:center;gap:8px;padding:0 10px 0 5px;border-radius:11px;background:var(--pop);border:1px solid var(--line);font-size:12.5px;white-space:nowrap;text-align:left;max-width:calc(var(--w) - 6px);overflow:hidden;opacity:0;transform:translateY(6px);transition:border-color .15s}
+.ev.wąs{padding-right:5px}.ev.wąs>span:last-child{display:none}.ev.wąs:hover>span:last-child{display:block}
 .ev:hover{border-color:color-mix(in srgb,var(--ink) 25%,transparent);z-index:4;max-width:none}
 .ev .th{width:28px;height:40px;border-radius:7px;flex:none;overflow:hidden;display:grid;place-items:center;font-size:14px;color:#fff;background:#2a2640}.ev .th img{width:100%;height:100%;object-fit:cover}
 .ev>span:last-child{min-width:0}.ev b,.ev small{display:block;overflow:hidden;text-overflow:ellipsis}.ev b{font-weight:600}.ev small{color:var(--faint);font-size:11.5px}
@@ -389,7 +390,7 @@ async function tyd(){const d=await J('/api/tydzien');if(!d||!d.wys)return;$('#ty
  const n=d.najlepszy;
  $('#tk').innerHTML=`<div><small>wyświetlenia w tym tygodniu</small><b>${big2(d.wys.teraz)}</b>${ch(d.wys.proc)}</div>
   <div><small>nowi obserwujący</small><b>${d.obs.teraz>0?'+':''}${d.obs.teraz}</b>${ch(d.obs.proc)}</div>
-  <div><small>opublikowane posty</small><b>${d.posty.teraz}</b><i>${d.posty.przed} tydzień temu</i></div>
+  <div><small>opublikowane posty</small><b>${d.posty.teraz}</b><i>przed: ${d.posty.przed}</i></div>
   <div><small>najlepszy post tygodnia</small>${n?`<a href="${esc(n.url||'#')}" target="_blank" rel="noopener">${window.PLAT?PLAT.ico(n.platforma,'s'):''} ${esc(n.tytul)}</a><small>${big2(n.wys)} wyświetleń</small>`:'<b>–</b>'}</div>`}
 async function alerts(){const out=[];const now=Date.now()/1000;
  const drafts=((PL&&PL.items)||[]).filter(x=>x.status==='draft').sort((a,b)=>a.when-b.when);
@@ -451,7 +452,7 @@ function mont(){
  if(j.check&&j.check.problems)ch.push(j.check.problems.length?`<span style="color:#ffb3ab"><i class="ti ti-shield-x"></i>${j.check.problems.length} uwagi strażnika</span>`:`<span><i class="ti ti-shield-check"></i>strażnik OK</span>`);
  ch.push(`<span>${PLAT.lista((it&&it.platforms)||['instagram','youtube','tiktok'],'s')}</span>`);$('#mchips').innerHTML=ch.join('');
  $('#mmeta').innerHTML=meta.map(m=>`<span>${m}</span>`).join('');
- if(it&&it.status!=='published'){const tick=()=>{const s=it.when-Date.now()/1000,e=$('#cd');if(!e)return;e.innerHTML=s>86400?'':s>0?`, za <b>${Math.floor(s/3600)} h ${Math.floor(s%3600/60)} min</b>`:'teraz'};tick();clearInterval(window._cd);window._cd=setInterval(tick,30000)}
+ if(it&&it.status!=='published'){const tick=()=>{const s=it.when-Date.now()/1000,e=$('#cd');if(!e)return;e.innerHTML=s>86400?'':s>0?`za <b>${Math.floor(s/3600)} h ${Math.floor(s%3600/60)} min</b>`:'teraz'};tick();clearInterval(window._cd);window._cd=setInterval(tick,30000)}
  
 }
 // posty
@@ -493,7 +494,7 @@ function day(){
  const lbl=x=>(x.label||'').replace(/^Daily jedzenie /,'Daily, ').replace(/^Karuzela jedzenia /,'Karuzela, ');
  EV.forEach((e,i)=>{const el=document.createElement('button');el.className='ev '+e.c;el.style.left=pos(e.h)+'%';
   const nxt=EV.filter(o=>o.t===e.t&&o.h>e.h).map(o=>o.h)[0]??Math.min(H1,e.h+4.5);
-  el.style.setProperty('--w',(pos(nxt)-pos(e.h))/100*$(e.t).offsetWidth+'px');
+  const wpx=(pos(nxt)-pos(e.h))/100*$(e.t).offsetWidth;el.style.setProperty('--w',wpx+'px');if(wpx<110)el.classList.add('wąs');   // za wąsko na tekst – sama miniatura, opis w dymku
   const st=e.x.status==='published'?'opublikowany':e.c==='bad'?'błąd':(e.x.platforms||[]).map(p=>({instagram:'IG',youtube:'YT',tiktok:'TT',facebook:'FB'})[p]||p).join(', '),stH=e.x.status==='published'||e.c==='bad'?'':PLAT.lista(e.x.platforms||[],'s');
   el.innerHTML=`<span class="th"><img src="/api/planer/${e.x.id}/${e.x.kind==='film'?'thumb':'preview'}" alt="" loading="lazy" onerror="this.remove()"></span><span><b>${hhmm(e.x.when)} ${esc(lbl(e.x))}</b><small>${stH||esc(st)}</small></span>`;
   el.title=e.x.label||'';el.onclick=()=>{const sr=String(e.x.src||'');if(e.t==='#t2'){go('kalendarz-yt')}else if(/^(food|karu):/.test(sr)){try{localStorage.setItem('mont-open',sr.split(':')[1]+'|'+Date.now())}catch(x){}go('montazownia')}else go('tresci')};   // kanały AI → ich kalendarz, Twoje filmy → Gotowe filmy
