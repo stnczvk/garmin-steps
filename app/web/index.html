@@ -144,7 +144,7 @@ button svg{width:15px;height:15px;flex:none}
 #anwrap[hidden],#anplat[hidden]{display:none!important}
 .an .ty{display:flex;flex-direction:column;gap:12px}.an .ty b{font-size:14px;font-weight:600}.an .ty small{color:var(--faint);font-size:12px;margin-left:6px}
 .an .tyb{display:flex;align-items:center;gap:10px;margin-top:5px}.an .tyb i{display:block;height:22px;border-radius:8px;background:linear-gradient(90deg,rgba(123,224,168,.35),#7be0a8);min-width:42px;font-style:normal;font-size:12px;font-weight:700;color:#0f2a1c;line-height:22px;padding-left:9px}
-.an .tyb i.lo{background:linear-gradient(90deg,rgba(255,176,168,.3),#ffb0a8)}.an .tyb span{display:inline-flex;gap:8px;font-size:11.5px;color:var(--mut);align-items:center}.an .tyb span em{font-style:normal;display:inline-flex;gap:3px;align-items:center}
+.an .tyb i.lo{background:linear-gradient(90deg,rgba(255,176,168,.3),#ffb0a8)}.an .tyb span{display:inline-flex;gap:6px;font-size:12px;color:var(--soft);align-items:center;flex-wrap:wrap}.an .tyb span em{font-style:normal;display:inline-flex;gap:6px;align-items:center;padding:3px 9px 3px 3px;border-radius:9px;background:rgba(255,255,255,.1);font-variant-numeric:tabular-nums;white-space:nowrap}.an .tyb span em .logo.mini2{margin:0;width:20px;height:20px;border-radius:6px;vertical-align:0}.an .tyb span em .logo.mini2 svg{width:12px;height:12px}
 .an .rk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.an .rk>div{padding:12px;border-radius:16px;background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid var(--line);min-width:0}
 .an .rk em{font-style:normal;font-size:20px}.an .rk b{display:block;font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}.an .rk small{display:block;font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .an .rk .nx{border-style:dashed;opacity:.8}.an .bd{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.an .bd span{font-size:11.5px;padding:4px 9px;border-radius:99px;background:rgba(123,224,168,.18);color:var(--ink)}
@@ -555,13 +555,14 @@ code{font:12px ui-monospace,Menlo,monospace;background:var(--surface);border:1px
 #bell .bd{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg);transform:scale(0);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
 #bell.on .bd{transform:scale(1)}
 #hots{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}#hots:empty{display:none}
-.al2{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:10px 12px 10px 10px;border-radius:18px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--c) 14%,transparent),color-mix(in srgb,var(--c) 4%,transparent) 60%);transition:opacity .3s,transform .3s}
-.al2 .ath{width:44px;height:58px;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--c) 25%,#1a1826);display:grid;place-items:center;font-size:20px;color:#fff}.al2 .ath img{width:100%;height:100%;object-fit:cover}
-.al2 b{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.al2 small{display:block;color:var(--soft);font-size:13px}.al2 .k{display:inline-flex;gap:5px;font-weight:600;font-size:11.5px;color:var(--c);margin-bottom:2px}
-.al2 .acts{display:flex;gap:8px;align-items:center}.al2 .b1{border:0;border-radius:12px;padding:7px 13px;background:#fff;color:#14121f;font:600 13px Geist,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-.al2 .b3{border:1px solid var(--line);border-radius:11px;padding:7px 12px;background:none;font:500 13px Geist,system-ui,sans-serif;color:var(--soft);cursor:pointer;white-space:nowrap}.al2 .b3:hover{color:var(--ink)}.al2.gone{opacity:0;transform:translateX(30px)}
-.al2 .logo.mini2{width:16px;height:16px;border-radius:5px;margin:0 4px 0 2px;vertical-align:-3px}.al2 .logo.mini2 svg{width:10px;height:10px}
-@media (max-width:760px){.al2{grid-template-columns:auto 1fr}.al2 .acts{grid-column:1/-1;flex-wrap:wrap}}
+.al2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 14px 8px 8px;border-radius:16px;cursor:pointer;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--c) 14%,transparent),color-mix(in srgb,var(--c) 4%,transparent) 60%);transition:transform .2s}
+.al2:hover{transform:translateY(-1px)}.al2:active{transform:scale(.99)}
+.al2 .ath{width:36px;height:48px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:18px}.al2 .ath img{width:100%;height:100%;object-fit:cover}
+.al2 b{display:block;font-weight:620;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.al2 small{display:flex;align-items:center;gap:5px;color:var(--soft);font-size:12px;white-space:nowrap;overflow:hidden}
+.al2 .k{display:inline-flex;gap:5px;font-weight:600;font-size:11px;color:var(--c)}
+.al2 .rx{font-weight:700;font-size:20px;color:#7be0a8;text-align:right;white-space:nowrap}.al2 .rx small{display:block;font-weight:500;font-size:11px;color:var(--soft)}
+.logo.mini2:has(.pl-tiktok){box-shadow:inset 0 0 0 1px #25f4ee!important}
+.al2 .logo.mini2{width:15px;height:15px;border-radius:5px;margin:0;flex:none}.al2 .logo.mini2 svg{width:9px;height:9px}
 .hot{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;margin-bottom:10px;cursor:pointer;position:relative;overflow:hidden;
   border:1px solid color-mix(in oklab,var(--warn) 40%,var(--line));background:linear-gradient(100deg,color-mix(in oklab,var(--warn) 14%,transparent),transparent 75%);
   animation:hotin .6s var(--ease) both}
@@ -2030,16 +2031,11 @@ function renderAlerts() {
   let el = $('#hots'); if (!el) { el = document.createElement('div'); el.id = 'hots'; $('#msg').after(el); }
   let hid = {}; try { hid = JSON.parse(sessionStorage.getItem('hot-hid') || '{}'); } catch (e) {}
   const L = fresh.filter(a => !hid[a.key + '|' + a.id]);
-  el.innerHTML = L.map(a => { const th = (alertPost(a) || {}).thumb || a.thumb; return `<div class="al2" style="--c:#7be0a8" data-k="${esc(a.key)}" data-id="${esc(a.id)}"><span class="ath">${th ? `<img src="${esc(th)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : '🚀'}</span>
-    <div style="min-width:0"><span class="k">🚀 Post odpala</span><b>${esc((a.title || 'Bez opisu').slice(0, 80))}</b><small>${fmt(a.views)} wyświetleń, ${x1(a.ratio)}× lepiej niż zwykle · <span class="logo mini2">${ICON[a.platform] || ''}</span>${esc(a.acc)}</small></div>
-    <div class="acts"><button class="b1" data-open>Szczegóły</button><button class="b3" data-cz2>🎬 Część 2 do banku</button><button class="b3" data-hide aria-label="Ukryj">✕</button></div></div>`; }).join('');
-  el.classList.toggle('two', false);
-  el.querySelectorAll('.al2').forEach((h, i) => { const a = L[i];
-    h.querySelector('[data-open]').onclick = () => openAlert(a);
-    h.querySelector('[data-hide]').onclick = () => { hid[a.key + '|' + a.id] = 1; try { sessionStorage.setItem('hot-hid', JSON.stringify(hid)); } catch (e) {} h.classList.add('gone'); setTimeout(() => h.remove(), 300); };
-    h.querySelector('[data-cz2]').onclick = async ev => { const b = ev.currentTarget; b.disabled = true;
-      const r = await fetch('/api/tresci/idea', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({title: 'Część 2: ' + (a.title || '').slice(0, 80), notes: 'Kontynuacja posta, który odpalił.'})}).then(r => r.json()).catch(() => null);
-      if (r && r.ok) { b.textContent = '✓ W banku pomysłów'; window.FX && FX.confetti(b); } else { b.disabled = false; b.textContent = 'Spróbuj ponownie'; } }; });
+  el.innerHTML = L.map(a => { const th = (alertPost(a) || {}).thumb || a.thumb; return `<div class="al2" style="--c:#7be0a8" role="button" tabindex="0" title="Pokaż statystyki posta"><span class="ath">${th ? `<img src="${esc(th)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : '🚀'}</span>
+    <div style="min-width:0"><span class="k">🚀 Post odpala</span><b>${esc((a.title || 'Bez opisu').slice(0, 80))}</b><small><span class="logo mini2">${ICON[a.platform] || ''}</span>${esc(a.acc)} · ${fmt(a.views)} wyświetleń</small></div>
+    <span class="rx num">${x1(a.ratio)}×<small>niż zwykle</small></span></div>`; }).join('');
+  el.classList.toggle('two', L.length > 1);
+  el.querySelectorAll('.al2').forEach((h, i) => { h.onclick = h.onkeydown = e => { if (e.key && e.key !== 'Enter' && e.key !== ' ') return; openAlert(L[i]); }; });
 }
 // post z alertu: pełne dane z konta, a gdy post wypadł już z listy – to, co zapamiętał alert
 function alertPost(a) {
