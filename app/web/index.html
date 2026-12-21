@@ -2316,6 +2316,7 @@ body:not(.s-wide) #snind:before{left:-13px}
  const cur=()=>document.body.dataset.view||'home';
  const acts=()=>[
   {g:'Akcje',t:'Włącz logowanie Face ID na tym urządzeniu',k:'passkey face id touch id odcisk haslo logowanie',run:()=>pkRegister()},
+  {g:'Akcje',t:'Tydzień w pigułce',k:'tydzien wrapped podsumowanie relacja',run:()=>{setView('home',true);setTimeout(()=>{const f=document.querySelector('#vframe iframe[data-v="home"]');f&&f.contentWindow.postMessage({pigulka:1},location.origin)},600)}},
   {g:'Akcje',t:'Odśwież bieżący widok',run:()=>{const f=document.querySelector(`#vframe iframe[data-v="${cur()}"]`);f?f.contentWindow.location.reload():location.reload()}},
   {g:'Akcje',t:'Planer postów',k:'zatwierdź posty',run:()=>setView('tresci',true)},
   {g:'Akcje',t:'Kalendarz treści',run:()=>setView('tresci',true)},

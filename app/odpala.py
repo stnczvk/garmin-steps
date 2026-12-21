@@ -1,7 +1,7 @@
 """„Post odpala” (świeży post wyraźnie ponad normą → powiadomienie + karta na Dziś) i „Tydzień do tygodnia” (kafelek na Dziś)."""
 import re
 import statistics as st
-import threading, time
+import json, threading, time
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter
@@ -204,3 +204,48 @@ def api_pub_widget():
             "czeka": sum(1 for x in P if x.get("status") == "draft"),
             "nastepny": ({"kiedy": int(nast[0]["when"] * 1000), "co": str(nast[0].get("label") or "Post")[:40]} if nast else None),
             "teraz": int(teraz * 1000)}
+
+
+# ---------------------------------------------------------------- Tydzień w pigułce (niedziela wieczorem na Dziś)
+@router.get("/api/tydzien/pigulka")
+def api_pigulka():
+    from planer import TZ
+    t = tydzien()
+    teraz = datetime.now(TZ)
+    od, do = (teraz - timedelta(days=6)).date(), teraz.date()
+    naj = None
+    for k, a in _konta():
+        for p in a.get("posts") or []:
+            ts = _ts(p)
+            if ts and ts >= time.time() - 7 * 86400 and (not naj or (p.get("views") or 0) > naj["wys"]):
+                naj = {"tytul": (p.get("title") or "bez opisu").strip()[:80], "wys": p.get("views") or 0, "thumb": p.get("thumb"),
+                       "platforma": a.get("platform"), "url": p.get("url")}
+    kcal, dni = 0, 0
+    try:
+        import montaz
+        poz = {}
+        for d in sorted((x for x in montaz.JOBS.iterdir() if x.is_dir() and montaz.JID.match(x.name)), reverse=True)[:40]:
+            try:
+                dz = datetime.strptime(d.name[:8], "%Y%m%d").date()
+            except Exception:
+                continue
+            st = montaz._status(d)
+            dzien = st.get("date") or dz.isoformat()
+            if not (od.isoformat() <= dzien <= do.isoformat()) or dzien in poz or st.get("state") != "done":
+                continue
+            f = next(d.glob("dzien_*/podsumowanie.json"), None)
+            if f:
+                try:
+                    poz[dzien] = int(float(json.loads(f.read_text(encoding="utf-8")).get("kcal") or 0))
+                except Exception:
+                    pass
+        kcal, dni = sum(poz.values()), len([v for v in poz.values() if v])
+    except Exception:
+        pass
+    try:
+        import montaz
+        n = montaz.suggest(do.isoformat()).get("n")
+    except Exception:
+        n = None
+    return {"od": od.isoformat(), "do": do.isoformat(), "wys": t["wys"], "obs": t["obs"], "posty": t["posty"], "najlepszy": naj,
+            "kcal": kcal, "dni_kcal": dni, "dzien_serii": n, "pokaz": teraz.weekday() == 6 and teraz.hour >= 17 or teraz.weekday() == 0 and teraz.hour < 14}

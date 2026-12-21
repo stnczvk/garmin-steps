@@ -576,4 +576,54 @@ load();upd(1);setInterval(()=>upd(),60000);
 setInterval(async()=>{JOBS=await J('/api/mont/jobs?lite=1');PL=await J('/api/planer');try{mont()}catch(e){}alerts().catch(()=>{});zdz().catch(()=>{})},60000);
 
 </script>
+
+<div id="pig" hidden><div class="pbars" id="pbars"></div><div class="psl" id="psl"></div><div class="pnav"><span data-d="-1"></span><span data-d="1"></span></div><button class="px" id="px" aria-label="Zamknij">✕</button></div>
+<style>
+#pig{position:fixed;inset:0;z-index:9500;background:linear-gradient(170deg,#1c1a5e,#5b63c9 58%,#f4b896);color:#fff;overflow:hidden}#pig[hidden]{display:none}
+#pig .pbars{position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;right:56px;display:flex;gap:5px;z-index:3}#pig .pbars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+#pig .pbars i b{display:block;height:100%;width:0;background:#fff}#pig .pbars i.d b{width:100%}#pig .pbars i.on b{animation:pgf 5s linear forwards}@keyframes pgf{to{width:100%}}
+#pig .pnav{position:absolute;inset:0;display:flex;z-index:2}#pig .pnav span{flex:1;cursor:pointer}
+#pig .px{position:absolute;top:calc(4px + env(safe-area-inset-top));right:10px;z-index:4;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.25);color:#fff;font-size:16px}
+#pig .sl{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 28px;animation:pgi .55s cubic-bezier(.22,1,.36,1)}
+@keyframes pgi{from{opacity:0;transform:scale(.94)}}#pig small{font-size:15px;opacity:.85}#pig .big{font-size:clamp(44px,13vw,84px);font-weight:750;line-height:1.02;margin:10px 0;letter-spacing:-.02em}
+#pig .g{color:#7be0a8;font-weight:700;font-size:16px}#pig img{width:min(46vw,220px);aspect-ratio:9/16;object-fit:cover;border-radius:18px;box-shadow:0 18px 40px -10px rgba(0,0,0,.6);margin:12px 0}
+#pig .t{font-size:18px;font-weight:650;max-width:420px}#pig .pdl{position:relative;z-index:5;margin-top:22px;border:0;border-radius:14px;padding:13px 20px;background:#fff;color:#1d1a52;font:650 15px Geist,system-ui,sans-serif;cursor:pointer}
+.pigc{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;cursor:pointer;color:#fff;background:linear-gradient(110deg,#2b2a7a,#7c79d8 70%,#f6b48a);border:1px solid rgba(255,255,255,.25)}
+.pigc b{display:block;font-size:15px}.pigc small{font-size:12.5px;opacity:.9}.pigc .pi2{font-size:26px}.pigc .go2{margin-left:auto;padding:8px 14px;border-radius:12px;background:#fff;color:#1d1a52;font-weight:650;font-size:13px;text-shadow:none}
+</style>
+<script>
+(()=>{const $i=i=>document.getElementById(i),E=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const big=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' mln':n>=1e4?Math.round(n/1e3)+' tys.':n>=1e3?(n/1e3).toFixed(1).replace('.',',')+' tys.':String(n);
+ const dd=s=>new Date(s+'T12:00').toLocaleDateString('pl-PL',{day:'numeric',month:'long'});
+ let D=null,k=0,tm=null,S=[];
+ function slajdy(){const w=D.wys,o=D.obs,n=D.najlepszy;S=[
+  `<small>${dd(D.od)} – ${dd(D.do)}</small><div class="big">Twój<br>tydzień</div><small>w Centrum</small>`,
+  `<small>wyświetlenia</small><div class="big">${big(w.teraz)}</div>${w.proc!=null?`<span class="g">${w.proc>0?'+':''}${w.proc}% do poprzedniego tygodnia</span>`:''}`,
+  n?`<small>najlepszy post</small>${n.thumb?`<img src="${E(n.thumb)}" referrerpolicy="no-referrer" alt="">`:''}<div class="t">„${E(n.tytul)}”</div><span class="g">${big(n.wys)} wyświetleń</span>`:null,
+  `<small>nowi obserwujący</small><div class="big">${o.teraz>0?'+':''}${o.teraz}</div>${o.proc!=null?`<span class="g">${o.proc>0?'+':''}${o.proc}% do poprzedniego</span>`:''}`,
+  D.kcal?`<small>pokazane w filmach</small><div class="big">${D.kcal.toLocaleString('pl-PL')}<br>kcal</div><small>${D.dni_kcal} ${D.dni_kcal===1?'dzień':'dni'} · średnio ${Math.round(D.kcal/Math.max(1,D.dni_kcal)).toLocaleString('pl-PL')} kcal</small>`:null,
+  `<small>${D.dzien_serii?'Dzień '+D.dzien_serii+' / 100':D.posty.teraz+' postów w tym tygodniu'}</small><div class="big">Dzięki!</div><small>${D.posty.teraz} postów · do zobaczenia w kolejnym tygodniu</small><button class="pdl" id="pdl">⬇ Pobierz obrazek na relację</button>`].filter(Boolean)}
+ function show(i){if(i>=S.length){zamknij();return}k=Math.max(0,i);$i('psl').innerHTML=`<div class="sl">${S[k]}</div>`;
+  [...$i('pbars').children].forEach((b,j)=>{b.className=j<k?'d':j===k?'on':'';const x=b.firstChild;x.style.animation='none';x.offsetWidth;x.style.animation=''});
+  clearTimeout(tm);if(k<S.length-1)tm=setTimeout(()=>show(k+1),5000);const dl=$i('pdl');if(dl)dl.onclick=e=>{e.stopPropagation();obrazek()}}
+ function otworz(){if(!D)return;slajdy();$i('pbars').innerHTML=S.map(()=>'<i><b></b></i>').join('');$i('pig').hidden=false;
+  try{const pd=parent.document;if(!pd.getElementById('telcss')){const st=pd.createElement('style');st.id='telcss';st.textContent='body.tel-open .tbar,body.tel-open #hm-fab,body.tel-open #qfab{display:none!important}';pd.head.appendChild(st)}pd.body.classList.add('tel-open')}catch(z){}
+  try{localStorage.setItem('pig-'+D.do,'1')}catch(z){}show(0)}
+ function zamknij(){clearTimeout(tm);$i('pig').hidden=true;try{parent.document.body.classList.remove('tel-open')}catch(z){}}
+ $i('px').onclick=zamknij;document.querySelectorAll('#pig .pnav span').forEach(s=>s.onclick=()=>show(k+(+s.dataset.d)));
+ addEventListener('keydown',e=>{if($i('pig').hidden)return;if(e.key==='Escape')zamknij();if(e.key==='ArrowRight')show(k+1);if(e.key==='ArrowLeft')show(k-1)});
+ function obrazek(){const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,1920);gr.addColorStop(0,'#1c1a5e');gr.addColorStop(.58,'#5b63c9');gr.addColorStop(1,'#f4b896');g.fillStyle=gr;g.fillRect(0,0,1080,1920);
+  g.fillStyle='#fff';g.textAlign='center';const f=(w,sz)=>g.font=`${w} ${sz}px Geist, system-ui, sans-serif`;
+  f(500,44);g.globalAlpha=.85;g.fillText(`${dd(D.od)} – ${dd(D.do)}`,540,300);g.globalAlpha=1;f(800,130);g.fillText('Mój tydzień',540,460);
+  const rows=[['wyświetlenia',big(D.wys.teraz),D.wys.proc!=null?(D.wys.proc>0?'+':'')+D.wys.proc+'%':''],['nowi obserwujący',(D.obs.teraz>0?'+':'')+D.obs.teraz,''],['postów',String(D.posty.teraz),''],D.kcal?['zjedzone w filmach',D.kcal.toLocaleString('pl-PL')+' kcal','']:null].filter(Boolean);
+  rows.forEach((r,i)=>{const y=700+i*250;g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.roundRect(120,y-120,840,200,40);g.fill();g.fillStyle='#fff';f(500,40);g.globalAlpha=.85;g.fillText(r[0],540,y-50);g.globalAlpha=1;f(800,92);g.fillText(r[1],540,y+50);if(r[2]){f(700,40);g.fillStyle='#7be0a8';g.fillText(r[2],540,y+100);g.fillStyle='#fff'}});
+  f(600,46);g.fillText(D.dzien_serii?`Dzień ${D.dzien_serii} / 100`:'',540,1780);
+  c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`tydzien-${D.do}.png`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},'image/png')}
+ async function laduj(){try{D=await (await fetch('/api/tydzien/pigulka')).json()}catch(e){return}
+  let widziane=false;try{widziane=localStorage.getItem('pig-'+D.do)==='1'}catch(z){}
+  const al=document.getElementById('alerts');if(!al)return;document.getElementById('pigc')?.remove();
+  if(D.pokaz&&!widziane){const c=document.createElement('div');c.id='pigc';c.className='pigc';c.innerHTML=`<span class="pi2">🎁</span><div><b>Twój tydzień jest gotowy</b><small>${big(D.wys.teraz)} wyświetleń · ${D.obs.teraz>0?'+':''}${D.obs.teraz} obserwujących</small></div><span class="go2">Zobacz</span>`;c.onclick=()=>{otworz();c.remove()};al.before(c)}}
+ window.PIGULKA=()=>{if(D)otworz();else laduj().then(otworz)};
+ laduj();addEventListener('message',e=>{if(e.data&&e.data.pigulka)window.PIGULKA()})})();
+</script>
 </body></html>
