@@ -1720,7 +1720,7 @@ addEventListener('message', e => { if (e.origin === location.origin && e.data &&
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(kbFix, 300); });
 $('#vframe').addEventListener('load', sizeApp, true);
 sizeApp();
-addEventListener('message', e => { if (e.origin !== location.origin || !e.data) return; if (e.data.go) setView(e.data.go, true); if (e.data.setTheme) setTheme(e.data.setTheme, true);
+addEventListener('message', e => { if (e.origin !== location.origin || !e.data) return; if (e.data.hash) { const h = '#' + String(e.data.hash).replace(/^#/, ''); if (location.hash !== h) location.hash = h; else route(); return; } if (e.data.go) setView(e.data.go, true); if (e.data.setTheme) setTheme(e.data.setTheme, true);
   if (typeof e.data.notifs === 'number') nBadgeSet(e.data.notifs); });
 document.body.classList.add('lg');
 // #powiadomienia=ID (kliknięcie w push) – otwiera konkretne powiadomienie
@@ -1728,6 +1728,7 @@ function route() {
   const q = new URLSearchParams(location.search);
   if (q.get('embed') === 'stats') { setView(({zdrowie: 'stats-zd', pozaskala: 'stats-ps', prywatne: 'stats'})[q.get('g')] || 'stats-ps'); return; }
   const [v, id] = location.hash.slice(1).split('=');
+  if (v === 'montazownia' && id) { try { localStorage.setItem('mont-open', decodeURIComponent(id) + '|' + Date.now()); } catch (e) {} }   // #montazownia=<film> otwiera ten film
   setView(v);
   if (v === 'powiadomienia' && id) {
     const f = $('#vframe').querySelector('iframe[data-v="powiadomienia"]');
@@ -2340,6 +2341,12 @@ body:not(.s-wide) #snind:before{left:-13px}
    const fresh=el&&el.tagName==='IFRAME'&&!(el.contentDocument&&el.contentDocument.readyState==='complete');if(!fresh)setTimeout(navDone,260)});
  };
 })();
+</script>
+<script>
+// spacja w „Edytuj klipy” działa też, gdy kursor/fokus jest na pasku bocznym centrum (przekazujemy ją do ramki z edytorem)
+addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat)return;const t=e.target;if(/INPUT|TEXTAREA|SELECT/.test(t.tagName||'')||t.isContentEditable)return;
+ const f=[...document.querySelectorAll('#vframe iframe')].find(x=>x.classList.contains('on'));let w;try{w=f&&f.contentWindow;if(!w||!w.document.getElementById('edov'))return}catch(x){return}
+ e.preventDefault();w.dispatchEvent(new w.KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true}));try{f.focus()}catch(x){}});
 </script>
 </body>
 </html>

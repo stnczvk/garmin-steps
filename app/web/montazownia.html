@@ -235,7 +235,7 @@ details.grp{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}det
 :root[data-theme=light] .fh .fht,:root[data-theme=light] .fh .fhs{color:#fff}:root[data-theme=light] .fcard{background:#fff;border-color:rgba(0,0,0,.08)}:root[data-theme=light] .capbox{background:#f6f5fb}
 @media(max-width:900px){.fh{grid-template-columns:minmax(0,1fr);padding:16px}.fhv{max-width:280px;margin:0 auto}}
 @media (prefers-reduced-motion:reduce){.ksc,.fhv{transition:none}}
-</style>
+.kpbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:8px;border-radius:14px;background:rgba(36,32,96,.85);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.kpbar span{flex:1;font-size:13px}.kpg img.sel{outline:3px solid #fff;outline-offset:-3px;box-shadow:0 0 20px -4px #f6b48a;transform:scale(.96)}.kpg img{transition:transform .15s}</style>
 <style id="nox">/*nox-bar*/@media(max-width:900px){body{padding-bottom:calc(100px + var(--sab,0px))!important}}html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports (overflow:clip){html,body{overflow-x:clip}}img,video,iframe{max-width:100%}</style>
 </head>
 <body class="lg">
@@ -786,7 +786,7 @@ sc.style.display='block';
  G.kd=e=>{if(!document.body.contains(tl)||/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))||e.target.isContentEditable)return;
   const M=e.metaKey||e.ctrlKey,[i,t]=at(T()),c=C[i],k=K[i],tt=Math.round(t*10)/10;
   const zmien=f=>{e.preventDefault();if(PLAY)stop();pushH(i);f();if(c.od!=null&&c.od<.05)c.od=null;if(c.do!=null&&c.do>k.dur-.05)c.do=null;SEL=G.sel=i;render();save(i);seekTo(i,Math.max(L(i),Math.min(R(i),tt)))};
-  if(e.code==='Space'||e.key===' '){e.preventDefault();$('tlplay').click();return}
+  if(e.code==='Space'||e.key===' '){e.preventDefault();if(e.target&&e.target.nodeType===1&&e.target!==document.body)e.target.blur();$('tlplay').click();return}
   if(M&&e.key.toLowerCase()==='b'){e.preventDefault();if(tt>L(i)+.1&&tt<R(i)-.1&&!SP[i].includes(tt)){SP[i].push(tt);SP[i].sort((a,b)=>a-b);SEL=G.sel=i;render();toast('Podzielone – Delete usuwa kawałek pod suwakiem.')}return}
   if(!M&&(e.key==='Delete'||e.key==='Backspace')){const pts=[L(i),...SP[i].filter(x=>x>L(i)&&x<R(i)),R(i)],a=pts.filter(x=>x<=tt+.01).pop(),b=pts.find(x=>x>tt+.01);if(a==null||b==null)return;
    if(a<=L(i)+.01&&b>=R(i)-.01)return toast('Najpierw podziel klip (Cmd+B).');
@@ -963,22 +963,34 @@ async function opisCard(el,force,make){if(!el)return;const [kind,id]=el.dataset.
  el.querySelectorAll('textarea').forEach(t=>t.oninput=()=>paint(t.dataset.ta));
  el.querySelector('[data-again]').onclick=()=>opisCard(el,true)}
 // kiedy film idzie do publikacji (z planera)
-async function fPub(id){const c=$('fpub');if(!c)return;let it=null;try{it=((await (await fetch('/api/planer')).json()).items||[]).find(x=>x.src==='food:'+id)}catch(e){}
+let PLI=[];
+async function fPub(id){const c=$('fpub');if(!c)return;let it=null;try{PLI=(await (await fetch('/api/planer')).json()).items||[];it=PLI.find(x=>x.src==='food:'+id)}catch(e){}
  if(!it){c.textContent='📅 nie ma w planerze';return}const t=it.when?new Date(it.when.length>10?it.when:it.when*1000):null;
  const S={draft:'do zatwierdzenia',approved:'zaplanowany',published:'opublikowany',error:'błąd publikacji'};
  c.textContent=`📅 ${t&&!isNaN(t)?t.toLocaleString('pl-PL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+', ':''}${S[it.status]||it.status}`;
- if(it.status==='published'){const p=$('fpp');if(p){p.className='d';p.querySelector('i').textContent='✓'}}}
+ if(it.status==='published'){const p=$('fpp');if(p){p.className='d';p.querySelector('i').textContent='✓'}}
+ // zatwierdzanie posta prosto z Montażowni (film i karuzela z tego dnia)
+ const its=PLI.filter(x=>(x.src==='food:'+id||x.src==='karu:'+id)&&x.status==='draft');const row=document.querySelector('.fhi .row');
+ if(its.length&&row&&!document.getElementById('fapv')){const b=document.createElement('button');b.className='btn pri';b.id='fapv';b.textContent=its.length>1?`✓ Zatwierdź posty (${its.length})`:(its[0].kind==='karuzela'?'✓ Zatwierdź karuzelę':'✓ Zatwierdź post');
+  b.onclick=async()=>{b.disabled=true;b.textContent='Zatwierdzam…';let ok=true;for(const x of its){try{const r=await fetch(`/api/planer/${x.id}/approve`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});ok=ok&&r.ok}catch(e){ok=false}}
+   b.textContent=ok?'✓ Zatwierdzone':'Nie wyszło – spróbuj w Planerze';if(ok){c.textContent=c.textContent.replace('do zatwierdzenia','zaplanowany');toast('Zatwierdzone – pójdzie o zaplanowanej godzinie')}};
+  row.prepend(b)}}
 // ręczny wybór zdjęć do karuzeli: kilkanaście klatek z każdego posiłku, klik = nowa karuzela
 async function karuPick(id,fresh){const box=$('kpk');box.innerHTML='<p class="mut">Wyciągam klatki z nagrań… (do minuty)</p>';
  let J;try{J=await (await fetch(`/api/mont/${id}/karu-kand${fresh?'?fresh=1':''}`)).json()}catch(e){box.innerHTML='<p class="mut">Nie wyszło – brak połączenia.</p>';return}
  if(J.error){box.innerHTML=`<p class="mut">Nie wyszło: ${esc(J.error)}</p>`;return}
  box.innerHTML=`<div class="kpk">${J.meals.map((m,i)=>`<div class="kpm"><b>${esc(m.name)}</b>${J.wybor[m.clip]!=null?` <button class="lnk" data-reset="${esc(m.clip)}">↺ automatycznie</button>`:''}
   <div class="kpg">${m.cands.map(c=>`<img src="/api/mont/${id}/karu-kand/${c.file}?v=${Date.now()}" data-clip="${esc(m.clip)}" data-t="${c.t}" class="${J.wybor[m.clip]==c.t?'on':''}" loading="lazy" alt="">`).join('')}</div></div>`).join('')}
-  <p class="mut" style="font-size:11.5px">Stuknij zdjęcie – slajd tego posiłku zrobi się od nowa. <button class="lnk" id="kfresh">Wyciągnij klatki jeszcze raz</button></p></div>`;
+  <p class="mut" style="font-size:11.5px">Zaznacz nowe zdjęcia (po jednym na posiłek, możesz kilka posiłków naraz) i kliknij „Zmień zdjęcia”. <button class="lnk" id="kfresh">Wyciągnij klatki jeszcze raz</button></p></div>`;
  const go=async body=>{box.querySelectorAll('img').forEach(x=>x.style.pointerEvents='none');toast('Robię karuzelę od nowa…');
   const r=await (await fetch(`/api/mont/${id}/karu-wybor`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json().catch(()=>({error:'brak połączenia'}));
   if(r.error){toast('Nie wyszło: '+r.error);box.querySelectorAll('img').forEach(x=>x.style.pointerEvents='')}else{toast('Karuzela gotowa ✓');await karuLoad(id,1);karuPick(id,false)}};
- box.querySelectorAll('img[data-clip]').forEach(im=>im.onclick=()=>go({clip:im.dataset.clip,t:+im.dataset.t}));
+ // zaznaczasz po jednym zdjęciu dla kilku posiłków, potem jeden przycisk – karuzela robi się od nowa raz
+ const SEL={};const bar=document.createElement('div');bar.className='kpbar';bar.innerHTML='<span id="kpn"></span><button class="btn pri" id="kpok">🖼 Zmień zdjęcia</button><button class="btn" id="kpx">Anuluj</button>';bar.hidden=true;box.querySelector('.kpk').prepend(bar);
+ const upd=()=>{const n=Object.keys(SEL).length;bar.hidden=!n;$('kpn').textContent=n===1?'Wybrane: 1 posiłek':`Wybrane: ${n} posiłki`;
+  box.querySelectorAll('img[data-clip]').forEach(x=>x.classList.toggle('sel',SEL[x.dataset.clip]===+x.dataset.t))};
+ box.querySelectorAll('img[data-clip]').forEach(im=>im.onclick=()=>{const c=im.dataset.clip,t=+im.dataset.t;if(SEL[c]===t)delete SEL[c];else SEL[c]=t;upd()});
+ $('kpok').onclick=()=>go({wybor:{...SEL}});$('kpx').onclick=()=>{for(const k in SEL)delete SEL[k];upd()};
  box.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>go({clip:b.dataset.reset,reset:1}));
  $('kfresh').onclick=()=>karuPick(id,true)}
 // opis do publikacji (TikTok + Instagram) – generowany na żądanie, zapamiętany
@@ -1237,7 +1249,7 @@ L();setInterval(L,8000)})();
   const pr=d.getElementById('tlplay')&&d.getElementById('tlplay').parentElement;if(pr){const z=d.getElementById('tlzoom');pr.insertBefore(T,z&&z.parentElement===pr?(z.previousElementSibling||z):null)}else sel.parentElement.insertBefore(T,sel)}
  // pasy Głos i Karty + linijka czasu (jak w podglądzie)
  const tin=d.getElementById('tlin');if(tin&&typeof G!=='undefined'&&G.r&&G.r.klipy){const C=[...tin.querySelectorAll(':scope>.tlc')],rows=[...d.querySelectorAll('#stl>div[style*="grid-template-columns:22px"]')];
-  const fs=x=>{const m=(x||'').match(/(\d+):(\d+(?:\.\d+)?)/);return m?+m[1]*60+ +m[2]:0};const T=fs(d.getElementById('tltime')&&d.getElementById('tltime').textContent)+fs(d.getElementById('tltot')&&d.getElementById('tltot').textContent);
+  const fs=x=>{const m=(x||'').match(/(\d+):(\d+(?:\.\d+)?)/);return m?+m[1]*60+ +m[2]:0};const T=fs(d.getElementById('tltot')&&d.getElementById('tltot').textContent);   // długość całego filmu (wcześniej dodawał się bieżący czas → linijka rosła bez końca)
   const box=C.map(c=>({l:parseFloat(c.style.left)||0,w:parseFloat(c.style.width)||0,n:+c.dataset.i+1}));
   const sig=box.map(b=>[b.l|0,b.w|0,b.n].join(',')).join(';')+'|'+(T|0)+'|'+G.r.klipy.map(k=>(k.glos?1:0)+(k.glos_dur||'')).join('')+'|'+rows.map(r=>{const o=r.querySelector('select');return o&&o.selectedIndex>=0?o.options[o.selectedIndex].text:''}).join('/');
   if(tin.dataset.sky!==sig){tin.dataset.sky=sig;tin.querySelectorAll('.skl').forEach(e=>e.remove());

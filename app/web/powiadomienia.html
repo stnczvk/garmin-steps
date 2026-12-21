@@ -83,9 +83,14 @@ function render(){
    <button class="x" data-del="${n.id}" title="Usuń" aria-label="Usuń powiadomienie">×</button>
    <div class="more" id="m${n.id}"></div></div>`});
  $('list').innerHTML=h;
- $('list').querySelectorAll('.n').forEach(el=>el.onclick=e=>{if(e.target.closest('a'))return;const x=e.target.closest('[data-del]');if(x){del(+x.dataset.del,el);return}toggle(+el.dataset.id)});
+ $('list').querySelectorAll('.n').forEach(el=>el.onclick=e=>{if(e.target.closest('a'))return;const x=e.target.closest('[data-del]');if(x){del(+x.dataset.del,el);return}
+  const n=D.items.find(q=>q.id===+el.dataset.id);   // kliknięcie przenosi tam, czego dotyczy powiadomienie (szczegóły sygnałów skanera dalej rozwijają się w miejscu)
+  if(n&&!n.data?.signal&&openUrl(n)){return}toggle(+el.dataset.id)});
  if(OPEN)fill(OPEN);
 }
+function openUrl(n){const h=String(n.url||'').split('#')[1]||'';const v=h||VIEW[n.kind];if(!v)return false;
+ if(!n.read){n.read=true;D.unread=Math.max(0,D.unread-1);fetch('/api/notifs/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:n.id})}).catch(()=>{});badge()}
+ parent.postMessage(h?{hash:h}:{go:v},location.origin);return true}
 async function toggle(id,force){
  OPEN=OPEN===id&&!force?null:id;
  const n=D.items.find(x=>x.id===id);

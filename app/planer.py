@@ -276,7 +276,9 @@ def _add(item):
         save(P)
     try:
         from extra import push_all
-        push_all("📤 Post do zatwierdzenia", f"{item['label']} – publikacja {datetime.fromtimestamp(item['when'], TZ):%d.%m %H:%M}", "/#tresci")
+        _src = str(item.get("src") or "")
+        push_all("📤 Post do zatwierdzenia", f"{item['label']} – publikacja {datetime.fromtimestamp(item['when'], TZ):%d.%m %H:%M}",
+                 f"/#montazownia={_src.split(':', 1)[1]}" if _src.startswith(("food:", "karu:")) else "/#tresci")   # film/karuzela → podgląd w Montażowni
     except Exception:
         pass
     return item

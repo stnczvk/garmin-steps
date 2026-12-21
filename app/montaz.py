@@ -325,7 +325,10 @@ async def karu_wybor(jid: str, req: Request):
         W = json.loads(wf.read_text(encoding="utf-8"))
     except Exception:
         W = {}
-    if b.get("reset"):
+    if isinstance(b.get("wybor"), dict):   # kilka posiłków naraz: {klip: czas klatki} – karuzela robi się od nowa tylko raz
+        for k, v in b["wybor"].items():
+            W[str(k)] = float(v)
+    elif b.get("reset"):
         W.pop(str(b.get("clip")), None)
     else:
         W[str(b["clip"])] = float(b["t"])
@@ -1805,6 +1808,7 @@ def vlog_check(jid):
         dur, probs, warns = _probe(f)
     except Exception as e:
         dur, probs, warns = 0, [], [f"nie udało się sprawdzić podglądu ({str(e)[:60]})"]
+    warns = [w for w in warns if "przekl" not in str(w).lower()]   # bez uwag o przekleństwach
     res = {"at": time.time(), "duration": round(dur), "problems": probs, "warnings": warns, "ok": not probs, "review": "", "fix": ""}
     try:
         from agency import ai_ready_any as ai_ready, claude_first as claude, as_json
@@ -1909,7 +1913,7 @@ def check(jid):
         if ai_ready() and (rap or tr):
             txt = claude("Jesteś strażnikiem montażu krótkich filmów „daily jedzenie” (TikTok/Reels, po polsku). "
                          "Dostajesz raport automatycznych cięć i transkrypcję klipów. Sprawdź: czy nie zostały powtórzone zdania, "
-                         "czy nie wycięto czegoś ważnego, czy kolejność posiłków ma sens, czy są przekleństwa/pomyłki.\n\n"
+                         "czy nie wycięto czegoś ważnego, czy kolejność posiłków ma sens, czy są pomyłki. Przekleństw NIE zgłaszaj – autor zostawia je świadomie.\n\n"
                          f"Tytuł: {' / '.join(st.get('title') or [])}\nDługość: {dur:.0f} s\n{_btxt(base)}\n\nRAPORT:\n{rap}\n\nTRANSKRYPCJA:\n{tr}\n\n"
                          "Oceniaj WYŁĄCZNIE ten film na podstawie powyższej transkrypcji i raportu – nie zakładaj, co autor powinien był powiedzieć.\n\n"
                          "WAŻNE: transkrypcja jest automatyczna i często przekręca słowa i nazwy (np. sos, potrawy, marki) – takich przekręceń NIE zgłaszaj jako błędów. "
@@ -1924,6 +1928,9 @@ def check(jid):
             # uwaga musi dotyczyć tego filmu: cytat musi naprawdę być w transkrypcji/raporcie – inaczej to zmyślenie strażnika
             norm = lambda x: re.sub(r"[^\wąćęłńóśźż ]", "", re.sub(r"\s+", " ", str(x).lower())).strip()
             cyt = norm(j.get("cytat", ""))
+            if res["fix"] and re.search(r"przekl|wulgar|brzydk\w* słow|cenzur", (res["fix"] + " " + res["review"]).lower()):
+                res["fix"] = ""   # uwagi o przekleństwach wyłączone (decyzja Bartka)
+                res["review"] = re.sub(r"[^.]*(przekl|wulgar)[^.]*\.?\s*", "", res["review"]).strip()
             if res["fix"] and (len(cyt) < 4 or cyt not in norm(tr + " " + rap)):
                 res["review"] = (res["review"] + " (uwaga strażnika pominięta – nie dotyczyła tego, co jest w filmie)")[:600]
                 res["fix"] = ""

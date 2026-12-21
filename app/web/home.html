@@ -241,6 +241,7 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
 .wp{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;padding:6px;border-radius:12px;color:inherit;text-decoration:none}.wp:hover{background:var(--tile)}.wp img{width:40px;height:54px;border-radius:9px;object-fit:cover;background:#2a2640}
 .wp b{display:block;font-size:13px}.wp small{display:block;font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wp u{font-size:11px;text-decoration:none;color:var(--soft)}.mut0{color:var(--faint);font-size:12.5px;margin:6px}
 @media (max-width:760px){.wg{grid-template-columns:1fr}}
+.ph .clip{clip-path:inset(0 round 20px);-webkit-mask-image:-webkit-radial-gradient(white,black);isolation:isolate}.ph .clip video,.ph .clip .scr{border-radius:20px}   /* wszystkie rogi zaokrąglone też w trakcie odtwarzania (Safari/Chrome przy filmie gubiły zaokrąglenie) */
 </style></head>
 <body>
 <main>
@@ -337,7 +338,7 @@ async function alerts(){const out=[];const now=Date.now()/1000;
  const drafts=((PL&&PL.items)||[]).filter(x=>x.status==='draft').sort((a,b)=>a.when-b.when);
  for(const x of drafts.slice(0,3))out.push({c:'#9d8cf0',id:'d'+x.id,th:`<img src="/api/planer/${x.id}/${x.kind==='film'?'thumb':'preview'}" alt="" onerror="this.remove()">`,k:'<i class="ti ti-send"></i>Post do zatwierdzenia',
   b:x.label,s:`Publikacja ${rel(x.when)}, ${(x.platforms||[]).map(p=>({instagram:'Instagram',youtube:'YouTube',tiktok:'TikTok',facebook:'Facebook'})[p]||p).join(', ')}`,
-  acts:`<button class="b1 sm" data-ap="${x.id}"><i class="ti ti-check"></i>Zatwierdź</button>${/^food:/.test(x.src||'')?`<button class="b3" data-go="montazownia" data-job="${x.src.slice(5)}">Podgląd</button>`:`<button class="b3" data-go="tresci">Podgląd</button>`}`});
+  acts:`<button class="b1 sm" data-ap="${x.id}"><i class="ti ti-check"></i>Zatwierdź</button>${/^(food|karu):/.test(x.src||'')?`<button class="b3" data-go="montazownia" data-job="${x.src.split(':')[1]}">Podgląd</button>`:`<button class="b3" data-go="tresci">Podgląd</button>`}`});
  const jobs=((JOBS&&JOBS.jobs)||[]).sort((a,b)=>(b.started||b.at||0)-(a.started||a.at||0));const lj=jobs[0];
  if(lj&&lj.state==='error'&&now-(lj.at||0)<2*86400)out.push({c:'#ff8f86',id:'m'+lj.id,th:'<i class="ti ti-movie-off"></i>',ic:1,k:'<i class="ti ti-alert-triangle"></i>Montaż nie wyszedł',b:((lj.title||[]).filter(Boolean)[0]||'Montaż'),s:(lj.error||lj.step||'').slice(0,120),acts:`<button class="b1 sm" data-go="montazownia">Montażownia</button>`});
  if(lj&&lj.state==='ask')out.push({c:'#f2c46d',id:'a'+lj.id,th:'<i class="ti ti-hand-finger"></i>',ic:1,k:'<i class="ti ti-question-mark"></i>Montaż czeka na Ciebie',b:'Wybierz zapowiedź',s:lj.step||'',acts:`<button class="b1 sm" data-go="montazownia">Wybierz</button>`});
@@ -433,7 +434,7 @@ function day(){
   el.style.setProperty('--w',(pos(nxt)-pos(e.h))/100*$(e.t).offsetWidth+'px');
   const st=e.x.status==='published'?'opublikowany':e.c==='bad'?'błąd':(e.x.platforms||[]).map(p=>({instagram:'IG',youtube:'YT',tiktok:'TT',facebook:'FB'})[p]||p).join(', ');
   el.innerHTML=`<span class="th"><img src="/api/planer/${e.x.id}/${e.x.kind==='film'?'thumb':'preview'}" alt="" loading="lazy" onerror="this.remove()"></span><span><b>${hhmm(e.x.when)} ${esc(lbl(e.x))}</b><small>${esc(st)}</small></span>`;
-  el.title=e.x.label||'';el.onclick=()=>go('tresci');$(e.t).appendChild(el);
+  el.title=e.x.label||'';el.onclick=()=>{const sr=String(e.x.src||'');if(e.t==='#t2'){go('kalendarz-yt')}else if(/^(food|karu):/.test(sr)){try{localStorage.setItem('mont-open',sr.split(':')[1]+'|'+Date.now())}catch(x){}go('montazownia')}else go('tresci')};   // kanały AI → ich kalendarz, Twoje filmy → Montażownia$(e.t).appendChild(el);
   setTimeout(()=>{el.style.transition+=',opacity .45s,transform .5s var(--spring)';el.style.opacity=1;el.style.transform='none'},500+i*100)});
  const left=EV.filter(e=>e.x.status!=='published').length;$('#dsub').textContent=EV.length?`${EV.length} publikacji, ${left?`zostało ${left}`:'wszystko wyszło'}${firstNext?', kolejna o '+hhmm(firstNext.x.when):''}`:'Dziś nic nie jest zaplanowane';
  // montaże dziś
