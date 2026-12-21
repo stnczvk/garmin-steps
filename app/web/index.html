@@ -2463,5 +2463,28 @@ addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat)return;const t=e.ta
  async function n(){try{const P=await (await fetch('/api/planer')).json();const k=(P.items||P.posts||[]).filter(x=>x.status==='draft').length;document.getElementById('qfap').textContent='📤 Zatwierdź posty'+(k?' ('+k+')':'')}catch(e){}}
  setTimeout(n,4000);setInterval(n,300000)})();
 </script>
+
+<div id="cnw" hidden><div class="cnb" role="dialog" aria-modal="true" aria-labelledby="cnt"><div class="cnh"><span class="cni">✨</span><div><b id="cnt">Centrum zaktualizowane</b><small id="cnv"></small></div></div><ul id="cnl"></ul><button id="cnok">Super, dzięki</button></div></div>
+<style>
+#cnw{position:fixed;inset:0;z-index:9800;display:grid;place-items:center;padding:20px;background:rgba(14,12,40,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:cnf .3s ease}#cnw[hidden]{display:none}
+#cnw .cnb{width:min(400px,100%);max-height:80vh;overflow:auto;padding:20px;border-radius:24px;color:#fff;background:rgba(36,32,96,.92);border:1px solid rgba(255,255,255,.22);box-shadow:0 30px 70px -20px rgba(0,0,0,.6);animation:cnu .45s cubic-bezier(.22,1.2,.36,1);font-family:Geist,system-ui,sans-serif}
+#cnw .cnh{display:flex;gap:12px;align-items:center}#cnw .cni{width:46px;height:46px;flex:none;border-radius:15px;display:grid;place-items:center;background:rgba(123,224,168,.25);font-size:23px}
+#cnw .cnh b{display:block;font-size:17px}#cnw .cnh small{font-size:12.5px;color:rgba(255,255,255,.75)}
+#cnw ul{list-style:none;padding:0;margin:16px 0;display:flex;flex-direction:column;gap:11px}#cnw li{display:flex;gap:10px;font-size:14px;line-height:1.45}#cnw li i{font-style:normal;flex:none}
+#cnw button{width:100%;border:0;border-radius:14px;padding:13px;background:#fff;color:#1d1a52;font:650 15px Geist,system-ui,sans-serif;cursor:pointer;text-shadow:none}
+#cnw.out{animation:cnx .25s ease forwards}@keyframes cnf{from{opacity:0}}@keyframes cnu{from{opacity:0;transform:translateY(20px) scale(.95)}}@keyframes cnx{to{opacity:0}}
+</style>
+<script>
+(async()=>{let od='';try{od=localStorage.getItem('cn-ver')||''}catch(e){}
+ let d;try{d=await (await fetch('/api/co-nowego?od='+encodeURIComponent(od))).json()}catch(e){return}
+ if(!d||!d.head)return;const zapisz=()=>{try{localStorage.setItem('cn-ver',d.head)}catch(e){}};
+ if(!od||!(d.zmiany||[]).length){zapisz();return}
+ const E=t=>String(t||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ document.getElementById('cnl').innerHTML=d.zmiany.map(z=>`<li><i>${E(z.ikona)}</i><span>${E(z.tekst)}</span></li>`).join('')+(d.wiecej?`<li><i>➕</i><span>i ${d.wiecej} mniejszych zmian</span></li>`:'');
+ document.getElementById('cnv').textContent='wersja '+d.head+' · '+new Date().toLocaleDateString('pl-PL',{day:'numeric',month:'long'});
+ const w=document.getElementById('cnw');setTimeout(()=>{w.hidden=false;document.getElementById('cnok').focus()},900);
+ const zamknij=()=>{zapisz();w.classList.add('out');setTimeout(()=>{w.hidden=true;w.classList.remove('out')},250)};
+ document.getElementById('cnok').onclick=zamknij;w.onclick=e=>{if(e.target===w)zamknij()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!w.hidden)zamknij()})})();
+</script>
 </body>
 </html>

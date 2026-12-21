@@ -75,3 +75,31 @@ def run(k: str):
         return {"error": (r.stderr or "systemd-run nie zadziałał")[:200]}
     _remote.pop(k, None)
     return {"ok": True}
+
+
+# ---------- „Co nowego” po aktualizacji: zmiany od wersji, którą to urządzenie widziało ostatnio ----------
+_IK = [("face id", "🔐"), ("passkey", "🔐"), ("cich", "🌙"), ("powiadom", "🔔"), ("szybsz", "⚡"), ("ładow", "⚡"), ("widżet", "📱"), ("telefon", "📱"),
+       ("przegląd", "📱"), ("montaż", "✂️"), ("film", "🎬"), ("planer", "🗓"), ("tydzień", "🗓"), ("statyst", "📊"), ("odpala", "🚀"), ("rekord", "🏆"),
+       ("pomysł", "💡"), ("ikon", "🎨"), ("kolor", "🎨"), ("wygląd", "🎨"), ("niebo", "🎨"), ("logo", "🎨"), ("napis", "🔤"), ("napraw", "🛠"), ("błąd", "🛠")]
+
+
+@router.get("/api/co-nowego")
+def co_nowego(od: str = ""):
+    src = APPS["centrum"]["src"]
+    head = _git(src, "rev-parse", "--short=7", "HEAD")
+    if not head:
+        return {"head": "", "zmiany": []}
+    if not od or od == head:
+        return {"head": head, "zmiany": []}
+    rng = f"{od}..HEAD" if _git(src, "cat-file", "-t", od) == "commit" else "HEAD~1..HEAD"
+    msgs = [m for m in _git(src, "log", "--format=%s", "-n", "15", rng).splitlines() if m.strip()]
+    out, seen = [], set()
+    for m in msgs:
+        for part in [p.strip(" .") for p in m.replace(" – ", ": ").split(";") if p.strip()]:
+            k = part.lower()[:40]
+            if k in seen or len(part) < 6:
+                continue
+            seen.add(k)
+            ik = next((i for w, i in _IK if w in part.lower()), "✨")
+            out.append({"ikona": ik, "tekst": part[0].upper() + part[1:]})
+    return {"head": head, "zmiany": out[:8], "wiecej": max(0, len(out) - 8)}
