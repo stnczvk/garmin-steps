@@ -822,7 +822,7 @@ function openEd(j,studio){studio=studio||STUDIO;G.studio=studio;G.kart=null;let 
   const r=await (await fetch(`/api/mont/${j.id}/${j.state==='glos'?'start':'redo'}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json().catch(()=>({error:'brak połączenia'}));
   if(!r.ok){b.disabled=false;b.textContent='✂️ Zmontuj ponownie';return okno('❌ Montaż nie ruszył',esc(r.error||''),true)}
   okno('✂️ Montaż ruszył',(r.queued?'Jest w kolejce – ruszy zaraz po poprzednim montażu.':'Film się montuje, zwykle 2–5 minut – dostaniesz powiadomienie, gdy będzie gotowy.')+'<br><br>OK przeniesie Cię do Montażowni.',false,
-   ()=>{try{localStorage.setItem('mont-sel',j.id)}catch(x){}try{parent.setView('montazownia',true)}catch(x){}});
+   ()=>{try{localStorage.setItem('mont-sel',j.id);localStorage.setItem('mont-open',j.id+'|'+Date.now())}catch(x){}try{parent.setView('montazownia',true)}catch(x){}});
   j.state='working';clearInterval(G.mp);G.mp=setInterval(async()=>{let st;try{st=await (await fetch(`/api/mont/${j.id}`)).json()}catch(e){return}
    if(!$('edgo')){clearInterval(G.mp);return}
    if(st.state==='done'){clearInterval(G.mp);b.disabled=false;b.textContent='✂️ Zmontuj ponownie';j.state='done';okno('✅ Film gotowy','Montaż skończony – film jest w Montażowni.')}
