@@ -285,6 +285,18 @@ def _openai(prompt, model, max_tokens, system="", web=False):
                    for c in o.get("content", []) if c.get("type") == "output_text")
 
 
+def ai_json(prompt, model=SMART, max_tokens=1500, system="", web=False):
+    """claude() + as_json() z ponowieniem: przy uciętej/niepoprawnej odpowiedzi drugi raz z większym limitem i przypomnieniem o samym JSON."""
+    txt = claude(prompt, model, max_tokens, system, web)
+    try:
+        return as_json(txt)
+    except ValueError:
+        print(f"ai_json: brak JSON ({len(txt)} znaków, koniec: {txt[-120:]!r}) – ponawiam z większym limitem", flush=True)
+    txt = claude(prompt + "\n\nWAŻNE: odpowiedz WYŁĄCZNIE kompletnym, poprawnym JSON (bez komentarzy i tekstu przed/po). Pisz zwięźle, żeby JSON się zmieścił.",
+                 model, min(32000, int(max_tokens * 1.8)), system, web)
+    return as_json(txt)
+
+
 def as_json(txt):
     """Pierwszy poprawny obiekt/tablica JSON z odpowiedzi modelu (ignoruje tekst i źródła dopisane przed/po)."""
     m = re.search(r"```(?:json)?\s*(.*?)```", txt, re.S)
@@ -828,6 +840,17 @@ async def inbox_send(cid: str, req: Request):
     return {"ok": True}
 
 
+def _raz(co, now):
+    """Zadanie z harmonogramu najwyżej raz dziennie – także po restarcie aplikacji (zapis w pliku)."""
+    R = _read("agency_runs.json", {})
+    d = now.strftime("%Y-%m-%d")
+    if R.get(co) == d:
+        return False
+    R[co] = d
+    _write("agency_runs.json", R)
+    return True
+
+
 # ---------- Analityk kont prywatnych: raport tygodniowy z Twoich prywatnych kont ----------
 def private_report(force=False):
     from social import _read as sread
@@ -1337,13 +1360,16 @@ def _loop():
                 backup()
             if ai_ready() and s["autopilot"] and s.get("shorts") and now.weekday() in (0, 3) and now.hour == 5 and done_tr != now.date():
                 done_tr = now.date()
-                trends()
+                if _raz("trends", now):
+                    trends()
             if ai_ready() and now.weekday() == 0 and now.hour == 8 and done_priv != now.date():
                 done_priv = now.date()
-                private_report()
+                if _raz("private", now):   # po restarcie (aktualizacja centrum) nie robi raportu drugi raz tego samego dnia
+                    private_report()
             if ai_ready() and now.hour == 7 and done_ret != now.date():
                 done_ret = now.date()
-                retention()
+                if _raz("retention", now):
+                    retention()
             if ai_ready() and settings().get("inbox", True) and time.time() - last_inbox > 1800:
                 last_inbox = time.time()
                 inbox()

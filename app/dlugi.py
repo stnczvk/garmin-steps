@@ -14,7 +14,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, JSONResponse
 
 from social import DIR, _read, _write
-from agency import claude, as_json, log, _pz_account, TZ, SMART
+from agency import claude, as_json, ai_json, log, _pz_account, TZ, SMART
 from skills import sk
 
 router = APIRouter()
@@ -137,12 +137,12 @@ Return ONLY JSON:
                        scene="a calm, detailed period scene (people, place, objects) matching the narration") \
         .replace('"narration":"150-230 words"', '"narration":"280-320 words"').replace("7-9 visual scene descriptions", "6 visual scene descriptions") + """
 The sum of all narration must be 1700-1900 words (NEVER more than 1950 – the video must stay under 15 minutes)."""
-    r = _chk(as_json(claude(p, SMART, 12000, system=sk("reel", "hook"))))
+    r = _chk(ai_json(p, SMART, 12000, system=sk("reel", "hook")))
     r = _wydluz(r, 1700, "290-320")
-    fx = as_json(claude("You are a strict history fact-checker for a general-audience documentary. Below is the script JSON. "
+    fx = ai_json("You are a strict history fact-checker for a general-audience documentary. Below is the script JSON. "
                         "Fix anything wrong, anachronistic or presented as certain when historians disagree (add 'historians believe'); "
                         "remove invented quotes and named people you are not sure existed. Keep style, length, structure and scenes the same. "
-                        "Return ONLY the corrected JSON.\n\n" + json.dumps(r, ensure_ascii=False), SMART, 14000))
+                        "Return ONLY the corrected JSON.\n\n" + json.dumps(r, ensure_ascii=False), SMART, 14000)
     try:
         r = {**r, **_chk(fx)} if fx else r
     except Exception:
@@ -183,12 +183,12 @@ Return ONLY JSON:
 Also add "outfit": "Max's outfit for this episode that hints at the company/industry by colours and style only (e.g. warehouse vest,
 pilot uniform, fast-food cap and apron, lab coat, business suit), ALWAYS keeping his red necktie, never logos, names or text".
 The sum of all narration must be 1300-1600 words."""
-    r = _chk(as_json(claude(p, SMART, 7000, system=sk("reel", "hook"))))
+    r = _chk(ai_json(p, SMART, 7000, system=sk("reel", "hook")))
     r = _wydluz(r, 1350, "220-260")
-    fx = as_json(claude("You are a strict fact-checker for a general-audience business history video. Below is the script JSON. "
+    fx = ai_json("You are a strict fact-checker for a general-audience business history video. Below is the script JSON. "
                         "Fix any claim that is wrong, exaggerated or not well documented; round uncertain numbers and add 'about'; "
                         "turn unproven accusations into 'according to reports'. Keep style, length, structure, scenes and outfit the same. "
-                        "Return ONLY the corrected JSON.\n\n" + json.dumps(r, ensure_ascii=False), SMART, 8000))
+                        "Return ONLY the corrected JSON.\n\n" + json.dumps(r, ensure_ascii=False), SMART, 8000)
     try:
         r = {**r, **_chk(fx)} if fx else r
     except Exception:
@@ -230,7 +230,7 @@ Return ONLY JSON:
                        thumb="Stick with a funny confused or shocked face, one clear focal object, bold composition",
                        scene="what Stick and Bolt do, funny visual exaggeration") + """
 The sum of all narration must be 1250-1500 words (8-10 minutes: from 8 minutes YouTube can show mid-roll ads)."""
-    return _wydluz(_chk(as_json(claude(p, SMART, 7000, system=sk("reel", "hook")))), 1200, "200-240")
+    return _wydluz(_chk(ai_json(p, SMART, 7000, system=sk("reel", "hook"))), 1200, "200-240")
 
 
 def script_zdrowie(used):
@@ -254,14 +254,14 @@ Return ONLY JSON:
                        scene="what Walt does or a simple flat anatomy/body diagram") + """
 Also add "sources": ["3-6 real, well-known sources by organisation and topic, e.g. CDC - Physical Activity Guidelines for Older Adults"].
 The sum of all narration must be 1300-1600 words."""
-    r = _chk(as_json(claude(p, SMART, 7000, system=sk("reel", "hook"))))
+    r = _chk(ai_json(p, SMART, 7000, system=sk("reel", "hook")))
     r = _wydluz(r, 1350, "220-260")
     # sprawdzanie faktów: drugi przebieg poprawia przesadzone albo wątpliwe twierdzenia (zdrowie = YouTube patrzy szczególnie)
-    fx = as_json(claude("You are a strict medical fact-checker for a general-audience health video. Below is the script JSON. "
+    fx = ai_json("You are a strict medical fact-checker for a general-audience health video. Below is the script JSON. "
                         "Fix any claim that is exaggerated, not mainstream evidence, too specific (exact numbers you are not sure about), "
                         "or could be harmful advice; soften to what is well established. Keep everything else (style, length, structure, scenes) the same. "
                         "Remove any source that you are not sure exists. Return ONLY the corrected JSON.\n\n" + json.dumps(r, ensure_ascii=False),
-                        SMART, 8000))
+                        SMART, 8000)
     try:
         r = _chk(fx) if fx else r
     except Exception:
@@ -283,12 +283,12 @@ def _wydluz(r, min_words, per):
     if n >= min_words:
         return r
     try:
-        x = _chk(as_json(claude(
+        x = _chk(ai_json(
             f"This YouTube script is too short ({n} words of narration, it must be at least {min_words}). Expand EVERY chapter's narration to "
             f"{per} words by adding concrete, useful detail: a relatable everyday example, a simple explanation of why it happens, "
             "and one practical tip. Keep the same voice, style, facts policy, title and structure; add 2-3 extra scenes to each chapter "
             "for the new parts. No filler, no repetition. Return ONLY the full JSON in the same format.\n\n" + json.dumps(r, ensure_ascii=False),
-            SMART, 9000)))
+            SMART, 9000))
         if _slowa(x) > n:
             log(LOG, f"Scenariusz wydłużony: {n} → {_slowa(x)} słów", "info")
             return {**r, **x}
@@ -312,7 +312,7 @@ Return ONLY JSON:
 "tags":["8-12 search phrases"],"thumbnail_prompt":"Stick with a shocked face in the most dramatic moment, bold composition",
 "chapters":[{{"title":"short chapter title","narration":"150-230 words","scenes":["7-9 visual scene descriptions, each one focal idea, what Stick does + the scale object"]}}]}}
 The sum of all narration must be 1250-1500 words (8-10 minutes: from 8 minutes YouTube can show mid-roll ads)."""
-    return _wydluz(_chk(as_json(claude(p, SMART, 7000, system=sk("reel", "hook")))), 1200, "200-240")
+    return _wydluz(_chk(ai_json(p, SMART, 7000, system=sk("reel", "hook"))), 1200, "200-240")
 
 
 # ---------------------------------------------------------------- 2. lektor i kadry
@@ -348,7 +348,7 @@ Zwróć TYLKO JSON:
   "scenes":[{{"opis":"EN visual description of ONE shot: which characters (use names KAZIK, GRAZYNA, ZDZICHU, MATI), where on the estate (kiosk, bench by the stairwell, carpet-beating rack, corner shop, courtyard, flat interior, bus stop), what they hold/do",
              "ruch":"EN: the simple motion in this 8-second shot (who walks, gestures, reacts)"}}]}}]}}
 Każdy rozdział: 220–260 słów w lines i 5 scen. Suma słów wszystkich kwestii 1350–1550."""
-    r = as_json(claude(p, SMART, 12000, system=sk("reel", "hook")))
+    r = ai_json(p, SMART, 20000, system=sk("reel", "hook"))
     if isinstance(r, list):
         r = r[0] if r else {}
     for ch in r.get("chapters") or []:
