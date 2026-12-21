@@ -68,8 +68,10 @@ ZOOM_NA_CIECIACH = 1.0     # „punch-in” co drugi fragment po wycięciu (1.0 
 HOOK_Z_DZIENNIKA = True    # wstęp z nagrań pozowania wgranych w Dzienniku (od 18.12 znowu – „spędź dzień” z losowym klipem słabo trzymał widzów)
 DZIEN_SEKUNDY = 5.0        # jak długo licznik dni jest na ekranie (po tytule)
 DZIEN_LICZNIK = True       # mały licznik „DZIEŃ N / 100” z kreską postępu w lewym górnym rogu (seria 100 dni na masie)
-LICZNIK = False            # licznik kalorii na górze (rośnie przy każdym posiłku, dane z dziennika)
-LICZNIK_Y = 170
+LICZNIK = True             # licznik zjedzonych kalorii (rośnie przy każdym posiłku, dane z dziennika)
+KARTA_Z_BOKU = True        # karta posiłku wjeżdża z prawej z lekkim odbiciem
+KARTA_WJAZD = 0.5          # s
+LICZNIK_Y = 138           # na wysokości „DZIEŃ N / 100”, po prawej
 
 KARTY_Z_DZIENNIKA = False # karta posiłku rysowana z danych dziennika (zamiast screena)
 KOLORY = False             # korekcja kolorów wyłączona (17.12: wyglądało nienaturalnie) – kolory jak z telefonu
@@ -403,14 +405,23 @@ def title_job(lines, png, work):
                   "top": TITLE_TOP, "font": "font_tytul.ttf"}}}
 
 
-def overlay_input(png, start, x, y, n, last):
-    """Animowany klip zamiast PNG (jeśli jest): (wejścia, filtry) albo None."""
+def _wjazd_x(x, start):
+    """x karty wjeżdżającej z prawej z lekkim odbiciem (easeOutBack, KARTA_WJAZD s)."""
+    if not KARTA_Z_BOKU:
+        return str(x)
+    p = f"clip((t-{start:.3f})/{KARTA_WJAZD},0,1)"
+    return f"'{x}+{W}*(1-(1+1.9*pow({p}-1,3)+0.9*pow({p}-1,2)))'"
+
+
+def overlay_input(png, start, x, y, n, last, slide=False):
+    """Animowany klip zamiast PNG (jeśli jest): (wejścia, filtry) albo None. slide=True: karta wjeżdża z boku."""
     a = ANIM.get(str(png))
     if not a:
         return None
     mov, dx, dy = a
+    xs = _wjazd_x(x + dx, start) if slide else str(x + dx)
     return (["-i", mov], [f"[{n}:v]setpts=PTS+{start:.3f}/TB[s{n}]",
-                          f"[{last}][s{n}]overlay={x + dx}:{y + dy}:eof_action=pass[v{n}]"])
+                          f"[{last}][s{n}]overlay=x={xs}:y={y + dy}:eof_action=pass[v{n}]"])
 
 
 # ---------------------------------------------------------------------------
@@ -982,28 +993,31 @@ def draw_summary_png(d, out):
     img.save(out)
 
 
-LW, LH = 560, 150
+LW, LH = 380, 160
 
 
 def draw_counter(val, goal, out, hot=False):
+    """Licznik zjedzonych kcal w prawym górnym rogu (styl jak „DZIEŃ N / 100”): „zjedzone”, liczba, zielona kreska do celu."""
     img = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
-    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle([20, 26, LW - 20, LH - 14], 34, fill=(0, 0, 0, 120))
-    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
+    Wd, Hd = LW - 24, LH - 24
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle([12, 16, 12 + Wd, 16 + Hd], 26, fill=(0, 0, 0, 90))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([20, 18, LW - 20, LH - 22], 34, fill=(12, 12, 14, 215), outline=(255, 255, 255, 40), width=2)
-    fn, fs = font(66, 900), font(34, 700)
-    num = f"{val}"
-    rest = f" / {goal} kcal" if goal else " kcal"
+    d.rounded_rectangle([12, 12, 12 + Wd, 12 + Hd], 26, fill=(10, 10, 12, 165))
+    px, py = 28, 18
+    x0, y0, x1 = 12 + px, 12 + py, 12 + Wd - px
+    d.text((x0, y0 + 22), "zjedzone", font=font(28, 700), fill=(255, 255, 255, 175), anchor="ls")
+    fn, fs = font(64, 900), font(36, 700)
+    num, rest = f"{val:,}".replace(",", " "), " kcal"
     w1, w2 = d.textlength(num, font=fn), d.textlength(rest, font=fs)
-    x = (LW - w1 - w2) / 2
-    d.text((x, 76), num, font=fn, fill=YELLOW if hot else (255, 255, 255), anchor="ls")
-    d.text((x + w1, 76), rest, font=fs, fill=(255, 255, 255, 170), anchor="ls")
+    d.text((x0, y0 + 80), num, font=fn, fill=YELLOW if hot else (255, 255, 255), anchor="ls")
+    d.text((x0 + w1, y0 + 80), rest, font=fs, fill=(255, 255, 255, 190), anchor="ls")
+    y = y0 + 92
+    d.rounded_rectangle([x0, y, x1, y + 11], 5, fill=(255, 255, 255, 70))
     if goal:
-        d.rounded_rectangle([60, 94, LW - 60, 104], 5, fill=(255, 255, 255, 40))
         p = max(0.0, min(1.0, val / goal))
         if p > 0.01:
-            d.rounded_rectangle([60, 94, 60 + (LW - 120) * p, 104], 5, fill=YELLOW)
+            d.rounded_rectangle([x0, y, x0 + max(11, int((x1 - x0) * p)), y + 11], 5, fill=(95, 212, 154, 255))
     img.save(out)
 
 
@@ -1767,13 +1781,13 @@ def _render_segment_raw(video, shots, title_png, workdir, idx, keep=None, tail=0
     start = total - need - tail
     for png, (x, y) in shots:
         s, e = start, start + SHOT_SECONDS
-        an = overlay_input(png, s, x, y, n, last)
+        an = overlay_input(png, s, x, y, n, last, slide=True)
         if an:
             inputs += an[0]; fc += an[1]
         else:
             inputs += ["-loop", "1", "-t", f"{total:.3f}", "-i", str(png)]
             fc.append(f"[{n}:v]format=rgba,fade=t=in:st={s:.3f}:d=0.2:alpha=1[s{n}]")
-            fc.append(f"[{last}][s{n}]overlay={x}:{y}:enable='between(t,{s:.3f},{e:.3f})'[v{n}]")
+            fc.append(f"[{last}][s{n}]overlay=x={_wjazd_x(x, s)}:y={y}:enable='between(t,{s:.3f},{e:.3f})'[v{n}]")
         last, n = f"v{n}", n + 1
         start = e
 
@@ -1838,7 +1852,7 @@ def finalize(segments, total, workdir, music, out_path, captions=None, summary_p
         last, n = f"c{n}", n + 1
     if counter:
         inputs += ["-f", "concat", "-safe", "0", "-i", str(counter)]
-        fc.append(f"[{last}][{n}:v]overlay={(W - LW) // 2}:{LICZNIK_Y}:eof_action=pass[c{n}]")
+        fc.append(f"[{last}][{n}:v]overlay={W - LW - 10}:{LICZNIK_Y}:eof_action=pass[c{n}]")
         last, n = f"c{n}", n + 1
     if dzien:   # licznik dni: po tytule, do podsumowania
         dpng, d0, d1 = dzien
@@ -2206,7 +2220,15 @@ def main():
         segments, total, cap_words, hide, adds, sfx_at = [], 0.0, [], [], [], []
         przejscia = []
         granice = []
-        licz = (summary or {}).get("licznik") or {}
+        licz = dict((summary or {}).get("licznik") or {})
+        try:   # karty z Zjadai: kcal z odczytu karty, gdy dziennik nie dał licznika dla klipu
+            for _k, _v in json.loads((day / "zjadai.json").read_text(encoding="utf-8")).items():
+                if not licz.get(_k) and isinstance(_v, list):
+                    _s = sum(int(float(e.get("kcal") or 0)) for e in _v if isinstance(e, dict))
+                    if _s:
+                        licz[_k] = _s
+        except Exception:
+            pass
         teaser = None
         if HOOK_NA_START:
             nr = int(m_n.group(1)) if m_n else 0
