@@ -2478,7 +2478,7 @@ addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat)return;const t=e.ta
 (async()=>{let od='';try{od=localStorage.getItem('cn-ver')||''}catch(e){}
  let d;try{d=await (await fetch('/api/co-nowego?od='+encodeURIComponent(od))).json()}catch(e){return}
  if(!d||!d.head)return;const zapisz=()=>{try{localStorage.setItem('cn-ver',d.head)}catch(e){}};
- if(!od||!(d.zmiany||[]).length){zapisz();return}
+ if(!(d.zmiany||[]).length){zapisz();return}
  const E=t=>String(t||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
  document.getElementById('cnl').innerHTML=d.zmiany.map(z=>`<li><i>${E(z.ikona)}</i><span>${E(z.tekst)}</span></li>`).join('')+(d.wiecej?`<li><i>➕</i><span>i ${d.wiecej} mniejszych zmian</span></li>`:'');
  document.getElementById('cnv').textContent='wersja '+d.head+' · '+new Date().toLocaleDateString('pl-PL',{day:'numeric',month:'long'});

@@ -89,9 +89,9 @@ def co_nowego(od: str = ""):
     head = _git(src, "rev-parse", "--short=7", "HEAD")
     if not head:
         return {"head": "", "zmiany": []}
-    if not od or od == head:
+    if od == head:
         return {"head": head, "zmiany": []}
-    rng = f"{od}..HEAD" if _git(src, "cat-file", "-t", od) == "commit" else "HEAD~1..HEAD"
+    rng = f"{od}..HEAD" if od and _git(src, "cat-file", "-t", od) == "commit" else "HEAD~6..HEAD"   # pierwszy raz: ostatnie zmiany
     msgs = [m for m in _git(src, "log", "--format=%s", "-n", "15", rng).splitlines() if m.strip()]
     out, seen = [], set()
     for m in msgs:
