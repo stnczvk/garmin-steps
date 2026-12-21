@@ -56,6 +56,12 @@ h1{font-size:26px;font-weight:650;margin:0}.sub{color:var(--soft);margin:6px 0 1
 .bignum{display:flex;align-items:baseline;gap:8px;margin:2px 0 4px}.bignum b{font-size:28px;font-weight:750;letter-spacing:-.02em}.bignum small{color:var(--soft);font-size:12.5px}
 .chart{position:relative;height:110px;display:flex;align-items:flex-end;gap:4px;padding:6px 0 0;margin:6px 0 4px}
 .chart .base{position:absolute;left:0;right:0;border-top:1px dashed color-mix(in srgb,var(--soft) 55%,transparent)}.chart .base span{position:absolute;right:0;top:-15px;font-size:10px;color:var(--soft)}
+.sg2{display:flex;gap:2px;padding:3px;border-radius:11px;background:var(--v3-s1);border:1px solid var(--line);margin-bottom:10px}.sg2 button{flex:1;border:0;background:none;color:var(--soft);font:inherit;font-size:11.5px;padding:5px 2px;border-radius:8px;cursor:pointer}.sg2 button.on{background:#fff;color:#1d1a52;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.bhm{display:grid;grid-template-columns:22px repeat(8,1fr);gap:3px;font-size:9.5px;color:var(--mut);align-items:center}.bhm small{text-align:center;font-size:9px}.bhm i{aspect-ratio:1.25;border-radius:4px;background:color-mix(in srgb,var(--ink) 6%,transparent);position:relative}
+.bhm i[data-n]:hover:after{content:attr(data-t);position:absolute;bottom:115%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px 7px;border-radius:7px;background:#1d1a3a;color:#fff;font-size:11px;z-index:5}
+.bhr{margin-top:10px;padding:10px 12px;border-radius:13px;background:color-mix(in srgb,#5fd49a 16%,transparent);border:1px solid color-mix(in srgb,#5fd49a 40%,transparent);font-size:13px}.bhr b{font-size:17px}.bhr small{display:block;color:var(--soft);font-size:11.5px;margin-top:2px}
+.bhl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin-top:6px}
+.hr em{font-style:normal;font-size:11px;color:#5fd49a;cursor:pointer;white-space:nowrap}
 .hrs{display:grid;gap:6px}.hr{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:var(--v3-s1);border:1px solid var(--line)}
 .hr span{flex:1;font-size:13px}.hr input{background:var(--v3-s2);border:1px solid var(--line);border-radius:9px;padding:6px 8px;color:var(--ink);font:600 13px Geist,system-ui;width:96px}
 .hr input:focus{outline:none;border-color:#8b7cc7}.hr i{font-style:normal;font-size:11px;color:#5fe39b;opacity:0;transition:opacity .3s;width:14px}.hr i.on{opacity:1}
@@ -215,6 +221,7 @@ html:not([data-theme=light]) .ch.idea{background:rgba(240,163,196,.10);box-shado
   <div class="side">
    <div class="t pn"><h3>Bank pomysłów <small>bez daty</small></h3><div class="bank" id="bank" data-day=""></div></div>
    <div class="t pn"><h3>Twoje wyniki <small>ostatnie 30 dni</small></h3><div id="sum"></div><div id="res"></div></div>
+   <div class="t pn"><h3>Najlepsze godziny <small id="bhs">z Twoich postów</small></h3><div class="sg2" id="bhp"><button class="on" data-p="">Wszystkie</button><button data-p="tiktok">TikTok</button><button data-p="instagram">Instagram</button><button data-p="youtube">YouTube</button></div><div id="bh"></div></div>
    <div class="t pn"><h3>Godziny publikacji <small>nowe posty dostają tę godzinę</small></h3><div class="hrs" id="hrs"><p style="color:var(--soft);font-size:12.5px;margin:4px">Ładuję…</p></div></div>
   </div>
  </div>
@@ -391,7 +398,7 @@ async function openPost2(day){let tt=false;try{tt=(await (await fetch('/api/tikt
  $('md').innerHTML=`<h2><span>Nowy post</span><button class="x" onclick="closeM()">✕</button></h2>
  <label class="up" id="upz"><input type="file" id="upf" accept="video/mp4,video/quicktime,image/*" multiple>📤 Wybierz film (MP4/MOV) albo zdjęcia do karuzeli (do 10)<div class="upl" id="upl"></div><div class="prog" id="upp" hidden><i></i></div></label>
  <div class="fg" style="margin-top:12px"><div class="fl w"><label>Opis</label><textarea id="pc" rows="4" placeholder="Opis posta z hashtagami"></textarea></div>
- <div class="fl"><label>Kiedy</label><input type="datetime-local" id="pw" value="${dv}"></div>
+ <div class="fl"><label>Kiedy</label><input type="datetime-local" id="pw" value="${dv}">${BH&&BH.najlepsza?`<small class="bhh" data-bh="pw" style="display:block;margin-top:4px;font-size:11.5px;color:#5fd49a;cursor:pointer">najlepiej ${BH.najlepsza.godzina} (${BH.najlepsza.plus>=0?'+':''}${BH.najlepsza.plus}%) · kliknij, żeby ustawić</small>`:''}</div>
  <div class="fl" style="grid-column:span 2"><label>Gdzie</label><div class="pls" id="ppl"><label><input type="checkbox" value="instagram" checked>Instagram</label><label data-film><input type="checkbox" value="youtube">YouTube</label>${tt?'<label data-film><input type="checkbox" value="tiktok">TikTok</label>':''}</div></div>
  <div class="fl w" data-film><label>Tytuł na YouTube (opcjonalnie)</label><input id="pyt" placeholder="puste = pierwsze zdanie opisu"></div>
  <div class="fl w"><label class="chk" style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="pap" checked>Zatwierdź od razu (opublikuje się sam o tej godzinie)</label></div></div>
@@ -431,7 +438,7 @@ async function openPost(p){if(!p)return;const st={draft:'czeka na zatwierdzenie'
  $('md').innerHTML=`<h2><span>${esc(p.label)}</span><button class="x" onclick="closeM()">✕</button></h2>${media}
  <div class="kv" style="margin-bottom:10px"><span>Status</span><b style="color:${(STP[p.status]||[])[1]||'inherit'}">${st}</b>${p.status==='error'&&p.step?`<span>Błąd</span><b style="color:#ff8f9b;font-weight:500">${esc(p.step)}</b>`:''}</div>
  <div class="fg"><div class="fl w"><label>Opis${p.series==='vlogyt'?' <button type="button" class="ib" id="eno" style="margin-left:8px;padding:2px 10px">💡 Propozycje tytułu i opisu</button>':''}</label><div id="eprop" style="display:none;gap:8px;margin:8px 0 12px"></div><textarea id="ec" rows="5">${esc(p.caption)}</textarea></div>
-  <div class="fl"><label>Kiedy</label><input type="datetime-local" id="ew" value="${dtl(p.t)}"></div>
+  <div class="fl"><label>Kiedy</label><input type="datetime-local" id="ew" value="${dtl(p.t)}">${BH&&BH.najlepsza?`<small class="bhh" data-bh="ew" style="display:block;margin-top:4px;font-size:11.5px;color:#5fd49a;cursor:pointer">najlepiej ${BH.najlepsza.godzina} (${BH.najlepsza.plus>=0?'+':''}${BH.najlepsza.plus}%) · kliknij, żeby ustawić</small>`:''}</div>
   <div class="fl" style="grid-column:span 2"><label>Gdzie</label><div class="pls" id="epl">${all.map(x=>`<label><input type="checkbox" value="${x}" ${(p.platforms||[]).includes(x)?'checked':''}>${{instagram:'Instagram',youtube:'YouTube',tiktok:'TikTok'}[x]}</label>`).join('')}</div></div>
   ${film?`<div class="fl w" data-pf="youtube"><label>Tytuł na YouTube</label><input id="ey" value="${esc(p.yt_title)}" placeholder="puste = pierwsze zdanie opisu"></div>`:''}
   ${p.series==='vlogyt'?`<div class="fl w"><label>Miniatura YouTube <small style="opacity:.6">(kliknij, żeby wybrać)</small></label><div id="tgrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px"><small style="opacity:.6">Ładuję…</small></div>
@@ -517,6 +524,20 @@ async function hrs(){let r;try{r=await (await fetch('/api/planer')).json()}catch
  $('hrs').querySelectorAll('input').forEach(i=>i.onchange=async()=>{if(!/^\d{1,2}:\d{2}$/.test(i.value))return;const r=await api('/api/planer-cfg',{hours:{[i.dataset.h]:i.value}});
   const ok=i.nextElementSibling;if(r&&r.ok){ok.classList.add('on');setTimeout(()=>ok.classList.remove('on'),1500)}else toast('Nie udało się zapisać')})}
 hrs();
+let BH=null;
+async function bh(pl){$('bh').innerHTML='<p style="color:var(--soft);font-size:12.5px;margin:4px">Liczę…</p>';let r;try{r=await (await fetch('/api/tresci/godziny?platform='+(pl||''))).json()}catch(e){r={ok:false,error:'Brak połączenia'}}BH=r;
+ if(!r.ok){$('bh').innerHTML=`<p style="color:var(--soft);font-size:12.5px;margin:4px">${esc(r.error||'Brak danych')}</p>`;return}
+ $('bhs').textContent=r.postow+' postów, 120 dni';const D=['pn','wt','śr','cz','pt','sb','nd'];
+ const col=v=>v==null?'':`background:${v>=1?`rgba(95,212,154,${Math.min(.95,.2+(v-1)*.9).toFixed(2)})`:`rgba(255,143,134,${Math.min(.7,.15+(1-v)*.7).toFixed(2)})`}`;
+ let h='<div class="bhm"><span></span>'+r.kubelki.map(k=>`<small>${k.split('–')[0]}</small>`).join('');
+ r.siatka.forEach((rz,i)=>{h+=`<span>${D[i]}</span>`+rz.map((c,j)=>c.n?`<i data-n="${c.n}" data-t="${D[i]} ${r.kubelki[j]}: ${c.rel}× (${c.n} ${c.n===1?'post':'postów'})" style="${col(c.rel)}"></i>`:'<i></i>').join('')});
+ h+='</div><div class="bhl"><span>czerwone: słabiej niż zwykle</span><span>zielone: lepiej</span></div>';
+ const n=r.najlepsza;if(n)h+=`<div class="bhr">Najlepiej o <b>${n.godzina}</b> · ${n.plus>=0?'+':''}${n.plus}% wyświetleń<small>Na podstawie ${n.postow} postów o tej godzinie${n.malo?', mało danych, więc traktuj to jako wskazówkę':''}. Przy godzinach serii poniżej kliknij „ustaw ${n.godzina}”.</small></div>`;
+ $('bh').innerHTML=h;
+ document.querySelectorAll('#hrs .hr').forEach(l=>{l.querySelector('em')?.remove();if(!n)return;const inp=l.querySelector('input');if(!inp||!inp.value||inp.value===n.godzina)return;const e=document.createElement('em');e.textContent='ustaw '+n.godzina;e.title='Ustaw najlepszą godzinę dla tej serii';e.onclick=ev=>{ev.preventDefault();inp.value=n.godzina;inp.dispatchEvent(new Event('change'));e.remove()};l.insertBefore(e,l.querySelector('i'))})}
+document.addEventListener('click',e=>{const h=e.target.closest('[data-bh]');if(!h||!BH||!BH.najlepsza)return;const i=$(h.dataset.bh);if(!i)return;i.value=(i.value||dtl(Date.now()/1e3)).slice(0,11)+BH.najlepsza.godzina;i.dispatchEvent(new Event('change'));h.textContent='ustawione '+BH.najlepsza.godzina});
+$('bhp').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('bhp').children].forEach(x=>x.classList.toggle('on',x===b));bh(b.dataset.p)};
+setTimeout(()=>bh(''),600);
 load();
 const DAY0=ds(new Date());
 setInterval(()=>{if(ds(new Date())!==DAY0&&!$('mb').classList.contains('on')&&!drag){location.reload();return}   // nowy dzień → tydzień przesuwa się o 1

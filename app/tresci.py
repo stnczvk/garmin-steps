@@ -251,3 +251,57 @@ def _move_yt(vid, day):
     p["ts"], p["date"] = iso, iso[:10]
     _write("cache.json", C)
     return {"ok": True}
+
+
+# ---------- najlepsze godziny publikacji (z Twoich postów) ----------
+_KUB = [(6, 9), (9, 11), (11, 13), (13, 15), (15, 17), (17, 19), (19, 21), (21, 24)]
+
+
+def _godziny(platform=""):
+    import statistics as st
+    acc = _read("cache.json", {}).get("accounts") or {}
+    teraz = time.time()
+    P = []
+    for a in acc.values():
+        if a.get("group", "prywatne") != "prywatne" or a.get("platform") == "facebook":
+            continue
+        if platform and a.get("platform") != platform:
+            continue
+        posty = []
+        for p in a.get("posts") or []:
+            try:
+                d = datetime.fromisoformat(str(p.get("ts") or "").replace("Z", "+00:00"))
+                if d.tzinfo is None:
+                    continue
+            except Exception:
+                continue
+            wiek = teraz - d.timestamp()
+            if 2 * 86400 <= wiek <= 120 * 86400 and p.get("views") is not None:   # świeże posty jeszcze rosną – pomijamy
+                posty.append((d.astimezone(TZ), p["views"]))
+        if len(posty) < 5:
+            continue
+        med = st.median(v for _, v in posty) or 1
+        P += [(d, v / med) for d, v in posty]
+    if len(P) < 8:
+        return {"ok": False, "postow": len(P), "error": "Za mało postów z godziną publikacji (potrzeba co najmniej 8 starszych niż 2 dni)."}
+    siatka = []
+    for wd in range(7):
+        rz = []
+        for a, b in _KUB:
+            x = [r for d, r in P if d.weekday() == wd and (a <= d.hour < b or (b == 24 and d.hour < 6 and a == 21))]
+            rz.append({"n": len(x), "rel": round(st.median(x), 2) if x else None})
+        siatka.append(rz)
+    ogol = st.median(r for _, r in P)
+    godz = {}
+    for d, r in P:
+        godz.setdefault(d.hour, []).append(r)
+    kand = [(h, st.median(x), len(x)) for h, x in godz.items() if len(x) >= 5]
+    naj = max(kand, key=lambda k: k[1]) if kand else None
+    return {"ok": True, "postow": len(P), "kubelki": [f"{a}–{b if b < 24 else 24}" for a, b in _KUB], "siatka": siatka,
+            "najlepsza": ({"godzina": f"{naj[0]:02d}:00", "plus": round((naj[1] / ogol - 1) * 100), "postow": naj[2], "malo": naj[2] < 10} if naj else None),
+            "godziny": sorted([{"h": h, "rel": round(m, 2), "n": n} for h, m, n in kand], key=lambda k: k["h"])}
+
+
+@router.get("/api/tresci/godziny")
+def api_godziny(platform: str = ""):
+    return _godziny(platform)
