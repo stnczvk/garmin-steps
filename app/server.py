@@ -377,7 +377,7 @@ def privacy():
 STATIC = {"manifest.webmanifest": "application/manifest+json", "icon-192.png": "image/png", "icon-512.png": "image/png",
           "icon-maskable-512.png": "image/png", "apple-touch-icon.png": "image/png", "favicon.png": "image/png",
           "sw.js": "text/javascript", "ikona-180.png": "image/png", "ikona-192.png": "image/png", "ikona-512.png": "image/png",
-          "ikona-maskable-512.png": "image/png", "ikona-64.png": "image/png", "glass.css": "text/css", "v3.css": "text/css", "theme.css": "text/css", "glass.js": "text/javascript", "biuro3d_montaz.js": "text/javascript", "sky.css": "text/css", "sky.js": "text/javascript", "plat.js": "text/javascript", "fx.js": "text/javascript"}
+          "ikona-maskable-512.png": "image/png", "ikona-64.png": "image/png", "glass.css": "text/css", "v3.css": "text/css", "theme.css": "text/css", "glass.js": "text/javascript", "biuro3d_montaz.js": "text/javascript", "sky.css": "text/css", "sky.js": "text/javascript", "plat.js": "text/javascript", "fx.js": "text/javascript", "three-stub.js": "text/javascript"}
 
 
 @app.get("/{name}")
