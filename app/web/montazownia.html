@@ -358,7 +358,7 @@ const ST={done:'gotowy',error:'błąd',working:'montuje się',uploading:'wysyła
 let D=null,SEL=null,J=null;
 try{SEL=localStorage.getItem('mont-sel')}catch(e){}
 // wyraźne okienko na środku ekranu (np. po „Zmontuj ponownie”) – sam toast na dole łatwo przeoczyć
-function komunikat(t,m,zl){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9850;display:flex;align-items:center;justify-content:center;background:rgba(14,12,40,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)';
+function komunikat(t,m,zl){const o=document.createElement('div');o.className='nad-ed';o.style.cssText='position:fixed;inset:0;z-index:9850;display:flex;align-items:center;justify-content:center;background:rgba(14,12,40,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)';
  o.innerHTML=`<div style="background:${zl?'#3a1a2a':'rgba(36,32,96,.96)'};border:1px solid ${zl?'#e5484d':'rgba(255,255,255,.22)'};border-radius:20px;padding:22px 24px;max-width:360px;margin:16px;text-align:center;color:#fff;box-shadow:0 24px 60px -16px rgba(0,0,0,.6);font-family:Geist,system-ui,sans-serif"><div style="font-size:20px;font-weight:700;margin-bottom:8px">${t}</div><div style="font-size:14px;line-height:1.45;color:rgba(255,255,255,.85)">${m}</div><button style="margin-top:16px;border:0;border-radius:12px;padding:11px 22px;background:#fff;color:#1d1a52;font:650 14px Geist,system-ui,sans-serif;cursor:pointer">OK</button></div>`;
  o.onclick=e=>{if(e.target.tagName==='BUTTON'||e.target===o)o.remove()};document.body.appendChild(o);if(!zl)setTimeout(()=>o.isConnected&&o.remove(),8000)}
 const toast=t=>{const m=$('msg');m.textContent=t;m.style.display='block';m.style.zIndex='9700';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',5000)};
@@ -836,8 +836,8 @@ function openEd(j,studio){studio=studio||STUDIO;G.studio=studio;G.kart=null;let 
    else if(st.state==='error'){clearInterval(G.mp);b.disabled=false;b.textContent='✂️ Zmontuj ponownie';j.state='error';okno('❌ Montaż nie wyszedł',esc(st.error||''),true)}
    else b.textContent='⏳ '+String(st.step||'Montuję…').slice(0,38)},5000);
   if(!studio){close();J=null;load()}};
- function okno(t,m,zl,poOk){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9800;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)';
-  o.innerHTML=`<div style="background:#17171d;border:1px solid ${zl?'#e5484d':'#3a3a46'};border-radius:16px;padding:20px 22px;max-width:360px;margin:16px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)"><div style="font-size:20px;font-weight:700;margin-bottom:8px">${t}</div><div class="mut" style="font-size:14px;line-height:1.45">${m}</div><button class="btn pri" style="margin-top:14px">OK</button></div>`;
+ function okno(t,m,zl,poOk){const o=document.createElement('div');o.className='nad-ed';o.style.cssText='position:fixed;inset:0;z-index:9800;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)';
+  o.innerHTML=`<div style="background:${zl?'#3a1a2a':'rgba(36,32,96,.96)'};color:#fff;border:1px solid ${zl?'#e5484d':'rgba(255,255,255,.22)'};border-radius:20px;padding:20px 22px;max-width:360px;margin:16px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)"><div style="font-size:20px;font-weight:700;margin-bottom:8px">${t}</div><div class="mut" style="font-size:14px;line-height:1.45">${m}</div><button class="btn pri" style="margin-top:14px">OK</button></div>`;
   o.onclick=e=>{if(e.target.tagName==='BUTTON'){o.remove();poOk&&poOk()}else if(e.target===o)o.remove()};document.body.appendChild(o);if(!zl&&!poOk)setTimeout(()=>o.isConnected&&o.remove(),6000)}
  glosLoad()}
 
