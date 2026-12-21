@@ -119,6 +119,11 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
 
 /* zasięg */
 .reach{grid-column:span 7}
+#tyd[hidden]{display:none!important}.tyd{grid-column:span 12}.tk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tk>div{padding:12px 14px;border-radius:16px;background:var(--tile);border:1px solid var(--line);min-width:0}.tk small{display:block;font-size:12px;color:var(--faint)}
+.tk b{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.tk i{font-style:normal;font-size:12.5px;margin-left:8px;font-weight:600;color:var(--faint)}.tk i.g{color:#7be0a8}.tk i.r{color:#ffb0a8}
+.tk a{color:inherit;text-decoration:none;display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.tk a small{display:inline;margin-left:4px}
+@media (max-width:760px){.tk{grid-template-columns:1fr 1fr}.tk b{font-size:20px}}
 .tot{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .tot b{font-size:38px;font-weight:700;letter-spacing:-.04em;background:linear-gradient(120deg,var(--ink) 40%,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
 .tot .sub2{color:var(--soft);font-size:14px}.chip{font-size:12px;padding:3px 9px;border-radius:9px;background:color-mix(in srgb,var(--ok) 14%,transparent);margin-left:auto}
@@ -245,7 +250,7 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
 .wp b{display:block;font-size:13px}.wp small{display:block;font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wp u{font-size:11px;text-decoration:none;color:var(--soft)}.mut0{color:var(--faint);font-size:12.5px;margin:6px}
 @media (max-width:760px){.wg{grid-template-columns:1fr}}
 .ph .clip{clip-path:inset(0 round 20px);-webkit-mask-image:-webkit-radial-gradient(white,black);isolation:isolate}.ph .clip video,.ph .clip .scr{border-radius:20px}   /* wszystkie rogi zaokrąglone też w trakcie odtwarzania (Safari/Chrome przy filmie gubiły zaokrąglenie) */
-body.fokus .bento>.card:not(.mont):not(.day){display:none}body.fokus .bento>.card.day{grid-column:span 12}
+body.fokus .bento>.card:not(.mont):not(.day){display:none!important}body.fokus .bento>.card.day{grid-column:span 12}
 #fokus[aria-pressed=true]{background:rgba(123,224,168,.22);box-shadow:inset 0 0 0 1px rgba(123,224,168,.5)}
 </style></head>
 <body>
@@ -298,6 +303,10 @@ body.fokus .bento>.card:not(.mont):not(.day){display:none}body.fokus .bento>.car
    </div></div>
   </section>
 
+  <section class="card tyd" style="animation-delay:.15s" aria-label="Tydzień do tygodnia" id="tyd" hidden>
+   <div class="ch2"><h2>Tydzień <em>do tygodnia</em></h2><span class="sub">ostatnie 7 dni kontra poprzednie 7</span><button class="lk" data-go="stats">Statystyki</button></div>
+   <div class="tk" id="tk"></div>
+  </section>
   <section class="card reach" style="animation-delay:.18s" aria-label="Zasięg">
    <div class="ch2"><h2>Zasięg <em>Twoich kont</em></h2><span class="sub">28 dni</span><button class="lk" data-go="stats">Statystyki</button></div>
    <div class="tot"><b id="tot">–</b><span class="sub2">wyświetleń</span><span class="chip up" id="tchip" hidden></span></div>
@@ -335,11 +344,18 @@ $('#g9').innerHTML='<div class="v9 sk"></div>'.repeat(8);
 let S=null,PL=null,JOBS=null,GU=null;
 async function load(){
  [S,PL,JOBS,GU]=await Promise.all([J('/api/social/summary'),J('/api/planer'),J('/api/mont/jobs'),J('/api/guardians')]);
- try{guards()}catch(e){console.warn(e)}alerts().catch(e=>console.warn(e));try{mont()}catch(e){console.warn(e)}try{posts()}catch(e){console.warn(e)}try{work()}catch(e){console.warn(e)}
+ try{guards()}catch(e){console.warn(e)}alerts().catch(e=>console.warn(e));tyd().catch(e=>console.warn(e));try{mont()}catch(e){console.warn(e)}try{posts()}catch(e){console.warn(e)}try{work()}catch(e){console.warn(e)}
  try{day()}catch(e){console.warn(e)}try{reach()}catch(e){console.warn(e)}try{chans()}catch(e){console.warn(e)}
 }
 
 // komunikaty: rzeczy, które czekają na Ciebie
+async function tyd(){const d=await J('/api/tydzien');if(!d||!d.wys)return;$('#tyd').hidden=false;
+ const ch=p=>p==null?'<i>–</i>':`<i class="${p>0?'g':p<0?'r':''}">${p>0?'+':''}${p}%</i>`,big2=n=>n>=1e4?Math.round(n/1e3)+' tys.':n>=1e3?(n/1e3).toFixed(1).replace('.',',')+' tys.':String(n);
+ const n=d.najlepszy;
+ $('#tk').innerHTML=`<div><small>wyświetlenia w tym tygodniu</small><b>${big2(d.wys.teraz)}</b>${ch(d.wys.proc)}</div>
+  <div><small>nowi obserwujący</small><b>${d.obs.teraz>0?'+':''}${d.obs.teraz}</b>${ch(d.obs.proc)}</div>
+  <div><small>opublikowane posty</small><b>${d.posty.teraz}</b><i>${d.posty.przed} tydzień temu</i></div>
+  <div><small>najlepszy post tygodnia</small>${n?`<a href="${esc(n.url||'#')}" target="_blank" rel="noopener">${window.PLAT?PLAT.ico(n.platforma,'s'):''} ${esc(n.tytul)}</a><small>${big2(n.wys)} wyświetleń</small>`:'<b>–</b>'}</div>`}
 async function alerts(){const out=[];const now=Date.now()/1000;
  const drafts=((PL&&PL.items)||[]).filter(x=>x.status==='draft').sort((a,b)=>a.when-b.when);
  for(const x of drafts.slice(0,3))out.push({c:'#9d8cf0',id:'d'+x.id,th:`<img src="/api/planer/${x.id}/${x.kind==='film'?'thumb':'preview'}" alt="" onerror="this.remove()">`,k:'<i class="ti ti-send"></i>Post do zatwierdzenia',
@@ -348,11 +364,16 @@ async function alerts(){const out=[];const now=Date.now()/1000;
  const jobs=((JOBS&&JOBS.jobs)||[]).sort((a,b)=>(b.started||b.at||0)-(a.started||a.at||0));const lj=jobs[0];
  if(lj&&lj.state==='error'&&now-(lj.at||0)<2*86400)out.push({c:'#ff8f86',id:'m'+lj.id,th:'<i class="ti ti-movie-off"></i>',ic:1,k:'<i class="ti ti-alert-triangle"></i>Montaż nie wyszedł',b:((lj.title||[]).filter(Boolean)[0]||'Montaż'),s:(lj.error||lj.step||'').slice(0,120),acts:`<button class="b1 sm" data-go="montazownia">Montażownia</button>`});
  if(lj&&lj.state==='ask')out.push({c:'#f2c46d',id:'a'+lj.id,th:'<i class="ti ti-hand-finger"></i>',ic:1,k:'<i class="ti ti-question-mark"></i>Montaż czeka na Ciebie',b:'Wybierz zapowiedź',s:lj.step||'',acts:`<button class="b1 sm" data-go="montazownia">Wybierz</button>`});
+ const O=await J('/api/odpala');for(const p of ((O&&O.posty)||[]).slice(0,2))out.push({c:'#7be0a8',id:'hot'+p.id,th:p.thumb?`<img src="${esc(p.thumb)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:'🚀',ic:!p.thumb,k:'🚀 Post odpala',b:p.tytul||'Twój post',
+  s:`${p.wys.toLocaleString('pl')} wyświetleń w ${p.godzin} h, ${String(p.razy).replace('.',',')}× lepiej niż zwykle${p.komentarze?`, ${p.komentarze} komentarzy`:''}`,
+  acts:`${p.url?`<a class="b1 sm" href="${esc(p.url)}" target="_blank" rel="noopener" style="text-decoration:none"><i class="ti ti-message-circle"></i>Odpowiedz na komentarze</a>`:''}<button class="b3" data-cz2="${esc(p.tytul)}" title="Dodaje do banku pomysłów w Planerze">🎬 Część 2 do banku</button>`});
  const M=await J('/api/mail');if(M&&M.unread)out.push({c:'#7cc6d6',id:'mail'+M.unread,th:'<i class="ti ti-mail"></i>',ic:1,k:'<i class="ti ti-mail"></i>Poczta',b:M.unread===1?'Nowy mail':`${M.unread} nowe maile`,s:((M.items||[]).find(i=>!i.seen)||{}).subject||'',acts:`<button class="b1 sm" data-go="poczta">Otwórz</button>`});
  let hid={};try{hid=JSON.parse(sessionStorage.getItem('al-hid')||'{}')}catch(e){}
  $('#alerts').innerHTML=out.filter(a=>!hid[a.id]).map(a=>`<div class="al" style="--c:${a.c}" data-id="${a.id}"><span class="ath ${a.ic?'ic':''}">${a.th}</span><div><span class="k">${a.k}</span><b>${esc(a.b)}</b><small>${esc(a.s)}</small></div><div class="acts">${a.acts}<button class="b3" data-hide="${a.id}" aria-label="Ukryj"><i class="ti ti-x"></i></button></div></div>`).join('');
  $$('#alerts [data-ap]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.innerHTML='…';const r=await fetch(`/api/planer/${b.dataset.ap}/approve`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>null);
   const el=b.closest('.al');if(r&&r.ok){window.FX&&FX.confetti(b);b.innerHTML='<i class="ti ti-check"></i>Zatwierdzono';setTimeout(()=>{el.classList.add('gone');setTimeout(()=>el.remove(),350)},900)}else{b.disabled=false;b.textContent='Spróbuj ponownie'}});
+ $$('#alerts [data-cz2]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await fetch('/api/tresci/idea',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:'Część 2: '+b.dataset.cz2,notes:'Kontynuacja posta, który odpalił.'})}).then(r=>r.json()).catch(()=>null);
+  if(r&&r.ok){b.textContent='✓ W banku pomysłów';window.FX&&FX.confetti(b)}else{b.disabled=false;b.textContent='Spróbuj ponownie'}});
  $$('#alerts [data-hide]').forEach(b=>b.onclick=()=>{hid[b.dataset.hide]=1;try{sessionStorage.setItem('al-hid',JSON.stringify(hid))}catch(e){}const el=b.closest('.al');el.classList.add('gone');setTimeout(()=>el.remove(),350)});
 }
 // strażnicy
