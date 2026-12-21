@@ -12,7 +12,7 @@ from planer import TZ, plan, save as plan_save, _lock as plan_lock
 router = APIRouter()
 F = "pomysly.json"
 STAGES = ["pomysl", "nagrane", "zmontowane", "zaplanowane", "opublikowane"]
-FIELDS = ("title", "day", "stage", "format", "length", "hook", "script", "cta", "caption", "notes", "pid")
+FIELDS = ("title", "day", "stage", "format", "length", "hook", "script", "cta", "caption", "notes", "pid", "hour")
 _lk = threading.RLock()
 
 
@@ -305,3 +305,48 @@ def _godziny(platform=""):
 @router.get("/api/tresci/godziny")
 def api_godziny(platform: str = ""):
     return _godziny(platform)
+
+
+# ---------- tydzień ułożony za Ciebie: pomysły z banku → dni tygodnia w najlepsze godziny ----------
+def _uloz():
+    from planer import cfg
+    teraz = datetime.now(TZ)
+    dni = [(teraz + timedelta(days=k)).strftime("%Y-%m-%d") for k in range(1, 8)]
+    I = _ideas()
+    bank = [i for i in I if not i.get("day") and i.get("stage", "pomysl") == "pomysl" and str(i.get("title", "")).strip()]
+    bank.sort(key=lambda i: (0 if "widz" in str(i.get("format") or "") else 1, i.get("created", 0)))
+    zajete = {i["day"] for i in I if i.get("day") in dni}
+    kolej = [dni[k] for k in (0, 2, 4, 1, 3, 5, 6) if dni[k] not in zajete]   # co drugi dzień, potem luki
+    g = _godziny()
+    best = (g.get("najlepsza") or {}).get("godzina") if g.get("ok") else None
+    seria = cfg()["hours"].get("jedzenie", "17:00")
+    def h(x):
+        return int(x.split(":")[0])
+    godz = best if best and abs(h(best) - h(seria)) >= 2 else "13:00"
+    D = ["pon", "wt", "śr", "czw", "pt", "sob", "nd"]
+    out = []
+    for i, d in zip(bank, kolej):
+        out.append({"id": i["id"], "title": i["title"], "day": d, "hour": godz, "dzien": D[datetime.strptime(d, "%Y-%m-%d").weekday()] + " " + d[8:10] + "." + d[5:7],
+                    "widz": "widz" in str(i.get("format") or "")})
+    return {"propozycje": out, "godzina": godz, "z_danych": bool(best), "w_banku": len(bank), "wolnych_dni": len(kolej)}
+
+
+@router.get("/api/tresci/uloz-tydzien")
+def api_uloz():
+    return _uloz()
+
+
+@router.post("/api/tresci/uloz-tydzien")
+async def api_uloz_zapisz(req: Request):
+    b = await req.json()
+    zmiany = {x["id"]: x for x in (b.get("propozycje") or []) if x.get("id") and x.get("day")}
+    with _lk:
+        I = _ideas()
+        n = 0
+        for i in I:
+            x = zmiany.get(i["id"])
+            if x and not i.get("day"):
+                i["day"], i["hour"] = str(x["day"])[:10], str(x.get("hour") or "")[:5]
+                n += 1
+        _write(F, I[-300:])
+    return {"ok": True, "zapisane": n}

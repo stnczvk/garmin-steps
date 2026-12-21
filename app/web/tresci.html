@@ -211,7 +211,7 @@ html:not([data-theme=light]) .ch.idea{background:rgba(240,163,196,.10);box-shado
   <div class="sg" id="vw"><span class="pill"></span><button data-v="w">Tydzień</button><button data-v="m">Miesiąc</button></div>
   <button class="ib sq" id="pv" aria-label="Wcześniej">‹</button><div class="mn" id="mn">…</div><button class="ib sq" id="nx" aria-label="Później">›</button>
   <button class="ib" id="td" title="Wróć do bieżącego tygodnia/miesiąca">↺ Dziś</button><span style="flex:1"></span>
-  <button class="ib" id="np">+ Post</button><button class="ib pri" id="nw">+ Pomysł</button>
+  <button class="ib" id="uloz" title="AI rozkłada pomysły z banku na najbliższe 7 dni w Twoje najlepsze godziny">✨ Ułóż tydzień</button><button class="ib" id="np">+ Post</button><button class="ib pri" id="nw">+ Pomysł</button>
  </div>
  <div class="stat" id="stat"></div>
  <div class="gr" data-noicon>
@@ -332,7 +332,7 @@ function postCd(p){const s=STP[p.status]||STP.approved,th=p.thumb?`<img class="t
  return `<div class="cd post v4" data-k="${mk(p)}" data-id="${p.id}" style="--sc:${s[1]}">${th}<div class="m"><div class="tm2">${hm(p.t)}</div><div class="tt">${esc(p.label)}</div><div class="mt"><span class="st">${lab}</span><span class="pfs">${pfs}</span>${relB(p.rel,p.fresh)}${p.status==='draft'&&!p.ext?`<button class="apv" data-apv="${p.id}">Zatwierdź</button>`:''}</div></div></div>`}
 const mk=p=>p.movable?(p.src==='pub'?'yt':'post'):'';
 function ideaCd(i){const s=STG[i.stage]||STG.pomysl;return `<div class="cd idea" data-k="idea" data-id="${i.id}" style="--sc:${s[1]}"><div class="m"><div class="tt">💡 ${esc(i.title)}</div><span class="st">${s[0]}</span>${i.hook?'<div class="mt">hook gotowy ✓</div>':''}</div></div>`}
-function ideaCh(i){const s=STG[i.stage]||STG.pomysl;return `<div class="ch idea" draggable="false" data-k="idea" data-id="${i.id}" style="--sc:${s[1]}" title="${esc(i.title)} · ${s[0]}"><span class="dot"></span><span class="tx">${esc(i.title)}</span></div>`}
+function ideaCh(i){const s=STG[i.stage]||STG.pomysl;return `<div class="ch idea" draggable="false" data-k="idea" data-id="${i.id}" style="--sc:${s[1]}" title="${esc(i.title)} · ${s[0]}"><span class="dot"></span><span class="tx">${i.hour?`<b style="font-weight:650;margin-right:4px">${esc(i.hour)}</b>`:""}${esc(i.title)}</span></div>`}
 function postCh(p){const th=p.thumb?`<img class="th" src="${esc(p.thumb)}" loading="lazy" alt="">`:p.video?`<video class="th" src="${esc(p.video)}#t=1" preload="metadata" muted playsinline></video>`:'';
  const pl=(p.platforms||[]).map(x=>PL[x]||x).join('+');
  return `<div class="ch post ${p.status}" data-k="${mk(p)}" data-id="${p.id}" title="${esc(p.label)}">${th}<span class="tx">${esc(p.label)}</span><span class="tm">${p.status==='published'?pl:p.ext?pl+' '+hm(p.t):hm(p.t)}</span>${relB(p.rel,p.fresh)}</div>`}
@@ -523,6 +523,18 @@ async function hrs(){let r;try{r=await (await fetch('/api/planer')).json()}catch
  $('hrs').innerHTML=Object.entries(HRN).map(([k,[ic,n]])=>`<label class="hr"><span>${ic} ${n}</span><input type="time" data-h="${k}" value="${esc(h[k]||'')}"><i>✓</i></label>`).join('');
  $('hrs').querySelectorAll('input').forEach(i=>i.onchange=async()=>{if(!/^\d{1,2}:\d{2}$/.test(i.value))return;const r=await api('/api/planer-cfg',{hours:{[i.dataset.h]:i.value}});
   const ok=i.nextElementSibling;if(r&&r.ok){ok.classList.add('on');setTimeout(()=>ok.classList.remove('on'),1500)}else toast('Nie udało się zapisać')})}
+
+// ✨ Ułóż tydzień: pomysły z banku na najbliższe 7 dni
+$('uloz').onclick=async()=>{const r=await (await fetch('/api/tresci/uloz-tydzien')).json().catch(()=>null);if(!r)return toast('Nie udało się');
+ const P=r.propozycje||[];
+ $('md').innerHTML=`<h2><span>✨ Tydzień ułożony za Ciebie</span><button class="x" onclick="closeM()">✕</button></h2>
+  ${P.length?`<p style="color:var(--soft);font-size:13px;margin:0 0 12px">Pomysły z banku rozłożone co drugi dzień na najbliższy tydzień, o <b>${esc(r.godzina)}</b>${r.z_danych?' (Twoja najlepsza godzina, nie koliduje z daily)':' (poza godziną daily)'}. Pomysły od widzów idą pierwsze. Odznacz, czego nie chcesz.</p>
+   <div style="display:flex;flex-direction:column;gap:7px">${P.map((x,k)=>`<label style="display:grid;grid-template-columns:auto 86px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:13px;background:var(--v3-s1);border:1px solid var(--line);cursor:pointer"><input type="checkbox" data-k="${k}" checked><b>${esc(x.dzien)}</b><span>${esc(x.title)}${x.widz?' <small style="color:#7be0a8">od widzów</small>':''}</span><input type="time" data-h="${k}" value="${esc(x.hour)}" style="width:92px"></label>`).join('')}</div>
+   <div class="ac" style="margin-top:14px"><span class="sp"></span><button class="ib" onclick="closeM()">Anuluj</button><button class="ib pri" id="ulz">Zapisz w kalendarzu</button></div>`
+  :`<p style="color:var(--soft)">${r.w_banku?'Najbliższe 7 dni mają już pomysły w każdym dniu.':'Bank pomysłów jest pusty. Dodaj pomysły albo weź je z zakładki „Pomysły od widzów”.'}</p>`}`;
+ $('mb').classList.add('on');
+ if($('ulz'))$('ulz').onclick=async()=>{const wyb=P.map((x,k)=>({...x,hour:$('md').querySelector(`[data-h="${k}"]`).value})).filter((x,k)=>$('md').querySelector(`[data-k="${k}"]`).checked);
+  const q=await api('/api/tresci/uloz-tydzien',{propozycje:wyb});if(q&&q.ok){closeM();window.FX&&FX.confetti($('uloz'));toast(`Zapisane: ${q.zapisane} pomysłów w kalendarzu`);load(true)}else toast('Nie udało się')}};
 hrs();
 let BH=null;
 async function bh(pl){$('bh').innerHTML='<p style="color:var(--soft);font-size:12.5px;margin:4px">Liczę…</p>';let r;try{r=await (await fetch('/api/tresci/godziny?platform='+(pl||''))).json()}catch(e){r={ok:false,error:'Brak połączenia'}}BH=r;
