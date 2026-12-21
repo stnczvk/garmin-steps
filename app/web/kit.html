@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Media kit</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+body{margin:0;font-family:Geist,system-ui,sans-serif;color:#fff;background:linear-gradient(175deg,#1c1a5e 0%,#4b52b8 40%,#9a8fd6 75%,#f1b896 100%);min-height:100vh;text-shadow:0 1px 2px rgba(20,18,60,.4)}
+.w{max-width:880px;margin:0 auto;padding:36px 22px 60px}.x{font-size:12.5px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.14);display:inline-block;margin-bottom:20px;text-shadow:none}
+.hero{display:grid;grid-template-columns:120px 1fr;gap:22px;align-items:center}.av{width:120px;height:120px;border-radius:30px;object-fit:cover;box-shadow:0 18px 40px -12px rgba(0,0,0,.5)}
+h1{margin:0;font-size:40px;letter-spacing:-.02em}h1 em{font-family:'Instrument Serif',serif;font-weight:400}.lead{margin:6px 0 10px;font-size:16px;opacity:.92;max-width:560px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tags span{font-size:12.5px;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.16)}
+.k{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:28px 0}.k div{padding:16px;border-radius:20px;background:rgba(24,22,78,.28);border:1px solid rgba(255,255,255,.18)}.k small{display:block;font-size:12.5px;opacity:.85}.k b{font-size:30px;letter-spacing:-.02em}.k i{display:block;font-style:normal;font-size:12px;color:#a6ffca;font-weight:600}
+h2{font-size:20px;margin:26px 0 12px}h2 em{font-family:'Instrument Serif',serif;font-weight:400}
+.pl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pl div{display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:rgba(24,22,78,.24);border:1px solid rgba(255,255,255,.16)}.pl .ic{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;color:#fff}.pl .ic svg{width:22px;height:22px}.pl a{color:inherit;text-decoration:none;display:contents}.pl b{display:block;font-size:20px}.pl small{font-size:12px;opacity:.85}
+.ig{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af)}.tt{background:#111;box-shadow:inset 0 0 0 1.5px #25f4ee}.yt{background:#e62117}
+.top{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.top a{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:9/16;color:#fff;text-decoration:none}.top img{width:100%;height:100%;object-fit:cover}.top span{position:absolute;left:0;right:0;bottom:0;padding:30px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.75));font-size:12.5px}.top b{display:block;font-size:18px}
+.au{display:grid;grid-template-columns:1fr 1fr;gap:12px}.au>div{padding:16px;border-radius:18px;background:rgba(24,22,78,.24);border:1px solid rgba(255,255,255,.16)}.bar{display:flex;align-items:center;gap:10px;font-size:13px;margin:7px 0}.bar i{flex:1;height:8px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden}.bar i b{display:block;height:100%;background:#7be0a8;border-radius:8px}
+.fm{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.fm div{padding:16px;border-radius:18px;background:rgba(24,22,78,.24);border:1px solid rgba(255,255,255,.16)}.fm b{display:block;font-size:15px;margin-bottom:4px}.fm small{font-size:12.5px;opacity:.88;line-height:1.5}
+.ct{margin-top:30px;padding:22px;border-radius:24px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.ct b{font-size:20px}.ct a{padding:12px 18px;border-radius:14px;background:#fff;color:#1d1a52;font-weight:700;text-decoration:none;text-shadow:none}
+.upd{font-size:12px;opacity:.7;margin-top:16px;text-align:center}
+@media(max-width:700px){.k,.top{grid-template-columns:1fr 1fr}.pl,.fm,.au{grid-template-columns:1fr}.hero{grid-template-columns:84px 1fr}.av{width:84px;height:84px;border-radius:22px}h1{font-size:30px}}
+.fb{background:#1877f2}.top a{display:block;background:rgba(24,22,78,.35)}.av.ph{background:rgba(255,255,255,.15)}.off{min-height:80vh;display:grid;place-items:center;font-size:18px}a:focus-visible{outline:2px solid #fff;outline-offset:3px}</style></head><body><div class="w" id="w"></div>
+<script>
+const S='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+const ICO={instagram:S+'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+ youtube:S+'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>',
+ tiktok:S+'<path d="M9 12a4 4 0 104 4V4c.5 2.5 2.5 4.5 5 5"/></svg>'};
+const NAZ={instagram:'Instagram',tiktok:'TikTok',youtube:'YouTube'},CL={instagram:'ig',tiktok:'tt',youtube:'yt'};
+const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const n=v=>v>=1e6?(v/1e6).toLocaleString('pl-PL',{maximumFractionDigits:1})+' mln':v>=1e4?Math.round(v/1e3).toLocaleString('pl-PL')+' tys.':v>=1e3?(v/1e3).toLocaleString('pl-PL',{maximumFractionDigits:1})+' tys.':v.toLocaleString('pl-PL');
+const url=u=>/^https:\/\//.test(u||'')?u:'';
+fetch('/api/pub/kit').then(r=>r.json()).then(D=>{
+ const W=document.getElementById('w');
+ if(D.wylaczony){W.innerHTML='<div class="off">Media kit jest teraz niedostępny.</div>';return}
+ document.title=D.nazwa+' – media kit';
+ const [a,...b]=(D.nazwa||'').split(' ');
+ const kont=D.kontakt?(/^[^@\s]+@[^@\s]+$/.test(D.kontakt)?'mailto:'+D.kontakt:url(D.kontakt)):'';
+ W.innerHTML=`<div class="hero">${D.zdjecie?`<img class="av" src="${e(D.zdjecie)}" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:'<span class="av ph"></span>'}<div><h1>${e(a)} <em>${e(b.join(' '))}</em></h1><p class="lead">${e(D.opis)}</p>
+<div class="tags">${D.tagi.map(t=>`<span>${e(t)}</span>`).join('')}</div></div></div>
+<div class="k"><div><small>Obserwujący łącznie</small><b>${n(D.obs)}</b><i>${D.obs7>0?'+'+n(D.obs7)+' w tydzień':'&nbsp;'}</i></div>
+<div><small>Wyświetlenia, 28 dni</small><b>${n(D.wys28)}</b><i>${D.wys28_proc>0?'+'+D.wys28_proc+'% m/m':'&nbsp;'}</i></div>
+<div><small>Średnio na film</small><b>${n(D.srednia)}</b><i>mediana ${n(D.mediana)}</i></div>
+<div><small>Rekord</small><b>${n(D.rekord)}</b><i>jeden film</i></div></div>
+<h2>Platformy</h2><div class="pl">${D.platformy.map(p=>`<div><a href="${e(url(p.url))}" target="_blank" rel="noopener"><span class="ic ${CL[p.platforma]||''}">${ICO[p.platforma]||''}</span><span><b>${n(p.obs)}</b><small>${NAZ[p.platforma]||p.platforma} · ${n(p.wys28)} wyśw./28 dni</small></span></a></div>`).join('')}</div>
+${D.top.length?`<h2>Najlepsze <em>filmy</em></h2><div class="top">${D.top.map(q=>`<a href="${e(url(q.url))}" target="_blank" rel="noopener"><img src="${e(q.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><span><b>${n(q.wys)}</b>${e(q.tytul)}</span></a>`).join('')}</div>`:''}
+${D.formy.length?`<h2>Formy <em>współpracy</em></h2><div class="fm">${D.formy.map(f=>`<div><b>${e(f.tytul)}</b><small>${e(f.opis)}</small></div>`).join('')}</div>`:''}
+${kont?`<div class="ct"><div><b>Porozmawiajmy o współpracy</b><br><small>Odpowiadam zwykle w ciągu doby.</small></div><a href="${e(kont)}" target="_blank" rel="noopener">Napisz do mnie</a></div>`:''}
+<p class="upd">Dane aktualizowane automatycznie · ${new Date(D.teraz).toLocaleString('pl-PL',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</p>`;
+}).catch(()=>{document.getElementById('w').innerHTML='<div class="off">Nie udało się wczytać danych. Odśwież stronę.</div>'});
+</script></body></html>

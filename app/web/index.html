@@ -987,6 +987,7 @@ addEventListener('DOMContentLoaded',()=>{const nav=document.getElementById('snav
       <button data-t="dark" aria-pressed="false" title="Ciemny motyw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><span class="sr">Ciemny</span></button>
       <button data-t="sky" aria-pressed="false" title="Niebo – tło zmienia się z porą dnia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18a4 4 0 010-8 6 6 0 0111.3 1.5A3.5 3.5 0 0117.5 18z"/></svg><span class="sr">Niebo</span></button>
     </div>
+    <button id="mkb" title="Media kit dla marek" aria-label="Media kit dla marek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.5a3.5 3.5 0 016.4 0M14 10h4M14 14h4"/></svg></button>
     <button id="bell" title="Powiadomienia" aria-label="Powiadomienia" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/></svg><i class="bd"></i></button>
     <button class="main" id="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 11-2.6-6.4M21 4v5h-5"/></svg><span>Odśwież</span></button>
   </div>
@@ -2316,6 +2317,7 @@ body:not(.s-wide) #snind:before{left:-13px}
  const cur=()=>document.body.dataset.view||'home';
  const acts=()=>[
   {g:'Akcje',t:'Włącz logowanie Face ID na tym urządzeniu',k:'passkey face id touch id odcisk haslo logowanie',run:()=>pkRegister()},
+  {g:'Akcje',t:'Media kit dla marek',k:'media kit wspolpraca marki firma link',run:()=>MK()},
   {g:'Akcje',t:'Tydzień w pigułce',k:'tydzien wrapped podsumowanie relacja',run:()=>{setView('home',true);setTimeout(()=>{const f=document.querySelector('#vframe iframe[data-v="home"]');f&&f.contentWindow.postMessage({pigulka:1},location.origin)},600)}},
   {g:'Akcje',t:'Odśwież bieżący widok',run:()=>{const f=document.querySelector(`#vframe iframe[data-v="${cur()}"]`);f?f.contentWindow.location.reload():location.reload()}},
   {g:'Akcje',t:'Planer postów',k:'zatwierdź posty',run:()=>setView('tresci',true)},
@@ -2465,6 +2467,31 @@ addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat)return;const t=e.ta
  setTimeout(n,4000);setInterval(n,300000)})();
 </script>
 
+<div id="mkw" hidden><div class="cnb" role="dialog" aria-modal="true" aria-labelledby="mkt"><div class="cnh"><span class="cni">📇</span><div><b id="mkt">Media kit dla marek</b><small>Liczby aktualizują się same. Tu zmieniasz opis i kontakt.</small></div></div>
+<div class="mkl"><input id="mku" readonly aria-label="Link do media kitu"><button id="mkc" class="mk2">Kopiuj</button><a id="mko" class="mk2" target="_blank" rel="noopener">Otwórz</a></div>
+<label>Nazwa<input id="mk-nazwa" maxlength="60"></label><label>Opis<textarea id="mk-opis" rows="3"></textarea></label>
+<label>Tagi (po przecinku)<input id="mk-tagi"></label><label>Formy współpracy (każda w linii: tytuł | opis)<textarea id="mk-formy" rows="4"></textarea></label>
+<label>Kontakt (e-mail albo link, np. do DM na IG)<input id="mk-kontakt" placeholder="https://ig.me/m/…"></label>
+<label class="mkt"><input type="checkbox" id="mk-wlaczony"> Strona dostępna pod linkiem</label>
+<div class="mkb"><button id="mkx" class="mk2">Zamknij</button><button id="mks">Zapisz</button></div></div></div>
+<style>
+#mkw{position:fixed;inset:0;z-index:9800;display:grid;place-items:center;padding:20px;background:rgba(14,12,40,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#mkw[hidden]{display:none}
+#mkw .cnb{width:min(460px,100%);max-height:88vh;overflow:auto;padding:20px;border-radius:24px;color:#fff;background:rgba(36,32,96,.94);border:1px solid rgba(255,255,255,.22);box-shadow:0 30px 70px -20px rgba(0,0,0,.6);font-family:Geist,system-ui,sans-serif;animation:cnu .4s cubic-bezier(.22,1.2,.36,1)}
+#mkw .cnh{display:flex;gap:12px;align-items:center;margin-bottom:14px}#mkw .cni{width:46px;height:46px;flex:none;border-radius:15px;display:grid;place-items:center;background:rgba(123,224,168,.25);font-size:23px}#mkw .cnh b{display:block;font-size:17px}#mkw .cnh small{font-size:12.5px;color:rgba(255,255,255,.75)}
+#mkw label{display:block;font-size:12.5px;color:rgba(255,255,255,.8);margin:10px 0 0}#mkw input:not([type=checkbox]),#mkw textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font:14px Geist,system-ui,sans-serif;resize:vertical}
+#mkw .mkl{display:flex;gap:6px}#mkw .mkl input{margin:0!important;flex:1;min-width:0}#mkw .mkt{display:flex;gap:8px;align-items:center;font-size:14px;color:#fff}
+#mkw button,#mkw .mk2{border:0;border-radius:12px;padding:11px 16px;background:#fff;color:#1d1a52;font:650 14px Geist,system-ui,sans-serif;cursor:pointer;text-decoration:none;text-shadow:none;display:inline-grid;place-items:center}#mkw .mk2{background:rgba(255,255,255,.16);color:#fff}
+#mkw .mkb{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+</style>
+<script>
+(()=>{const F=['nazwa','opis','tagi','formy','kontakt','wlaczony'],$m=i=>document.getElementById(i),W=$m('mkw');
+const link=location.origin+'/kit';
+window.MK=async()=>{const r=await fetch('/api/kit');if(!r.ok)return;const D=await r.json();F.forEach(k=>{const el=$m('mk-'+k);el.type==='checkbox'?el.checked=!!D[k]:el.value=D[k]||''});$m('mku').value=link;$m('mko').href=link;W.hidden=false};
+$m('mkb').onclick=()=>MK();$m('mkx').onclick=()=>W.hidden=true;W.onclick=e=>{if(e.target===W)W.hidden=true};
+$m('mkc').onclick=()=>{navigator.clipboard?.writeText(link);$m('mkc').textContent='Skopiowano';setTimeout(()=>$m('mkc').textContent='Kopiuj',1500)};
+$m('mks').onclick=async()=>{const b={};F.forEach(k=>{const el=$m('mk-'+k);b[k]=el.type==='checkbox'?el.checked:el.value});const r=await fetch('/api/kit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});$m('mks').textContent=r.ok?'Zapisano':'Błąd';setTimeout(()=>$m('mks').textContent='Zapisz',1500)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!W.hidden)W.hidden=true});})();
+</script>
 <div id="cnw" hidden><div class="cnb" role="dialog" aria-modal="true" aria-labelledby="cnt"><div class="cnh"><span class="cni">✨</span><div><b id="cnt">Centrum zaktualizowane</b><small id="cnv"></small></div></div><ul id="cnl"></ul><button id="cnok">Super, dzięki</button></div></div>
 <style>
 #cnw{position:fixed;inset:0;z-index:9800;display:grid;place-items:center;padding:20px;background:rgba(14,12,40,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:cnf .3s ease}#cnw[hidden]{display:none}

@@ -210,6 +210,14 @@ from tresci import router as tresci_router  # noqa: E402
 app.include_router(tresci_router)
 from tiktok_pub import router as tiktok_router  # noqa: E402
 app.include_router(tiktok_router)
+from kit import router as kit_router  # noqa: E402
+app.include_router(kit_router)
+
+
+@app.get("/kit")
+def kit_page():
+    # media kit dla marek – publiczny (dane: /api/pub/kit)
+    return FileResponse(HERE / "web" / "kit.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/")
