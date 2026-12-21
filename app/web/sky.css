@@ -207,14 +207,15 @@ html.sky.sky:not(#z) .ev.done .dt{background:rgba(255,255,255,.4)!important}
 /* kafelki z emoji (Strażnicy, kanały, Osiedle, powiadomienia): szkło zamiast ciemnego tła */
 html.sky.sky:not(#z) :is(.pc .e,.cav,.osh .cav,.n .ic,.al .ath.ic){background:rgba(255,255,255,.18)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)!important}
 /* plakietki statusu (gotowe / błąd / działa / robi się): pełne kolory, ciemny tekst */
-html.sky.sky:not(#z) :is(.st,.chip,.pill2,.tag):is(.ok,.good,.done,.on){color:#0f2a1c!important;background:#a6ffca!important;border-color:transparent!important}
-html.sky.sky:not(#z) :is(.st,.chip,.pill2,.tag):is(.bad,.err,.error,.fail){color:#3a0d08!important;background:#ffb8b0!important;border-color:transparent!important}
-html.sky.sky:not(#z) :is(.st,.chip,.pill2,.tag):is(.run,.warn,.wait,.work){color:#3a2a00!important;background:#ffe39a!important;border-color:transparent!important}
+html.sky.sky:not(#z) :is(.st,.stp,.chip,.pill2,.tag):is(.ok,.good,.done,.on){color:#0f2a1c!important;background:#a6ffca!important;border-color:transparent!important}
+html.sky.sky:not(#z) :is(.st,.stp,.chip,.pill2,.tag):is(.bad,.err,.error,.fail){color:#3a0d08!important;background:#ffb8b0!important;border-color:transparent!important}
+html.sky.sky:not(#z) :is(.st,.stp,.chip,.pill2,.tag):is(.run,.warn,.wait,.work){color:#3a2a00!important;background:#ffe39a!important;border-color:transparent!important}
 /* pola formularzy: jasne podpowiedzi i szklane listy */
 html.sky.sky:not(#z) :is(input,textarea)::placeholder{color:rgba(255,255,255,.6)!important}
 html.sky.sky:not(#z) select{background-color:rgba(255,255,255,.14)!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important}
 html.sky.sky:not(#z) select option{background:#2a2870;color:#fff}
 html.sky.sky:not(#z) input[type=checkbox]{accent-color:#7be0a8}
 /* kolorowe liczby (zysk/strata, przyrosty) jaśniejsze */
-html.sky.sky:not(#z) :is(.neg,.down,.red,.loss,.bad-t){color:#ffc6bf!important}
-html.sky.sky:not(#z) :is(.pos,.up:not(.chip):not(span),.green,.gain){color:#a6ffca!important}
+html.sky.sky:not(#z) :is(.neg,.down,.dn,.red,.loss,.bad-t):not(.chip){color:#ffc6bf!important;text-shadow:0 1px 3px rgba(20,18,60,.5)}
+html.sky.sky:not(#z) :is(.pos,.up:not(.chip):not(span),.green,.gain){color:#a6ffca!important;text-shadow:0 1px 3px rgba(20,18,60,.5)}
+html.sky.sky:not(#z) .vch{text-shadow:0 1px 3px rgba(20,18,60,.5);filter:brightness(1.15)}
