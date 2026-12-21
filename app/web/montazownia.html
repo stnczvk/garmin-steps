@@ -246,7 +246,8 @@ details.grp{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}det
 :root[data-theme=light] .fh .fht,:root[data-theme=light] .fh .fhs{color:#fff}:root[data-theme=light] .fcard{background:#fff;border-color:rgba(0,0,0,.08)}:root[data-theme=light] .capbox{background:#f6f5fb}
 @media(max-width:900px){.fh{grid-template-columns:minmax(0,1fr);padding:16px}.fhv{max-width:280px;margin:0 auto}}
 @media (prefers-reduced-motion:reduce){.ksc,.fhv{transition:none}}
-.kpbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:8px;border-radius:14px;background:rgba(36,32,96,.85);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.kpbar span{flex:1;font-size:13px}.kpg img.sel{outline:3px solid #fff;outline-offset:-3px;box-shadow:0 0 20px -4px #f6b48a;transform:scale(.96)}.kpg img{transition:transform .15s}</style>
+.kpbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:8px;border-radius:14px;background:rgba(36,32,96,.85);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.kpbar span{flex:1;font-size:13px}.kpg img.sel{outline:3px solid #fff;outline-offset:-3px;box-shadow:0 0 20px -4px #f6b48a;transform:scale(.96)}.kpg img{transition:transform .15s}#vt[hidden]{display:none!important}
+</style>
 <style id="nox">/*nox-bar*/@media(max-width:900px){body{padding-bottom:calc(100px + var(--sab,0px))!important}}html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports (overflow:clip){html,body{overflow-x:clip}}img,video,iframe{max-width:100%}</style>
 </head>
 <body class="lg">
@@ -255,7 +256,7 @@ details.grp{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}det
  <div id="liveb"></div>
  <div class="top"><div><h1>Gotowe filmy</h1><p>Filmy montowane automatycznie. Strażnik montażu sprawdza każdy film, zanim go wrzucisz.</p></div>
   <div class="r"><button class="btn qb" id="telb" title="Filmy do zatwierdzenia na pełnym ekranie, jak na TikToku"><i style="--c:#7be0a8">📱</i><span>Przeglądaj<em id="telc"></em></span></button><button class="btn pri qb" id="food"><i style="--c:#ffc24b">🍽</i><span><span class="lg-only">Zmontuj </span>jedzenie</span></button><button class="btn pri qb gone" id="vlogb"><i style="--c:#ff6fa5">🎥</i><span><span class="lg-only">Zmontuj </span>vloga</span></button><button class="btn pri qb gone" id="przb"><i style="--c:#3ddc84">🍳</i><span><span class="lg-only">Zmontuj </span>przepis</span></button><button class="btn pri qb gone" id="cheatb"><i style="--c:#5ad1ff">🍔</i><span><span class="lg-only">Zmontuj cheat meal</span><span class="sm-only">cheat</span></span></button></div></div>
- <div class="bar2"><div class="vt" id="vt"><button data-m="office">🏢 Biuro</button><button data-m="dash">▦ <span class="lg-only">Dashboard</span><span class="sm-only">Lista</span></button></div><div class="vt sec dash-only" id="sec"><button data-s="food" class="on">🍽 Jedzenie</button><button data-s="vlog">🎥 Vlog YT<em id="vbadge" class="gone"></em></button><button data-s="cheat" hidden>🍔 <span class="lg-only">Cheat meal</span><span class="sm-only">Cheat</span><em id="cbadge"></em></button></div></div>
+ <div class="bar2"><div class="vt" id="vt" hidden><button data-m="office">🏢 Biuro</button><button data-m="dash">▦ <span class="lg-only">Dashboard</span><span class="sm-only">Lista</span></button></div><div class="vt sec dash-only" id="sec"><button data-s="food" class="on">🍽 Jedzenie</button><button data-s="vlog">🎥 Vlog YT<em id="vbadge" class="gone"></em></button><button data-s="cheat" hidden>🍔 <span class="lg-only">Cheat meal</span><span class="sm-only">Cheat</span><em id="cbadge"></em></button></div></div>
  <div class="stage3d glass office-only"><canvas id="c3" aria-label="Warsztat twórcy – biuro Montażowni"></canvas><span class="h3d">przeciągnij · obróć</span><span class="wsst" id="wsst"></span></div>
  <div id="vbl"></div>
 <script>
@@ -1106,8 +1107,8 @@ document.querySelectorAll('[data-fold]').forEach(s=>{const k='mfold-'+s.dataset.
  s.classList.toggle('closed',c);s.querySelector('.fh').onclick=e=>{if(e.target.closest('a,button'))return;const n=!s.classList.contains('closed');s.classList.toggle('closed',n);try{localStorage.setItem(k,n?'1':'0')}catch(x){}}});
 const openFold=id=>{const s=$(id);if(s&&s.classList.contains('closed'))s.querySelector('.fh').click()};
 // ---- zakładki Biuro / Dashboard (jak w Agencji) ----
-(function(){let m='dash';try{m=localStorage.getItem('widok-'+location.pathname)||'dash'}catch(e){}if(matchMedia('(max-width: 700px)').matches)m='dash';  // telefon: zawsze od dashboardu
- window.setMode=x=>{m=x;document.body.classList.toggle('m-office',x==='office');document.body.classList.toggle('m-dash',x==='dash');
+(function(){let m='dash';   // biuro 3D wyłączone – zawsze widok listy  // telefon: zawsze od dashboardu
+ window.setMode=x=>{x='dash';m=x;document.body.classList.toggle('m-office',x==='office');document.body.classList.toggle('m-dash',x==='dash');
   document.querySelectorAll('#vt button').forEach(b=>b.classList.toggle('on',b.dataset.m===x));try{localStorage.setItem('widok-'+location.pathname,x)}catch(e){}
   setTimeout(()=>dispatchEvent(new Event('resize')),30)};
  document.querySelectorAll('#vt button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));setMode(m)})();

@@ -98,5 +98,5 @@ function workshop(){scene.background=new THREE.Color('#0a0b12');scene.fog=new TH
 scene=new THREE.Scene();cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,200);size();camSet();workshop();
 window.WS_STATUS=window.WS_STATUS||'';
 const clock=new THREE.Clock();
-(function loop(){const t=clock.getElapsedTime();if(window.CENTRUM_ACTIVE!==false&&!document.hidden){if(auto){az+=.0012;camSet()}upd.forEach(f=>f(t));R.render(scene,cam)}requestAnimationFrame(loop)})();
+(function loop(){const t=clock.getElapsedTime();if(window.CENTRUM_ACTIVE!==false&&!document.hidden&&!document.body.classList.contains('m-dash')){if(auto){az+=.0012;camSet()}upd.forEach(f=>f(t));R.render(scene,cam)}requestAnimationFrame(loop)})();
 })();

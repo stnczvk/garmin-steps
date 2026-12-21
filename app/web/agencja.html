@@ -123,6 +123,7 @@ html{background:#06070c}html[data-theme=light]:not(.lg-dark){background:#eef0f8}
  html[data-theme=light]:not(.lg-dark) body.lg #panel{background:rgba(250,250,255,.97)!important}
  body:has(#panel.open)::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:3;pointer-events:none}
 }
+#vt[hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="/glass.css"><link rel="stylesheet" href="/v3.css" media="all" id="v3css"><script src="/glass.js"></script>
 <style id="nox">/*nox-bar*/@media(max-width:900px){body{padding-bottom:calc(100px + var(--sab,0px))!important}}html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports (overflow:clip){html,body{overflow-x:clip}}img,video,iframe{max-width:100%}</style>
@@ -133,7 +134,7 @@ html{background:#06070c}html[data-theme=light]:not(.lg-dark){background:#eef0f8}
 <div id="labels"></div>
 <header>
  <div class="logo"><i>✦</i>Agencja AI <span style="color:var(--mut);font-weight:400">· social media</span></div>
- <div id="vt"><button data-m="office" class="on">🏢 Biuro</button><button data-m="dash">▦ Dashboard</button></div><div class="stats"><span><b id="sA">0</b>aktywnych agentów</span><span><b id="sR">0</b>pracuje</span><span>autopilot <b id="sT">–</b></span></div>
+ <div id="vt" hidden><button data-m="office" class="on">🏢 Biuro</button><button data-m="dash">▦ Dashboard</button></div><div class="stats"><span><b id="sA">0</b>aktywnych agentów</span><span><b id="sR">0</b>pracuje</span><span>autopilot <b id="sT">–</b></span></div>
 </header>
 <div id="feed"></div>
 <div id="models"></div>
@@ -433,8 +434,9 @@ function deptMetric(i){const d=DEPTS[i],L=(A?.log||[]).find(e=>(AG_DEPT[e.agent]
   case 'private':{const r=A?.private?.[0];return{v:r?r.accounts.reduce((s,a)=>s+(a.followers||0),0).toLocaleString('pl'):'–',l:r?'obserwujących · raport '+ago(r.at)+' temu':'brak raportu',x}}
  }return{x}}
 // ===== DASHBOARD agentów (widok kart zamiast biura 3D) =====
-let MODE='dash';try{MODE=localStorage.getItem('view-'+location.pathname)||'dash'}catch(e){}if(matchMedia('(max-width: 700px)').matches)MODE='dash';  // telefon: zawsze od dashboardu
-function setMode(m){MODE=m;document.body.classList.toggle('dash',m==='dash');document.querySelectorAll('#vt button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+let MODE='dash';   // biuro 3D wyłączone – zawsze dashboard
+  // telefon: zawsze od dashboardu
+function setMode(m){m='dash';MODE=m;document.body.classList.toggle('dash',m==='dash');document.querySelectorAll('#vt button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
  try{localStorage.setItem('view-'+location.pathname,m)}catch(e){}if(m==='dash')renderDash()}
 document.querySelectorAll('#vt button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 // powiadomienie „Raport Twoich kont” → od razu panel z raportem (zamiast biura 3D)

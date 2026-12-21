@@ -92,6 +92,7 @@ body.m-office #c3{height:calc(100vh - 230px);max-height:none;min-height:340px}
 .pc .gob{background:#fff!important;color:#14121f!important;border:0!important}
 :root[data-theme=light] .pc .gob{background:#15131f!important;color:#fff!important}
 @media (prefers-reduced-motion:reduce){.pc:before{animation:none}}
+#vt[hidden]{display:none!important}
 </style>
 <style id="nox">/*nox-bar*/@media(max-width:900px){body{padding-bottom:calc(100px + var(--sab,0px))!important}}html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports (overflow:clip){html,body{overflow-x:clip}}img,video,iframe{max-width:100%}</style>
 </head>
@@ -103,7 +104,7 @@ body.m-office #c3{height:calc(100vh - 230px);max-height:none;min-height:340px}
   <div><h1 id="hd">Strażnicy</h1><p id="sub">Każdy pilnuje jednej rzeczy i sprawdza ją co minutę.</p><div class="chips" id="chips"></div></div>
   <div class="btns"><button class="btn" id="test">🔔 Test powiadomień</button><button class="btn" id="run">↻ Sprawdź wszystkich</button></div>
  </div>
- <div class="vt" id="vt"><button data-m="office">🏢 Biuro</button><button data-m="dash">▦ Dashboard</button></div>
+ <div class="vt" id="vt" hidden><button data-m="office">🏢 Biuro</button><button data-m="dash">▦ Dashboard</button></div>
  <div class="stage3d glass office-only"><canvas id="c3" aria-label="Centrala ochrony – ekran każdego strażnika"></canvas><span class="h3d">przeciągnij · kliknij ekran</span></div>
  <div id="areas" class="dash-only"></div>
 </div>
@@ -187,8 +188,8 @@ $('test').onclick=async e=>{e.target.disabled=true;let r;try{r=await (await fetc
  alert(r.subs?`Wysłano na ${r.sent}/${r.subs} urządzeń.`+(bad.length?`\n\nNie doszło:\n`+bad.map(b=>`${b.host}: ${b.code} ${b.err||''}`).join('\n'):'\n\nJeśli nic nie przyszło, sprawdź ustawienia powiadomień w systemie.'):'Żadne urządzenie nie ma włączonych powiadomień.\n\nKliknij 🔔 w nagłówku centrum (na iPhonie: w apce z ekranu początkowego).');load(true)};
 
 // ---- zakładki Biuro / Dashboard (jak w Agencji) ----
-(function(){let m='dash';try{m=localStorage.getItem('widok-'+location.pathname)||'dash'}catch(e){}if(matchMedia('(max-width: 700px)').matches)m='dash';  // telefon: zawsze od dashboardu
- window.setMode=x=>{m=x;document.body.classList.toggle('m-office',x==='office');document.body.classList.toggle('m-dash',x==='dash');
+(function(){let m='dash';   // biuro 3D wyłączone – zawsze widok listy  // telefon: zawsze od dashboardu
+ window.setMode=x=>{x='dash';m=x;document.body.classList.toggle('m-office',x==='office');document.body.classList.toggle('m-dash',x==='dash');
   document.querySelectorAll('#vt button').forEach(b=>b.classList.toggle('on',b.dataset.m===x));try{localStorage.setItem('widok-'+location.pathname,x)}catch(e){}
   setTimeout(()=>dispatchEvent(new Event('resize')),30)};
  document.querySelectorAll('#vt button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));setMode(m)})();
@@ -243,7 +244,7 @@ load();setInterval(load,30000);
  cv.addEventListener('pointerup',e=>{if(drag&&drag.m<6){const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);const h=ray.intersectObjects(mons.map(m=>m.scr));if(h.length)open_(h[0].object.userData.id)}drag=null});
  cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.7,Math.min(2.6,zoom*(e.deltaY<0?1.1:.9)));camSet()},{passive:false});
  addEventListener('resize',size);size();camSet();const clock=new THREE.Clock();let k=0;
- (function loop(){const t=clock.getElapsedTime();if(window.CENTRUM_ACTIVE!==false&&!document.hidden){if(mons.length){for(let j=0;j<2;j++){draw(mons[k%mons.length],t);k++}}
+ (function loop(){const t=clock.getElapsedTime();if(window.CENTRUM_ACTIVE!==false&&!document.hidden&&!document.body.classList.contains('m-dash')){if(mons.length){for(let j=0;j<2;j++){draw(mons[k%mons.length],t);k++}}
   heads.forEach((h,i)=>h.rotation.y=Math.sin(t*.6+i)*.4);pins.forEach((p,i)=>p.scale.setScalar(1+.4*Math.max(0,Math.sin(t*4+i))));R.render(scene,cam)}requestAnimationFrame(loop)})();
 })();
 
