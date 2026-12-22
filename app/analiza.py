@@ -240,16 +240,22 @@ def _loop():
             r, S = rekordy(), _read("rekordy.json", {})
             if S:
                 n = r.get("najwiecej") or {}
-                if n.get("views", 0) > S.get("najwiecej", 0) * 1.0 and S.get("najwiecej"):
+                # rekord tylko, gdy pobił go INNY film – ten sam rekordowy post, który dalej zbiera wyświetlenia, nie daje nowego powiadomienia
+                if n.get("views", 0) > S.get("najwiecej", 0) and S.get("najwiecej") and S.get("najwiecej_url") and n.get("url") != S["najwiecej_url"]:
                     push_all("🏆 Nowy rekord wyświetleń", f"„{n['tytul'][:60]}”: {n['views']:,} wyświetleń".replace(",", " "), "/#stats", kind="social")
-                if r["najlepszy_tydzien"] > S.get("najlepszy_tydzien", 0) and S.get("najlepszy_tydzien") is not None:
+                if r["najlepszy_tydzien"] > S.get("najlepszy_tydzien", 0) and S.get("najlepszy_tydzien") is not None \
+                        and time.time() - S.get("tydzien_push", 0) > 7 * 86400:   # rosnący wciąż ten sam tydzień = jedno powiadomienie
+                    S["tydzien_push"] = time.time()
                     push_all("📈 Najlepszy tydzień obserwujących", f"+{r['najlepszy_tydzien']} w 7 dni", "/#stats", kind="social")
                 for p in r["zdobyte_progi"]:
                     if p not in (S.get("progi") or []):
                         push_all("🎯 Nowy próg obserwujących", f"Masz już ponad {p:,} obserwujących na wszystkich kontach".replace(",", " "), "/#stats", kind="social")
                 if r["seria"] > S.get("seria_max", 0) and r["seria"] >= 7:
                     push_all("🔥 Najdłuższa seria", f"{r['seria']} dni z rzędu z nowym filmem", "/#stats", kind="social")
-            _write("rekordy.json", {"najwiecej": max((r.get("najwiecej") or {}).get("views", 0), S.get("najwiecej", 0)),
+            nv = (r.get("najwiecej") or {}).get("views", 0)
+            _write("rekordy.json", {"najwiecej": max(nv, S.get("najwiecej", 0)),
+                                    "najwiecej_url": (r.get("najwiecej") or {}).get("url") if nv >= S.get("najwiecej", 0) else S.get("najwiecej_url"),
+                                    "tydzien_push": S.get("tydzien_push", 0),
                                     "najlepszy_tydzien": max(r["najlepszy_tydzien"], S.get("najlepszy_tydzien", 0)),
                                     "progi": sorted(set((S.get("progi") or []) + r["zdobyte_progi"])),
                                     "seria_max": max(r["seria"], S.get("seria_max", 0)), "t": time.time()})
