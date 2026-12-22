@@ -278,6 +278,28 @@ body.fokus .bento>.card:not(.mont):not(.day){display:none!important}body.fokus .
 #upk{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;width:min(420px,calc(100% - 32px));padding:12px 14px;border-radius:16px;background:rgba(36,32,96,.92);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:13.5px;box-shadow:0 20px 40px -14px rgba(0,0,0,.5);backdrop-filter:blur(14px)}
 #upk[hidden]{display:none}#upk .bar{height:7px;border-radius:7px;background:rgba(255,255,255,.18);margin-top:8px;overflow:hidden}#upk .bar i{display:block;height:100%;width:0;background:#7be0a8;transition:width .3s}
 #upk .r{display:flex;gap:8px;margin-top:10px}#upk .r button{flex:1;border:0;border-radius:12px;padding:9px;font:600 13px Geist,system-ui,sans-serif;cursor:pointer}#upk .r .p{background:#fff;color:#1d1a52}#upk .r .s{background:rgba(255,255,255,.16);color:#fff}
+
+/* Cele 2027 */
+.card.cel{grid-column:span 12}
+.cel .chero{display:flex;gap:18px;align-items:center;padding:14px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.cel .ring{position:relative;width:104px;flex:none;text-align:center}.cel .ring svg{width:104px;height:104px;transform:rotate(-90deg);display:block}
+.cel .ring .tr{fill:none;stroke:rgba(255,255,255,.15);stroke-width:10}.cel .ring .pg{fill:none;stroke:#7be0a8;stroke-width:10;stroke-linecap:round;transition:stroke-dasharray 1s}
+.cel .ring b{position:absolute;left:0;right:0;top:32px;font-size:28px;line-height:1}.cel .ring b small{font-size:12px;color:rgba(255,255,255,.7)}.cel .ring>span{display:block;font-size:12px;color:rgba(255,255,255,.75);margin-top:4px}
+.cel .cx{flex:1;min-width:0}.cel .cx .t{margin:0;font-weight:700;font-size:16px}.cel .cx .s{margin:2px 0 10px;font-size:12.5px;color:rgba(255,255,255,.75)}
+.cel .kg{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.cel .kg span{font-size:12.5px;color:rgba(255,255,255,.75)}.cel .kg b{font-size:22px}.cel .kg i{font-style:normal;font-size:12px;color:rgba(255,255,255,.65)}
+.cel .bar{height:8px;border-radius:8px;background:rgba(255,255,255,.15);margin:8px 0 4px;overflow:hidden}.cel .bar>i{display:block;height:100%;min-width:6px;border-radius:8px;background:#7be0a8}
+.cel .cg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.cel .g{display:flex;gap:10px;padding:12px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);min-width:0}.cel .g>div{flex:1;min-width:0}
+.cel .g small{display:block;font-size:12px;color:rgba(255,255,255,.72)}.cel .g b{font-size:18px}.cel .g b i{font-style:normal;font-weight:500;font-size:12px;color:rgba(255,255,255,.6)}.cel .g em{font-style:normal;font-size:11.5px;color:rgba(255,255,255,.6)}
+.cel .g .pic{width:30px;height:30px;flex:none}.cel .ws{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.14)}
+.cel .dots{display:flex;gap:6px;margin:10px 0 6px}.cel .dots button{width:18px;height:18px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:transparent;cursor:pointer}.cel .dots button.on{background:#7be0a8;border-color:#7be0a8}
+.cel .ty{margin-top:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.cel .ty p{margin:0 0 8px;font-weight:650;font-size:14px}.cel .ty p span{font-weight:400;font-size:12px;color:rgba(255,255,255,.65);margin-left:6px}
+.cel .ty ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cel .ty li{display:flex;align-items:center;gap:7px;font-size:13px;min-width:0}.cel .ty li b{margin-left:auto;font-size:12.5px}
+.cel .ty li i{width:18px;height:18px;border-radius:6px;border:2px solid rgba(255,255,255,.4);display:grid;place-items:center;font-style:normal;font-size:11px;flex:none}
+.cel .ty li.ok i{background:#7be0a8;border-color:#7be0a8;color:#123}.cel .ty li button{all:unset;display:contents;cursor:pointer}
+@media(max-width:700px){.cel .cg,.cel .ty ul{grid-template-columns:1fr 1fr}.cel .chero{flex-direction:column;text-align:center}.cel .kg{justify-content:center}}
 </style></head>
 <body>
 <main>
@@ -330,6 +352,10 @@ body.fokus .bento>.card:not(.mont):not(.day){display:none!important}body.fokus .
    </div></div>
   </section>
 
+  <section class="card cel" style="animation-delay:.14s" aria-label="Cele 2027" id="celc" hidden>
+   <div class="ch2"><h2>Cele <em>2027</em></h2><span class="sub" id="celsub"></span><button class="lk" id="celplan">Otwórz plan</button></div>
+   <div id="celb"></div>
+  </section>
   <section class="card tyd" style="animation-delay:.15s" aria-label="Tydzień do tygodnia" id="tyd" hidden>
    <div class="ch2"><h2>Tydzień <em>do tygodnia</em></h2><span class="sub">ostatnie 7 dni kontra poprzednie 7</span><button class="lk" data-go="stats">Statystyki</button></div>
    <div class="tk" id="tk"></div>
@@ -385,6 +411,27 @@ async function zdz(){const d=await J('/api/zdarzenia');const Z=(d&&d.zdarzenia)|
  const L=$('#zdl');if(!L.dataset.o)L.classList.add('krotko');$('#zdall').hidden=Z.length<=6;$('#zdall').textContent=L.classList.contains('krotko')?`Pokaż wszystko (${Z.length})`:'Zwiń';
  $('#zdall').onclick=()=>{L.classList.toggle('krotko');L.dataset.o=1;$('#zdall').textContent=L.classList.contains('krotko')?`Pokaż wszystko (${Z.length})`:'Zwiń'};
  L.querySelectorAll('.ze').forEach(a=>a.onclick=()=>{const u=a.dataset.u||'';const h=u.split('#')[1];if(h){const [v,id]=h.split('=');if(v==='montazownia'&&id){try{localStorage.setItem('mont-open',id+'|'+Date.now())}catch(x){}}parent.postMessage({hash:h},'*')}})}
+
+async function cele(d){d=d||await J('/api/cele');if(!d||!d.konkurs)return;$('#celc').hidden=false;
+ const k=d.konkurs,w=d.waga,t=d.tydzien,dt=s=>new Date(s+'T12:00').toLocaleDateString('pl-PL',{day:'numeric',month:'long'}),num=n=>n>=1e3?(n/1e3).toFixed(n>=1e4?0:1).replace(/\.0$/,'').replace('.',',')+' tys.':String(n);
+ $('#celsub').textContent=k.dzien<100?`postęp na dziś · konkurs dzień ${k.dzien} ze 100`:'postęp na dziś · konkurs zakończony';
+ const C=2*Math.PI*46,wk=w.teraz?w.teraz.kg:null,pw=wk?Math.max(0,Math.min(100,(wk-w.start)/(w.rok-w.start)*100)):0;
+ const kon=d.konta.map(a=>`<div class="g">${window.PLAT?PLAT.ico(a.platforma):''}<div><small>${{tiktok:'TikTok',instagram:'Instagram',youtube:'YouTube'}[a.platforma]}</small><b>${a.obs} <i>/ ${num(a.cel)}</i></b><div class="bar"><i style="width:${Math.min(100,a.obs/a.cel*100)}%"></i></div><em>${esc(a.kamien)}</em></div></div>`).join('');
+ const ws=d.wspolprace,dots=Array.from({length:ws.cel},(_,i)=>`<button class="${i<ws.n?'on':''}" data-ws="${i<ws.n?i:i+1}" aria-label="${i<ws.n?'Cofnij współpracę':'Zaznacz współpracę'} ${i+1}"></button>`).join('');
+ const li=(ok,lab,val,btn)=>`<li class="${ok?'ok':''}">${btn?`<button id="celzd" aria-pressed="${ok}">`:''}<i>${ok?'✓':''}</i>${lab}${btn?'</button>':''}<b>${val}</b></li>`;
+ $('#celb').innerHTML=`<div class="chero"><div class="ring"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="46" class="tr"/><circle cx="52" cy="52" r="46" class="pg" style="stroke-dasharray:${k.dzien/100*C} ${C}"/></svg><b>${k.dzien}<small>/100</small></b><span>dni konkursu</span></div>
+  <div class="cx"><p class="t">Konkurs 100 dni</p><p class="s">Finał ${dt(k.final)} · ${k.zostalo?`zostało ${k.zostalo} dni · mini cut od ok. ${dt(k.minicut)}`:'czas na zdjęcie końcowe'}</p>
+  <div class="kg"><span>Waga</span><b>${wk?wk.toFixed(1).replace('.',',')+' kg':'–'}</b><i>start ${String(w.start).replace('.',',')} · cel konkursu ${w.konkurs} · na koniec roku ok. ${String(w.rok).replace('.',',')}</i></div>
+  <div class="bar"><i style="width:${pw}%"></i></div></div></div>
+  <div class="cg">${kon}<div class="g"><span class="ws">🤝</span><div><small>Płatne współprace</small><b>${ws.n} <i>/ ${ws.cel}</i></b><div class="dots">${dots}</div><em>${ws.n?'super, tak trzymaj':'pierwsza do Q2'}</em></div></div></div>
+  <div class="ty"><p>Ten tydzień <span>${dt(t.od)} – ${dt(t.do)}</span></p><ul>
+   ${li(t.daily>=t.dni,'Daily',t.daily+'/7')}${li(t.trening>=3,'Trening',t.trening+'/3')}${li(t.wyzwanie>=1,'Wyzwanie',Math.min(t.wyzwanie,9)+'/1')}${li(t.zdjecie,'Zdjęcie sylwetki','nd',1)}</ul></div>`;
+ const post=async b=>{const r=await fetch('/api/cele',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(r.ok)cele(await r.json())};
+ $('#celb').querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{post({wspolprace:+b.dataset.ws});if(+b.dataset.ws>ws.n&&window.FX)FX.confetti&&FX.confetti()});
+ const z=$('#celzd');if(z)z.onclick=()=>post({zdjecie:!t.zdjecie});
+}
+$('#celplan').onclick=()=>parent.postMessage({openNote:'🎯 Cele/Cele 2027.md'},location.origin);
+cele();
 async function tyd(){const d=await J('/api/tydzien');if(!d||!d.wys)return;$('#tyd').hidden=false;
  const ch=p=>p==null?'<i>–</i>':`<i class="${p>0?'g':p<0?'r':''}">${p>0?'+':''}${p}%</i>`,big2=n=>n>=1e4?Math.round(n/1e3)+' tys.':n>=1e3?(n/1e3).toFixed(1).replace('.',',')+' tys.':String(n);
  const n=d.najlepszy;

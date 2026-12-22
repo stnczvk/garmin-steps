@@ -212,6 +212,8 @@ from tiktok_pub import router as tiktok_router  # noqa: E402
 app.include_router(tiktok_router)
 from kit import router as kit_router  # noqa: E402
 app.include_router(kit_router)
+from cele import router as cele_router  # noqa: E402
+app.include_router(cele_router)
 
 
 @app.get("/kit")

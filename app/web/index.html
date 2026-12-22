@@ -1782,7 +1782,7 @@ addEventListener('message', e => { if (e.origin === location.origin && e.data &&
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(kbFix, 300); });
 $('#vframe').addEventListener('load', sizeApp, true);
 sizeApp();
-addEventListener('message', e => { if (e.origin !== location.origin || !e.data) return; if (e.data.hash) { const h = '#' + String(e.data.hash).replace(/^#/, ''); if (location.hash !== h) location.hash = h; else route(); return; } if (e.data.go) setView(e.data.go, true); if (e.data.setTheme) setTheme(e.data.setTheme, true);
+addEventListener('message', e => { if (e.origin !== location.origin || !e.data) return; if (e.data.hash) { const h = '#' + String(e.data.hash).replace(/^#/, ''); if (location.hash !== h) location.hash = h; else route(); return; } if (e.data.go) setView(e.data.go, true); if (e.data.openNote) { const p = String(e.data.openNote); setView('notatki', true); setTimeout(() => document.querySelector('#vframe iframe[data-v="notatki"]')?.contentWindow.postMessage({openNote: p}, location.origin), 700); } if (e.data.setTheme) setTheme(e.data.setTheme, true);
   if (typeof e.data.notifs === 'number') nBadgeSet(e.data.notifs); });
 document.body.classList.add('lg');
 // #powiadomienia=ID (kliknięcie w push) – otwiera konkretne powiadomienie
