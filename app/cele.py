@@ -72,7 +72,8 @@ def api_cele():
         "konta": [{"platforma": p, "obs": plat.get(p, 0), "cel": c, "kamien": km} for p, (c, km) in CELE.items()],
         "wspolprace": {"n": int(st.get("wspolprace", 0)), "cel": WSPOL},
         "tydzien": {"od": tyg[0], "do": tyg[-1], "daily": len(daily), "dni": (dzis - pon).days + 1,
-                    "trening": trening, "wyzwanie": wyz, "zdjecie": bool(st.get("zdjecie") == tyg[-1])},
+                    "trening": trening, "wyzwanie": wyz, "zdjecie": bool(st.get("zdjecie") == tyg[-1]),
+                    "recznie": (st.get("tyg") or {}).get(tyg[-1], {})},
     }
 
 
@@ -82,9 +83,15 @@ async def api_cele_set(req: Request):
     st = _read("cele.json", {})
     if "wspolprace" in b:
         st["wspolprace"] = max(0, min(WSPOL * 3, int(b["wspolprace"])))
-    if "zdjecie" in b:   # zdjęcie sylwetki odhaczane na dany tydzień (klucz = niedziela)
-        nd = datetime.now(TZ).date()
-        nd = nd + timedelta(days=6 - nd.weekday())
-        st["zdjecie"] = nd.isoformat() if b["zdjecie"] else None
+    nd = datetime.now(TZ).date()
+    nd = (nd + timedelta(days=6 - nd.weekday())).isoformat()   # tydzień = jego niedziela
+    if "zdjecie" in b:
+        st["zdjecie"] = nd if b["zdjecie"] else None
+    if b.get("odhacz") in ("daily", "trening", "wyzwanie"):   # ręczne odhaczenie, gdy licznik nie złapał
+        T = st.setdefault("tyg", {})
+        T = {k: v for k, v in T.items() if k >= (datetime.now(TZ).date() - timedelta(days=60)).isoformat()}
+        w = T.setdefault(nd, {})
+        w[b["odhacz"]] = not w.get(b["odhacz"])
+        st["tyg"] = T
     _write("cele.json", st)
     return api_cele()

@@ -292,13 +292,13 @@ body.fokus .bento>.card:not(.mont):not(.day){display:none!important}body.fokus .
 .cel .g{display:flex;gap:10px;padding:12px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);min-width:0}.cel .g>div{flex:1;min-width:0}
 .cel .g small{display:block;font-size:12px;color:rgba(255,255,255,.72)}.cel .g b{font-size:18px}.cel .g b i{font-style:normal;font-weight:500;font-size:12px;color:rgba(255,255,255,.6)}.cel .g em{font-style:normal;font-size:11.5px;color:rgba(255,255,255,.6)}
 .cel .g .pic{width:30px;height:30px;flex:none}.cel .ws{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.14)}
-.cel .dots{display:flex;gap:6px;margin:10px 0 6px}.cel .dots button{width:18px;height:18px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:transparent;cursor:pointer}.cel .dots button.on{background:#7be0a8;border-color:#7be0a8}
+.cel .dots{display:flex;gap:2px;margin:4px 0 0 -7px}.cel .dots button{width:32px;height:32px;padding:0;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}.cel .dots button:before{content:'';width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.45);box-sizing:border-box}.cel .dots button.on:before{background:#7be0a8;border-color:#7be0a8}
 .cel .ty{margin-top:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
 .cel .ty p{margin:0 0 8px;font-weight:650;font-size:14px}.cel .ty p span{font-weight:400;font-size:12px;color:rgba(255,255,255,.65);margin-left:6px}
 .cel .ty ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.cel .ty li{display:flex;align-items:center;gap:7px;font-size:13px;min-width:0}.cel .ty li b{margin-left:auto;font-size:12.5px}
+.cel .ty li{min-width:0}.cel .ty li button{display:flex;align-items:center;gap:7px;width:100%;min-height:36px;padding:6px 8px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.cel .ty li button:hover{background:rgba(255,255,255,.08)}.cel .ty li b{margin-left:auto;font-size:12.5px}
 .cel .ty li i{width:18px;height:18px;border-radius:6px;border:2px solid rgba(255,255,255,.4);display:grid;place-items:center;font-style:normal;font-size:11px;flex:none}
-.cel .ty li.ok i{background:#7be0a8;border-color:#7be0a8;color:#123}.cel .ty li button{all:unset;display:contents;cursor:pointer}
+.cel .ty li .ok i{background:#7be0a8;border-color:#7be0a8;color:#123}
 @media(max-width:700px){.cel .cg,.cel .ty ul{grid-template-columns:1fr 1fr}.cel .chero{flex-direction:column;text-align:center}.cel .kg{justify-content:center}}
 </style></head>
 <body>
@@ -418,17 +418,17 @@ async function cele(d){d=d||await J('/api/cele');if(!d||!d.konkurs)return;$('#ce
  const C=2*Math.PI*46,wk=w.teraz?w.teraz.kg:null,pw=wk?Math.max(0,Math.min(100,(wk-w.start)/(w.rok-w.start)*100)):0;
  const kon=d.konta.map(a=>`<div class="g">${window.PLAT?PLAT.ico(a.platforma):''}<div><small>${{tiktok:'TikTok',instagram:'Instagram',youtube:'YouTube'}[a.platforma]}</small><b>${a.obs} <i>/ ${num(a.cel)}</i></b><div class="bar"><i style="width:${Math.min(100,a.obs/a.cel*100)}%"></i></div><em>${esc(a.kamien)}</em></div></div>`).join('');
  const ws=d.wspolprace,dots=Array.from({length:ws.cel},(_,i)=>`<button class="${i<ws.n?'on':''}" data-ws="${i<ws.n?i:i+1}" aria-label="${i<ws.n?'Cofnij współpracę':'Zaznacz współpracę'} ${i+1}"></button>`).join('');
- const li=(ok,lab,val,btn)=>`<li class="${ok?'ok':''}">${btn?`<button id="celzd" aria-pressed="${ok}">`:''}<i>${ok?'✓':''}</i>${lab}${btn?'</button>':''}<b>${val}</b></li>`;
+ const R=t.recznie||{},li=(ok,lab,val,key)=>`<li><button class="${ok?'ok':''}" data-od="${key}" aria-pressed="${ok}"><i>${ok?'✓':''}</i><span>${lab}</span><b>${val}</b></button></li>`;
  $('#celb').innerHTML=`<div class="chero"><div class="ring"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="46" class="tr"/><circle cx="52" cy="52" r="46" class="pg" style="stroke-dasharray:${k.dzien/100*C} ${C}"/></svg><b>${k.dzien}<small>/100</small></b><span>dni konkursu</span></div>
   <div class="cx"><p class="t">Konkurs 100 dni</p><p class="s">Finał ${dt(k.final)} · ${k.zostalo?`zostało ${k.zostalo} dni · mini cut od ok. ${dt(k.minicut)}`:'czas na zdjęcie końcowe'}</p>
   <div class="kg"><span>Waga</span><b>${wk?wk.toFixed(1).replace('.',',')+' kg':'–'}</b><i>start ${String(w.start).replace('.',',')} · cel konkursu ${w.konkurs} · na koniec roku ok. ${String(w.rok).replace('.',',')}</i></div>
   <div class="bar"><i style="width:${pw}%"></i></div></div></div>
   <div class="cg">${kon}<div class="g"><span class="ws">🤝</span><div><small>Płatne współprace</small><b>${ws.n} <i>/ ${ws.cel}</i></b><div class="dots">${dots}</div><em>${ws.n?'super, tak trzymaj':'pierwsza do Q2'}</em></div></div></div>
   <div class="ty"><p>Ten tydzień <span>${dt(t.od)} – ${dt(t.do)}</span></p><ul>
-   ${li(t.daily>=t.dni,'Daily',t.daily+'/7')}${li(t.trening>=3,'Trening',t.trening+'/3')}${li(t.wyzwanie>=1,'Wyzwanie',Math.min(t.wyzwanie,9)+'/1')}${li(t.zdjecie,'Zdjęcie sylwetki','nd',1)}</ul></div>`;
+   ${li(R.daily||t.daily>=t.dni,'Daily',t.daily+'/7','daily')}${li(R.trening||t.trening>=3,'Trening',t.trening+'/3','trening')}${li(R.wyzwanie||t.wyzwanie>=1,'Wyzwanie',Math.min(t.wyzwanie,9)+'/1','wyzwanie')}${li(t.zdjecie,'Zdjęcie sylwetki','nd','zdjecie')}</ul></div>`;
  const post=async b=>{const r=await fetch('/api/cele',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(r.ok)cele(await r.json())};
  $('#celb').querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{post({wspolprace:+b.dataset.ws});if(+b.dataset.ws>ws.n&&window.FX)FX.confetti&&FX.confetti()});
- const z=$('#celzd');if(z)z.onclick=()=>post({zdjecie:!t.zdjecie});
+ $('#celb').querySelectorAll('[data-od]').forEach(b=>b.onclick=()=>post(b.dataset.od==='zdjecie'?{zdjecie:!t.zdjecie}:{odhacz:b.dataset.od}));
 }
 $('#celplan').onclick=()=>parent.postMessage({openNote:'🎯 Cele/Cele 2027.md'},location.origin);
 cele();
