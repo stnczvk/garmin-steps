@@ -5,7 +5,7 @@
   try { if (!localStorage.getItem('niebo-v1')) { localStorage.setItem('niebo-v1', '1'); localStorage.setItem('motyw', 'sky'); } M = localStorage.getItem('motyw') || 'sky'; } catch (e) { M = 'sky'; }
   try { if (!top && parent.document.documentElement.dataset.theme) M = parent.document.documentElement.dataset.theme; } catch (e) {}
   if (M === 'sky') d.dataset.theme = 'sky';
-  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/sky.css?v=2';
+  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/sky.css?v=3';
   (document.head || d).appendChild(css);
   // później dołożone style strony nie mogą przykryć nieba – przenosimy arkusz na koniec po załadowaniu
   addEventListener('DOMContentLoaded', function () { document.head.appendChild(css); });
@@ -29,12 +29,27 @@
     var A = KF[i], B = KF[i + 1], t = (h - A[0]) / (B[0] - A[0]);
     ['--sky1', '--sky2', '--sky3', '--cl1', '--cl2'].forEach(function (k, n) { d.style.setProperty(k, mix(A[n + 1], B[n + 1], t)); });
     d.style.setProperty('--stars', (A[6] + (B[6] - A[6]) * t).toFixed(2));
-    if (!document.getElementById('skyl') && document.body) {
-      var l = document.createElement('div'); l.id = 'skyl'; l.setAttribute('aria-hidden', 'true');
-      l.innerHTML = '<i class="st"></i><i class="cl c"></i><i class="cl d"></i><i class="cl b"></i><i class="cl a"></i>';
+    var l = document.getElementById('skyl');
+    if (!l && document.body) {
+      l = document.createElement('div'); l.id = 'skyl'; l.setAttribute('aria-hidden', 'true');
+      l.innerHTML = '<svg width="0" height="0" style="position:absolute"><defs>' +
+        '<filter id="sk-chmura" x="-30%" y="-60%" width="160%" height="220%"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="4" seed="7"/><feDisplacementMap in="SourceGraphic" scale="90"/><feGaussianBlur stdDeviation="10"/></filter>' +
+        '<filter id="sk-smuga" x="-20%" y="-200%" width="140%" height="500%"><feTurbulence type="fractalNoise" baseFrequency=".006 .04" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="60"/><feGaussianBlur stdDeviation="8"/></filter>' +
+        '<filter id="sk-zorza" x="-20%" y="-80%" width="140%" height="260%"><feTurbulence type="fractalNoise" baseFrequency=".004 .03" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="120"/><feGaussianBlur stdDeviation="22"/></filter></defs></svg>' +
+        '<i class="sc sC"><b class="gw"></b><b class="zz z1"></b><b class="zz z2"></b><b class="ks"></b></i>' +
+        '<i class="sc sD"><b class="po"></b><b class="cl d4"></b><b class="cl d1"></b><b class="cl d2"></b><b class="cl d3"></b></i>' +
+        '<i class="sc sA"><b class="cl a4"></b><b class="cl a3"></b><b class="cl a2"></b><b class="cl a1"></b><b class="cl a5"></b></i>' +
+        '<i class="sc sB"><b class="sl"></b><b class="cl b3"></b><b class="cl b1"></b><b class="cl b2"></b><b class="cl b4"></b></i>';
       document.body.prepend(l);
     }
+    if (!l) return;
+    // pora dnia w skali „nieba” (0–7 noc→wschód, 7–18,5 dzień, 18,5 zachód, 24 noc) → udział każdej sceny
+    var tr = function (x, a, b, c, e) { return x <= a || x >= e ? 0 : x < b ? (x - a) / (b - a) : x <= c ? 1 : (e - x) / (e - c); };
+    var W = {D: tr(h, 4, 6, 8, 10), A: tr(h, 8, 10, 16, 17.5), B: tr(h, 16, 17.5, 19.5, 21), C: Math.max(tr(h, -1, 0, 4, 6), tr(h, 19.5, 21, 25, 26))};
+    ['C', 'D', 'A', 'B'].forEach(function (k) { var e = l.querySelector('.s' + k); e.style.opacity = W[k].toFixed(3); e.classList.toggle('on', W[k] > 0.01); });
+    d.classList.toggle('jasno', W.A + W.D > 0.5);
   }
   sync();
   if (top) { addEventListener('DOMContentLoaded', paint); setInterval(paint, 60000); }
+  else { var jas = function () { try { d.classList.toggle('jasno', parent.document.documentElement.classList.contains('jasno')); } catch (e) {} }; jas(); setInterval(jas, 60000); }
 })();
