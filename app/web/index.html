@@ -1702,11 +1702,14 @@ function setView(v, push) {
   box.querySelectorAll('iframe').forEach(f => { const on = f.dataset.v === v; f.classList.toggle('on', on); f.style.display = on ? 'block' : 'none'; f.style.visibility = on ? 'visible' : 'hidden'; f.style.zIndex = on ? '2' : '0'; if (on) { f.style.transform = 'translateZ(0)'; void f.offsetHeight; requestAnimationFrame(() => { f.style.transform = ''; }); }
     if (on) { f.removeAttribute('inert'); f.style.position = ''; f.style.left = ''; } else { f.setAttribute('inert', ''); f.style.position = 'absolute'; f.style.left = '-300vw'; }
     try { f.contentWindow.postMessage({active: on}, location.origin); } catch (e) {} });
+  // telefon: trzymamy w pamięci najwyżej 3 ostatnio otwarte zakładki (+ Dziś) – każda ramka to osobna strona z własnymi odświeżaniami
+  { const cur = box.querySelector(`iframe[data-v="${v}"]`); if (cur) cur.dataset.t = Date.now();
+    if (matchMedia('(pointer:coarse),(max-width:900px)').matches) { const ifr = [...box.querySelectorAll('iframe')].filter(f => f.dataset.v !== v && f.dataset.v !== 'home').sort((x, y) => (+y.dataset.t || 0) - (+x.dataset.t || 0)); ifr.slice(2).forEach(f => f.remove()); } }
   // iPhone potrafi zostawić na ekranie „zamrożony” obraz poprzedniej zakładki – wymuszamy pełne przerysowanie kontenera
   vRepaint(); setTimeout(vRepaint, 120); setTimeout(vRepaint, 600);
   if (!isS && !box.querySelector(`iframe[data-v="${v}"]`)) {
     const f = document.createElement('iframe'); f.dataset.v = v; f.className = 'on'; f.src = ({'edytor': '/montazownia?studio=1', 'kalendarz-strimy': '/tresci?group=strimy', 'zdrowie': '/pozaskala?ch=zdrowie', 'historia': '/pozaskala?ch=historia', 'osiedle': '/pozaskala?ch=osiedle'})[v] || ('/' + v); f.setAttribute('aria-label', v); f.style.display = 'block';
-    f.addEventListener('load', () => { setTimeout(() => window.hideSplash && hideSplash(), 250); window.navDone && navDone(); }, {once: true}); box.appendChild(f); window.navSkel && navSkel(true);
+    f.dataset.t = Date.now(); f.addEventListener('load', () => { setTimeout(() => window.hideSplash && hideSplash(), 250); window.navDone && navDone(); }, {once: true}); box.appendChild(f); window.navSkel && navSkel(true);
   }
   if (isS) { setTimeout(() => pills(), 0); setTimeout(() => window.hideSplash && hideSplash(), 600); }
   if (push) history.replaceState(null, '', '#' + v);

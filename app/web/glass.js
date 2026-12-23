@@ -97,6 +97,7 @@
   H1[pth.replace(/\.html$/,'')]&&(H1[pth]=H1[pth.replace(/\.html$/,'')]);
   function run(root){
     (root.querySelectorAll?root:document).querySelectorAll('h1,h2,h3').forEach(function(h){
+      if(h.__hx)return;h.__hx=1;   // każdy nagłówek sprawdzany raz (getComputedStyle przy każdej zmianie DOM mulił telefon)
       if(h.closest('#side,.tbar,nav,[data-noicon],.modal,dialog,#wm'))return;
       if(h.tagName==='H1'){if(h.closest('#login,.login'))return;deco(h,1);return}
       if(h.tagName==='H3'&&!EMO.test(h.textContent))return;

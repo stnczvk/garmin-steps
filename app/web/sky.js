@@ -5,7 +5,7 @@
   try { if (!localStorage.getItem('niebo-v1')) { localStorage.setItem('niebo-v1', '1'); localStorage.setItem('motyw', 'sky'); } M = localStorage.getItem('motyw') || 'sky'; } catch (e) { M = 'sky'; }
   try { if (!top && parent.document.documentElement.dataset.theme) M = parent.document.documentElement.dataset.theme; } catch (e) {}
   if (M === 'sky') d.dataset.theme = 'sky';
-  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/sky.css?v=3';
+  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/sky.css?v=4';
   (document.head || d).appendChild(css);
   // później dołożone style strony nie mogą przykryć nieba – przenosimy arkusz na koniec po załadowaniu
   addEventListener('DOMContentLoaded', function () { document.head.appendChild(css); });
@@ -32,14 +32,7 @@
     var l = document.getElementById('skyl');
     if (!l && document.body) {
       l = document.createElement('div'); l.id = 'skyl'; l.setAttribute('aria-hidden', 'true');
-      l.innerHTML = '<svg width="0" height="0" style="position:absolute"><defs>' +
-        '<filter id="sk-chmura" x="-30%" y="-60%" width="160%" height="220%"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="4" seed="7"/><feDisplacementMap in="SourceGraphic" scale="90"/><feGaussianBlur stdDeviation="10"/></filter>' +
-        '<filter id="sk-smuga" x="-20%" y="-200%" width="140%" height="500%"><feTurbulence type="fractalNoise" baseFrequency=".006 .04" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="60"/><feGaussianBlur stdDeviation="8"/></filter>' +
-        '<filter id="sk-zorza" x="-20%" y="-80%" width="140%" height="260%"><feTurbulence type="fractalNoise" baseFrequency=".004 .03" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="120"/><feGaussianBlur stdDeviation="22"/></filter></defs></svg>' +
-        '<i class="sc sC"><b class="gw"></b><b class="zz z1"></b><b class="zz z2"></b><b class="ks"></b></i>' +
-        '<i class="sc sD"><b class="po"></b><b class="cl d4"></b><b class="cl d1"></b><b class="cl d2"></b><b class="cl d3"></b></i>' +
-        '<i class="sc sA"><b class="cl a4"></b><b class="cl a3"></b><b class="cl a2"></b><b class="cl a1"></b><b class="cl a5"></b></i>' +
-        '<i class="sc sB"><b class="sl"></b><b class="cl b3"></b><b class="cl b1"></b><b class="cl b2"></b><b class="cl b4"></b></i>';
+      l.innerHTML = '<i class="sc sC"></i><i class="sc sD"></i><i class="sc sA"></i><i class="sc sB"></i>';
       document.body.prepend(l);
     }
     if (!l) return;
