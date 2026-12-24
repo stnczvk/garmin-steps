@@ -181,7 +181,7 @@ def _czytaj_karty(crops):
 JEDZENIE_RE = re.compile(r"kalori|kcal|\bzje|\bjem\b|jedz|posil|przekask|sniadan|obiad|kolacj|deser|bialk|makro|talerz|smacz|pyszn|zamowil")
 
 
-SPORT_RE = re.compile(r"cardio|kardio|biezn|trening|silown|spacer|krok|spalil|spalon|rower|orbitrek|schod|stepper|bieg|cwicz|pompk|przysiad")
+SPORT_RE = re.compile(r"cardio|kardio|biezn|trening|silown|spacer|krok(?!iet)|spalil|spalon|rower|orbitrek|schod|stepper|bieg|cwicz|pompk|przysiad")
 JEM_RE = re.compile(r"\bzje|\bjem\b|zjadl|jedz|talerz|smacz|pyszn|zamowil|na (drugie )?(sniadanie|obiad|kolacje|przekaske)\b")   # „cardio przed drugim śniadaniem” ≠ posiłek
 
 
