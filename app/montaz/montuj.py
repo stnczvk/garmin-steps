@@ -2012,7 +2012,9 @@ def main():
     if not day.is_dir():
         sys.exit(f"Nie ma folderu: {day}")
 
-    files = sorted([p for p in day.iterdir() if p.suffix.lower() in VIDEO_EXT | IMAGE_EXT
+    # karta z pomiarami ciała (pomiary.png z centrum) – nie jest zrzutem posiłku, idzie na wstęp na ujęcie formy
+    pomiary = next((p for p in sorted(day.iterdir()) if p.stem.lower().startswith("pomiary") and p.suffix.lower() in IMAGE_EXT), None)
+    files = sorted([p for p in day.iterdir() if p != pomiary and p.suffix.lower() in VIDEO_EXT | IMAGE_EXT
                     and not p.name.startswith(".")], key=natural_key)
     if not any(p.suffix.lower() in VIDEO_EXT for p in files):
         sys.exit("W folderze nie ma żadnych klipów wideo.")
@@ -2239,7 +2241,7 @@ def main():
             dl = TITLE_SECONDS   # wstęp tak długi jak zdanie
             if glos:   # wstęp trwa całą głosówkę (wcześniej max 7,5 s – dłuższe zdania były ucinane)
                 dl = max(dl, glos[1] + 0.6)
-            hk = wybierz_hook(plan, day, nr, licz, dl, forma_start=forma_start,
+            hk = wybierz_hook(plan, day, nr, licz, dl, forma_start=forma_start or bool(pomiary),   # pomiary → w tle ujęcie formy
                               losowy=("spędź" in _t) and not forma_start)
             if hk:
                 v, a, b, src = hk
@@ -2265,6 +2267,17 @@ def main():
                 except (SystemExit, Exception) as e:
                     print(f"[hook] wstęp pominięty ({e})", flush=True)
                     seg = None
+            if hk and seg is not None and pomiary:
+                try:   # karta z pomiarami na całym wstępie (pojawia się po 0,4 s)
+                    zp = work / "seg_hook_pomiary.mp4"
+                    run(["ffmpeg", "-y", "-i", str(seg), "-loop", "1", "-i", str(pomiary), "-filter_complex",
+                         "[1:v]scale=920:-1,format=rgba,fade=in:st=0.4:d=0.35:alpha=1[k];[0:v][k]overlay=(W-w)/2:(H-h)/2+40:shortest=1[v]",
+                         "-map", "[v]", "-map", "0:a?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+                         "-c:a", "copy", str(zp)])
+                    seg = zp
+                    print(f"[hook] pomiary: {pomiary.name}", flush=True)
+                except (SystemExit, Exception) as e:
+                    print(f"[hook] pomiary pominięte ({e})", flush=True)
             if hk and seg is not None:
                 if glos:
                     seg = dolej_glos(seg, glos[0], HOOK_TLO_GLOS if src == "silownia" else 0.0, work)   # przy formie bez tła (muzyka/basy z sali)
