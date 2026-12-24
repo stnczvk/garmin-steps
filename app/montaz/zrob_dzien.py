@@ -630,6 +630,12 @@ def _auto_cuts(info):
             continue        # rozpoznane słowo w środku – to cicha mowa, nie cisza
         cuts.append((a, b))
         reasons.append(f"cisza: wycinam {a:.2f}-{b:.2f} s")
+    # 4b) przerwy między słowami wg transkrypcji – działa też przy hałasie w tle (TV, rozmowy), gdzie głośność nie spada do ciszy
+    for (_, e1), (s2, _) in zip(norm_words, norm_words[1:]):
+        a, b = e1 + 0.15, s2 - 0.12
+        if 0.4 <= b - a <= 2.5 and not any(ca <= a and b <= cb for ca, cb in cuts):
+            cuts.append((a, b))
+            reasons.append(f"przerwa w mowie: wycinam {a:.2f}-{b:.2f} s")
     # scal nakładające się cięcia
     cuts.sort()
     merged = []
