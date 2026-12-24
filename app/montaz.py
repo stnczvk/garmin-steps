@@ -604,6 +604,7 @@ async def mont_pomiary(req: Request, d: str = ""):
     data = await req.body()
     if data.startswith(b"\x89PNG") and len(data) < 5_000_000:   # gotowa karta
         (POMIARY / f"{d}.png").write_bytes(data)
+        (POMIARY / f"{d}.json").unlink(missing_ok=True)
         return {"ok": True}
     try:   # albo same liczby – kartę narysuje montaż: {"wymiary": {"Barki": 113, …}, "dzien": "…", "podtytul": "…", "stopka": "…"}
         p = json.loads(data)
@@ -611,6 +612,7 @@ async def mont_pomiary(req: Request, d: str = ""):
     except Exception:
         return JSONResponse({"error": "wyślij PNG albo JSON z wymiarami"}, status_code=400)
     (POMIARY / f"{d}.json").write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
+    (POMIARY / f"{d}.png").unlink(missing_ok=True)   # liczby wygrywają z gotowym obrazkiem – karta z animacją
     return {"ok": True}
 
 
