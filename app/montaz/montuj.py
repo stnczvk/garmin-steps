@@ -66,6 +66,7 @@ NAPISY_PRZES = 0.03        # napisy minimalnie po początku słowa (czas słów 
 ZOOM_NA_CIECIACH = 1.0     # „punch-in” co drugi fragment po wycięciu (1.0 = wyłączone)
 
 HOOK_Z_DZIENNIKA = True    # wstęp z nagrań pozowania wgranych w Dzienniku (od 18.12 znowu – „spędź dzień” z losowym klipem słabo trzymał widzów)
+KARTA_POMIARY_S = 5.0      # ile sekund karta z pomiarami jest na wstępie
 DZIEN_SEKUNDY = 5.0        # jak długo licznik dni jest na ekranie (po tytule)
 DZIEN_LICZNIK = True       # mały licznik „DZIEŃ N / 100” z kreską postępu w lewym górnym rogu (seria 100 dni na masie)
 LICZNIK = True             # licznik zjedzonych kalorii (rośnie przy każdym posiłku, dane z dziennika)
@@ -2290,6 +2291,7 @@ def main():
         except Exception as e:
             print(f"  licznik z kart Zjadai: {e}", flush=True)
         teaser = None
+        po_wstepie = 0.0   # z kartą pomiarów: tytuł, licznik dni i kcal startują dopiero po wstępie
         if HOOK_NA_START:
             nr = int(m_n.group(1)) if m_n else 0
             dl = TITLE_SECONDS   # wstęp tak długi jak zdanie
@@ -2301,7 +2303,8 @@ def main():
                 v, a, b, src = hk
                 ja = src in ("pozowanie", "silownia")    # siłownia/pozowanie: oryginalny dźwięk zostaje; jedzenie: Twój głos z klipu wyciszony
                 try:
-                    seg, d, *_ = render_segment(v, [], title_png, work, 999, [(a, b)],
+                    tyt_wstep = None if pomiary else title_png   # z pomiarami: tytuł i liczniki dopiero przy posiłkach
+                    seg, d, *_ = render_segment(v, [], tyt_wstep, work, 999, [(a, b)],
                                                 tail=max(0.0, dl - (b - a)), mute=not ja)
                     if glos:   # montaż przyspiesza ujęcia – wstęp musi zmieścić całą głosówkę
                         chce = glos[1] + 0.35
@@ -2311,7 +2314,7 @@ def main():
                                 break
                             dl = dl * chce / max(d_r, 0.5) + 0.2
                             b = min(probe(v)[0], a + dl)
-                            seg, d, *_ = render_segment(v, [], title_png, work, 999, [(a, b)],
+                            seg, d, *_ = render_segment(v, [], tyt_wstep, work, 999, [(a, b)],
                                                         tail=max(0.0, dl - (b - a)), mute=not ja)
                         if probe(seg)[0] > chce + 0.25:   # bez ciszy na końcu: wstęp kończy się razem z głosówką
                             krotszy = work / "seg_hook_dl.mp4"
@@ -2325,9 +2328,12 @@ def main():
                 try:   # karta z pomiarami na całym wstępie (pojawia się po 0,4 s)
                     zp = work / "seg_hook_pomiary.mp4"
                     karta_in = ["-framerate", "30", "-i", pomiary_seq] if pomiary_seq else ["-loop", "1", "-i", str(pomiary)]
-                    karta_f = ("[1:v]scale=960:-1,format=rgba,fade=in:st=0:d=0.3:alpha=1,setpts=PTS+0.4/TB[k];"
-                               "[0:v][k]overlay=(W-w)/2:(H-h)/2+40:eof_action=repeat[v]") if pomiary_seq else \
-                              "[1:v]scale=960:-1,format=rgba,fade=in:st=0.4:d=0.35:alpha=1[k];[0:v][k]overlay=(W-w)/2:(H-h)/2+40:shortest=1[v]"
+                    kd = KARTA_POMIARY_S   # karta tylko chwilę na początku wstępu, potem znika i zostaje sama forma
+                    karta_f = (f"[1:v]scale=960:-1,format=rgba,tpad=stop_mode=clone:stop_duration={kd + 1},fade=in:st=0:d=0.3:alpha=1,"
+                               f"fade=out:st={kd - 0.4:.2f}:d=0.4:alpha=1,setpts=PTS+0.4/TB[k];"
+                               "[0:v][k]overlay=(W-w)/2:(H-h)/2+40:eof_action=pass[v]") if pomiary_seq else \
+                              (f"[1:v]scale=960:-1,format=rgba,fade=in:st=0.4:d=0.35:alpha=1,fade=out:st={kd:.2f}:d=0.4:alpha=1[k];"
+                               f"[0:v][k]overlay=(W-w)/2:(H-h)/2+40:shortest=1:enable='lte(t,{kd + 0.45:.2f})'[v]")
                     run(["ffmpeg", "-y", "-i", str(seg), *karta_in, "-t", f"{probe(seg)[0]:.3f}", "-filter_complex", karta_f,
                          "-map", "[v]", "-map", "0:a?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
                          "-c:a", "copy", str(zp)])
@@ -2344,13 +2350,15 @@ def main():
                 except Exception:
                     pass
                 segments.append(seg); total += d; teaser = src
+                if pomiary:
+                    po_wstepie = total
                 print(f"[hook] start: {v.name} {a:.1f}-{b:.1f}s ({src})", flush=True)
         for i, (video, shots, keep) in enumerate(plan):
             prepared = prepared_all[i]
             tail = ((PODSUMOWANIE_SECONDS if summary else 0.0) + (KONIEC_SECONDS if koniec_png else 0.0)
                     + (WAGA_SECONDS if wykres else 0.0)) if i == len(plan) - 1 else 0.0
             seg, d, speed, keep, src_dur, card_at = render_segment(
-                video, prepared, title_png if i == 0 and teaser is None else None, work, i, keep, tail)
+                video, prepared, title_png if i == 0 and (teaser is None or po_wstepie) else None, work, i, keep, tail)
             segments.append(seg)
             for a, b, w in map_words(trans.get(video.name, {}).get("words", []), keep, speed, src_dur):
                 cap_words.append((total + a, total + b, w))
@@ -2398,7 +2406,7 @@ def main():
         if adds:
             end = total - (PODSUMOWANIE_SECONDS if summary else 0) - end_extra
             adds = [(max(t, TITLE_SECONDS + 0.2), k) for t, k in adds]
-            counter = build_counter(adds, summary.get("goal"), TITLE_SECONDS, end, work)
+            counter = build_counter(adds, summary.get("goal"), po_wstepie + TITLE_SECONDS, end, work)
         sfx = []
         if sfx_at:
             wh, pop, tik = make_sfx(work)
@@ -2414,9 +2422,10 @@ def main():
             if DZIEN_LICZNIK and _nd and (_dt.date.today() >= _dt.date(2026, 12, 11)) and int(_nd.group(1)) <= 100:
                 draw_dzien(int(_nd.group(1)), 100, work / "dzien.png")
                 d_end = total - (PODSUMOWANIE_SECONDS if summary_png else 0) - (KONIEC_SECONDS if koniec_png else 0) - (WAGA_SECONDS if wykres else 0)
-                d_end = min(d_end, TITLE_SECONDS + 0.3 + DZIEN_SEKUNDY)   # tylko chwilę po tytule, potem znika
-                if d_end - TITLE_SECONDS > 3:
-                    dzien = (work / "dzien.png", TITLE_SECONDS + 0.3, d_end)
+                d0 = po_wstepie + TITLE_SECONDS + 0.3
+                d_end = min(d_end, d0 + DZIEN_SEKUNDY)   # tylko chwilę po tytule, potem znika
+                if d_end - d0 > 2.7:
+                    dzien = (work / "dzien.png", d0, d_end)
         except Exception as e:
             print(f"licznik dni: {e}", flush=True)
         finalize(segments, total, work, None, out_path,
