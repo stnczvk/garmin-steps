@@ -5,7 +5,7 @@
   try { if (!localStorage.getItem('niebo-v1')) { localStorage.setItem('niebo-v1', '1'); localStorage.setItem('motyw', 'sky'); } M = localStorage.getItem('motyw') || 'sky'; } catch (e) { M = 'sky'; }
   try { if (!top && parent.document.documentElement.dataset.theme) M = parent.document.documentElement.dataset.theme; } catch (e) {}
   if (M === 'sky') d.dataset.theme = 'sky';
-  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/sky.css?v=7';
+  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/sky.css?v=8';
   (document.head || d).appendChild(css);
   // później dołożone style strony nie mogą przykryć nieba – przenosimy arkusz na koniec po załadowaniu
   addEventListener('DOMContentLoaded', function () { document.head.appendChild(css); });
