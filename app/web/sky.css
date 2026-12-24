@@ -268,3 +268,11 @@ html.sky:not(#z):not(#y) :is(.card,.gc-sh,.cd,.fcard,.kc,.dc,.panel,.box,.j.mj2)
  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0)),rgba(30,34,110,.52)!important;border-color:rgba(255,255,255,.16)!important}
 html.sky:not(#z):not(#y) aside#side.side,html.sky:not(#z):not(#y) #side{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0)),rgba(30,34,110,.55)!important}
 html.sky:not(#z):not(#y) :is(.cal .c,.wd2,.stat-chip,.cnt){background:rgba(24,22,78,.34)!important}
+/* 22. Reszta jasnych miejsc: panele Poczty, Planera (prawa kolumna), Gotowych filmów i edytora, pola, przyciski, alerty „Post odpala” */
+html.sky:not(#z):not(#y) :is(.vt.sec,section.glass,.t.ls,.t.pn,.side,.tlc):not(aside#side):not(:is(.card,.gc-sh,.cd,.fcard,.panel,.box) *){
+ background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0)),rgba(30,34,110,.52)!important;border-color:rgba(255,255,255,.16)!important}
+html.sky:not(#z):not(#y) #edov :is(div:has(>#edcount),div:has(>.tlc),div:has(>textarea)){background:rgba(30,34,110,.45)!important}
+html.sky:not(#z):not(#y) :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select){background:rgba(20,22,70,.5)!important;border-color:rgba(255,255,255,.2)!important;color:#fff!important}
+html.sky:not(#z):not(#y) :is(input,textarea)::placeholder{color:rgba(255,255,255,.6)!important}
+html.sky:not(#z):not(#y) :is(.btn:not(.pri):not(.primary):not(.on),.seg,label.btn){background:rgba(24,22,78,.45)!important;border-color:rgba(255,255,255,.18)!important}
+html.sky:not(#z):not(#y) .al2{background:linear-gradient(100deg,rgba(123,224,168,.18),rgba(123,224,168,.04) 60%),rgba(30,34,110,.55)!important}
