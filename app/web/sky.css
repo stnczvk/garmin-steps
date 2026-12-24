@@ -254,3 +254,12 @@ html.sky.sky:not(#z) [hidden]:not(#z){display:none!important}
  html.sky .glass,html.sky .card,html.sky .side,html.sky .tbar,html.sky #side.side{background-color:rgba(28,26,88,.5)!important}
  html.sky.jasno .glass,html.sky.jasno .card,html.sky.jasno .kpi,html.sky.jasno .panel,html.sky.jasno .box{background:rgba(30,34,110,.55)!important}
 }
+/* 18. iPhone powiększał tekst w zakładkach (ramkach) – przez to karty i rzędy wychodziły poza ekran */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* 19. Telefon w dzień: niebo lekko przyciemnione pod treścią, żeby białe chmury nie zjadały napisów */
+@media (pointer:coarse),(max-width:900px){
+ html.sky.jasno #skyl::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,32,100,.30),rgba(28,32,100,.42))}
+ html.sky:not(#z) :is(.sub,small,.muted,.mut,.dim){color:rgba(255,255,255,.82)!important}
+}
+/* 20. Przełączniki (Wszystkie / TikTok / …) na telefonie przewijają się w bok zamiast ucinać ostatni */
+@media (max-width:600px){html.sky .seg{max-width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}html.sky .seg::-webkit-scrollbar{display:none}html.sky .seg>button{flex:none}}
