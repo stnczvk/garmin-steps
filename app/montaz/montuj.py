@@ -1534,7 +1534,7 @@ def przygotuj_glos(n, work, tryb=None, faza=None):
         run(["ffmpeg", "-y", "-i", str(src), "-vn", "-af",
              f"{hp},{poczatek},areverse,{koniec},areverse,afade=t=in:d=0.04,volume={-2 - mx:.1f}dB,"
              "acompressor=threshold=-20dB:ratio=1.8:attack=15:release=200:makeup=1.5,alimiter=limit=0.89,aresample=44100",
-             "-ac", "2", "-t", "20", str(out)])   # specjalne (start masy itp.) są dłuższe
+             "-ac", "2", "-t", "60", str(out)])   # specjalne (start masy, pomiary) bywają dłuższe – dawniej limit 20 s ucinał koniec
         dur = probe(out)[0]
         if dur > 1.0:   # koniec = ostatnie słowo z transkrypcji + 0,3 s (szuranie/szelest to nie mowa)
             try:
@@ -2343,6 +2343,17 @@ def main():
                     print(f"[hook] pomiary pominięte ({e})", flush=True)
             if hk and seg is not None:
                 if glos:
+                    try:   # wstęp krótszy niż głosówka (ujęcie za krótkie / przyspieszone) → ostatnia klatka trzyma się do końca głosu
+                        brak = glos[1] + 0.45 - probe(seg)[0]
+                        if brak > 0.05:
+                            dl_seg = work / "seg_hook_dluzszy.mp4"
+                            run(["ffmpeg", "-y", "-i", str(seg), "-vf", f"tpad=stop_mode=clone:stop_duration={brak:.2f}",
+                                 "-af", f"apad=pad_dur={brak:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                                 "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", str(dl_seg)])
+                            seg = dl_seg
+                            print(f"[hook] wstęp wydłużony o {brak:.1f}s pod głosówkę", flush=True)
+                    except (SystemExit, Exception) as e:
+                        print(f"[hook] wydłużenie: {e}", flush=True)
                     seg = dolej_glos(seg, glos[0], HOOK_TLO_GLOS if src == "silownia" else 0.0, work)   # przy formie bez tła (muzyka/basy z sali)
                     print(f"[hook] głos: {glos[2]} ({glos[1]:.1f}s)", flush=True)
                 try:
