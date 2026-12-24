@@ -1101,8 +1101,8 @@ def draw_meal_card(meal, out):
     return (W - img.width) // 2, max(140, NAPISY_Y - 175 - img.height)   # nad napisami – napisy lecą dalej, nie znikają pod kartą
 
 
-def draw_pomiary_png(p, out):
-    """Karta z pomiarami ciała (z pomiary.json): ciemna, 2 kolumny obwodów, dzień serii u góry."""
+def draw_pomiary_png(p, out, frac=1.0):
+    """Karta z pomiarami ciała (z pomiary.json): ciemna, 2 kolumny obwodów, dzień serii u góry. frac<1 = liczby w trakcie odliczania."""
     rows = [(k, v) for k, v in (p.get("wymiary") or {}).items() if v not in (None, "")][:10]
     cw, pad, rh = 920, 40, 84
     ch = pad + 70 + 40 + ((len(rows) + 1) // 2) * (rh + 12) + 50 + pad
@@ -1127,7 +1127,11 @@ def draw_pomiary_png(p, out):
         cy = y + (i // 2) * (rh + 12)
         d.rounded_rectangle([cx, cy, cx + kw, cy + rh], 22, fill=(255, 255, 255, 20))
         d.text((cx + 24, cy + rh / 2 + 13), str(k), font=font(36, 600), fill=(225, 225, 232), anchor="ls")
-        num = str(v).replace(".", ",")
+        try:
+            fv = float(str(v).replace(",", "."))
+            num = (f"{fv * frac:.1f}" if fv % 1 else str(round(fv * frac))).replace(".", ",")
+        except ValueError:
+            num = str(v)
         fu = font(26, 600)
         wu = d.textlength(" cm", font=fu)
         d.text((cx + kw - 24 - wu, cy + rh / 2 + 15), num, font=font(48, 800), fill=(255, 255, 255), anchor="rs")
@@ -2051,9 +2055,17 @@ def main():
 
     # karta z pomiarami ciała (pomiary.png z centrum) – nie jest zrzutem posiłku, idzie na wstęp na ujęcie formy
     pomiary = next((p for p in sorted(day.iterdir()) if p.stem.lower().startswith("pomiary") and p.suffix.lower() in IMAGE_EXT), None)
-    if pomiary is None and (day / "pomiary.json").exists():   # liczby z centrum → karta rysowana tutaj
+    pomiary_seq = None
+    if pomiary is None and (day / "pomiary.json").exists():   # liczby z centrum → karta rysowana tutaj, z rosnącymi liczbami
         try:
-            pomiary = draw_pomiary_png(json.loads((day / "pomiary.json").read_text(encoding="utf-8")), day / ".pomiary_karta.png")
+            pj = json.loads((day / "pomiary.json").read_text(encoding="utf-8"))
+            sd = day / ".pomiary_klatki"
+            shutil.rmtree(sd, ignore_errors=True); sd.mkdir()
+            n = 27   # 0,9 s odliczania przy 30 kl/s
+            for k in range(n + 1):
+                t = k / n
+                draw_pomiary_png(pj, sd / f"k_{k:03d}.png", 1 - (1 - t) ** 3)   # ease-out: szybko, potem zwalnia
+            pomiary, pomiary_seq = sd / "k_000.png", str(sd / "k_%03d.png")
         except Exception as e:
             print(f"[pomiary] karta nie wyszła ({e})", flush=True)
     files = sorted([p for p in day.iterdir() if p != pomiary and p.suffix.lower() in VIDEO_EXT | IMAGE_EXT
@@ -2312,8 +2324,11 @@ def main():
             if hk and seg is not None and pomiary:
                 try:   # karta z pomiarami na całym wstępie (pojawia się po 0,4 s)
                     zp = work / "seg_hook_pomiary.mp4"
-                    run(["ffmpeg", "-y", "-i", str(seg), "-loop", "1", "-i", str(pomiary), "-filter_complex",
-                         "[1:v]scale=960:-1,format=rgba,fade=in:st=0.4:d=0.35:alpha=1[k];[0:v][k]overlay=(W-w)/2:(H-h)/2+40:shortest=1[v]",
+                    karta_in = ["-framerate", "30", "-i", pomiary_seq] if pomiary_seq else ["-loop", "1", "-i", str(pomiary)]
+                    karta_f = ("[1:v]scale=960:-1,format=rgba,fade=in:st=0:d=0.3:alpha=1,setpts=PTS+0.4/TB[k];"
+                               "[0:v][k]overlay=(W-w)/2:(H-h)/2+40:eof_action=repeat[v]") if pomiary_seq else \
+                              "[1:v]scale=960:-1,format=rgba,fade=in:st=0.4:d=0.35:alpha=1[k];[0:v][k]overlay=(W-w)/2:(H-h)/2+40:shortest=1[v]"
+                    run(["ffmpeg", "-y", "-i", str(seg), *karta_in, "-t", f"{probe(seg)[0]:.3f}", "-filter_complex", karta_f,
                          "-map", "[v]", "-map", "0:a?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
                          "-c:a", "copy", str(zp)])
                     seg = zp
