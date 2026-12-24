@@ -1101,6 +1101,43 @@ def draw_meal_card(meal, out):
     return (W - img.width) // 2, max(140, NAPISY_Y - 175 - img.height)   # nad napisami – napisy lecą dalej, nie znikają pod kartą
 
 
+def draw_pomiary_png(p, out):
+    """Karta z pomiarami ciała (z pomiary.json): ciemna, 2 kolumny obwodów, dzień serii u góry."""
+    rows = [(k, v) for k, v in (p.get("wymiary") or {}).items() if v not in (None, "")][:10]
+    cw, pad, rh = 920, 40, 84
+    ch = pad + 70 + 40 + ((len(rows) + 1) // 2) * (rh + 12) + 50 + pad
+    img = Image.new("RGBA", (cw + 80, ch + 80), (0, 0, 0, 0))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([40, 52, 40 + cw, 52 + ch], 44, fill=(0, 0, 0, 140))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(22)))
+    d = ImageDraw.Draw(img)
+    x0, y0 = 40, 40
+    d.rounded_rectangle([x0, y0, x0 + cw, y0 + ch], 44, fill=(16, 18, 28, 225), outline=(123, 224, 168, 150), width=3)
+    y = y0 + pad
+    d.text((x0 + pad, y + 56), str(p.get("tytul") or "Pomiary"), font=font(62, 800), fill=(255, 255, 255), anchor="ls")
+    if p.get("dzien"):
+        d.text((x0 + cw - pad, y + 52), str(p["dzien"]), font=font(36, 700), fill=(123, 224, 168), anchor="rs")
+    y += 70
+    if p.get("podtytul"):
+        d.text((x0 + pad, y + 24), str(p["podtytul"]), font=font(32, 500), fill=(200, 200, 210), anchor="ls")
+    y += 40
+    kw = (cw - 2 * pad - 24) / 2
+    for i, (k, v) in enumerate(rows):
+        cx = x0 + pad + (i % 2) * (kw + 24)
+        cy = y + (i // 2) * (rh + 12)
+        d.rounded_rectangle([cx, cy, cx + kw, cy + rh], 22, fill=(255, 255, 255, 20))
+        d.text((cx + 24, cy + rh / 2 + 13), str(k), font=font(36, 600), fill=(225, 225, 232), anchor="ls")
+        num = str(v).replace(".", ",")
+        fu = font(26, 600)
+        wu = d.textlength(" cm", font=fu)
+        d.text((cx + kw - 24 - wu, cy + rh / 2 + 15), num, font=font(48, 800), fill=(255, 255, 255), anchor="rs")
+        d.text((cx + kw - 24, cy + rh / 2 + 15), " cm", font=fu, fill=(170, 170, 180), anchor="rs")
+    if p.get("stopka"):
+        d.text((x0 + cw / 2, y0 + ch - pad + 4), str(p["stopka"]), font=font(30, 500), fill=(180, 180, 190), anchor="ms")
+    img.save(out)
+    return out
+
+
 def koniec_job(nxt, png, work):
     shutil.copy(FONT_PATH, work / "font_tytul.ttf")
     return {"png": str(png), "dx": 0, "dy": 0, "job": {
@@ -2014,6 +2051,11 @@ def main():
 
     # karta z pomiarami ciała (pomiary.png z centrum) – nie jest zrzutem posiłku, idzie na wstęp na ujęcie formy
     pomiary = next((p for p in sorted(day.iterdir()) if p.stem.lower().startswith("pomiary") and p.suffix.lower() in IMAGE_EXT), None)
+    if pomiary is None and (day / "pomiary.json").exists():   # liczby z centrum → karta rysowana tutaj
+        try:
+            pomiary = draw_pomiary_png(json.loads((day / "pomiary.json").read_text(encoding="utf-8")), day / ".pomiary_karta.png")
+        except Exception as e:
+            print(f"[pomiary] karta nie wyszła ({e})", flush=True)
     files = sorted([p for p in day.iterdir() if p != pomiary and p.suffix.lower() in VIDEO_EXT | IMAGE_EXT
                     and not p.name.startswith(".")], key=natural_key)
     if not any(p.suffix.lower() in VIDEO_EXT for p in files):
@@ -2271,7 +2313,7 @@ def main():
                 try:   # karta z pomiarami na całym wstępie (pojawia się po 0,4 s)
                     zp = work / "seg_hook_pomiary.mp4"
                     run(["ffmpeg", "-y", "-i", str(seg), "-loop", "1", "-i", str(pomiary), "-filter_complex",
-                         "[1:v]scale=920:-1,format=rgba,fade=in:st=0.4:d=0.35:alpha=1[k];[0:v][k]overlay=(W-w)/2:(H-h)/2+40:shortest=1[v]",
+                         "[1:v]scale=960:-1,format=rgba,fade=in:st=0.4:d=0.35:alpha=1[k];[0:v][k]overlay=(W-w)/2:(H-h)/2+40:shortest=1[v]",
                          "-map", "[v]", "-map", "0:a?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
                          "-c:a", "copy", str(zp)])
                     seg = zp
