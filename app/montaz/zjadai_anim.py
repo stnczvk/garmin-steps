@@ -170,11 +170,21 @@ def _ink(a, box, jasny=True):
 
 def _ring(a, box, bg):
     x0, y0, x1, y1 = box
-    m = np.abs(a[y0:y1, x0:x1] - np.array(bg)).max(axis=2) > 25
-    ys, xs = np.where(m)
-    if not len(xs):
-        return None
-    return (x0 + xs.min(), y0 + ys.min(), x0 + xs.max() + 1, y0 + ys.max() + 1)
+    roznica = np.abs(a[y0:y1, x0:x1] - np.array(bg)).max(axis=2)
+    for prog in (10, 25):   # niski próg łapie też ciemny tor koła, nie tylko wypełnioną część
+        ys, xs = np.where(roznica > prog)
+        if not len(xs):
+            return None
+        bx0, by0, bx1, by1 = x0 + xs.min(), y0 + ys.min(), x0 + xs.max() + 1, y0 + ys.max() + 1
+        if (bx1 - bx0) < (x1 - x0) * .97 and (by1 - by0) < (y1 - y0) * .97:   # nie cały wycinek (szum) → ok
+            break
+    w, h = bx1 - bx0, by1 - by0
+    d = max(w, h)
+    if w < d * .92:    # koło wypełnione mniej niż w połowie: łuk idzie od góry w prawo → brakuje lewej części
+        bx0 = bx1 - d
+    if h < d * .92:
+        by1 = by0 + d
+    return (bx0, by0, bx1, by1)
 
 
 def _kolor(a, box):
