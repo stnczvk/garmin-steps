@@ -602,9 +602,15 @@ async def mont_pomiary(req: Request, d: str = ""):
         return JSONResponse({"error": "zła data"}, status_code=400)
     POMIARY.mkdir(parents=True, exist_ok=True)
     data = await req.body()
-    if not data.startswith(b"\x89PNG") or len(data) > 5_000_000:
-        return JSONResponse({"error": "to nie PNG"}, status_code=400)
-    (POMIARY / f"{d}.png").write_bytes(data)
+    if data.startswith(b"\x89PNG") and len(data) < 5_000_000:   # gotowa karta
+        (POMIARY / f"{d}.png").write_bytes(data)
+        return {"ok": True}
+    try:   # albo same liczby – kartę narysuje montaż: {"wymiary": {"Barki": 113, …}, "dzien": "…", "podtytul": "…", "stopka": "…"}
+        p = json.loads(data)
+        assert isinstance(p.get("wymiary"), dict) and p["wymiary"]
+    except Exception:
+        return JSONResponse({"error": "wyślij PNG albo JSON z wymiarami"}, status_code=400)
+    (POMIARY / f"{d}.json").write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
     return {"ok": True}
 
 
@@ -1190,9 +1196,10 @@ def start(jid):
             (d / "title.json").write_text(json.dumps(tt, ensure_ascii=False))
     (day / "opis.txt").write_text("\n".join(tt) + "\n", encoding="utf-8")
     try:   # karta z pomiarami ciała wgrana na ten dzień → montaż wstawia ją na wstęp (ujęcie formy)
-        pm = POMIARY / f"{jid[:4]}-{jid[4:6]}-{jid[6:8]}.png"
-        if pm.exists():
-            shutil.copy(pm, day / "pomiary.png")
+        for ext in (".png", ".json"):
+            pm = POMIARY / f"{jid[:4]}-{jid[4:6]}-{jid[6:8]}{ext}"
+            if pm.exists():
+                shutil.copy(pm, day / f"pomiary{ext}")
     except Exception as e:
         print("pomiary:", e, flush=True)
     ko = day / "kolejnosc.txt"
