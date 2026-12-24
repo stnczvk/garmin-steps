@@ -263,3 +263,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 /* 20. Przełączniki (Wszystkie / TikTok / …) na telefonie przewijają się w bok zamiast ucinać ostatni */
 @media (max-width:600px){html.sky .seg{max-width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}html.sky .seg::-webkit-scrollbar{display:none}html.sky .seg>button{flex:none}}
+/* 21. Wszystkie karty i panele jednym, ciemniejszym tłem (jak „Twój dzień”) – czytelne na każdym niebie */
+html.sky:not(#z):not(#y) :is(.card,.gc-sh,.cd,.fcard,.kc,.dc,.panel,.box,.j.mj2):not(.al2):not(:is(.card,.gc-sh,.cd,.fcard,.kc,.dc,.panel,.box) *){
+ background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0)),rgba(30,34,110,.52)!important;border-color:rgba(255,255,255,.16)!important}
+html.sky:not(#z):not(#y) aside#side.side,html.sky:not(#z):not(#y) #side{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0)),rgba(30,34,110,.55)!important}
+html.sky:not(#z):not(#y) :is(.cal .c,.wd2,.stat-chip,.cnt){background:rgba(24,22,78,.34)!important}
