@@ -2303,7 +2303,7 @@ def main():
                 v, a, b, src = hk
                 ja = src in ("pozowanie", "silownia")    # siłownia/pozowanie: oryginalny dźwięk zostaje; jedzenie: Twój głos z klipu wyciszony
                 try:
-                    tyt_wstep = None if pomiary else title_png   # z pomiarami: tytuł i liczniki dopiero przy posiłkach
+                    tyt_wstep = title_png   # tytuł zawsze na wstępie (liczniki dnia i kcal z pomiarami dopiero przy posiłkach)
                     seg, d, *_ = render_segment(v, [], tyt_wstep, work, 999, [(a, b)],
                                                 tail=max(0.0, dl - (b - a)), mute=not ja)
                     if glos:   # montaż przyspiesza ujęcia – wstęp musi zmieścić całą głosówkę
@@ -2369,7 +2369,7 @@ def main():
             tail = ((PODSUMOWANIE_SECONDS if summary else 0.0) + (KONIEC_SECONDS if koniec_png else 0.0)
                     + (WAGA_SECONDS if wykres else 0.0)) if i == len(plan) - 1 else 0.0
             seg, d, speed, keep, src_dur, card_at = render_segment(
-                video, prepared, title_png if i == 0 and (teaser is None or po_wstepie) else None, work, i, keep, tail)
+                video, prepared, title_png if i == 0 and teaser is None else None, work, i, keep, tail)
             segments.append(seg)
             for a, b, w in map_words(trans.get(video.name, {}).get("words", []), keep, speed, src_dur):
                 cap_words.append((total + a, total + b, w))
@@ -2417,7 +2417,7 @@ def main():
         if adds:
             end = total - (PODSUMOWANIE_SECONDS if summary else 0) - end_extra
             adds = [(max(t, TITLE_SECONDS + 0.2), k) for t, k in adds]
-            counter = build_counter(adds, summary.get("goal"), po_wstepie + TITLE_SECONDS, end, work)
+            counter = build_counter(adds, summary.get("goal"), po_wstepie or TITLE_SECONDS, end, work)
         sfx = []
         if sfx_at:
             wh, pop, tik = make_sfx(work)
@@ -2433,7 +2433,7 @@ def main():
             if DZIEN_LICZNIK and _nd and (_dt.date.today() >= _dt.date(2026, 12, 11)) and int(_nd.group(1)) <= 100:
                 draw_dzien(int(_nd.group(1)), 100, work / "dzien.png")
                 d_end = total - (PODSUMOWANIE_SECONDS if summary_png else 0) - (KONIEC_SECONDS if koniec_png else 0) - (WAGA_SECONDS if wykres else 0)
-                d0 = po_wstepie + TITLE_SECONDS + 0.3
+                d0 = po_wstepie + (0.3 if po_wstepie else TITLE_SECONDS + 0.3)
                 d_end = min(d_end, d0 + DZIEN_SEKUNDY)   # tylko chwilę po tytule, potem znika
                 if d_end - d0 > 2.7:
                     dzien = (work / "dzien.png", d0, d_end)
