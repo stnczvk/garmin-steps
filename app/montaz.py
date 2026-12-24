@@ -500,7 +500,10 @@ START_DAY = os.environ.get("MONTAZ_START", "2026-09-08")
 SERIE = [(date(2026, 12, 11), "masa", "100 dni na masie"),          # konkurs Zjadai (decyzja 10.12); etapy = ten sam klucz, dni liczone dalej
          (date(2026, 12, 12), "masa", "100 dni na masie", "pierwszy tydzień"),
          (date(2026, 12, 16), "masa", "Spędź dzień z kruszynką", ""),
-         (date(2026, 12, 18), "masa", "Co zjadłem w ciągu dnia", "na masie u rodziców przed świętami")]   # nowy format od 16.12
+         (date(2026, 12, 18), "masa", "Co zjadłem w ciągu dnia", "na masie u rodziców przed świętami"),   # nowy format od 16.12
+         (date(2026, 12, 24), "masa", "Co zjadłem w Wigilię", "na masie u rodziców"),
+         (date(2026, 12, 25), "masa", "Co zjadłem w ciągu dnia", "na masie u rodziców w Święta"),
+         (date(2026, 12, 27), "masa", "Co zjadłem w ciągu dnia", "na masie u rodziców")]
 SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, hasztagi)
     "wychodzenie": ("Wychodzę z redukcji, dzień", "po redukcji", "wychodzenie z redukcji: redukcja się skończyła, stopniowo podnoszę kalorie i pilnuję formy",
                     "#poredukcji #reversediet #cojemwciagudnia #dieta #fit #jedzenie"),
@@ -587,6 +590,22 @@ async def new(req: Request):
                 if f.suffix.lower() in CLIP:
                     f.unlink(missing_ok=True)
     return {"id": jid}
+
+
+POMIARY = DZ / "montaz" / "pomiary"   # karty pomiarów ciała: RRRR-MM-DD.png (dzień filmu)
+
+
+@router.put("/api/mont/pomiary")
+async def mont_pomiary(req: Request, d: str = ""):
+    """Karta z pomiarami ciała na dany dzień – trafi na wstęp daily z tej daty."""
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", d):
+        return JSONResponse({"error": "zła data"}, status_code=400)
+    POMIARY.mkdir(parents=True, exist_ok=True)
+    data = await req.body()
+    if not data.startswith(b"\x89PNG") or len(data) > 5_000_000:
+        return JSONResponse({"error": "to nie PNG"}, status_code=400)
+    (POMIARY / f"{d}.png").write_bytes(data)
+    return {"ok": True}
 
 
 @router.post("/api/mont/dzis")
@@ -1170,6 +1189,12 @@ def start(jid):
             tt = [l for l in (t0, ser[2], ser[3] if len(ser) > 3 else "") if l]
             (d / "title.json").write_text(json.dumps(tt, ensure_ascii=False))
     (day / "opis.txt").write_text("\n".join(tt) + "\n", encoding="utf-8")
+    try:   # karta z pomiarami ciała wgrana na ten dzień → montaż wstawia ją na wstęp (ujęcie formy)
+        pm = POMIARY / f"{jid[:4]}-{jid[4:6]}-{jid[6:8]}.png"
+        if pm.exists():
+            shutil.copy(pm, day / "pomiary.png")
+    except Exception as e:
+        print("pomiary:", e, flush=True)
     ko = day / "kolejnosc.txt"
     if ko.exists() and ko.read_text(encoding="utf-8").startswith(("# AUTO", "# RĘCZNY")):
         ko.unlink()
