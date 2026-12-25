@@ -781,6 +781,7 @@ body.hm-open #hm{display:flex}
  body.hm-open #hm-fab,body.hm-open .tbar{display:none!important}
 }
 body.kb #hm{height:var(--vh,100dvh);bottom:auto;top:0}
+.fico{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:5px;margin-right:6px;vertical-align:-3px;flex:none}.fico svg{width:11px;height:11px}
 </style>
 <style id="nox">html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports (overflow:clip){html,body{overflow-x:clip}}img,video,iframe{max-width:100%}</style>
 <style id="stoolsfix">/* przyciski menu (zwiń / dzwonek) zawsze na samym dole paska bocznego */#side #stools{margin-top:auto!important;flex:none;padding-top:10px}#side #snav{flex:0 1 auto!important}</style>
@@ -1888,7 +1889,7 @@ function renderFol(accs) {
   const goal = now != null ? (Math.floor(now / step) + 1) * step : null;
   const days = goal && d14 > 0 ? Math.ceil((goal - now) / d14) : null;
   const sgn = v => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v));
-  const opts = [['', 'Razem'], ...accs.map(([k, a]) => [k, esc(a.name), VAR[a.platform]])];
+  const opts = [['', 'Razem'], ...accs.map(([k, a]) => [k, `<i class="fico" style="background:var(--${VAR[a.platform]})" title="${a.platform}">${ICON[a.platform] || ''}</i>${esc(a.name)}`])];   // ikona platformy – przy tych samych nazwach widać, które konto które
   box.innerHTML = `<div class="card-h"><h2>Obserwujący w czasie</h2>${segHtml('folr', [[30, '30 dni'], [90, '90 dni'], [0, 'Całość']], folRange, 'Zakres')}</div>
     <div class="cpad" style="--pc:${pc}">
       ${accs.length > 1 ? `<div style="margin:10px 0 2px;overflow-x:auto">${segHtml('fols', opts, folSel, 'Konto')}</div>` : ''}
