@@ -1705,7 +1705,7 @@ function setView(v, push) {
     if (!on) try { f.contentDocument.querySelectorAll('video,audio').forEach(m => { if (!m.paused) m.pause(); }); } catch (e) {} });   // po wyjściu z zakładki film nie gra dalej w tle
   // telefon: trzymamy w pamięci najwyżej 3 ostatnio otwarte zakładki (+ Dziś) – każda ramka to osobna strona z własnymi odświeżaniami
   { const cur = box.querySelector(`iframe[data-v="${v}"]`); if (cur) cur.dataset.t = Date.now();
-    if (matchMedia('(pointer:coarse),(max-width:900px)').matches) { const ifr = [...box.querySelectorAll('iframe')].filter(f => f.dataset.v !== v && f.dataset.v !== 'home').sort((x, y) => (+y.dataset.t || 0) - (+x.dataset.t || 0)); ifr.slice(2).forEach(f => f.remove()); } }
+    if (matchMedia('(pointer:coarse),(max-width:900px)').matches) { const ifr = [...box.querySelectorAll('iframe')].filter(f => f.dataset.v !== v && f.dataset.v !== 'home' && f.dataset.v !== 'edytor').sort((x, y) => (+y.dataset.t || 0) - (+x.dataset.t || 0)); ifr.slice(2).forEach(f => f.remove()); } }
   // iPhone potrafi zostawić na ekranie „zamrożony” obraz poprzedniej zakładki – wymuszamy pełne przerysowanie kontenera
   vRepaint(); setTimeout(vRepaint, 120); setTimeout(vRepaint, 600);
   if (!isS && !box.querySelector(`iframe[data-v="${v}"]`)) {
