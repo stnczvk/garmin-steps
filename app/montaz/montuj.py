@@ -42,7 +42,7 @@ try:
 except Exception:
     pass
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import ImageChops, Image, ImageDraw, ImageFilter, ImageFont
 
 # ---------------------------------------------------------------------------
 # USTAWIENIA STYLU - tu możesz śmiało zmieniać wartości
@@ -1113,7 +1113,7 @@ def draw_meal_card(meal, out):
     return (W - img.width) // 2, max(140, NAPISY_Y - 175 - img.height)   # nad napisami – napisy lecą dalej, nie znikają pod kartą
 
 
-def draw_pomiary_png(p, out, frac=1.0):
+def draw_pomiary_png(p, out, frac=1.0, stany=None):
     """Karta z pomiarami ciała (z pomiary.json): ciemna, 2 kolumny obwodów, dzień serii u góry. frac<1 = liczby w trakcie odliczania."""
     rows = [(k, v) for k, v in (p.get("wymiary") or {}).items() if v not in (None, "")][:10]
     cw, pad, rh = 920, 40, 84
@@ -1137,7 +1137,12 @@ def draw_pomiary_png(p, out, frac=1.0):
     for i, (k, v) in enumerate(rows):
         cx = x0 + pad + (i % 2) * (kw + 24)
         cy = y + (i // 2) * (rh + 12)
-        d.rounded_rectangle([cx, cy, cx + kw, cy + rh], 22, fill=(255, 255, 255, 20))
+        wj, frac, bl = stany[i] if stany else (1.0, frac, 0.0)   # wjazd wiersza 0..1, odliczanie 0..1, zielony błysk 0..1
+        if wj <= 0:
+            continue
+        rw = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(rw)
+        g = int(20 + 70 * bl)
+        d.rounded_rectangle([cx, cy, cx + kw, cy + rh], 22, fill=(int(255 - 180 * bl), 255, int(255 - 120 * bl), g))
         d.text((cx + 24, cy + rh / 2 + 13), str(k), font=font(36, 600), fill=(225, 225, 232), anchor="ls")
         try:
             fv = float(str(v).replace(",", "."))
@@ -1148,10 +1153,46 @@ def draw_pomiary_png(p, out, frac=1.0):
         wu = d.textlength(" cm", font=fu)
         d.text((cx + kw - 24 - wu, cy + rh / 2 + 15), num, font=font(48, 800), fill=(255, 255, 255), anchor="rs")
         d.text((cx + kw - 24, cy + rh / 2 + 15), " cm", font=fu, fill=(170, 170, 180), anchor="rs")
-    if p.get("stopka"):
+        if wj < 1:   # wiersz wjeżdża z boku (parzyste z lewej, nieparzyste z prawej) i się pojawia
+            rw = ImageChops.multiply(rw, Image.new("RGBA", rw.size, (255, 255, 255, int(255 * wj))))
+            rw = rw.transform(rw.size, Image.AFFINE, (1, 0, (-1 if i % 2 == 0 else 1) * 60 * (1 - wj), 0, 1, 0))
+        img.alpha_composite(rw)
+        d = ImageDraw.Draw(img)
+    if p.get("stopka") and (not stany or stany[-1][1] >= 1):
         d.text((x0 + cw / 2, y0 + ch - pad + 4), str(p["stopka"]), font=font(30, 500), fill=(180, 180, 190), anchor="ms")
-    img.save(out)
-    return out
+    if out:
+        img.save(out)
+    return img
+
+
+def pomiary_klatki(p, sd, sekundy, fps=30):
+    """Animacja karty pomiarów: wyskok z obrotem, wiersze wjeżdżają po kolei z liczbami odliczanymi w górę i zielonym
+    błyskiem, na końcu karta odpływa w górę. Klatki RGBA (z marginesem na obrót) → sd/k_%03d.png."""
+    ease = lambda x: 1 - (1 - max(0.0, min(1.0, x))) ** 3
+    n_r = len([v for v in (p.get("wymiary") or {}).values() if v not in (None, "")][:10])
+    M = 90
+    for k in range(int(sekundy * fps)):
+        t = k / fps
+        st = []
+        for i in range(n_r):
+            t0 = 0.55 + i * 0.17
+            fl = (t - t0 - 0.65) / 0.5
+            st.append((ease((t - t0) / 0.35), ease((t - t0) / 0.65), (1 - abs(2 * fl - 1)) if 0 < fl < 1 else 0.0))
+        card = draw_pomiary_png(p, None, stany=st)
+        cv = Image.new("RGBA", (card.width + 2 * M, card.height + 2 * M), (0, 0, 0, 0))
+        x = (t - 0.0) / 0.55   # wyskok: sprężyście, z lekkim obrotem
+        sc = 0.4 + 0.6 * (1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2) if x < 1 else 1.0
+        rot = -4 * (1 - ease(x))
+        al = ease(x / 0.6)
+        wy = ease((t - (sekundy - 0.45)) / 0.4)   # odpływa w górę i znika
+        sc *= 1 - 0.08 * wy; al *= 1 - wy
+        if al > 0.01:
+            c2 = card.resize((max(1, int(card.width * sc)), max(1, int(card.height * sc))), Image.BICUBIC).rotate(rot, Image.BICUBIC, expand=True)
+            if al < 1:
+                c2.putalpha(c2.getchannel("A").point(lambda v: int(v * al)))
+            cv.alpha_composite(c2, ((cv.width - c2.width) // 2, (cv.height - c2.height) // 2 - int(50 * wy)))
+        cv.save(sd / f"k_{k:03d}.png", compress_level=1)
+    return str(sd / "k_%03d.png")
 
 
 def koniec_job(nxt, png, work):
@@ -2073,11 +2114,8 @@ def main():
             pj = json.loads((day / "pomiary.json").read_text(encoding="utf-8"))
             sd = day / ".pomiary_klatki"
             shutil.rmtree(sd, ignore_errors=True); sd.mkdir()
-            n = 27   # 0,9 s odliczania przy 30 kl/s
-            for k in range(n + 1):
-                t = k / n
-                draw_pomiary_png(pj, sd / f"k_{k:03d}.png", 1 - (1 - t) ** 3)   # ease-out: szybko, potem zwalnia
-            pomiary, pomiary_seq = sd / "k_000.png", str(sd / "k_%03d.png")
+            pomiary_seq = pomiary_klatki(pj, sd, KARTA_POMIARY_S + 0.45)
+            pomiary = sd / "k_000.png"
         except Exception as e:
             print(f"[pomiary] karta nie wyszła ({e})", flush=True)
     files = sorted([p for p in day.iterdir() if p != pomiary and p.suffix.lower() in VIDEO_EXT | IMAGE_EXT
@@ -2348,8 +2386,7 @@ def main():
                     zp = work / "seg_hook_pomiary.mp4"
                     karta_in = ["-framerate", "30", "-i", pomiary_seq] if pomiary_seq else ["-loop", "1", "-i", str(pomiary)]
                     kd = KARTA_POMIARY_S   # karta tylko chwilę na początku wstępu, potem znika i zostaje sama forma
-                    karta_f = (f"[1:v]scale=960:-1,format=rgba,tpad=stop_mode=clone:stop_duration={kd + 1},fade=in:st=0:d=0.3:alpha=1,"
-                               f"fade=out:st={kd - 0.4:.2f}:d=0.4:alpha=1,setpts=PTS+0.4/TB[k];"
+                    karta_f = ("[1:v]scale=iw*0.96:-1,format=rgba,setpts=PTS+0.4/TB[k];"   # animacja w klatkach: wyskok, wiersze, odpływ
                                "[0:v][k]overlay=(W-w)/2:(H-h)/2+40:eof_action=pass[v]") if pomiary_seq else \
                               (f"[1:v]scale=960:-1,format=rgba,fade=in:st=0.4:d=0.35:alpha=1,fade=out:st={kd:.2f}:d=0.4:alpha=1[k];"
                                f"[0:v][k]overlay=(W-w)/2:(H-h)/2+40:shortest=1:enable='lte(t,{kd + 0.45:.2f})'[v]")
