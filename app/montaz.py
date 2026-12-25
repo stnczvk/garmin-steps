@@ -1198,6 +1198,8 @@ def start(jid):
             (d / "title.json").write_text(json.dumps(tt, ensure_ascii=False))
     (day / "opis.txt").write_text("\n".join(tt) + "\n", encoding="utf-8")
     try:   # karta z pomiarami ciała wgrana na ten dzień → montaż wstawia ją na wstęp (ujęcie formy)
+        for ext in (".png", ".json"):   # stara karta z poprzedniego montażu nie może wygrać z nową (np. obrazek z liczbami)
+            (day / f"pomiary{ext}").unlink(missing_ok=True)
         for ext in (".png", ".json"):
             pm = POMIARY / f"{jid[:4]}-{jid[4:6]}-{jid[6:8]}{ext}"
             if pm.exists():
