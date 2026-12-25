@@ -1701,7 +1701,8 @@ function setView(v, push) {
   const box = $('#vframe');
   box.querySelectorAll('iframe').forEach(f => { const on = f.dataset.v === v; f.classList.toggle('on', on); f.style.display = on ? 'block' : 'none'; f.style.visibility = on ? 'visible' : 'hidden'; f.style.zIndex = on ? '2' : '0'; if (on) { f.style.transform = 'translateZ(0)'; void f.offsetHeight; requestAnimationFrame(() => { f.style.transform = ''; }); }
     if (on) { f.removeAttribute('inert'); f.style.position = ''; f.style.left = ''; } else { f.setAttribute('inert', ''); f.style.position = 'absolute'; f.style.left = '-300vw'; }
-    try { f.contentWindow.postMessage({active: on}, location.origin); } catch (e) {} });
+    try { f.contentWindow.postMessage({active: on}, location.origin); } catch (e) {}
+    if (!on) try { f.contentDocument.querySelectorAll('video,audio').forEach(m => { if (!m.paused) m.pause(); }); } catch (e) {} });   // po wyjściu z zakładki film nie gra dalej w tle
   // telefon: trzymamy w pamięci najwyżej 3 ostatnio otwarte zakładki (+ Dziś) – każda ramka to osobna strona z własnymi odświeżaniami
   { const cur = box.querySelector(`iframe[data-v="${v}"]`); if (cur) cur.dataset.t = Date.now();
     if (matchMedia('(pointer:coarse),(max-width:900px)').matches) { const ifr = [...box.querySelectorAll('iframe')].filter(f => f.dataset.v !== v && f.dataset.v !== 'home').sort((x, y) => (+y.dataset.t || 0) - (+x.dataset.t || 0)); ifr.slice(2).forEach(f => f.remove()); } }
