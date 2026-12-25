@@ -212,7 +212,7 @@ def o_jedzeniu(text):
 def zjadai_odczytaj(day, rep):
     """Karty posiłków ze wszystkich zrzutów Zjadai w folderze dnia (z pamięcią w zjadai.json)."""
     from PIL import Image
-    imgs = sorted(p for p in day.iterdir() if p.suffix.lower() in IMAGE_EXT and not p.name.startswith("."))
+    imgs = sorted(p for p in day.iterdir() if p.suffix.lower() in IMAGE_EXT and not p.name.startswith(".") and not p.stem.lower().startswith("pomiary"))
     if not imgs:
         return []
     cache_f = day / "zjadai.json"
@@ -631,7 +631,14 @@ def _auto_cuts(info):
         cuts.append((a, b))
         reasons.append(f"cisza: wycinam {a:.2f}-{b:.2f} s")
     # 4b) przerwy między słowami wg transkrypcji – działa też przy hałasie w tle (TV, rozmowy), gdzie głośność nie spada do ciszy
-    for (_, e1), (s2, _) in zip(norm_words, norm_words[1:]):
+    # słowo „rozciągnięte” (rozpoznawanie mowy dokleja pauzę do słowa, np. „rukolę.” 1,4 s): liczymy jego zwykłą długość od startu
+    _ws = []
+    for x in info.get("words", []):
+        t = _wn(x.get("word", ""))
+        if t:
+            st0, en0 = float(x["start"]), float(x["end"])
+            _ws.append((st0, min(en0, st0 + 0.25 + 0.1 * len(t))))
+    for (_, e1), (s2, _) in zip(_ws, _ws[1:]):
         a, b = e1 + 0.15, s2 - 0.12
         if 0.4 <= b - a <= 2.5 and not any(ca <= a and b <= cb for ca, cb in cuts):
             cuts.append((a, b))
@@ -799,7 +806,7 @@ def main():
         return
 
     videos = [p for p in day.iterdir() if p.suffix.lower() in VIDEO_EXT and not p.name.startswith(".")]
-    images = sorted([p for p in day.iterdir() if p.suffix.lower() in IMAGE_EXT and not p.name.startswith(".")],
+    images = sorted([p for p in day.iterdir() if p.suffix.lower() in IMAGE_EXT and not p.name.startswith(".") and not p.stem.lower().startswith("pomiary")],
                     key=natural_key)
     if not videos:
         sys.exit("Brak klipów w folderze.")
