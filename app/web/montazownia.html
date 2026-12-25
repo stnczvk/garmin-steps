@@ -407,7 +407,7 @@ async function load(){
  try{D=await (await fetch('/api/mont/jobs?lite=1')).json()}catch(e){D={ok:false,error:'Brak połączenia z centrum.',jobs:[]}}
  if(!D.ok&&!D.jobs.length){$('jl').innerHTML=`<p class="mut">${esc(D.error)}</p>`;return}
  if(!SEL&&D.jobs[0])SEL=D.jobs[0].id;
- if(new URLSearchParams(location.search).has('studio')&&!window.ST_OPEN&&D.jobs.length){window.ST_OPEN=1;let ej=null;try{ej=localStorage.getItem('ed-job')}catch(x){}const j0=D.jobs.find(x=>x.id===ej)||D.jobs.find(x=>x.state!=='error')||D.jobs[0];setTimeout(()=>openEd(j0,true),0)}   // zakładka „Edytuj klipy”
+ if(new URLSearchParams(location.search).has('studio')&&!window.ST_OPEN&&D.jobs.length){window.ST_OPEN=1;let ej=null;try{ej=localStorage.getItem('ed-job');localStorage.removeItem('ed-job')}catch(x){}const j0=D.jobs.find(x=>x.id===ej)||D.jobs.find(x=>x.state!=='error')||D.jobs[0];setTimeout(()=>openEd(j0,true),0)}   // zakładka „Edytuj klipy”
  {const w=D.jobs.find(j=>j.state==='working');window.WS_BUSY=!!w;window.WS_PROG=w?Math.min(.95,((w.lines||[]).length||1)/30):0;window.WS_STATUS=w?('Montuję: '+ttl(w)):D.jobs[0]?('Ostatni: '+ttl(D.jobs[0])):'Montażownia';$('wsst').textContent=(w?'⏳ ':'🎬 ')+window.WS_STATUS}
  liveRender();
  {const STP=['Klipy','Napisy','Render','Publikacja'],RUN=['working','queued','uploading','glos','claimed'];
@@ -828,8 +828,10 @@ sc.style.display='block';
 
 const STUDIO=new URLSearchParams(location.search).has('studio');
 addEventListener('message',e=>{if(STUDIO||!e.data||!e.data.active)return;let s2=null;try{s2=localStorage.getItem('mont-sel')}catch(x){}if(s2&&s2!==SEL){SEL=s2;J=null;load()}});   // po „Montaż ruszył” z Edytuj klipy – pokaż ten film
-addEventListener('message',async e=>{if(!STUDIO||!e.data||!e.data.active)return;let ej=null;try{ej=localStorage.getItem('ed-job')}catch(x){}
- if(!ej||ej===G.id)return;try{await load()}catch(x){}const n=(D.jobs||[]).find(x=>x.id===ej);if(n){G.stopTL&&G.stopTL();openEd(n,true)}});   // „Przejdź do Edytuj klipy” z Montażowni
+addEventListener('message',async e=>{if(!STUDIO||!e.data||!e.data.active)return;let ej=null;try{ej=localStorage.getItem('ed-job');localStorage.removeItem('ed-job')}catch(x){}
+ if(ej===G.id)return;try{await load()}catch(x){}
+ if(!ej){const nw=(D.jobs||[]).find(x=>x.state!=='error');if(nw&&G.id&&nw.id>G.id){G.stopTL&&G.stopTL();openEd(nw,true)}return}   // doszedł nowszy film → edytor sam przechodzi na najnowszy
+ const n=(D.jobs||[]).find(x=>x.id===ej);if(n){G.stopTL&&G.stopTL();openEd(n,true)}});   // „Przejdź do Edytuj klipy” z Montażowni
 function openEd(j,studio){studio=studio||STUDIO;G.studio=studio;G.kart=null;let ov=$('edov');if(ov)ov.remove();ov=document.createElement('div');ov.id='edov';
  ov.style.cssText='position:fixed;inset:0;z-index:9000;background:#0b0b0e;color:#f4f4f5;display:flex;flex-direction:column';
  const WIDE=matchMedia('(min-width:900px)').matches;
