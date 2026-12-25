@@ -115,10 +115,15 @@ def _save_account(key, acc):
 
 
 def _tiktok():
+    """TIKTOK_PROFILES: „nick” albo „nowy=stary” po zmianie nicku – klucz (historia, statystyki, cele) zostaje po starym."""
     g = _read("groups.json", {})
-    return [("tt:" + h, {"platform": "tiktok", "name": "@" + h, "group": g.get("tt:" + h, "prywatne"), "handle": h})
-            for h in [x.strip().lstrip("@") for x in cfg("TIKTOK_PROFILES").split(",") if x.strip()]
-            if g.get("tt:" + h) != "strimy"]
+    out = []
+    for x in [x.strip().lstrip("@") for x in cfg("TIKTOK_PROFILES").split(",") if x.strip()]:
+        h, _, stary = x.partition("=")
+        h = h.strip().lstrip("@"); k = "tt:" + (stary.strip().lstrip("@") or h)
+        if g.get(k) != "strimy":
+            out.append((k, {"platform": "tiktok", "name": "@" + h, "group": g.get(k, "prywatne"), "handle": h}))
+    return out
 
 
 @router.get("/api/social/accounts")

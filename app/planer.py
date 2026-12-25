@@ -694,7 +694,7 @@ async def hook_vlogyt(req: Request, name: str = "", meta: str = ""):
 
 
 VLOG_LINKI = ("Instagram: https://www.instagram.com/st4nczuk_/\n"
-              "TikTok: https://www.tiktok.com/@lysyzsilowni\n"
+              "TikTok: https://www.tiktok.com/@bartuchno\n"
               "Współpraca: bartlomiej_kontakt@icloud.com")
 
 
