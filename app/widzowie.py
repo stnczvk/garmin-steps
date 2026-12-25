@@ -1,5 +1,5 @@
-"""Widzowie: bank wyzwań z komentarzy (Instagram + YouTube prywatnych kont) i porównanie typów hooków po wynikach postów.
-TikTok nie udostępnia treści komentarzy przez oficjalne API – stamtąd liczymy tylko statystyki."""
+"""Widzowie: bank wyzwań z komentarzy (Instagram, YouTube i TikTok prywatnych kont) i porównanie typów hooków po wynikach postów.
+TikTok: komentarze przez yt-dlp (oficjalne API ich nie daje), tylko pod filmami z wyzwaniami, w których przybyło komentarzy."""
 import json, re, threading, time, uuid
 
 import httpx
@@ -63,6 +63,33 @@ def _komentarze_yt(acc, seen):
     return out
 
 
+def _komentarze_tt(key, acc, seen, bledy):
+    posty = (_read("cache.json", {}).get("accounts", {}).get(key) or {}).get("posts") or []
+    ile = _read("widzowie_tt.json", {})   # ile komentarzy miał film przy ostatnim sprawdzeniu – bez zmian = nie pobieramy
+    ja = (acc.get("name") or "").lstrip("@").lower()
+    out = []
+    import yt_dlp
+    opts = {"quiet": True, "no_warnings": True, "skip_download": True, "getcomments": True, "socket_timeout": 30}
+    for p in [p for p in posty[:40] if _wyzwanie_post(p.get("title")) and (p.get("comments") or 0) > ile.get(str(p.get("id")), 0)][:8]:
+        try:
+            with yt_dlp.YoutubeDL(opts) as y:
+                info = y.extract_info(p["url"], download=False) or {}
+        except Exception as e:
+            bledy.append(f"TikTok {p.get('id')}: {str(e)[:100]}")
+            continue
+        kom = info.get("comments") or []
+        if kom:
+            ile[str(p.get("id"))] = p.get("comments") or len(kom)
+        for c in kom:
+            cid = f"tt_{c.get('id')}"
+            if cid in seen or str(c.get("author") or "").lstrip("@").lower() == ja or c.get("author_is_uploader"):
+                continue
+            out.append({"id": cid, "tekst": c.get("text") or "", "lajki": c.get("like_count") or 0, "autor": c.get("author"),
+                        "platforma": "tiktok", "post": p.get("url"), "post_tytul": p.get("title")})
+    _write("widzowie_tt.json", ile)
+    return out
+
+
 def zbierz():
     """Nowe komentarze z prywatnych kont → AI wyciąga propozycje wyzwań → bank wyzwań (z liczbą głosów i lajków)."""
     seen = set(_read("widzowie_seen.json", []))
@@ -75,6 +102,8 @@ def zbierz():
                 nowe += _komentarze_ig(key, acc, seen)
             elif acc.get("platform") == "youtube" and acc.get("refresh_token") and acc.get("channel_id"):
                 nowe += _komentarze_yt(acc, seen)
+            elif acc.get("platform") == "tiktok":
+                nowe += _komentarze_tt(key, acc, seen, bledy)
         except Exception as e:
             bledy.append(f"{acc.get('name')}: {e}")
     if nowe:
