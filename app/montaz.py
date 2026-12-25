@@ -502,7 +502,7 @@ SERIE = [(date(2026, 12, 11), "masa", "100 dni na masie"),          # konkurs Zj
          (date(2026, 12, 16), "masa", "Spędź dzień z kruszynką", ""),
          (date(2026, 12, 18), "masa", "Co zjadłem w ciągu dnia", "na masie u rodziców przed świętami"),   # nowy format od 16.12
          (date(2026, 12, 24), "masa", "Co zjadłem w Wigilię", "na masie u rodziców"),
-         (date(2026, 12, 25), "masa", "Co zjadłem w pierwszy dzień Świąt", "na masie u rodziców"),
+         (date(2026, 12, 25), "masa", "Cheat day w pierwszy dzień Świąt", "3000 kcal przed 10 rano"),
          (date(2026, 12, 27), "masa", "Co zjadłem w ciągu dnia", "na masie u rodziców")]
 SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, hasztagi)
     "wychodzenie": ("Wychodzę z redukcji, dzień", "po redukcji", "wychodzenie z redukcji: redukcja się skończyła, stopniowo podnoszę kalorie i pilnuję formy",
