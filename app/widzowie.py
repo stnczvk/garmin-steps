@@ -78,6 +78,18 @@ def _komentarze_tt(key, acc, seen, bledy):
             bledy.append(f"TikTok {p.get('id')}: {str(e)[:100]}")
             continue
         kom = info.get("comments") or []
+        if not kom:   # yt-dlp bez komentarzy → publiczne API strony TikToka (to samo, z którego korzysta przeglądarka)
+            try:
+                from social import _UA
+                r = httpx.get("https://www.tiktok.com/api/comment/list/", timeout=30, headers={"User-Agent": _UA, "Referer": p["url"]},
+                              params={"aweme_id": str(p.get("id")), "count": 50, "cursor": 0, "aid": 1988})
+                js = r.json() if r.text.strip() else {}
+                kom = [{"id": c.get("cid"), "text": c.get("text"), "like_count": c.get("digg_count"),
+                        "author": (c.get("user") or {}).get("unique_id")} for c in (js.get("comments") or [])]
+                if not kom:
+                    bledy.append(f"TikTok {p.get('id')}: brak komentarzy (yt-dlp i API: {r.status_code}, {len(r.text)} B)")
+            except Exception as e:
+                bledy.append(f"TikTok {p.get('id')} API: {str(e)[:100]}")
         if kom:
             ile[str(p.get("id"))] = p.get("comments") or len(kom)
         for c in kom:
