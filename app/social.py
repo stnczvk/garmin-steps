@@ -269,7 +269,7 @@ def fetch_youtube(acc):
         daily = [{"date": r[0], "views": r[1], "minutes": r[2], "subs": r[3] - r[4]} for r in rep.get("rows", [])]
     except Exception:
         pass
-    return {"followers": int(stats.get("subscriberCount", 0)), "followers_label": "subskrypcje",
+    return {"nazwa": ch["snippet"].get("title"), "followers": int(stats.get("subscriberCount", 0)), "followers_label": "subskrypcje",
             "total_views": int(stats.get("viewCount", 0)), "media_count": int(stats.get("videoCount", 0)),
             "views_28d": sum(d["views"] for d in daily) if daily else None,
             "minutes_28d": sum(d["minutes"] for d in daily) if daily else None,
@@ -410,7 +410,7 @@ def fetch_facebook(a):
                       "comments": ((m.get("comments") or {}).get("summary") or {}).get("total_count", 0),
                       "shares": (m.get("shares") or {}).get("count", 0)})
     cut = (date.today() - timedelta(days=28)).isoformat()
-    return {"followers": me.get("followers_count") or me.get("fan_count") or 0, "followers_label": "obserwujący",
+    return {"nazwa": me.get("name"), "followers": me.get("followers_count") or me.get("fan_count") or 0, "followers_label": "obserwujący",
             "media_count": len(posts), "views_28d": sum(p["views"] for p in posts if p["date"] >= cut), "daily": [], "posts": posts}
 
 
@@ -453,7 +453,7 @@ def fetch_instagram(key, acc):
                       "likes": m.get("like_count", 0), "comments": m.get("comments_count", 0),
                       "saved": ins.get("saved"), "shares": ins.get("shares")})
     cut = (date.today() - timedelta(days=28)).isoformat()
-    return {"followers": me.get("followers_count", 0), "followers_label": "obserwujący",
+    return {"nazwa": "@" + me["username"] if me.get("username") else None, "followers": me.get("followers_count", 0), "followers_label": "obserwujący",
             "media_count": me.get("media_count", 0),
             "views_28d": sum(p["views"] for p in posts if p["date"] >= cut), "daily": [], "posts": posts}
 
@@ -611,6 +611,13 @@ def refresh_all(tiktok=True):
                             recent.append(x)
                     ph[p["id"]] = (sorted(old.values()) + recent)[-300:]
                 d["post_hist"] = ph
+                nz = d.pop("nazwa", None)   # zmiana nazwy/nicku na platformie → aktualizujemy ją w Centrum
+                if nz and nz != a.get("name") and k in _accounts():
+                    with _lock:
+                        t = _read("tokens.json", {})
+                        if k in t:
+                            t[k]["name"] = nz; _write("tokens.json", t)
+                    a = {**a, "name": nz}
                 out[k] = {**d, "platform": a["platform"], "name": a.get("name"), "group": a.get("group", "prywatne"),
                           "updated": time.time(), "error": None, "history": hist[-400:]}
             except Exception as e:
