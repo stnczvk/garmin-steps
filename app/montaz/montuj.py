@@ -51,6 +51,7 @@ W, H, FPS = 1080, 1920, 30
 
 TITLE_SECONDS = 3.5        # jak długo tytuł jest na ekranie na początku
 TITLE_FONT_SIZE = 78
+PLAKIETKA = "CHALLENGE 10 000 ZŁ"   # żółta plakietka nad tytułem w serii 100 dni (pusta = wyłączona)
 TITLE_TOP = 300            # odległość tytułu od górnej krawędzi (px) – cały tytuł w kadrze 3:4 widocznym na siatce profilu (okładka)
 YELLOW = (229, 35, 47)   # akcent marki: czerwony (dawniej żółty, nazwa zostaje)
 
@@ -163,7 +164,7 @@ def probe(path):
 # ---------------------------------------------------------------------------
 # GRAFIKI
 # ---------------------------------------------------------------------------
-def draw_title_png(lines, out):
+def draw_title_png(lines, out, badge=None):
     """Tytuł na białych/żółtych paskach (wersja bez animacji)."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     grad = Image.new("L", (1, 700))
@@ -173,6 +174,16 @@ def draw_title_png(lines, out):
     shade.putalpha(grad.resize((W, 700)))
     img.alpha_composite(shade)
     y = TITLE_TOP
+    if badge:   # żółta plakietka serii nad tytułem (stawka challenge'u)
+        fb = font(int(TITLE_FONT_SIZE * 0.56), 800)
+        bb = ImageDraw.Draw(img).textbbox((0, 0), badge, font=fb)
+        bw, bh = bb[2] - bb[0] + 48, bb[3] - bb[1] + 26
+        bar = Image.new("RGBA", (bw + 80, bh + 80), (0, 0, 0, 0))
+        d = ImageDraw.Draw(bar)
+        d.rounded_rectangle([40, 40, 40 + bw, 40 + bh], 14, fill=(255, 212, 59))
+        d.text((40 + 24 - bb[0], 40 + 13 - bb[1]), badge, font=fb, fill=(17, 17, 17))
+        bar = bar.rotate(1.0, resample=Image.BICUBIC, expand=True)
+        img.alpha_composite(bar, ((W - bar.width) // 2, y - 40 - bh - 16))
     ai = next((k for k, x in enumerate(lines) if k > 0 and re.search(r"kcal|\d ?cm", x, re.I)), len(lines) - 1 if len(lines) > 1 else -1)
     for i, line in enumerate(lines):
         fs = TITLE_FONT_SIZE if i == 0 else int(TITLE_FONT_SIZE * 0.78)
@@ -388,7 +399,7 @@ def anim_job(png, seconds, style, work):
                   "src": Path(png).name, "style": style}}}
 
 
-def title_job(lines, png, work):
+def title_job(lines, png, work, badge=None):
     shutil.copy(FONT_PATH, work / "font_tytul.ttf")
     size = TITLE_FONT_SIZE   # za długa linijka (np. „w domu rodzinnym przed świętami”) – mniejszy tytuł, żeby nie wychodził poza kadr
     for i, line in enumerate(lines):
@@ -403,7 +414,7 @@ def title_job(lines, png, work):
     return {"png": str(png), "dx": 0, "dy": 0, "job": {
         "comp": "Tytul", "out": str(work / "tytul.mov"),
         "props": {"width": W, "height": h, "seconds": TITLE_SECONDS, "lines": lines, "size": size,
-                  "top": TITLE_TOP, "font": "font_tytul.ttf"}}}
+                  "top": TITLE_TOP, "font": "font_tytul.ttf", "badge": badge or ""}}}
 
 
 def _wjazd_x(x, start):
@@ -2143,8 +2154,16 @@ def main():
             if nowy != title:
                 print(f"[hook] tytuł z głosu: {' / '.join(nowy)}", flush=True)
                 title = nowy
+        badge = None   # seria 100 dni: żółta plakietka nad tytułem + „Dzień N / 100”
+        try:
+            _nb = re.fullmatch(r"\s*dzie[nń]\s*(\d+)\s*", title[0] if title else "", re.I)
+            if PLAKIETKA and _nb and _dt.date.today() >= _dt.date(2026, 12, 11) and int(_nb.group(1)) <= 100:
+                badge = PLAKIETKA
+                title = [f"Dzień {int(_nb.group(1))} / 100"] + list(title[1:])
+        except Exception as e:
+            print(f"plakietka: {e}", flush=True)
         title_png = work / "tytul.png"
-        draw_title_png(title, title_png)
+        draw_title_png(title, title_png, badge)
         draw_pill("FOLLOW", "check", work / "follow.png")
         draw_pill("LIKE", "heart", work / "like.png")
         prepared_all = []
@@ -2229,7 +2248,7 @@ def main():
                                                                for n, v in trans.items()}, ensure_ascii=False), encoding="utf-8")
         except Exception:
             pass
-        jobs = [title_job(title, title_png, work)]
+        jobs = [title_job(title, title_png, work, badge)]
         if summary and not zj:
             jobs.append(summary_job(dict(summary, cta=(f"Jutro dzień {int(m_n0.group(1)) + 1} · obserwuj, żeby nie przegapić" if m_n0
                                                        else "Obserwuj, żeby nie przegapić jutra")), summary_png, work))

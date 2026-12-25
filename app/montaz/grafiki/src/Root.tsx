@@ -5,7 +5,7 @@ import {AbsoluteFill, Composition, Img, staticFile, useCurrentFrame, useVideoCon
 // i jest nakładana przez ffmpeg w montuj.py w miejsce statycznego PNG.
 
 type Size = {width: number; height: number; seconds: number};
-type TytulProps = Size & {lines: string[]; size: number; top: number; font: string};
+type TytulProps = Size & {lines: string[]; size: number; top: number; font: string; badge?: string};
 type ObrazProps = Size & {src: string; style: 'karta' | 'naklejka'; imgW: number; imgH: number};
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -13,7 +13,7 @@ const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const YEL = 'rgb(229,35,47)'; // akcent marki: czerwony
 
 // tytuł: linijki na białych / żółtych paskach (jak w przepisach), wskakują po kolei, lekko przechylone
-const Tytul: React.FC<TytulProps> = ({lines, size, top, font}) => {
+const Tytul: React.FC<TytulProps> = ({lines, size, top, font, badge}) => {
   const f = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
   const out = interpolate(f, [durationInFrames - 8, durationInFrames - 1], [1, 0], clamp);
@@ -23,6 +23,14 @@ const Tytul: React.FC<TytulProps> = ({lines, size, top, font}) => {
       <style>{`@font-face{font-family:T;src:url(${staticFile(font)});font-weight:100 900}`}</style>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.18) 60%, rgba(0,0,0,0) 100%)', opacity: shade}} />
       <div style={{position: 'absolute', top, width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16}}>
+        {badge ? (() => {   // żółta plakietka serii (stawka challenge'u), wskakuje pierwsza, stoi nad tytułem
+          const s = spring({frame: f, fps, config: {damping: 10, stiffness: 190, mass: 0.7}});
+          const o = interpolate(f, [durationInFrames - 10, durationInFrames - 3], [1, 0], clamp);
+          return <div style={{position: 'absolute', bottom: '100%', marginBottom: 16, fontFamily: 'T', fontWeight: 800,
+            fontSize: Math.round(size * 0.56), lineHeight: 1.12, color: '#111', background: '#ffd43b', padding: '7px 24px 10px',
+            borderRadius: 14, whiteSpace: 'nowrap', boxShadow: '0 14px 36px rgba(0,0,0,0.45)', opacity: Math.min(1, s * 1.6) * o,
+            transform: `scale(${(0.5 + 0.5 * s) * (0.9 + 0.1 * o)}) rotate(${1.2 * (1 - s) + 1}deg)`}}>{badge}</div>;
+        })() : null}
         {lines.map((l, i) => {
           const s = spring({frame: f - 2 - i * 5, fps, config: {damping: 11, stiffness: 170, mass: 0.8}});
           const ai = lines.findIndex((x, k) => k > 0 && /kcal|\d ?cm/i.test(x));
