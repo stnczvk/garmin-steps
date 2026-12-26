@@ -416,13 +416,55 @@ def najladniejszy(shots, out):
         return None
 
 
+def z_zjadai(day):
+    """Podsumowanie z kart Zjadai przypisanych do klipów w kolejnosc.txt (+ suma i cele z głównego ekranu, jeśli jest)."""
+    try:
+        wpisy = [w for L in json.loads((day / "zjadai.json").read_text(encoding="utf-8")).values() for w in L]
+    except Exception:
+        return None
+    po_pliku = {w["plik"]: w for w in wpisy}
+    karty = {}
+    ko = day / "kolejnosc.txt"
+    for line in (ko.read_text(encoding="utf-8").splitlines() if ko.exists() else []):
+        try:
+            names = [t for t in shlex.split(line, comments=True) if "=" not in t]
+        except ValueError:
+            continue
+        if len(names) > 1 and names[1] in po_pliku and po_pliku[names[1]].get("kcal"):
+            w = po_pliku[names[1]]
+            karty[names[0]] = {"name": w.get("nazwa") or "Posiłek", "kcal": int(w["kcal"]),
+                               **{k: round(w[k]) for k in ("p", "c", "f") if isinstance(w.get(k), (int, float))}}
+    if not karty:
+        return None
+    try:
+        g = json.loads((day / "zjadai_podsumowanie.json").read_text(encoding="utf-8"))
+    except Exception:
+        g = {}
+    suma = lambda k: sum(m.get(k, 0) for m in karty.values())
+    import re
+    ser = None
+    try:
+        from zrob_dzien import seria_dnia
+        import datetime as _dt
+        m = re.search(r"(\d{4})(\d{2})(\d{2})-", str(day.parent.name))
+        ser = (seria_dnia(_dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))) or (None,))[0] if m else None
+    except Exception:
+        pass
+    n = re.search(r"(\d+)", day.name)
+    return {"label": f"DZIEŃ {n.group(1)}" if n else "DZIEŃ", "kcal": int(g.get("kcal") or suma("kcal")),
+            "p": round(g.get("p") or suma("p")), "c": round(g.get("c") or suma("c")), "f": round(g.get("f") or suma("f")),
+            "goal": g.get("cel"), "gp": g.get("gp"), "gc": g.get("gc"), "gf": g.get("gf"), "seria": ser, "karty": karty}
+
+
 def main():
     day, out = Path(sys.argv[1]), Path(sys.argv[2])
     try:
         summ = json.loads((day / "podsumowanie.json").read_text(encoding="utf-8"))
     except Exception:
-        print("karuzela: brak podsumowania z dziennika – pomijam")
-        return 0
+        summ = z_zjadai(day)   # dzień bez wpisu w dzienniku → karty posiłków i suma ze zrzutów Zjadai
+        if not summ:
+            print("karuzela: brak podsumowania z dziennika i kart Zjadai – pomijam")
+            return 0
     karty = summ.get("karty") or {}
     # kolejność i karty PNG z planu montażu
     order, png = [], {}
