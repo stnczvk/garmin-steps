@@ -36,6 +36,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 try:
     import ai_fix  # noqa: F401  (Claude: ponów bez wyłączenia myślenia, gdy model go nie przyjmie)
@@ -1532,7 +1533,27 @@ def przygotuj_glos(n, work, tryb=None, faza=None):
         except (SystemExit, Exception):
             return ""
     rodzaj = {f.name: next((k for k, r in SPEC.items() if re.search(r, _txt(f), re.I)), None) for f in lista}
-    if tryb in SPEC:
+    # świeże nagranie (ostatnie 36 h, jeszcze nieużyte w żadnym innym dniu) = nagrane pod ten dzień → ma pierwszeństwo,
+    # także przed etapem serii i przed głosówką zapamiętaną przy poprzednim montażu tego dnia
+    hf0 = gd / "historia_glosu.json"
+    try:
+        hist0 = json.loads(hf0.read_text(encoding="utf-8"))
+    except Exception:
+        hist0 = {}
+    inne = {v for k, v in hist0.items() if k != str(n)}
+    swieze = [f for f in lista if not rodzaj[f.name] and f.name not in inne and time.time() - f.stat().st_mtime < 36 * 3600]
+    if not tryb and swieze:
+        src = max(swieze, key=lambda f: f.stat().st_mtime)
+        print(f"[hook] świeża głosówka pod ten dzień: {src.name}", flush=True)
+        try:
+            hist0[str(n)] = src.name
+            hf0.write_text(json.dumps(dict(sorted(hist0.items(), key=lambda x: int(x[0]))[-90:])), encoding="utf-8")
+        except Exception:
+            pass
+        lista = [src]; tryb = "swieza"
+    if tryb == "swieza":
+        pass
+    elif tryb in SPEC:
         spec = [f for f in lista if rodzaj[f.name] == tryb]
         if not spec:
             print(f"[hook] brak nagrania „{tryb}” – zwykła głosówka", flush=True)
