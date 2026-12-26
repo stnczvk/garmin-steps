@@ -416,6 +416,10 @@ def najladniejszy(shots, out):
         return None
 
 
+POSILKI = {"sniadanie": "Śniadanie", "drugie": "Drugie śniadanie", "obiad": "Obiad", "podwieczorek": "Podwieczorek",
+           "przekaska": "Przekąska", "kolacja": "Kolacja", "deser": "Deser"}
+
+
 def z_zjadai(day):
     """Podsumowanie z kart Zjadai przypisanych do klipów w kolejnosc.txt (+ suma i cele z głównego ekranu, jeśli jest)."""
     try:
@@ -432,7 +436,11 @@ def z_zjadai(day):
             continue
         if len(names) > 1 and names[1] in po_pliku and po_pliku[names[1]].get("kcal"):
             w = po_pliku[names[1]]
-            karty[names[0]] = {"name": w.get("nazwa") or "Posiłek", "kcal": int(w["kcal"]),
+            nz = w.get("nazwa") or ""
+            if not nz or nz.strip().lower() == "posiłek":   # ogólna nazwa z Zjadai → posiłek z planu montażu (# 07:11 sniadanie)
+                pos = (line.split("#", 1)[1].split() + ["", ""])[1] if "#" in line else ""
+                nz = POSILKI.get(pos, nz or "Posiłek")
+            karty[names[0]] = {"name": nz, "kcal": int(w["kcal"]), "zj": True,
                                **{k: round(w[k]) for k in ("p", "c", "f") if isinstance(w.get(k), (int, float))}}
     if not karty:
         return None
@@ -538,7 +546,7 @@ def main():
     slides.append(s)
     # 2…: posiłki
     for i, c in enumerate(meals):
-        if c in shots and (karty[c].get("items") or c not in png):
+        if c in shots and (karty[c].get("items") or karty[c].get("zj") or c not in png):   # Zjadai bez dziennika: własny slajd, nie zrzut karty
             slides.append(meal_slide(cover(shots[c]), karty[c], i + 1, len(meals)))
             continue
         s = cover(shots[c]) if c in shots else Image.new("RGB", (W, H), (20, 20, 24))
