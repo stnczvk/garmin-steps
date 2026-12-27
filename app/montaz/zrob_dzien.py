@@ -637,7 +637,10 @@ def _auto_cuts(info):
         t = _wn(x.get("word", ""))
         if t:
             st0, en0 = float(x["start"]), float(x["end"])
-            _ws.append((st0, min(en0, st0 + 0.25 + 0.1 * len(t))))
+            # liczby („6500”, „550-600”) mówi się dużo dłużej, niż mają znaków → ich końca nie ruszamy (inaczej ucina „…pięćset kalorii”)
+            if not re.search(r"\d", x.get("word", "")) and en0 - st0 > 0.9:
+                en0 = min(en0, st0 + 0.3 + 0.12 * len(t))
+            _ws.append((st0, en0))
     for (_, e1), (s2, _) in zip(_ws, _ws[1:]):
         a, b = e1 + 0.15, s2 - 0.12
         if 0.4 <= b - a <= 2.5 and not any(ca <= a and b <= cb for ca, cb in cuts):
