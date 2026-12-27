@@ -2215,7 +2215,7 @@ def main():
                 title = nowy
         badge = None   # seria 100 dni: żółta plakietka nad tytułem + „Dzień N / 100”
         try:
-            _nb = re.fullmatch(r"\s*dzie[nń]\s*(\d+)\s*", title[0] if title else "", re.I)
+            _nb = re.fullmatch(r"\s*dzie[nń]\s*(\d+)(?:\s*/\s*100)?(?:\s+masy)?\s*", title[0] if title else "", re.I)
             if PLAKIETKA and _nb and _dt.date.today() >= _dt.date(2026, 12, 11) and int(_nb.group(1)) <= 100:
                 badge = PLAKIETKA
                 title = [f"Dzień {int(_nb.group(1))} / 100"] + list(title[1:])
