@@ -1219,6 +1219,21 @@ def publish(pid):
     for p in it["platforms"]:
         if res.get(p, {}).get("ok"):
             continue
+        if (next((x for x in plan() if x["id"] == pid), None) or {}).get("anuluj"):   # „Zatrzymaj publikację” w planerze
+            with _lock:
+                P = plan()
+                for x in P:
+                    if x["id"] == pid:
+                        x.pop("anuluj", None)
+                        x["results"] = {**(x.get("results") or {}), **res}
+                        x["status"], x["step"] = "draft", "publikacja zatrzymana" + (f" (wysłane: {', '.join(k for k, v in res.items() if v.get('ok'))})" if any(v.get("ok") for v in res.values()) else "")
+                save(P)
+            try:
+                from agency import log as _alog
+                _alog("planer", f"Zatrzymano publikację „{it['label']}”", "ok")
+            except Exception:
+                pass
+            return
         try:
             if p == "tiktok" and TT_RECZNIE and not res.get(p, {}).get("pre"):
                 from extra import push_all
@@ -1431,7 +1446,7 @@ def _pub_loop():
         try:
             now = time.time()
             for it in plan():
-                if it["status"] == "approved" and (it["when"] <= now or (it.get("series") == "vlogyt" and it["when"] - VLOG_LEAD <= now)):
+                if it["status"] == "approved" and now - it.get("zmiana", 0) > 180 and (it["when"] <= now or (it.get("series") == "vlogyt" and it["when"] - VLOG_LEAD <= now)):
                     threading.Thread(target=publish, args=(it["id"],), daemon=True).start()
                 elif (not TT_RECZNIE and it["status"] == "approved" and "tiktok" in it["platforms"] and it["when"] - TT_LEAD <= now
                       and not (it.get("results") or {}).get("tiktok", {}).get("ok") and it.get("file")):
@@ -1512,6 +1527,7 @@ async def api_act(pid: str, action: str, req: Request):
             if b.get("when"):
                 try:
                     it["when"] = datetime.fromisoformat(b["when"]).replace(tzinfo=TZ).timestamp()
+                    it["zmiana"] = time.time()   # przesunięty na przeszłą godzinę → 3 min zapasu, zanim ruszy publikacja
                     it["pin"] = True   # ręcznie ustawiona godzina – przeplatanie streamerów jej nie rusza
                     if it.get("series") == "vlogyt":   # przesunięty vlog → klipy promujące idą za nim
                         klipy_po_vlogu(it, P)
@@ -1541,6 +1557,9 @@ async def api_act(pid: str, action: str, req: Request):
             it["status"] = "approved"
         elif action == "unapprove" and it["status"] == "approved":
             it["status"] = "draft"
+        elif action == "anuluj" and it["status"] == "publishing":   # zatrzymaj publikację: platformy już wysłane zostają, reszta nie pójdzie
+            it["anuluj"] = True
+            it["step"] = "zatrzymuję…"
         elif action == "skip":
             it["status"] = "skipped"
             try:

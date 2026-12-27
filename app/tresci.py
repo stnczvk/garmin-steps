@@ -161,6 +161,7 @@ async def api_move(req: Request):
         if new.timestamp() < time.time() + 300:
             return {"ok": False, "error": "To już minęło – wybierz późniejszy dzień."}
         it["when"] = new.timestamp()
+        it["zmiana"] = time.time()   # świeżo przesunięty – publikacja najwcześniej za 3 min (czas na pomyłkę)
         if it["status"] == "error":
             it["status"] = "approved"
         plan_save(P)
