@@ -473,6 +473,12 @@ def main():
         if not summ:
             print("karuzela: brak podsumowania z dziennika i kart Zjadai – pomijam")
             return 0
+    try:   # suma z głównego ekranu Zjadai = ta sama liczba, co na końcu filmu (cele zostają z dziennika)
+        g = json.loads((day / "zjadai_podsumowanie.json").read_text(encoding="utf-8"))
+        if g.get("kcal"):
+            summ.update({k: round(g[k]) for k in ("kcal", "p", "c", "f") if isinstance(g.get(k), (int, float))})
+    except Exception:
+        pass
     karty = summ.get("karty") or {}
     # kolejność i karty PNG z planu montażu
     order, png = [], {}
