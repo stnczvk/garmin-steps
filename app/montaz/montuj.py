@@ -1562,7 +1562,9 @@ def przygotuj_glos(n, work, tryb=None, faza=None):
         lista = [f for f in lista if not rodzaj[f.name]] or lista
         if faza:   # etap serii (np. początki masy): tylko pasujące nagrania, nigdy stare z redukcji
             ok = lambda f, r: re.search(r, _txt(f), re.I) and not re.search(r"redukc", _txt(f), re.I)
-            lista = [f for f in lista if ok(f, faza)] or [f for f in lista if ok(f, r"\bmas")]
+            wsz = lista
+            lista = [f for f in lista if ok(f, faza)] or [f for f in lista if ok(f, r"\bmas")] or \
+                [f for f in wsz if not re.search(r"redukc", _txt(f) or "", re.I)]   # lepiej jakakolwiek głosówka niż cichy wstęp
             if not lista:
                 print(f"[hook] brak głosówki do etapu ({faza}) – wstęp bez głosu", flush=True)
                 return None
@@ -2197,7 +2199,8 @@ def main():
         _tryb = ("ostatni" if "redukcji" in _t else "start") if forma_start else None
         if _tryb == "ostatni":   # film z 10.12: ostatni dzień redukcji
             title = [title[0], "Ostatni dzień redukcji", "jutro start masy"]
-        _faza = (r"zjad|kruszyn|ca[lł]y dzie[nń] jedzenia|dzie[nń] jedzenia" if ("kruszynki" in _t or "co zjadłem" in _t) else r"sp[eę]d[zź]|z [lł]ysym|ze mn[aą] dzie" if "spędź" in _t else r"początk|pierwsz" if "pierwszy tydzień" in _t else r"przed święt|rodzin" if "przed świętami" in _t
+        _faza = (r"wr[oó]ci\w* do formy|po [śs]wi[aą]t|obżarst|obzarst" if "powrót do formy" in _t
+                 else r"zjad|kruszyn|ca[lł]y dzie[nń] jedzenia|dzie[nń] jedzenia" if ("kruszynki" in _t or "co zjadłem" in _t) else r"sp[eę]d[zź]|z [lł]ysym|ze mn[aą] dzie" if "spędź" in _t else r"początk|pierwsz" if "pierwszy tydzień" in _t else r"przed święt|rodzin" if "przed świętami" in _t
                  else r"święt" if "świąteczna" in _t else r"liczeni|po święt" if "liczenia" in _t
                  else r"^(?!.*(początk|pierwsz|święt|liczeni)).*\bmas" if "masie" in _t else None)
         glos = przygotuj_glos(int(m_n0.group(1)) if m_n0 else 0, work, tryb=_tryb, faza=_faza) if HOOK_NA_START else None
