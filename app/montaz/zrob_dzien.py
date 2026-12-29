@@ -178,7 +178,7 @@ def _czytaj_karty(crops):
     return json.loads(m.group(0)) if m else None
 
 
-JEDZENIE_RE = re.compile(r"kalori|kcal|\bzje|\bjem\b|jedz|posil|przekask|sniadan|obiad|kolacj|deser|bialk|makro|talerz|smacz|pyszn|zamowil")
+JEDZENIE_RE = re.compile(r"do picia|wypil|\bkaw[aey]\b|herbat|koktajl|kalori|kcal|\bzje|\bjem\b|jedz|posil|przekask|sniadan|obiad|kolacj|deser|bialk|makro|talerz|smacz|pyszn|zamowil")
 
 
 SPORT_RE = re.compile(r"cardio|kardio|biezn|trening|silown|spacer|krok(?!iet)|spalil|spalon|rower|orbitrek|schod|stepper|bieg|cwicz|pompk|przysiad")
