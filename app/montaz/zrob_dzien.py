@@ -182,7 +182,7 @@ JEDZENIE_RE = re.compile(r"kalori|kcal|\bzje|\bjem\b|jedz|posil|przekask|sniadan
 
 
 SPORT_RE = re.compile(r"cardio|kardio|biezn|trening|silown|spacer|krok(?!iet)|spalil|spalon|rower|orbitrek|schod|stepper|bieg|cwicz|pompk|przysiad")
-JEM_RE = re.compile(r"\bzje|\bjem\b|zjadl|jedz|talerz|smacz|pyszn|zamowil|na (drugie )?(sniadanie|obiad|kolacje|przekaske)\b")   # „cardio przed drugim śniadaniem” ≠ posiłek
+JEM_RE = re.compile(r"\bzje|\bjem\b|zjadl|jedz|talerz|smacz|pyszn|zamowil|do picia|wypil|\bkaw[aeyę]|herbat|koktajl|shake|na (drugie )?(sniadanie|obiad|kolacje|przekaske)\b")   # „cardio przed drugim śniadaniem” ≠ posiłek
 
 
 TYLKO_JEDZENIE_OD = dt.date(2026, 12, 18)
@@ -906,7 +906,9 @@ def main():
             _zdj = set(json.loads((day / "zdjecia_posilkow.json").read_text(encoding="utf-8")))   # zdjęcie posiłku z Centrum = posiłek
         except Exception:
             _zdj = set()
+        _glosy = {g.name.split(".")[0][5:] for g in day.glob("glos_*")}   # klip z dogranym głosem = celowo w filmie
         _jedz = [v for v in videos if o_jedzeniu(trans.get(v.name, {}).get("text", "")) or _kr.get(v.name) or v.name in _zdj
+                 or v.stem in _glosy
                  or (nagranie_ekranu(v) and not SPORT_RE.search(ascii_low(trans.get(v.name, {}).get("text", ""))))]   # nagranie ekranu z krokami/treningiem – nie   # nagranie ekranu z Zjadai zostaje
         _out = [v for v in videos if v not in _jedz]
         if _jedz and _out:
