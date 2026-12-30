@@ -742,6 +742,7 @@ sc.style.display='block';
  let segEnd=0,segI=-1;
  const stop=()=>{PLAY=false;cancelAnimationFrame(raf);VA.pause();VB.pause();Object.values(GAS).forEach(a=>a.pause());clearTimeout(G.gt);$('tlplay').textContent='▶︎'};
  const startSeg=n=>{if(!n)return stop();const [i,a,b]=n;segI=i;segEnd=b;const k=K[i];$('tlscrub').style.display='none';
+  if(i!==SEL){SEL=G.sel=i;wa=null;render()}   // podgląd/zaznaczenie idzie za odtwarzanym klipem
   const el=v.dataset.i===String(i)?v:(v===VA?VB:VA);load(el,i);
   const go=()=>{el.muted=!!k.glos;el.currentTime=a;front(el);el.play().catch(()=>{});gaSync(i,a);
    const nx=nextKeep(i,b+.01);if(nx&&nx[0]!==i){const o=v===VA?VB:VA;load(o,nx[0])}};   // następny klip już się wczytuje
@@ -749,7 +750,7 @@ sc.style.display='block';
  const loop=()=>{if(!PLAY)return;if(GA&&!GA.paused&&GA.vd&&GA.currentTime>=GA.vd)GA.pause();const i=+v.dataset.i,t=v.currentTime;if(i===segI&&!v.seeking){tl.scrollLeft=(S[i]+t-L(i))*P();$('tltime').textContent=fmt(S[i]+t-L(i));if(t>=segEnd-.04){GA&&GA.pause();startSeg(nextKeep(i,segEnd+.01))}}raf=requestAnimationFrame(loop)};
  $('tlplay').onclick=()=>{if(PLAY)return stop();AS('playback');try{if(!G.AC)G.AC=new(window.AudioContext||window.webkitAudioContext)();G.AC.resume()}catch(e){}PLAY=true;$('tlplay').textContent='⏸';const [i,t]=at(T());
   [VA,VB].forEach(e=>{e.muted=false;e.play().then(()=>e!==v&&e.pause()).catch(()=>{})});   // odblokowanie dźwięku na iPhonie (w kliknięciu)
-  Object.values(GAS).forEach(a=>{a.muted=true;a.play().then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false})});
+  Object.values(GAS).forEach(a=>{a.muted=true;a.play().then(()=>{if(a!==GA||!PLAY)a.pause();a.muted=false}).catch(()=>{a.muted=false})});   // nie zatrzymuj głosu, który już gra (start od klipu z głosem)
   startSeg(nextKeep(i,t)||nextKeep(0,0));loop()};
  // przybliżanie: suwak i dwa palce
  const zoom=(px,keepT)=>{const t=keepT??T();G.px=Math.max(6,Math.min(220,px));$('tlzoom').value=Math.round(G.px);render();tl.scrollLeft=t*G.px};
