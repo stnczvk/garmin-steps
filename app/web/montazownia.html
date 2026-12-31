@@ -274,7 +274,7 @@ details.grp{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}det
 #stpom{cursor:pointer}.pomf{background:#232058;border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:16px;width:min(360px,92vw);color:#eceafe}.pomf h3{margin:0 0 10px;font-size:15px}
 .pomf input{width:100%;background:rgba(20,22,70,.5);border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#fff;padding:7px;font:inherit}.pomf small{color:#a7a3d6;font-size:11px}.pomf .sp-row2{display:flex;gap:6px;margin-top:12px}.pomf .sp-row2 .btn{flex:1}
 
-i.ti{font-size:1.15em;vertical-align:-.14em;margin-right:.35em;font-style:normal}i.ti:last-child{margin-right:0}
+i.ti,button i.ti,.btn i.ti,h2 i.ti,i i.ti{display:inline-block!important;position:static!important;width:auto!important;height:auto!important;min-width:0!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;font-size:1.15em!important;line-height:1!important;vertical-align:-.14em;margin:0 .35em 0 0!important;font-style:normal;transform:none!important;flex:none}i.ti:last-child{margin-right:0!important}
 </style>
 <style id="nox">/*nox-bar*/@media(max-width:900px){body{padding-bottom:calc(100px + var(--sab,0px))!important}}html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports (overflow:clip){html,body{overflow-x:clip}}img,video,iframe{max-width:100%}</style>
 </head>
@@ -322,7 +322,7 @@ i.ti{font-size:1.15em;vertical-align:-.14em;margin-right:.35em;font-style:normal
   </div>
  </section>
  <div class="grid dash-only s-food">
-  <section class="glass list fold-s" data-fold="list"><h2 class="fh"><i class="ti ti-clipboard"></i>Montaże jedzenia <small id="jln"></small><span class="chev">▾</span></h2><div class="fb"><div id="jl"><p class="mut">Ładuję…</p></div></div></section>
+  <section class="glass list fold-s" data-fold="list"><h2 class="fh">Montaże jedzenia <small id="jln"></small><span class="chev">▾</span></h2><div class="fb"><div id="jl"><p class="mut">Ładuję…</p></div></div></section>
   <section class="glass" id="det"><p class="mut">Wybierz film z listy.</p></section>
  </div>
  <section class="glass dash-only s-vlog" id="vyt" style="margin:0 0 14px;padding:14px 16px;border-radius:18px"></section>
@@ -333,7 +333,7 @@ i.ti{font-size:1.15em;vertical-align:-.14em;margin-right:.35em;font-style:normal
   #vfit .fo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:14px}
   #vfit .fo label{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);cursor:pointer;font-size:14px}
   #vfit .fo label small{display:block;color:var(--faint);font-size:12px}#vfit .fo input{width:18px;height:18px;flex:none}</style>
-  <h3><i class="ti ti-tools-kitchen-2"></i>Zrzuty Fitatu i dodatki do vloga <small class="mut" id="vfitmac" style="font-weight:400;font-size:13px"></small></h3>
+  <h3>Zrzuty Fitatu i dodatki do vloga <small class="mut" id="vfitmac" style="font-weight:400;font-size:13px"></small></h3>
   <ol><li>Wrzuć zrzuty z Fitatu do folderu <b>zrzuty</b> w folderze odcinka<br><small class="mut">Filmy → CapCut → ŁysyVlog – gotowe kawałki → ŁysyVlog odcinek N → zrzuty</small></li>
    <li><b>Zamknij CapCuta</b></li><li>Kliknij <b>Wstaw do projektu</b>. Kolejne kliknięcie podmienia poprzednią wersję, kopia projektu zostaje.</li></ol>
   <label class="fp">Projekt w CapCucie <small>(puste = ostatnio edytowany ŁysyVlog)</small><input id="g-fproj" placeholder="np. lysyvlog #2"></label>
@@ -349,7 +349,7 @@ i.ti{font-size:1.15em;vertical-align:-.14em;margin-right:.35em;font-style:normal
   <div id="vfitst" class="mut" style="margin-top:12px"></div></section>
  <section class="glass dash-only s-vlog fold-s" id="ytsec" data-fold="ytv"><h2 class="fh">📺 Vlogi na YouTube <small>wrzuć gotowy film do CapCut/_YT_VLOGI</small><span class="chev">▾</span></h2>
   <div class="fb"><div id="ytv"><p class="mut">Ładuję…</p></div></div></section>
- <section class="glass vlog dash-only s-vlog fold-s gone" id="vsec" data-fold="vjobs"><h2 class="fh"><i class="ti ti-video"></i>Zlecenia <small id="vmac"></small><span class="chev">▾</span></h2>
+ <section class="glass vlog dash-only s-vlog fold-s gone" id="vsec" data-fold="vjobs"><h2 class="fh">Zlecenia <small id="vmac"></small><span class="chev">▾</span></h2>
   <div class="fb"><div id="vjobs"><p class="mut">Ładuję…</p></div></div></section>
 <section class="glass dash-only s-vlog fold-s" id="gsec" data-fold="graf"><h2 class="fh">🎨 Grafiki do vloga <small id="gmac"></small><span class="chev">▾</span></h2>
   <div class="fb"><div class="gtabs" id="gtabs"><button data-g="dni" class="on">Przejścia dni</button><button data-g="godzina">Godziny</button><button data-g="napis">Własny napis</button><button data-g="miniatura">Miniatura</button></div>
@@ -367,13 +367,13 @@ i.ti{font-size:1.15em;vertical-align:-.14em;margin-right:.35em;font-style:normal
    <label class="gup">Jedzenie / przedmiot obok Ciebie (opcjonalnie)<input type="file" accept="image/*" id="g-mfd"><small id="g-mfd-s">wytnie się z tła jako naklejka</small></label></div>
    <p class="mut">Zdjęcie bierze się samo: najnowsze z folderu „Animacje vlog YT/Miniatury/zdjęcia” (jeśli wrzucisz), a jak go nie ma – najlepsza klatka z ostatniego nagrania pozowania. Tło wycina się automatycznie, ujęcia biorą się z różnych momentów nagrania. Słowo w *gwiazdkach* (np. „Schudłem *-1,2 kg*”) dostaje kolor – bez gwiazdek wyróżniają się liczby. Przy „Mieszance” każda propozycja ma inny układ i kolor. Tablica wyników sama wyciąga liczby z napisu, np. „10000 kcal = +5 kg” → dwa wielkie kafle.</p><button class="btn pri" data-go="miniatura">Generuj miniaturę</button></div>
   <div class="gfil" id="gfil"></div><div id="gjobs"></div></div></section>
- <section class="glass vlog dash-only s-cheat fold-s" id="csec" data-fold="cjobs"><h2 class="fh"><i class="ti ti-tools-kitchen-2"></i><span class="lg-only">Cheat meale – </span>Zlecenia <small id="cmac"></small><span class="chev">▾</span></h2>
+ <section class="glass vlog dash-only s-cheat fold-s" id="csec" data-fold="cjobs"><h2 class="fh"><span class="lg-only">Cheat meale – </span>Zlecenia <small id="cmac"></small><span class="chev">▾</span></h2>
   <div class="fb"><div class="row" style="margin:0 0 10px"><button class="btn pri" id="cheatb2"><i class="ti ti-tools-kitchen-2"></i>Nowy cheat meal</button></div><div id="cjobs"><p class="mut">Ładuję…</p></div></div></section>
- <section class="glass dash-only s-cheat fold-s" data-fold="cfilms"><h2 class="fh"><i class="ti ti-movie"></i>Zmontowane<span class="lg-only">&nbsp;cheat meale</span> <small>podgląd 720p z CapCuta</small><span class="chev">▾</span></h2>
+ <section class="glass dash-only s-cheat fold-s" data-fold="cfilms"><h2 class="fh">Zmontowane<span class="lg-only">&nbsp;cheat meale</span> <small>podgląd 720p z CapCuta</small><span class="chev">▾</span></h2>
   <div class="fb"><div id="cfilms" class="vft"><p class="mut">Ładuję…</p></div></div></section>
- <section class="glass dash-only s-vlog fold-s gone" data-fold="vfilms"><h2 class="fh"><i class="ti ti-movie"></i>Zmontowane vlogi <small>podgląd 720p z CapCuta</small><span class="chev">▾</span></h2>
+ <section class="glass dash-only s-vlog fold-s gone" data-fold="vfilms"><h2 class="fh">Zmontowane vlogi <small>podgląd 720p z CapCuta</small><span class="chev">▾</span></h2>
   <div class="fb"><div id="vfilms" class="vft"><p class="mut">Ładuję…</p></div><div id="vfmore"></div></div></section>
- <section class="glass dash-only s-vlog fold-s gone" data-fold="tools" data-closed="1"><h2 class="fh"><i class="ti ti-shield-check"></i>Strażnik i archiwista <small id="toolsum"></small><span class="chev">▾</span></h2>
+ <section class="glass dash-only s-vlog fold-s gone" data-fold="tools" data-closed="1"><h2 class="fh">Strażnik i archiwista <small id="toolsum"></small><span class="chev">▾</span></h2>
   <div class="fb"><div id="wzg" class="mut"></div><div id="arch" class="mut" style="margin-top:12px"></div></div></section>
 </div>
 <div class="msg" id="msg"></div>
@@ -871,7 +871,7 @@ function openEd(j,studio){studio=studio||STUDIO;G.studio=studio;G.kart=null;let 
  const jobs=studio?(D.jobs||[]).filter(x=>!['error'].includes(x.state)||x.id===j.id).slice(0,30):[];
  ov.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.05);backdrop-filter:blur(14px)">${studio?`<select id="edjob" style="max-width:60%;background:rgba(255,255,255,.07);color:#eceafe;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:6px">${jobs.filter(x=>x.id===j.id||(Date.now()-new Date(x.id.slice(0,4)+'-'+x.id.slice(4,6)+'-'+x.id.slice(6,8)+'T12:00'))<8*864e5).map(x=>`<option value="${x.id}" ${x.id===j.id?'selected':''}>${esc(Array.isArray(x.title)?x.title.join(' · '):(x.title||x.id))}</option>`).join('')}</select><b style="flex:1"></b>`:'<button class="btn" id="edx">✕</button><b style="flex:1;text-align:center"><i class="ti ti-movie"></i>Edytor filmu</b>'}<button class="btn" id="edpv"><i class="ti ti-player-play"></i>Podgląd</button></div>
  <div style="flex:1;min-height:0;display:flex;flex-direction:${studio&&WIDE?'row':'column'};overflow:${studio&&!WIDE?'auto':'hidden'}">
-  ${studio?`<div id="stlw" style="${WIDE?'width:360px;flex:none;border-right:1px solid rgba(255,255,255,.09);display:flex;flex-direction:column;min-height:0;order:0':'order:2;border-top:1px solid rgba(255,255,255,.09)'}"><div class="stud-tabs"><button class="on" data-t="stl"><i class="ti ti-movie"></i>Klipy</button><button data-t="stp"><i class="ti ti-microphone"></i>Wstęp, tytuł, dane</button></div><aside id="stl" style="${WIDE?'flex:1;min-height:0;overflow:auto;':''}padding:10px"></aside><aside id="stp" class="stud" style="${WIDE?'flex:1;min-height:0;overflow:auto;':''}display:none"></aside></div>`:''}
+  ${studio?`<div id="stlw" style="${WIDE?'width:360px;flex:none;border-right:1px solid rgba(255,255,255,.09);display:flex;flex-direction:column;min-height:0;order:0':'order:2;border-top:1px solid rgba(255,255,255,.09)'}"><div class="stud-tabs"><button class="on" data-t="stl"><i class="ti ti-movie"></i>Klipy</button><button data-t="stp"><i class="ti ti-microphone"></i>Wstęp i tytuł</button></div><aside id="stl" style="${WIDE?'flex:1;min-height:0;overflow:auto;':''}padding:10px"></aside><aside id="stp" class="stud" style="${WIDE?'flex:1;min-height:0;overflow:auto;':''}display:none"></aside></div>`:''}
   <div id="glosp" data-id="${j.id}" style="flex:1;min-width:0;${studio&&!WIDE?'flex:none;':''}overflow:auto;padding:0;-webkit-overflow-scrolling:touch;--bg:#1c1a4a;order:1">Ładuję klipy…</div>
 </div>
  <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;padding-bottom:${BOT};border-top:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.05);backdrop-filter:blur(14px)"><span id="edcount" style="flex:1;font-size:13px;color:#b4b4be"></span><button class="btn pri" id="edgo" style="padding:12px 18px;font-size:15px"><i class="ti ti-scissors"></i>${j.state==='glos'?'Zmontuj':'Zmontuj ponownie'}</button></div>`;
