@@ -5,7 +5,7 @@ import json, re, threading, time, uuid
 import httpx
 from fastapi import APIRouter, Request
 
-from social import _read, _write, _accounts, _ig_token, _google_access, IG
+from social import _read, _write, _accounts, _ig_token, _google_access, IG, _tiktok
 
 router = APIRouter()
 _lock = threading.Lock()
@@ -70,7 +70,10 @@ def _komentarze_tt(key, acc, seen, bledy):
     out = []
     import yt_dlp
     opts = {"quiet": True, "no_warnings": True, "skip_download": True, "getcomments": True, "socket_timeout": 30}
-    for p in [p for p in posty[:40] if _wyzwanie_post(p.get("title")) and (p.get("comments") or 0) > ile.get(str(p.get("id")), 0)][:8]:
+    # propozycje padają też pod daily – bierzemy filmy z nowymi komentarzami, najpierw wyzwania, potem te z największym przyrostem
+    kan = [p for p in posty[:40] if (p.get("comments") or 0) > ile.get(str(p.get("id")), 0)]
+    kan.sort(key=lambda p: (not _wyzwanie_post(p.get("title")), -((p.get("comments") or 0) - ile.get(str(p.get("id")), 0))))
+    for p in kan[:8]:
         try:
             with yt_dlp.YoutubeDL(opts) as y:
                 info = y.extract_info(p["url"], download=False) or {}
@@ -106,7 +109,7 @@ def zbierz():
     """Nowe komentarze z prywatnych kont → AI wyciąga propozycje wyzwań → bank wyzwań (z liczbą głosów i lajków)."""
     seen = set(_read("widzowie_seen.json", []))
     nowe, bledy = [], []
-    for key, acc in _accounts().items():
+    for key, acc in list(_accounts().items()) + _tiktok():   # TikTok jest w konfiguracji (TIKTOK_PROFILES), nie w tokens.json
         if acc.get("group", "prywatne") != "prywatne":
             continue
         try:
