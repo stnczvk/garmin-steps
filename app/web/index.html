@@ -2516,7 +2516,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!W.hidden)W.hidden=
  const E=t=>String(t||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
  document.getElementById('cnl').innerHTML=d.zmiany.map(z=>`<li><i>${E(z.ikona)}</i><span>${E(z.tekst)}</span></li>`).join('')+(d.wiecej?`<li><i>➕</i><span>i ${d.wiecej} mniejszych zmian</span></li>`:'');
  document.getElementById('cnv').textContent='wersja '+d.head+' · '+new Date().toLocaleDateString('pl-PL',{day:'numeric',month:'long'});
- const w=document.getElementById('cnw');setTimeout(()=>{w.hidden=false;document.getElementById('cnok').focus()},900);
+ const w=document.getElementById('cnw');const pokaz=()=>setTimeout(()=>{w.hidden=false;document.getElementById('cnok').focus()},1500);document.readyState==='complete'?pokaz():addEventListener('load',pokaz,{once:true});
  const zamknij=()=>{zapisz();w.classList.add('out');setTimeout(()=>{w.hidden=true;w.classList.remove('out')},250)};
  document.getElementById('cnok').onclick=zamknij;w.onclick=e=>{if(e.target===w)zamknij()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!w.hidden)zamknij()})})();
 </script>

@@ -71,7 +71,8 @@ html.sky .btn.del{color:#ffc2bb!important}
 html.sky input,html.sky textarea,html.sky select{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:var(--ink)}
 html.sky .seg{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important}
 html.sky .seg button,html.sky .seg>span{color:rgba(250,249,255,.85)!important}
-html.sky h1 em,html.sky h2 em,html.sky h3 em,html.sky .serif{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0;color:var(--soft)}
+html.sky h1 em,html.sky h2 em,html.sky h3 em{font-family:inherit;font-style:normal;font-weight:inherit;letter-spacing:inherit;color:var(--soft)}html.sky .serif{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0;color:var(--soft)}
+html.sky{font-variant-numeric:tabular-nums}
 html.sky .mut,html.sky .muted,html.sky .faint,html.sky .sub,html.sky .hint,html.sky .lab,html.sky .note,html.sky .p-note{color:rgba(255,255,255,.82)!important}
 html.sky th,html.sky thead td{color:rgba(255,255,255,.86)!important}
 html.sky .pill,html.sky .chip,html.sky .tag,html.sky .badge{color:#fff}

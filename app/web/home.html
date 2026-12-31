@@ -39,7 +39,7 @@ main{padding:18px 22px 26px;max-width:1320px;margin:0 auto}
 .top{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
 .top h1{margin:0;font-size:24px;font-weight:650;letter-spacing:-.025em}.top p{margin:1px 0 0;color:var(--soft);font-size:13.5px}
 .qa{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-.qa button,.guard{display:flex;align-items:center;gap:8px;height:40px;padding:0 13px;border-radius:13px;border:1px solid var(--line);background:var(--glass);box-shadow:var(--hi);font-weight:500;font-size:13.5px;transition:transform .15s var(--spring),border-color .2s}
+.qa button,.guard{position:relative;display:flex;align-items:center;gap:8px;height:40px;padding:0 13px;border-radius:13px;border:1px solid var(--line);background:var(--glass);box-shadow:var(--hi);font-weight:500;font-size:13.5px;transition:transform .15s var(--spring),border-color .2s}
 .qa button:hover,.guard:hover{border-color:color-mix(in srgb,var(--ink) 22%,transparent);transform:translateY(-1px)}.qa button:active{transform:scale(.96)}
 .qa button i{font-size:17px}
 .ticks{display:flex;gap:2px}.ticks i{width:4px;height:18px;border-radius:2px;background:var(--ok)}.ticks i.warn{background:var(--warn)}.ticks i.fail{background:var(--bad)}
@@ -301,24 +301,33 @@ body.fokus .bento>.card:not(.mont):not(.day){display:none!important}body.fokus .
 .cel .ty li i{width:18px;height:18px;border-radius:6px;border:2px solid rgba(255,255,255,.4);display:grid;place-items:center;font-style:normal;font-size:11px;flex:none}
 .cel .ty li .ok i{background:#7be0a8;border-color:#7be0a8;color:#123}
 @media(max-width:700px){.cel .cg,.cel .ty ul{grid-template-columns:1fr 1fr}.cel .chero{flex-direction:column;text-align:center}.cel .kg{justify-content:center}}
+
+/* szkielety wczytywania */
+.v9.sk,.mont.ld .ph .clip,.mont.ld h3,.mont.ld .tag,.mont.ld .cta>*{background:linear-gradient(90deg,rgba(255,255,255,.06) 0,rgba(255,255,255,.14) 40%,rgba(255,255,255,.06) 80%)!important;background-size:300% 100%!important;animation:shim2 1.4s ease-in-out infinite!important;border-color:transparent!important;box-shadow:none!important}
+@keyframes shim2{from{background-position:100% 0}to{background-position:-50% 0}}
+.mont.ld h3,.mont.ld .tag,.mont.ld .cta>*{color:transparent!important;border-radius:10px;-webkit-text-fill-color:transparent}.mont.ld h3{width:80%}.mont.ld .tag>*,.mont.ld .cta i,.mont.ld .ph .bar,.mont.ld .ph .bigp,.mont.ld .ph .mx,.mont.ld .ph video{visibility:hidden}
+.mont .ph .clip{background:linear-gradient(90deg,rgba(255,255,255,.05) 0,rgba(255,255,255,.11) 40%,rgba(255,255,255,.05) 80%);background-size:300% 100%;animation:shim2 1.6s ease-in-out infinite}
+/* podpowiedzi przycisków */
+.qa [data-tip]:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(15,14,38,.96);color:#fff;border:1px solid rgba(255,255,255,.15);padding:5px 9px;border-radius:8px;font-size:12px;font-weight:500;z-index:50;pointer-events:none}
+@media (max-width:1000px){.qa .keep span{display:inline}}@media (max-width:600px){.qa .keep span{display:none}}
 </style></head>
 <body>
 <main>
  <div class="top">
   <div><h1 id="hello">Cześć</h1><p id="today"></p></div>
   <div class="qa">
-   <button id="addk" title="Nagraj albo wybierz klip – trafi do dzisiejszego montażu"><i class="ti ti-camera-plus" style="color:#7be0a8"></i><span>Dodaj klip</span></button><input type="file" id="addkf" accept="video/*,image/*" multiple hidden>
-   <button data-go="montazownia"><i class="ti ti-video-plus" style="color:var(--warn)"></i><span>Nowy montaż</span></button>
-   <button data-go="edytor"><i class="ti ti-microphone" style="color:#ff8fa6"></i><span>Edytuj klipy</span></button>
-   <button data-go="notatki"><i class="ti ti-pencil" style="color:var(--acc)"></i><span>Notatka</span></button>
-   <button id="fokus" title="Tryb skupienia: tylko to, co czeka na Ciebie" aria-pressed="false"><i class="ti ti-focus-2" style="color:#7be0a8"></i><span>Skupienie</span></button>
-   <button class="guard" data-go="straznicy" id="guard" aria-label="Strażnicy"><span class="ticks" id="ticks"></span><b id="gcount">…</b></button>
+   <button id="addk" class="keep" data-tip="Nagraj albo wybierz klip do dzisiejszego montażu"><i class="ti ti-camera-plus" style="color:#7be0a8"></i><span>Dodaj klip</span></button><input type="file" id="addkf" accept="video/*,image/*" multiple hidden>
+   <button data-go="montazownia" data-tip="Nowy montaż"><i class="ti ti-video-plus" style="color:var(--warn)"></i><span>Nowy montaż</span></button>
+   <button data-go="edytor" class="keep" data-tip="Edytuj klipy dzisiejszego filmu"><i class="ti ti-microphone" style="color:#ff8fa6"></i><span>Edytuj klipy</span></button>
+   <button data-go="notatki" data-tip="Nowa notatka"><i class="ti ti-pencil" style="color:var(--acc)"></i><span>Notatka</span></button>
+   <button id="fokus" data-tip="Skupienie: tylko to, co czeka na Ciebie" aria-pressed="false"><i class="ti ti-focus-2" style="color:#7be0a8"></i><span>Skupienie</span></button>
+   <button class="guard" data-go="straznicy" id="guard" aria-label="Strażnicy" data-tip="Strażnicy"><span class="ticks" id="ticks"></span><b id="gcount">…</b></button>
   </div>
  </div>
 
  <div class="alerts" id="alerts"></div>
  <div class="bento">
-  <section class="card mont" id="mont" aria-label="Montaż">
+  <section class="card mont ld" id="mont" aria-label="Montaż">
    <div class="img" id="mimg"></div>
    <div class="txt">
     <div class="tag" id="mtag"><span class="lv"></span><span id="mtagt">Wczytuję montaż…</span><span class="pc" id="mp">–</span></div>
@@ -472,7 +481,7 @@ function mont(){
  const up=((PL&&PL.items)||[]).filter(x=>/^food:/.test(x.src||'')&&['draft','approved'].includes(x.status)&&wt(x.when)>Date.now()-3600e3).sort((a,b)=>wt(a.when)-wt(b.when));
  const nj=up.map(x=>jobs.find(y=>`food:${y.id}`===x.src)).find(Boolean);
  const j=nj||jobs.find(x=>['working','queued','uploading','glos','claimed','ask'].includes(x.state))||jobs[0];
- const card=$('#mont');if(!j){$('#mtagt').textContent='Brak montaży';return}
+ const card=$('#mont');card.classList.remove('ld');if(!j){$('#mtagt').textContent='Brak montaży';return}
  const run=['working','queued','uploading','glos','claimed'].includes(j.state),err=j.state==='error';
  card.classList.toggle('run',run);card.classList.toggle('err',err);
  const title=(j.title||[]).filter(Boolean);$('#mtitle').innerHTML=esc(title[0]||'Montaż')+(title[1]?`<small>${esc(title[1])}${title[2]?' '+esc(title[2]):''}</small>`:'');
