@@ -214,6 +214,8 @@ from kit import router as kit_router  # noqa: E402
 app.include_router(kit_router)
 from cele import router as cele_router  # noqa: E402
 app.include_router(cele_router)
+from studio import router as studio_router  # noqa: E402
+app.include_router(studio_router)
 
 
 @app.get("/kit")
