@@ -221,6 +221,18 @@ def job(jid: str):
     return st
 
 
+@router.post("/api/mont/{jid}/tytul")
+async def zmien_tytul(jid: str, req: Request):
+    """Nowy tytuł filmu (3 linijki) – wejdzie przy „Zmontuj ponownie”."""
+    d = _job(jid)
+    b = await req.json()
+    tt = [str(x).strip()[:80] for x in (b.get("tytul") or []) if str(x).strip()][:3]
+    if not d or not tt:
+        return {"ok": False}
+    (d / "title.json").write_text(json.dumps(tt, ensure_ascii=False))
+    return {"ok": True, "tytul": tt}
+
+
 @router.get("/api/mont/{jid}/karuzela")
 def karuzela(jid: str):
     d = _job(jid)
@@ -505,7 +517,7 @@ SERIE = [(date(2026, 12, 11), "masa", "100 dni na masie"),          # konkurs Zj
          (date(2026, 12, 25), "masa", "Cheat day w pierwszy dzień Świąt", "8000+ kcal w jeden dzień"),
          (date(2026, 12, 26), "masa", "Najgorszy dzień jedzeniowy", "od kilku tygodni"),
          (date(2026, 12, 27), "masa", "Co zjadłem w ciągu dnia", "powrót do formy po świętach"),
-         (date(2026, 12, 31), "masa", "Co jem na masie", "przy 163 cm wzrostu")]
+         (date(2026, 12, 29), "masa", "Co jem na masie", "przy 163 cm wzrostu")]
 SERIA_OPIS = {   # klucz: (początek opisu, „na …”, opis serii dla AI, hasztagi)
     "wychodzenie": ("Wychodzę z redukcji, dzień", "po redukcji", "wychodzenie z redukcji: redukcja się skończyła, stopniowo podnoszę kalorie i pilnuję formy",
                     "#poredukcji #reversediet #cojemwciagudnia #dieta #fit #jedzenie"),
