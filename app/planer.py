@@ -24,10 +24,10 @@ DEF = {"hours": {"jedzenie": "18:00", "karuzela": "09:00", "vlog": "20:00", "che
 _lock = threading.RLock()
 
 
-def _masa_tags(text, want=("#masa", "#nadwyzkakaloryczna", "#cojemwciagudnia")):
+def _masa_tags(text, want=("#masa", "#dc", "#viral")):   # 31.12.2026: #dc i #viral zamiast #nadwyzkakaloryczna i #cojemwciagudnia (lepszy zasięg)
     """Od 11.12.2026 masa: wywala hasztagi o redukcji/odchudzaniu, dokłada hasztagi masy do bloku hasztagów."""
     import re as _r
-    t = _r.sub(r"(?<![\w#])#\w*(?:redukc|odchudz|deficyt|chudn)\w*", "", text or "", flags=_r.I)
+    t = _r.sub(r"(?<![\w#])#\w*(?:redukc|odchudz|deficyt|chudn|nadwyzkakaloryczn|cojemwciagudnia)\w*", "", text or "", flags=_r.I)
     t = _r.sub(r"[ \t]{2,}", " ", t).rstrip()
     _f = lambda x: x.lower().translate(str.maketrans("ąćęłńóśźż", "acelnoszz"))
     brak = [h for h in want if not _r.search(_r.escape(_f(h)) + r"(?![\w])", _f(t))]
