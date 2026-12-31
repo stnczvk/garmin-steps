@@ -256,19 +256,21 @@ details.grp{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}det
 #recmic .rm-m::before,#recmic .rm-m::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #e5484d;animation:rmr 1.4s ease-out infinite}
 #recmic .rm-m::after{animation-delay:.7s}@keyframes rmr{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
 #recmic .rm-w{display:flex;gap:4px;height:48px;align-items:center}#recmic .rm-w i{width:6px;height:6px;border-radius:3px;background:#fff;transition:height .08s}
-.stp{display:block!important;--ln:rgba(255,255,255,.09);padding:12px;background:#15142e;color:#eceafe;font-size:13.5px}.stp .sp-sec{background:#1d1c3c;border:1px solid var(--ln);border-radius:12px;padding:11px;margin-bottom:10px}
-.stp h3{font-size:12px;color:#a7a3d6;margin:0 0 8px;font-weight:600}.stp label{display:block;font-size:11.5px;color:#a7a3d6;margin-bottom:6px}
-.stp input:not([type=file]){display:block;width:100%;margin-top:2px;background:#262552;border:1px solid var(--ln);border-radius:8px;color:#eceafe;padding:7px 9px;font:inherit}
-.stp .sp-row2,.pomf .sp-row2{display:flex;gap:6px;margin-bottom:8px}.stp .sp-row2>*{flex:1;text-align:center}.stp .sp-mu{color:#a7a3d6;font-size:11.5px}
-.stp .sp-vo{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:9px;background:rgba(255,255,255,.03);margin-bottom:5px;cursor:pointer;border:1px solid transparent;font-size:12.5px}
-.stp .sp-vo.on{border-color:#8b7cff;background:rgba(139,124,255,.14)}.stp .sp-vo .sp-pl{width:26px;height:26px;border-radius:50%;background:#262552;display:grid;place-items:center;flex:none;font-size:11px}
-.stp .sp-vo .sp-tx{flex:1;min-width:0}.stp .sp-vo small{display:block;color:#a7a3d6;font-size:11px}
-.stp .sp-pz{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.stp .sp-pzi{width:44px;height:60px;border-radius:7px;background:#262552 center/cover;display:grid;place-items:center;cursor:pointer;border:2px solid transparent}
-.stp .sp-pzi.on{border-color:#8b7cff}.stp .sp-kv,.pomf .sp-kv{display:grid;grid-template-columns:1fr 1fr;gap:6px}.stp .sp-kv>div{background:#262552;border-radius:9px;padding:7px 9px}.stp .sp-kv small{display:block;color:#a7a3d6;font-size:11px}.stp .sp-kv b{font-size:15px}
-#stpom{cursor:pointer}.pomf{background:#1d1c3c;border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:16px;width:min(360px,92vw);color:#eceafe}.pomf h3{margin:0 0 10px;font-size:15px}
-.pomf input{width:100%;background:#262552;border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#fff;padding:7px;font:inherit}.pomf small{color:#a7a3d6;font-size:11px}.pomf .sp-row2{margin-top:12px}.pomf .sp-row2 .btn{flex:1}
-
-.stp .sp-sec{display:block!important;width:auto!important}.stp .sp-vo *{position:static!important}
+.stp{display:block!important;--ln:rgba(255,255,255,.14);padding:10px 12px;color:#eceafe;font-size:12.5px;background:transparent!important}
+.stp .sp-sec{display:block!important;width:auto!important;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0)),rgba(30,34,110,.42);border:1px solid var(--ln);border-radius:14px;padding:10px 11px;margin-bottom:9px}
+.stp h3{font-size:11.5px;color:#c9c5ff;margin:0 0 7px;font-weight:650;display:flex;align-items:center;gap:6px;cursor:pointer}
+.stp h3 .sp-cur{margin-left:auto;font-weight:500;color:#a7a3d6;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stp .sp-sec.zw>:not(h3){display:none!important}.stp label{display:block;font-size:11px;color:#a7a3d6;margin-bottom:5px}
+.stp input:not([type=file]){display:block;width:100%;margin-top:2px;background:rgba(20,22,70,.45);border:1px solid var(--ln);border-radius:8px;color:#eceafe;padding:5px 8px;font:inherit;font-size:12.5px}
+.stp .btn{padding:6px 10px;font-size:12px;border-radius:9px}.stp .sp-row2{display:flex;gap:6px;margin-bottom:7px}.stp .sp-row2>*{flex:1;text-align:center}.stp .sp-mu{color:#a7a3d6;font-size:11px}
+.stp .sp-vo{display:flex;gap:7px;align-items:center;padding:5px 7px;border-radius:9px;background:rgba(255,255,255,.04);margin-bottom:4px;cursor:pointer;border:1px solid transparent;font-size:12px;line-height:1.3}
+.stp .sp-vo.on{border-color:#8b7cff;background:rgba(139,124,255,.18)}.stp .sp-vo .sp-pl{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;flex:none;font-size:9px}
+.stp .sp-vo .sp-tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stp .sp-vo small{display:block;color:#a7a3d6;font-size:10.5px}.stp .sp-vo *{position:static!important}
+.stp .sp-more{font-size:11.5px;color:#c9c5ff;cursor:pointer;padding:3px 2px}
+.stp .sp-pz{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px}.stp .sp-pzi{width:38px;height:52px;border-radius:7px;background:rgba(255,255,255,.08) center/cover;display:grid;place-items:center;cursor:pointer;border:2px solid transparent;font-size:12px}
+.stp .sp-pzi.on{border-color:#8b7cff}.stp .sp-kv,.pomf .sp-kv{display:grid;grid-template-columns:1fr 1fr;gap:5px}.stp .sp-kv>div{background:rgba(20,22,70,.4);border-radius:9px;padding:6px 8px}.stp .sp-kv small{display:block;color:#a7a3d6;font-size:10.5px}.stp .sp-kv b{font-size:14px}
+#stpom{cursor:pointer}.pomf{background:#232058;border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:16px;width:min(360px,92vw);color:#eceafe}.pomf h3{margin:0 0 10px;font-size:15px}
+.pomf input{width:100%;background:rgba(20,22,70,.5);border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#fff;padding:7px;font:inherit}.pomf small{color:#a7a3d6;font-size:11px}.pomf .sp-row2{display:flex;gap:6px;margin-top:12px}.pomf .sp-row2 .btn{flex:1}
 </style>
 <style id="nox">/*nox-bar*/@media(max-width:900px){body{padding-bottom:calc(100px + var(--sab,0px))!important}}html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports (overflow:clip){html,body{overflow-x:clip}}img,video,iframe{max-width:100%}</style>
 </head>
@@ -865,7 +867,7 @@ function openEd(j,studio){studio=studio||STUDIO;G.studio=studio;G.kart=null;let 
  const jobs=studio?(D.jobs||[]).filter(x=>!['error'].includes(x.state)||x.id===j.id).slice(0,30):[];
  ov.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid rgba(255,255,255,.09);background:#1b1a3a">${studio?`<select id="edjob" style="max-width:60%;background:#1a1a20;color:#eee;border:1px solid #333;border-radius:8px;padding:6px">${jobs.filter(x=>x.id===j.id||(Date.now()-new Date(x.id.slice(0,4)+'-'+x.id.slice(4,6)+'-'+x.id.slice(6,8)+'T12:00'))<8*864e5).map(x=>`<option value="${x.id}" ${x.id===j.id?'selected':''}>${esc(Array.isArray(x.title)?x.title.join(' · '):(x.title||x.id))}</option>`).join('')}</select><b style="flex:1"></b>`:'<button class="btn" id="edx">✕</button><b style="flex:1;text-align:center">🎬 Edytor filmu</b>'}<button class="btn" id="edpv">▶︎ Podgląd</button></div>
  <div style="flex:1;min-height:0;display:flex;flex-direction:${studio&&WIDE?'row':'column'};overflow:${studio&&!WIDE?'auto':'hidden'}">
-  ${studio?`<aside id="stl" style="${WIDE?'width:360px;flex:none;border-right:1px solid rgba(255,255,255,.09);background:#15142e;overflow:auto;order:0':'order:2;border-top:1px solid rgba(255,255,255,.09)'};padding:10px"></aside>`:''}
+  ${studio?`<aside id="stl" style="${WIDE?'width:360px;flex:none;border-right:1px solid rgba(255,255,255,.09);overflow:auto;order:0':'order:2;border-top:1px solid rgba(255,255,255,.09)'};padding:10px"></aside>`:''}
   <div id="glosp" data-id="${j.id}" style="flex:1;min-width:0;${studio&&!WIDE?'flex:none;':''}overflow:auto;padding:0;-webkit-overflow-scrolling:touch;--bg:#14132b;order:1">Ładuję klipy…</div>
   ${studio?`<aside id="stp" class="stp" style="${WIDE?'width:320px;flex:none;border-left:1px solid var(--ln);overflow:auto;order:3':'order:3;border-top:1px solid var(--ln)'}"></aside>`:''}</div>
  <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;padding-bottom:${BOT};border-top:1px solid rgba(255,255,255,.09);background:#1b1a3a"><span id="edcount" style="flex:1;font-size:13px;color:#b4b4be"></span><button class="btn pri" id="edgo" style="padding:12px 18px;font-size:15px">✂️ ${j.state==='glos'?'Zmontuj':'Zmontuj ponownie'}</button></div>`;
@@ -892,16 +894,17 @@ function openEd(j,studio){studio=studio||STUDIO;G.studio=studio;G.kart=null;let 
 async function stpLoad(j){const P=$('stp');if(!P)return;const id=j.id;const J2=u=>fetch(u).then(r=>r.json()).catch(()=>({}));
  const [st,gl,pz,ws,dn]=await Promise.all([J2(`/api/mont/${id}`),J2('/api/studio/glosy'),J2('/api/studio/pozy'),J2(`/api/studio/${id}/wstep`),J2(`/api/studio/${id}/dane`)]);
  if(!$('stp')||($('glosp')&&$('glosp').dataset.id!==id))return;const tt=st.title||[];const dz=t=>new Date(t*1000).toLocaleDateString('pl',{day:'numeric',month:'numeric'});
- P.innerHTML=`<section class="sp-sec"><h3>Tytuł filmu</h3>${[0,1,2].map(k=>`<label>${['Linijka 1','Linijka 2','Linijka 3 (czerwona)'][k]}<input class="stt" value="${esc(tt[k]||'')}"></label>`).join('')}
+ P.innerHTML=`<section class="sp-sec zw" id="spt"><h3>Tytuł filmu <span class="sp-cur">${esc(tt.slice(1).join(' · '))}</span> ✎</h3>${[0,1,2].map(k=>`<label>${['Linijka 1','Linijka 2','Linijka 3 (czerwona)'][k]}<input class="stt" value="${esc(tt[k]||'')}"></label>`).join('')}
   <button class="btn" id="sttz">Zapisz tytuł</button><small class="sp-mu" id="sttm"></small></section>
  <section class="sp-sec"><h3>Głosówka na wstęp</h3><div class="sp-row2"><button class="btn pri" id="stnag">🎙 Nagraj nową</button><label class="btn">⬆ Wgraj<input type="file" accept="audio/*" id="stup" hidden></label></div>
   <div class="sp-vo${!ws.glos?' on':''}" data-g=""><span class="sp-pl">✨</span><div class="sp-tx">Automatycznie<small>montaż wybierze sam</small></div></div>
-  ${(gl.glosy||[]).slice(0,12).map(g=>`<div class="sp-vo${ws.glos===g.name?' on':''}" data-g="${esc(g.name)}"><span class="sp-pl" data-play="${esc(g.name)}">▶</span><div class="sp-tx">${esc(g.tekst||'(jeszcze bez transkrypcji)')}<small>${dz(g.at)}${g.dni.length?' · dni '+g.dni.join(', '):' · nieużyta'}</small></div></div>`).join('')}</section>
+  ${(gl.glosy||[]).slice(0,12).map((g,k)=>`<div class="sp-vo${ws.glos===g.name?' on':''}" data-g="${esc(g.name)}"${k>=4&&ws.glos!==g.name?' hidden':''}><span class="sp-pl" data-play="${esc(g.name)}">▶</span><div class="sp-tx">${esc(g.tekst||'(jeszcze bez transkrypcji)')}<small>${dz(g.at)}${g.dni.length?' · dzień '+g.dni.join(', '):' · nieużyta'}</small></div></div>`).join('')}${(gl.glosy||[]).length>4?'<div class="sp-more" id="spmore">pokaż wszystkie ▾</div>':''}</section>
  <section class="sp-sec"><h3>Ujęcie formy na wstęp</h3><div class="sp-pz"><div class="sp-pzi${!ws.poza?' on':''}" data-p="" title="automatycznie">✨</div>${(pz.pozy||[]).slice(0,12).map(p=>`<div class="sp-pzi${ws.poza===p.name?' on':''}" data-p="${esc(p.name)}" style="background-image:url('/api/studio/pozy/${encodeURIComponent(p.name)}/thumb')"></div>`).join('')}
   <label class="sp-pzi up">⬆<input type="file" accept="video/*" id="stpz" hidden></label></div><small class="sp-mu">zaznaczone idzie na wstęp tego filmu</small></section>
  <section class="sp-sec"><h3>Dane dnia${dn.data?' · '+dn.data.split('-').reverse().slice(0,2).join('.'):''}</h3><div class="sp-kv"><div><small>Waga rano</small><b>${dn.waga?String(dn.waga).replace('.',',')+' kg':'—'}</b></div><div><small>Kalorie${dn.kcal_src?' ('+dn.kcal_src+')':''}</small><b>${dn.kcal?dn.kcal.toLocaleString('pl'):'—'}</b></div>
   <div><small>Kroki</small><b>${dn.kroki?Number(dn.kroki).toLocaleString('pl'):'—'}</b></div><div id="stpom"><small>Pomiary</small><b>${dn.pomiary?'✓ są':'+ dodaj'}</b></div></div></section>`;
  const sel=async(k,v)=>{const r=await fetch(`/api/studio/${id}/wstep`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({[k]:v})}).then(r=>r.json()).catch(()=>({}));if(r.ok)stpLoad(j);else komunikat('Nie zapisano',r.error||'',true)};
+ $('spt').querySelector('h3').onclick=()=>$('spt').classList.toggle('zw');if($('spmore'))$('spmore').onclick=e=>{P.querySelectorAll('.sp-vo[hidden]').forEach(x=>x.hidden=false);e.target.remove()};
  P.querySelectorAll('.sp-vo').forEach(e=>e.onclick=ev=>{if(ev.target.dataset.play)return;sel('glos',e.dataset.g)});
  P.querySelectorAll('[data-play]').forEach(e=>e.onclick=()=>{G.stpA&&G.stpA.pause();const a=new Audio('/api/studio/glosy/'+encodeURIComponent(e.dataset.play));G.stpA=a;a.play()});
  P.querySelectorAll('.sp-pzi[data-p]').forEach(e=>e.onclick=()=>sel('poza',e.dataset.p));
