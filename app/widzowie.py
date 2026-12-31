@@ -107,6 +107,9 @@ def _komentarze_tt(key, acc, seen, bledy):
 
 def zbierz():
     """Nowe komentarze z prywatnych kont → AI wyciąga propozycje wyzwań → bank wyzwań (z liczbą głosów i lajków)."""
+    if not _read("widzowie_tt_v2.json", None):   # jednorazowo: pierwsze 192 komentarze z TikToka przepadły (za długa odpowiedź AI) – czytamy je jeszcze raz
+        _write("widzowie_seen.json", [x for x in _read("widzowie_seen.json", []) if not str(x).startswith("tt_")])
+        _write("widzowie_tt.json", {}); _write("widzowie_tt_v2.json", {"t": time.time()})
     seen = set(_read("widzowie_seen.json", []))
     nowe, bledy = [], []
     for key, acc in list(_accounts().items()) + _tiktok():   # TikTok jest w konfiguracji (TIKTOK_PROFILES), nie w tokens.json
@@ -121,14 +124,14 @@ def zbierz():
                 nowe += _komentarze_tt(key, acc, seen, bledy)
         except Exception as e:
             bledy.append(f"{acc.get('name')}: {e}")
-    if nowe:
-        _write("widzowie_seen.json", (list(seen) + [c["id"] for c in nowe])[-5000:])
     kand = [c for c in nowe if len(c["tekst"].strip()) >= 4]
     dodane = 0
-    if kand:
-        from agency import claude, as_json, SMART
+    from agency import claude, as_json, SMART
+    ok_ids = [c["id"] for c in nowe if len(c["tekst"].strip()) < 4]
+    for o in range(0, len(kand), 40):   # paczkami po 40 – przy 200 komentarzach odpowiedź AI się ucinała
+        part = kand[o:o + 40]
         W = _read("wyzwania.json", [])
-        lista = "\n".join(f"{i}. [{c['platforma']}] {c['tekst'][:200]}" for i, c in enumerate(kand))
+        lista = "\n".join(f"{i}. [{c['platforma']}] {c['tekst'][:200]}" for i, c in enumerate(part))
         znane = "\n".join(f"- {w['id']}: {w['wyzwanie']}" for w in W[-60:])
         p = f"""To komentarze pod filmami Bartka z wyzwaniami jedzeniowymi (163 cm, robi wyzwania jedzeniowe od widzów: duże zestawy, serie typu „7 Days z…”, cheat meale, porównania).
 Wybierz TYLKO te, w których widz proponuje wyzwanie albo coś do zjedzenia/sprawdzenia w filmie (np. „zjedz 6 drwali”, „spróbuj kebaba XXL”).
@@ -141,15 +144,19 @@ Wyzwania już zapisane (jeśli komentarz proponuje to samo, podaj jego id w "to_
 
 Zwróć TYLKO JSON: {{"wyzwania":[{{"nr":numer komentarza,"wyzwanie":"krótko, np. 6 Drwali z McDonalda","typ":"wyzwanie albo seria albo porównanie","emoji":"jedno emoji jedzenia","to_samo":"id albo null"}}]}}"""
         try:
-            r = as_json(claude(p, SMART, 2000)) or {}
+            r = as_json(claude(p, SMART, 3000))
         except Exception as e:
-            r = {}
+            r = None
             bledy.append(f"AI: {e}")
+        if not isinstance(r, dict):
+            bledy.append(f"AI: nieczytelna odpowiedź (komentarze {o + 1}–{o + len(part)})")
+            continue
+        ok_ids += [c["id"] for c in part]
         with _lock:
             W = _read("wyzwania.json", [])
             for x in r.get("wyzwania") or []:
                 try:
-                    c = kand[int(x["nr"])]
+                    c = part[int(x["nr"])]
                 except Exception:
                     continue
                 gl = {"autor": c["autor"], "tekst": c["tekst"][:300], "lajki": c["lajki"], "platforma": c["platforma"], "post": c["post"],
@@ -163,6 +170,8 @@ Zwróć TYLKO JSON: {{"wyzwania":[{{"nr":numer komentarza,"wyzwanie":"krótko, n
                               "glosy": [gl], "at": time.time()})
                 dodane += 1
             _write("wyzwania.json", W[-300:])
+    if ok_ids:
+        _write("widzowie_seen.json", (list(seen) + ok_ids)[-5000:])
     S = {"t": time.time(), "komentarzy": len(nowe), "wyzwan": dodane, "bledy": bledy}
     _write("widzowie_stan.json", S)
     return S
