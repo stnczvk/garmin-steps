@@ -907,6 +907,8 @@ def main():
         except Exception:
             _zdj = set()
         _glosy = {g.name.split(".")[0][5:] for g in day.glob("glos_*")}   # klip z dogranym głosem = celowo w filmie
+        if (day / "zawsze.txt").exists():   # przywrócone w Centrum („Przywróć klip i zmontuj ponownie”)
+            _glosy |= {Path(x).stem for x in (day / "zawsze.txt").read_text(encoding="utf-8").split()}
         _jedz = [v for v in videos if o_jedzeniu(trans.get(v.name, {}).get("text", "")) or _kr.get(v.name) or v.name in _zdj
                  or v.stem in _glosy
                  or (nagranie_ekranu(v) and not SPORT_RE.search(ascii_low(trans.get(v.name, {}).get("text", ""))))]   # nagranie ekranu z krokami/treningiem – nie   # nagranie ekranu z Zjadai zostaje
