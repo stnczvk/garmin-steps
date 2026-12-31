@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+KARUZELE = False   # True = po montażu robi też karuzelę na Instagram
 TOOLS = HERE / "montaz"
 
 
@@ -52,18 +53,19 @@ def main():
         f = films[-1]
         save(state="done", step="Gotowe", film=f.name, size=f.stat().st_size, raport=rap, finished=time.time())
         # karuzela na Instagram z tego samego dnia (najlepsze stop-klatki + karty) – po filmie, nie blokuje go
-        try:   # numpy potrzebny do zdjęć z iPhone'a (HDR) – doinstaluj, jeśli go brak
-            subprocess.run([sys.executable, "-c", "import numpy"], check=True, capture_output=True)
-        except Exception:
-            subprocess.run([sys.executable, "-m", "pip", "install", "-q", "numpy"], capture_output=True, timeout=300)
-        try:
-            r = subprocess.run([sys.executable, str(TOOLS / "karuzela.py"), str(day), str(job / "gotowe" / "karuzela")],
-                               capture_output=True, text=True, timeout=1500)   # zdjęcia HDR liczą się długo – 10 min czasem nie starczało
-            with (job / "log.txt").open("a", encoding="utf-8") as lf:
-                lf.write(r.stdout + r.stderr[-1500:])
-        except Exception as e:
-            with (job / "log.txt").open("a", encoding="utf-8") as lf:
-                lf.write(f"karuzela: {e}\n")
+        if KARUZELE:   # karuzele wyłączone 31.12.2026 – mało wyświetleń na IG, dubel treści z rolką
+            try:   # numpy potrzebny do zdjęć z iPhone'a (HDR) – doinstaluj, jeśli go brak
+                subprocess.run([sys.executable, "-c", "import numpy"], check=True, capture_output=True)
+            except Exception:
+                subprocess.run([sys.executable, "-m", "pip", "install", "-q", "numpy"], capture_output=True, timeout=300)
+            try:
+                r = subprocess.run([sys.executable, str(TOOLS / "karuzela.py"), str(day), str(job / "gotowe" / "karuzela")],
+                                   capture_output=True, text=True, timeout=1500)   # zdjęcia HDR liczą się długo – 10 min czasem nie starczało
+                with (job / "log.txt").open("a", encoding="utf-8") as lf:
+                    lf.write(r.stdout + r.stderr[-1500:])
+            except Exception as e:
+                with (job / "log.txt").open("a", encoding="utf-8") as lf:
+                    lf.write(f"karuzela: {e}\n")
         return 0
     err = next((l for l in reversed(tail) if l.strip()), "nieznany błąd")
     save(state="error", error=err[:300], raport=rap, log="\n".join(tail[-15:]))
