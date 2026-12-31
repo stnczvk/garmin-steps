@@ -1378,6 +1378,15 @@ def wybierz_hook(plan, day, n, licz, dl=TITLE_SECONDS, forma_start=False, losowy
         a, b = okno_bez_ruchu(v, max(dl, HOOK_POZA_SECONDS), uzyte // len(L) + n)   # inny fragment nagrania każdego dnia
         zapisz(src)
         return v, a, b, src
+    try:   # ujęcie formy na wstęp wybrane w Centrum (Edytuj klipy → Klipy na wstęp)
+        _wp = (day / "wstep_poza.txt").read_text(encoding="utf-8").strip() if (day / "wstep_poza.txt").exists() else ""
+        _vp = next((f for f in wszystkie if f.name == _wp), None)
+        if _vp:
+            a, b = okno_bez_ruchu(_vp, max(dl, HOOK_POZA_SECONDS), n)
+            print(f"[hook] ujęcie na wstęp wybrane w Centrum: {_vp.name}", flush=True)
+            return _vp, a, b, "silownia" if _vp.name.startswith("silka_") else "pozowanie"
+    except Exception as e:
+        print(f"[hook] wybrane ujęcie: {e}", flush=True)
     if forma_start and pozy_l:   # dzień 1/100 (konkurs Zjadai): forma startowa = najnowsze nagranie pozowania
         v = max(pozy_l, key=lambda f: f.stat().st_mtime)
         a, b = okno_bez_ruchu(v, max(dl, HOOK_POZA_SECONDS), 0)
@@ -1508,7 +1517,7 @@ def wybierz_hook(plan, day, n, licz, dl=TITLE_SECONDS, forma_start=False, losowy
     return plan[i][0], s0, min(b, s0 + dl), "jedzenie"
 
 
-def przygotuj_glos(n, work, tryb=None, faza=None):
+def przygotuj_glos(n, work, tryb=None, faza=None, day=None):
     """Twoje nagranie zdania z tytułem (rotacja po dniach): bez ciszy na początku/końcu, wyrównana głośność.
     Zwraca (plik wav, długość) albo None."""
     gd = Path(os.environ.get("MONTAZ_GLOS", "") or "/nonexistent")
@@ -1541,8 +1550,18 @@ def przygotuj_glos(n, work, tryb=None, faza=None):
     except Exception:
         hist0 = {}
     inne = {v for k, v in hist0.items() if k != str(n)}
-    swieze = [f for f in lista if not rodzaj[f.name] and f.name not in inne and time.time() - f.stat().st_mtime < 36 * 3600]
-    if not tryb and swieze:
+    try:   # głosówka wybrana ręcznie w Centrum (Edytuj klipy → Głosówka na wstęp)
+        _wyb = (day / "glos_wstep.txt").read_text(encoding="utf-8").strip() if day and (day / "glos_wstep.txt").exists() else ""
+    except Exception:
+        _wyb = ""
+    _wf = next((f for f in lista if f.name == _wyb), None)
+    if _wf:
+        print(f"[hook] głosówka wybrana w Centrum: {_wf.name}", flush=True)
+        lista, tryb = [_wf], "swieza"
+    swieze = [] if _wf else None
+    if swieze is None:
+        swieze = [f for f in lista if not rodzaj[f.name] and f.name not in inne and time.time() - f.stat().st_mtime < 36 * 3600]
+    if not _wf and not tryb and swieze:
         src = max(swieze, key=lambda f: f.stat().st_mtime)
         print(f"[hook] świeża głosówka pod ten dzień: {src.name}", flush=True)
         try:
@@ -2203,7 +2222,7 @@ def main():
                  else r"zjad|kruszyn|ca[lł]y dzie[nń] jedzenia|dzie[nń] jedzenia" if ("kruszynki" in _t or "co zjadłem" in _t) else r"sp[eę]d[zź]|z [lł]ysym|ze mn[aą] dzie" if "spędź" in _t else r"początk|pierwsz" if "pierwszy tydzień" in _t else r"przed święt|rodzin" if "przed świętami" in _t
                  else r"święt" if "świąteczna" in _t else r"liczeni|po święt" if "liczenia" in _t
                  else r"^(?!.*(początk|pierwsz|święt|liczeni)).*\bmas" if "masie" in _t else None)
-        glos = przygotuj_glos(int(m_n0.group(1)) if m_n0 else 0, work, tryb=_tryb, faza=_faza) if HOOK_NA_START else None
+        glos = przygotuj_glos(int(m_n0.group(1)) if m_n0 else 0, work, tryb=_tryb, faza=_faza, day=day) if HOOK_NA_START else None
         # „przy 163 cm” -> „przy 163 cm wzrostu” (starszy domyślny tytuł), także gdy przepisanie głosu się nie uda
         title = [re.sub(r"^(przy \d+ ?cm)$", r"\1 wzrostu", l.strip(), flags=re.I) for l in title]
         if glos and _tryb:   # start masy / ostatni dzień: tytuł zostaje ustawiony, a nie z długiej wypowiedzi
