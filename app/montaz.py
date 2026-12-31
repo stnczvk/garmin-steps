@@ -221,6 +221,24 @@ def job(jid: str):
     return st
 
 
+@router.post("/api/mont/{jid}/przywroc")
+async def przywroc_klipy(jid: str, req: Request):
+    """Klipy pominięte filtrem „tylko jedzenie” → zawsze w filmie (zawsze.txt w folderze dnia) i ponowny montaż."""
+    d = _job(jid)
+    day = d and next(d.glob("dzien_*"), None)
+    b = await req.json()
+    kl = [os.path.basename(str(x)) for x in (b.get("klipy") or [])]
+    if not day or not kl:
+        return {"ok": False}
+    zf = day / "zawsze.txt"
+    old = set(zf.read_text(encoding="utf-8").split()) if zf.exists() else set()
+    zf.write_text("\n".join(sorted(old | set(kl))) + "\n", encoding="utf-8")
+    C = _rd("mont_checks.json", {})
+    C.pop(jid, None)
+    _wr("mont_checks.json", C)
+    return {"ok": True, "klipy": sorted(old | set(kl))}
+
+
 @router.post("/api/mont/{jid}/tytul")
 async def zmien_tytul(jid: str, req: Request):
     """Nowy tytuł filmu (3 linijki) – wejdzie przy „Zmontuj ponownie”."""
@@ -1982,9 +2000,23 @@ def check(jid):
         warns += w2
     except Exception:
         mm, base = {}, None
-    res = {"at": time.time(), "duration": round(dur), "problems": probs, "warnings": warns, "ok": not probs, "review": "", "fix": ""}
     day = next(d.glob("dzien_*"), None)
     rap = (day / "raport.txt").read_text(encoding="utf-8")[:3000] if day and (day / "raport.txt").exists() else ""
+    pomin = []
+    try:   # cichy wstęp (brak głosówki) – głośność pierwszych 3 s
+        o = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-t", "3", "-i", str(f), "-af", "volumedetect", "-f", "null", "-"],
+                           capture_output=True, text=True, timeout=60).stderr
+        mx = re.search(r"max_volume: (-?[\d.]+) dB", o)
+        if mx and float(mx[1]) < -40:
+            probs.append("wstęp bez głosu (pierwsze sekundy są ciche)")
+    except Exception:
+        pass
+    m = re.search(r"pomijam klipy bez jedzenia – (.+)", rap)
+    if m:   # klipy wycięte filtrem „tylko jedzenie” – do przywrócenia jednym kliknięciem
+        pomin = [x.strip() for x in m[1].split(",") if x.strip().endswith((".mov", ".mp4", ".MOV", ".MP4"))]
+        probs.append("pominięte klipy: " + ", ".join(pomin))
+    res = {"at": time.time(), "duration": round(dur), "problems": probs, "warnings": warns, "ok": not probs, "review": "", "fix": "",
+           "pominiete": pomin}
     tr = (day / "transkrypcja.txt").read_text(encoding="utf-8")[:3000] if day and (day / "transkrypcja.txt").exists() else ""
     try:
         from agency import ai_ready_any as ai_ready, claude_first as claude, as_json

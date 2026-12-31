@@ -472,6 +472,7 @@ async function detail(id,force){
   if(!c)g=`<div class="g wait">🛡️ Strażnik montażu sprawdza film…</div>`;
   else g=`<div class="g ${c.ok?'ok':'bad'}"><b>🛡️ Strażnik montażu: ${c.ok?'film OK':'są uwagi'}</b> · ${c.duration} s
    ${(c.problems.length||c.warnings.length)?`<ul>${c.problems.map(p=>`<li><b>${esc(p)}</b></li>`).join('')}${c.warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
+   ${(c.pominiete||[]).length?`<button class="btn pri" data-przywroc="${esc(j.id)}" data-kl="${esc(c.pominiete.join(','))}">↩ Przywróć ${esc(c.pominiete.join(', '))} i zmontuj ponownie</button>`:''}
    ${c.review?`<p style="margin-top:6px">${esc(c.review)}</p>`:''}
    <details class="fixd" ${c.fix?'open':''}><summary>✂️ Coś poprawić?</summary><textarea id="fx" placeholder="Co poprawić? (np. wytnij drugie podejście w klipie 2)">${esc(c.fix||'')}</textarea>
    <div class="row"><button class="btn pri" id="fixb" ${act?'':'disabled title="Dopisz DZIENNIK_PASS do .env"'}>✂️ Popraw montaż</button><button class="btn" id="chk">🔁 Sprawdź jeszcze raz</button></div></details>
@@ -838,6 +839,9 @@ sc.style.display='block';
 
 const STUDIO=new URLSearchParams(location.search).has('studio');
 addEventListener('message',e=>{if(STUDIO||!e.data||!e.data.active)return;let s2=null;try{s2=localStorage.getItem('mont-sel')}catch(x){}if(s2&&s2!==SEL){SEL=s2;J=null;load()}});   // po „Montaż ruszył” z Edytuj klipy – pokaż ten film
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-przywroc]');if(!b)return;b.disabled=true;const id=b.dataset.przywroc;
+ const r=await fetch(`/api/mont/${id}/przywroc`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({klipy:b.dataset.kl.split(',')})}).then(r=>r.json()).catch(()=>({}));
+ if(r.ok){await fetch(`/api/mont/${id}/redo`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});komunikat('Montaż ruszył','Przywróciłem klipy, film montuje się od nowa.')}else{b.disabled=false;komunikat('Nie wyszło','Spróbuj jeszcze raz.',true)}});
 addEventListener('message',async e=>{if(!STUDIO||!e.data||!e.data.active)return;let ej=null;try{ej=localStorage.getItem('ed-job');localStorage.removeItem('ed-job')}catch(x){}
  if(ej===G.id)return;try{await load()}catch(x){}
  if(!ej){const nw=(D.jobs||[]).find(x=>x.state!=='error');if(nw&&G.id&&nw.id>G.id){G.stopTL&&G.stopTL();openEd(nw,true)}return}   // doszedł nowszy film → edytor sam przechodzi na najnowszy
