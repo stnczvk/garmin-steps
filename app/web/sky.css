@@ -139,7 +139,7 @@ html.sky #tlscrub{z-index:1}
 html.sky #tlinfo{z-index:2;background:rgba(0,0,0,.35)!important;border-radius:99px!important;padding:4px 11px!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 /* odtwarzacz i narzędzia */
 html.sky #edov div:has(>#tlplay){background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;margin:10px 12px 0;padding:8px 14px 8px 8px!important}
-html.sky #tlplay{background:#fff!important;color:#1d1a52!important;border-color:#fff!important;border-radius:13px!important}
+html.sky:not(#z):not(#y):not(#x) #tlplay{background:#fff!important;color:#1d1a52!important;border-color:#fff!important;border-radius:13px!important}
 html.sky #tltime{font-size:17px!important}
 html.sky #tlzoom{accent-color:#fff}
 html.sky #tltools{display:flex;flex-wrap:wrap;margin:0!important;gap:4px!important;order:5}
