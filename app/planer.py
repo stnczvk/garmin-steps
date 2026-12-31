@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from social import _read, _write, ROOT as SOCIAL_ROOT
 
+KARUZELE = False   # karuzele wyłączone 31.12.2026 – nie trafiają do planera
 router = APIRouter()
 TZ = ZoneInfo("Europe/Warsaw")
 IG = "https://graph.instagram.com"
@@ -335,7 +336,7 @@ def scan():
                       "file": str(f), "when": w, "platforms": _film_pl(),
                       "caption": (o.get("instagram") or "") if o.get("ok") else "", "tiktok": o.get("tiktok", ""), "yt_title": ""})
             k = d / "gotowe" / "karuzela"
-            if k.is_dir() and any(k.glob("*.jpg")) and f"karu:{jid}" not in have and not _dropped(f"karu:{jid}", max(k.glob("*.jpg"), key=lambda q: q.stat().st_mtime)):
+            if KARUZELE and k.is_dir() and any(k.glob("*.jpg")) and f"karu:{jid}" not in have and not _dropped(f"karu:{jid}", max(k.glob("*.jpg"), key=lambda q: q.stat().st_mtime)):
                 o = _opis("karuzela", jid)
                 film = next((x for x in plan() if x["src"] == f"food:{jid}"), None)
                 w = _when("karuzela", datetime.fromtimestamp(film["when"], TZ) if film else None)

@@ -239,7 +239,7 @@ def karuzela(jid: str):
             done = _st.get("state") == "done" and time.time() - float(_st.get("finished") or 0) > 1600
         except Exception:
             done = False
-        if done and next(d.glob("dzien_*"), None):   # karuzeli brak (np. restart serwera w trakcie) → robimy ją sami w tle
+        if False and done and next(d.glob("dzien_*"), None):   # karuzele wyłączone (31.12.2026); wcześniej: karuzeli brak (np. restart serwera w trakcie) → robimy ją sami w tle
             _karu_try[jid] = time.time()
             busy = True
             threading.Thread(target=_karu_bg, args=(jid, d), daemon=True).start()
