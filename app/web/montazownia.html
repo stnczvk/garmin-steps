@@ -889,7 +889,7 @@ function openEd(j,studio){studio=studio||STUDIO;G.studio=studio;G.kart=null;let 
 // ===== Studio: panel z prawej (tytuł, głosówka na wstęp, ujęcie formy, dane dnia) =====
 async function stpLoad(j){const P=$('stp');if(!P)return;const id=j.id;const J2=u=>fetch(u).then(r=>r.json()).catch(()=>({}));
  const [st,gl,pz,ws,dn]=await Promise.all([J2(`/api/mont/${id}`),J2('/api/studio/glosy'),J2('/api/studio/pozy'),J2(`/api/studio/${id}/wstep`),J2(`/api/studio/${id}/dane`)]);
- if(!$('stp')||($('glosp')&&$('glosp').dataset.id!==id))return;   // edytor przełączony w międzyczasie na inny filmconst tt=st.title||[];const dz=t=>new Date(t*1000).toLocaleDateString('pl',{day:'numeric',month:'numeric'});
+ if(!$('stp')||($('glosp')&&$('glosp').dataset.id!==id))return;const tt=st.title||[];const dz=t=>new Date(t*1000).toLocaleDateString('pl',{day:'numeric',month:'numeric'});
  P.innerHTML=`<section><h3>Tytuł filmu</h3>${[0,1,2].map(k=>`<label>${['Linijka 1','Linijka 2','Linijka 3 (czerwona)'][k]}<input class="stt" value="${esc(tt[k]||'')}"></label>`).join('')}
   <button class="btn" id="sttz">Zapisz tytuł</button><small class="mu" id="sttm"></small></section>
  <section><h3>Głosówka na wstęp</h3><div class="row2"><button class="btn pri" id="stnag">🎙 Nagraj nową</button><label class="btn">⬆ Wgraj<input type="file" accept="audio/*" id="stup" hidden></label></div>
