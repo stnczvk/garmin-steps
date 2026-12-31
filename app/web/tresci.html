@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8"><script src="/sky.js?v=3"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><script src="/sky.js?v=4"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Treści</title>
 <script>let t='dark';try{t=localStorage.getItem('motyw')||'dark'}catch(e){}if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
@@ -257,7 +257,7 @@ function ym(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')
 function ds(d){return ym(d)+'-'+String(d.getDate()).padStart(2,'0')}
 const dayOf=t=>ds(new Date(t*1000));
 const hm=t=>new Date(t*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
+function toast(m){if(window.ctoast)return ctoast(String(m));const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
 async function api(u,b){try{const r=await fetch(u,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});return await r.json()}catch(e){return {ok:false,error:'Brak połączenia'}}}
 const relC=r=>r==null?'':r>=1.5?'hi':r<0.7?'lo':'mid';
 const relB=(r,f)=>r==null?'':`<span class="rel ${relC(r)}" title="${f?'Świeży post – liczby jeszcze rosną':'Wyświetlenia względem mediany konta'}">${r.toFixed(1)}×${f?'…':''}</span>`;

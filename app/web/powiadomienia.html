@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8"><script src="/sky.js?v=3"></script>
+<meta charset="utf-8"><script src="/sky.js?v=4"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Powiadomienia</title>
 <script>let t='dark';try{t=localStorage.getItem('motyw')||'dark'}catch(e){}if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;</script>
@@ -74,7 +74,7 @@ function render(){
  $('chips').innerHTML=Object.entries(K).filter(([k])=>!k||D.items.some(n=>n.kind===k)).map(([k,[l,i]])=>`<button data-k="${k}" class="${k===F?'on':''}">${i} ${l}${(k?counts[k]:D.unread)?`<b>${k?counts[k]:D.unread}</b>`:''}</button>`).join('');
  $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{F=b.dataset.k;try{localStorage.setItem('notif-f',F)}catch(e){}render()});
  const L=D.items.filter(n=>!F||n.kind===F);
- if(!L.length){$('list').innerHTML='<div class="empty">Brak powiadomień.</div>';return}
+ if(!L.length){$('list').innerHTML=cEmpty('circle-check','Wszystko ogarnięte','Nic nie czeka na Ciebie. Dam znać, gdy film się zmontuje albo coś pójdzie nie tak.','',1);return}
  let last='',h='';
  L.forEach(n=>{const d=new Date(n.t*1000),day=d.toLocaleDateString('pl',{weekday:'long',day:'numeric',month:'long'});
   if(day!==last){h+=`<div class="day">${day===new Date().toLocaleDateString('pl',{weekday:'long',day:'numeric',month:'long'})?'Dziś':esc(day)}</div>`;last=day}

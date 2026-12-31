@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<meta charset="utf-8"><script src="/sky.js?v=3"></script>
+<meta charset="utf-8"><script src="/sky.js?v=4"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gotowe filmy</title>
 <script>let t='dark';try{t=localStorage.getItem('motyw')||'dark'}catch(e){}if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;</script>
@@ -386,7 +386,7 @@ const ST={done:'gotowy',error:'błąd',working:'montuje się',uploading:'wysyła
 let D=null,SEL=null,J=null;
 try{SEL=localStorage.getItem('mont-sel')}catch(e){}
 // wyraźne okienko na środku ekranu (np. po „Zmontuj ponownie”) – sam toast na dole łatwo przeoczyć
-function komunikat(t,m,zl){const o=document.createElement('div');o.className='nad-ed';o.style.cssText='position:fixed;inset:0;z-index:9850;display:flex;align-items:center;justify-content:center;background:rgba(14,12,40,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)';
+function komunikat(t,m,zl){if(window.ctoast)return ctoast({title:t,text:m,kind:zl?'err':undefined,cls:'nad-ed'});const o=document.createElement('div');o.className='nad-ed';o.style.cssText='position:fixed;inset:0;z-index:9850;display:flex;align-items:center;justify-content:center;background:rgba(14,12,40,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)';
  o.innerHTML=`<div style="background:${zl?'#3a1a2a':'rgba(36,32,96,.96)'};border:1px solid ${zl?'#e5484d':'rgba(255,255,255,.22)'};border-radius:20px;padding:22px 24px;max-width:360px;margin:16px;text-align:center;color:#fff;box-shadow:0 24px 60px -16px rgba(0,0,0,.6);font-family:Geist,system-ui,sans-serif"><div style="font-size:20px;font-weight:700;margin-bottom:8px">${t}</div><div style="font-size:14px;line-height:1.45;color:rgba(255,255,255,.85)">${m}</div><button style="margin-top:16px;border:0;border-radius:12px;padding:11px 22px;background:#fff;color:#1d1a52;font:650 14px Geist,system-ui,sans-serif;cursor:pointer">OK</button></div>`;
  o.onclick=e=>{if(e.target.tagName==='BUTTON'||e.target===o)o.remove()};document.body.appendChild(o);if(!zl)setTimeout(()=>o.isConnected&&o.remove(),8000)}
 // duże okno na czas robienia karuzeli od nowa: tasujące się karty + postęp, potem „gotowa” albo błąd
@@ -406,7 +406,7 @@ function karuOkno(tytul){const o=document.createElement('div');o.className='nad-
  return{done(ok,msg){clearInterval(iv);const b=o.querySelector('.ko-b');o.querySelector('.ko-p i').style.width='100%';
   if(ok){o.querySelector('.ko-k').innerHTML='<div style="font-size:56px;line-height:118px"><i class="ti ti-circle-check"></i></div>';b.querySelector('.ko-t').textContent='Karuzela gotowa';b.querySelector('.ko-s').textContent=msg||'Nowe zdjęcia są już na slajdach.';try{window.FX&&FX.confetti&&FX.confetti()}catch(e){}setTimeout(()=>o.remove(),2600);o.onclick=()=>o.remove()}
   else{o.querySelector('.ko-k').innerHTML='<div style="font-size:56px;line-height:118px"><i class="ti ti-x"></i></div>';b.style.background='#3a1a2a';b.style.borderColor='#e5484d';b.querySelector('.ko-t').textContent='Nie wyszło';b.querySelector('.ko-s').textContent=msg||'';const x=document.createElement('button');x.textContent='OK';x.onclick=()=>o.remove();b.appendChild(x)}}}}
-const toast=t=>{const m=$('msg');m.textContent=t;m.style.display='block';m.style.zIndex='9700';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',5000)};
+const toast=t=>{if(window.ctoast)return ctoast(String(t));const m=$('msg');m.textContent=t;m.style.display='block';m.style.zIndex='9700';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',5000)};
 const ttl=j=>(j.title||[]).join(' · ')||j.id;
 const when=j=>{const m=j.id.match(/^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})/);return m?`${m[3]}.${m[2]} ${m[4]}:${m[5]}`:''};
 async function ytv(){const el=document.getElementById('ytv');if(!el)return;let P=[];try{P=(await (await fetch('/api/planer')).json()).items||[]}catch(e){return}
@@ -450,7 +450,7 @@ async function load(){
     <div class="rt">${chip}${err?`<span style="display:flex;gap:6px"><button class="btn pri" data-fredo="${j.id}" title="Spróbuj ponownie" style="padding:4px 10px">↻</button><button class="btn del" data-fdel="${j.id}" title="Usuń nieudaną próbę" style="padding:4px 9px"><i class="ti ti-trash"></i></button></span>`:''}</div></div>`};
   const ok=D.jobs.filter(j=>j.state!=='error'),bad=D.jobs.filter(j=>j.state==='error'),N=innerWidth<700?4:6;
   $('jln').textContent=`${ok.length} filmów`+(bad.length?` · ${bad.length} nieudanych`:'');
-  $('jl').innerHTML=(ok.slice(0,N).map(row).join('')||'<p class="mut">Brak montaży.</p>')
+  $('jl').innerHTML=(ok.slice(0,N).map(row).join('')||cEmpty('movie','Nie ma jeszcze montaży','Wgraj klipy z dnia, a montaż zrobi się sam. Możesz też kliknąć „Zmontuj jedzenie”.'))
    +(ok.length>N?`<details class="grp" data-g="fold" ${gopen('fold')}><summary>Starsze (${ok.length-N})</summary>${ok.slice(N).map(row).join('')}</details>`:'')
    +(bad.length?`<details class="grp" data-g="fbad" ${gopen('fbad')}><summary>Nieudane (${bad.length})</summary>${bad.map(row).join('')}${bad.length>1?'<button class="btn del" id="fdelall" style="margin-top:8px"><i class="ti ti-trash"></i>Usuń wszystkie nieudane</button>':''}</details>`:'');}
  $('jl').querySelectorAll('[data-fdel]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(SEL===b.dataset.fdel)SEL=null;mclean({job:b.dataset.fdel})});
@@ -889,7 +889,7 @@ function openEd(j,studio){studio=studio||STUDIO;G.studio=studio;G.kart=null;let 
    else if(st.state==='error'){clearInterval(G.mp);b.disabled=false;b.textContent='✂️ Zmontuj ponownie';j.state='error';okno('❌ Montaż nie wyszedł',esc(st.error||''),true)}
    else b.textContent='⏳ '+String(st.step||'Montuję…').slice(0,38)},5000);
   if(!studio){close();J=null;load()}};
- function okno(t,m,zl,poOk){const o=document.createElement('div');o.className='nad-ed';o.style.cssText='position:fixed;inset:0;z-index:9800;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)';
+ function okno(t,m,zl,poOk){if(window.ctoast&&!poOk)return ctoast({title:t,text:m,kind:zl?'err':undefined});const o=document.createElement('div');o.className='nad-ed';o.style.cssText='position:fixed;inset:0;z-index:9800;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)';
   o.innerHTML=`<div style="background:${zl?'#3a1a2a':'rgba(36,32,96,.96)'};color:#fff;border:1px solid ${zl?'#e5484d':'rgba(255,255,255,.22)'};border-radius:20px;padding:20px 22px;max-width:360px;margin:16px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)"><div style="font-size:20px;font-weight:700;margin-bottom:8px">${t}</div><div class="mut" style="font-size:14px;line-height:1.45">${m}</div><button class="btn pri" style="margin-top:14px">OK</button></div>`;
   o.onclick=e=>{if(e.target.tagName==='BUTTON'){o.remove();poOk&&poOk()}else if(e.target===o)o.remove()};document.body.appendChild(o);if(!zl&&!poOk)setTimeout(()=>o.isConnected&&o.remove(),6000)}
  glosLoad();if(studio)stpLoad(j)}
@@ -1306,7 +1306,7 @@ load();setInterval(load,15000);
   $g('gjobs').innerHTML=L.length?L.map((j,i)=>{const s=SN[j.state]||[j.state,''],zw=gz(j,i);return `<div class="gj${zw?' zw':''}"><div class="h" data-gzw="${j.id}" style="cursor:pointer"><b>${zw?'▸':'▾'} ${TN[j.type]||j.type}</b><small>${esc(sum(j))}</small><span class="st ${s[1]}">${s[0]}</span></div>
    ${j.state!=='done'?`<div class="fl">${esc(j.error||j.step||'')}${j.state==='error'?` · <a href="#" data-retry="${j.id}" style="color:#c9c2e3">Ponów</a>`:''}</div>`:''}
    ${j.previews?`<div class="pv">${Array.from({length:j.previews},(_,i)=>`<img src="/api/grafiki/${j.id}/preview/${i}" loading="lazy" alt="">`).join('')}</div>`:''}
-   ${j.files?.length?(j.type==='fitatu'?`<div class="fl" style="white-space:pre-line">${j.files.map(esc).join('\n')}</div>`:`<div class="fl">Na Macu: Animacje vlog YT / ${j.files.map(esc).join(', ')}</div>`):''}</div>`}).join(''):'<p class="mut">Nic tu jeszcze nie ma.</p>';
+   ${j.files?.length?(j.type==='fitatu'?`<div class="fl" style="white-space:pre-line">${j.files.map(esc).join('\n')}</div>`:`<div class="fl">Na Macu: Animacje vlog YT / ${j.files.map(esc).join(', ')}</div>`):''}</div>`}).join(''):cEmpty('video','Nie ma jeszcze zleceń vloga','Wgraj nagrania z dnia, a Centrum przygotuje montaż na Macu.');
   const fj=r.jobs.find(j=>j.type==='fitatu');if($g('vfitmac'))$g('vfitmac').textContent=r.mac_online?'· Mac online':'· Mac offline';
   if($g('vfitst'))$g('vfitst').innerHTML=fj?`Ostatnio: <b>${(SN[fj.state]||[fj.state])[0]}</b> · ${esc(fj.state==='done'?'':(fj.error||fj.step||''))}${fj.state==='error'?` · <a href="#" data-retry="${fj.id}" style="color:#c9c2e3">Ponów</a>`:''}${fj.files?.length?`<div style="white-space:pre-line;margin-top:6px">${fj.files.map(esc).join('\n')}</div>`:''}`:'';
   clearTimeout(tm);if(r.jobs.some(j=>!['done','error'].includes(j.state)))tm=setTimeout(load,5000)}

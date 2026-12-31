@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8"><script src="/sky.js?v=3"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><script src="/sky.js?v=4"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pomysły od widzów</title>
 <script>let t='dark';try{t=localStorage.getItem('motyw')||'dark'}catch(e){}if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Instrument+Serif:ital@0;1&display=swap">
@@ -64,7 +64,7 @@ function card(w){const g=w.glosy||[],g0=g[0]||{},pl=[...new Set(g.map(x=>x.platf
  <div class="im"><span>💬 ${w.ile} ${w.ile===1?'osoba prosi':'osób prosi'}</span><span>❤ ${w.lajki}</span><span class="sc"><i style="--v:${w.ocena||40}%"></i>${w.ocena||40}/100</span>${window.PLAT?PLAT.lista(pl,'s'):''}${g0.post?`<a href="${E(g0.post)}" target="_blank" rel="noopener">${g0.post_tytul?'z filmu „'+E(g0.post_tytul.slice(0,34))+'”':'zobacz film'}</a>`:''}</div></div>
  <div class="ia">${w.status==='nowe'?`<button class="btn pri sm" data-a="bank">＋ Do banku pomysłów</button>`:''}<button class="btn sm" data-a="hook">✨ Hook</button>${w.status==='bank'?`<button class="btn sm" data-a="planer">Otwórz Planer</button><button class="btn sm" data-a="zrobione">✓ Zrobione</button>`:''}${w.status==='nowe'?`<button class="btn sm" data-a="odrzucone" title="Odrzuć">✕</button>`:`<button class="btn sm" data-a="nowe" title="Przywróć">↺</button>`}</div></div>`}
 function draw(){const L=W.filter(w=>w.status===F);
- $('ids').innerHTML=L.length?L.map(card).join(''):`<div class="e">${F==='nowe'?'Nie ma nowych pomysłów. Kliknij „Sprawdź nowe komentarze” albo poczekaj na kolejne filmy z wyzwaniami.':'Pusto.'}</div>`}
+ $('ids').innerHTML=L.length?L.map(card).join(''):(F==='nowe'?cEmpty('message-circle','Czekam na propozycje z komentarzy','Sprawdzam TikToka, Instagrama i YouTube co kilka godzin. Możesz też sprawdzić od razu albo dodać wyzwanie ręcznie.','<button class="btn" onclick="document.getElementById(\'zb\').click()"><i class="ti ti-refresh"></i>Sprawdź teraz</button>'):cEmpty('inbox','Tu nic nie ma','W tej grupie nie ma żadnych pomysłów.'))}
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;F=b.dataset.f;[...$('seg').children].forEach(x=>x.classList.toggle('on',x===b));draw()};
 $('ids').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const c=b.closest('.idc'),w=W.find(x=>x.id===c.dataset.id),a=b.dataset.a;
  if(a==='planer'){parent.postMessage({go:'tresci'},'*');return}
