@@ -1094,6 +1094,7 @@ addEventListener('DOMContentLoaded',()=>{const nav=document.getElementById('snav
 </div>
 
 <script>
+var folSel = '', folRange = 90;
 const $ = s => document.querySelector(s);
 const NAMES = {youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook'};
 const VAR = {youtube: 'yt', instagram: 'ig', tiktok: 'tt', facebook: 'fb'};
@@ -1870,7 +1871,7 @@ function findPost(key, id) { const a = data?.accounts?.[key]; const p = a?.posts
 const go = el => { if (el && reduce) return; el && requestAnimationFrame(() => el.classList.add('anim-on')); };
 
 // ---- obserwujący w czasie
-let folSel = '', folRange = 90;
+/* folSel/folRange zadeklarowane na początku skryptu – wejście prosto w #stats wołało je za wcześnie */
 function renderFol(accs) {
   const box = $('#fol'); if (!box) return;
   if (folSel && !accs.some(([k]) => k === folSel)) folSel = '';
