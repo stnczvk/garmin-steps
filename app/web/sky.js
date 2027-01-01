@@ -71,10 +71,19 @@
       });
     });
   }
+  var SKIP = 'textarea,input,[contenteditable="true"],.ej-off,pre,code,.note-body,.prose,.cap,.opis';
+  function labels(root) {   // krótkie etykiety zaczynające się od emoji (np. „🚀 Post odpala”) – treść pisana przez Ciebie zostaje
+    if (!root.querySelectorAll && root.nodeType !== 3) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, L = [];
+    while ((n = w.nextNode())) { var v = n.nodeValue; if (!v || v.length > 60) continue; var t = v.replace(/^\s+/, ''); if (!t) continue; var m = t.match(/^(\p{Extended_Pictographic}|[★☆✎↩↻⬆⬇➡⬅✔])\uFE0F?[ \u00A0]?/u); if (!m || !M[m[1]]) continue;
+      var pe = n.parentElement; if (!pe || pe.closest(SKIP) || (pe.textContent || '').length > 60) continue; L.push([n, m]); }
+    L.forEach(function (x) { var n = x[0], m = x[1], v = n.nodeValue, lead = v.length - v.replace(/^\s+/, '').length; var i = document.createElement('i'); i.className = 'ti ti-' + M[m[1]] + ' ej'; i.setAttribute('aria-hidden', 'true');
+      var rest = document.createTextNode(v.slice(lead + m[0].length)); var f = document.createDocumentFragment(); if (lead) f.appendChild(document.createTextNode(v.slice(0, lead))); f.appendChild(i); f.appendChild(rest); if (n.parentNode) n.parentNode.replaceChild(f, n); });
+  }
   var q = null, todo = [];
-  function run() { q = null; var t = todo; todo = []; t.forEach(function (r) { if (r.isConnected) fix(r); }); }
+  function run() { q = null; var t = todo; todo = []; t.forEach(function (r) { if (r.isConnected) { fix(r); labels(r); } }); }
   function start() {
-    css(); fix(document.body);
+    css(); fix(document.body); labels(document.body);
     new MutationObserver(function (ms) { ms.forEach(function (m) { var r = m.type === 'characterData' ? m.target.parentElement : m.target; if (r && r.nodeType === 1) todo.push(r.closest(SEL) || r); }); if (!q) q = requestAnimationFrame(run); }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
   if (document.body) start(); else addEventListener('DOMContentLoaded', start);

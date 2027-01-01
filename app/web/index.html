@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8"><script src="/sky.js?v=4"></script>
+<meta charset="utf-8"><script src="/sky.js?v=5"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Centrum dowodzenia</title>
 <meta name="description" content="Statystyki YouTube, Instagrama i TikToka w jednym miejscu.">
@@ -1351,7 +1351,7 @@ function render(changed) {
     return `<div class="kspark" aria-hidden="true"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="kg${d}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".25"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><polygon points="0,${h} ${line} ${w},${h}" fill="url(#kg${d})"/><polyline class="sline" pathLength="1" style="--d:${300 + d * 80}ms" points="${line}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg></div>`;
   };
   $('#kpis').innerHTML = `
-    <div class="card kpi in lift spot" style="--d:0ms"><div class="k"><span class="hx" style="--c:#ff6fa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>Obserwujący łącznie</div><div class="v num" ${k('k1', fol)}></div>${chip(dsum)} <span class="sub">w tydzień</span>${kspark(sumBy('history', 'followers'), 'var(--up)', 1)}</div>
+    <div class="card kpi in lift spot" style="--d:0ms"><div class="k"><span class="hx" style="--c:#ff6fa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>Obserwujący</div><div class="v num" ${k('k1', fol)}></div>${chip(dsum)} <span class="sub">w tydzień</span>${kspark(sumBy('history', 'followers'), 'var(--up)', 1)}</div>
     <div class="card kpi in lift spot" style="--d:50ms"><div class="k"><span class="hx" style="--c:#5ad1ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>Wyświetlenia</div><div class="v num" ${k('k2', views)}></div><span class="sub">ostatnie 28 dni</span>${kspark(sumBy('daily', 'views'), 'var(--accent)', 2)}</div>
     <div class="card kpi in lift spot" style="--d:100ms"><div class="k"><span class="hx" style="--c:#ffc24b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></span>Nowe posty</div><div class="v num" ${k('k3', posts28.length)}></div><span class="sub">ostatnie 28 dni</span></div>
     <div class="card kpi in lift spot" style="--d:150ms"><div class="k"><span class="hx" style="--c:#3ddc84"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>Średnio na post</div><div class="v num" ${k('k4', avg != null ? Math.round(avg) : '')}></div><span class="sub">wyświetleń, ostatnie 28 dni</span></div>`;

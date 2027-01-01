@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl"><head><meta charset="utf-8"><script src="/sky.js?v=4"></script><script src="/plat.js"></script><script src="/fx.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pl"><head><meta charset="utf-8"><script src="/sky.js?v=5"></script><script src="/plat.js"></script><script src="/fx.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ekran główny</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
@@ -310,6 +310,7 @@ body.fokus .bento>.card:not(.mont):not(.day){display:none!important}body.fokus .
 /* podpowiedzi przycisków */
 .qa [data-tip]:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(15,14,38,.96);color:#fff;border:1px solid rgba(255,255,255,.15);padding:5px 9px;border-radius:8px;font-size:12px;font-weight:500;z-index:50;pointer-events:none}
 @media (max-width:1000px){.qa .keep span{display:inline}}@media (max-width:600px){.qa .keep span{display:none}}
+@media (max-width:600px){.qa{grid-template-columns:repeat(6,1fr)!important;gap:6px!important}.qa button,.qa .guard{height:40px!important;padding:0!important;font-size:12.5px}}
 </style></head>
 <body>
 <main>
