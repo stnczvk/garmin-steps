@@ -277,3 +277,6 @@ html.sky:not(#z):not(#y) :is(input:not([type=range]):not([type=checkbox]):not([t
 html.sky:not(#z):not(#y) :is(input,textarea)::placeholder{color:rgba(255,255,255,.6)!important}
 html.sky:not(#z):not(#y) :is(.btn:not(.pri):not(.primary):not(.on),.seg,label.btn){background:rgba(24,22,78,.36)!important;border-color:rgba(255,255,255,.18)!important}
 html.sky:not(#z):not(#y) .al2{background:linear-gradient(100deg,rgba(123,224,168,.18),rgba(123,224,168,.04) 60%),rgba(30,34,110,.45)!important}
+
+/* 21. Edytor na telefonie: narzędzia w rzędzie pod odtwarzaczem zamiast wąskiej kolumny z boku */
+@media(max-width:700px){html.sky #edov div:has(>#tlplay){flex-wrap:wrap!important;row-gap:8px!important}html.sky #tltools{flex:1 0 100%!important;flex-direction:row!important;justify-content:space-between}html.sky #tltools button{flex:1}#tltot{white-space:nowrap}}
