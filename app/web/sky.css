@@ -281,3 +281,9 @@ html.sky:not(#z):not(#y) .al2{background:linear-gradient(100deg,rgba(123,224,168
 @media(max-width:700px){html.sky #edov div:has(>#tlplay){flex-wrap:wrap!important;row-gap:8px!important}html.sky #tltools{flex:1 0 100%!important;flex-direction:row!important;justify-content:space-between}html.sky #tltools button{flex:1}#tltot{white-space:nowrap}}
 /* 22. Social na telefonie: Odśwież przy tytule zamiast w osobnej linii */
 @media(max-width:700px){html.sky #app .intro{position:relative}html.sky #app .intro-r #refresh{position:absolute;top:0;right:0}html.sky #app .intro-l{padding-right:52px}}
+/* 23. Tryb lekki (apka z ekranu, Safari): bez rozmycia tła i zbędnych animacji – płynniej i mniej pamięci */
+html.lite:not(#z):not(#y) *,html.lite:not(#z):not(#y) *::before,html.lite:not(#z):not(#y) *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lite.sky .glass,html.lite.sky .card,html.lite.sky .side,html.lite.sky .tbar,html.lite.sky #side.side{background-color:rgba(28,26,88,.55)!important}
+html.lite.sky.jasno .glass,html.lite.sky.jasno .card,html.lite.sky.jasno .kpi,html.lite.sky.jasno .panel,html.lite.sky.jasno .box{background:rgba(30,34,110,.6)!important}
+html.lite #skyl .sc{transition:none!important}html.lite #skyl i,html.lite #skyl b{animation:none!important}
+html.lite .in,html.lite [class*=" in"]{animation-duration:.01s!important}

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8"><script src="/sky.js?v=5"></script>
+<meta charset="utf-8"><script src="/sky.js?v=6"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Centrum dowodzenia</title>
 <meta name="description" content="Statystyki YouTube, Instagrama i TikToka w jednym miejscu.">
@@ -1707,7 +1707,8 @@ function setView(v, push) {
     if (!on) try { f.contentDocument.querySelectorAll('video,audio').forEach(m => { if (!m.paused) m.pause(); }); } catch (e) {} });   // po wyjściu z zakładki film nie gra dalej w tle
   // telefon: trzymamy w pamięci najwyżej 3 ostatnio otwarte zakładki (+ Dziś) – każda ramka to osobna strona z własnymi odświeżaniami
   { const cur = box.querySelector(`iframe[data-v="${v}"]`); if (cur) cur.dataset.t = Date.now();
-    if (matchMedia('(pointer:coarse),(max-width:900px)').matches) { const ifr = [...box.querySelectorAll('iframe')].filter(f => f.dataset.v !== v && f.dataset.v !== 'home' && f.dataset.v !== 'edytor').sort((x, y) => (+y.dataset.t || 0) - (+x.dataset.t || 0)); ifr.slice(2).forEach(f => f.remove()); } }
+    { const keep = matchMedia('(pointer:coarse),(max-width:900px)').matches ? 2 : 3;   // komputer też: najwyżej kilka zakładek w pamięci (apka na Macu zwalniała, gdy wisiało ich kilkanaście)
+      const ifr = [...box.querySelectorAll('iframe')].filter(f => f.dataset.v !== v && f.dataset.v !== 'home' && f.dataset.v !== 'edytor' && !(()=>{try{return f.contentWindow.BUSY}catch(e){return false}})()).sort((x, y) => (+y.dataset.t || 0) - (+x.dataset.t || 0)); ifr.slice(keep).forEach(f => f.remove()); } }
   // iPhone potrafi zostawić na ekranie „zamrożony” obraz poprzedniej zakładki – wymuszamy pełne przerysowanie kontenera
   vRepaint(); setTimeout(vRepaint, 120); setTimeout(vRepaint, 600);
   if (!isS && !box.querySelector(`iframe[data-v="${v}"]`)) {

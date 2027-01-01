@@ -2,6 +2,8 @@
 // Włączony, gdy motyw = "sky" (domyślnie). Na stronie głównej centrum rysuje chmury; zakładki w ramkach są przezroczyste.
 (function () {
   var d = document.documentElement, top = window.top === window, M;
+  // Tryb lekki: apka z ekranu (iPhone/Mac) i Safari – bez kosztownego rozmycia tła i ciągłych animacji, które w WebKit przycinały
+  try { var W = window.top, sa = W.navigator.standalone || W.matchMedia('(display-mode: standalone)').matches, ua = navigator.userAgent, saf = /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox/.test(ua); if (sa || saf) d.classList.add('lite'); } catch (e) {}
   try { if (!localStorage.getItem('niebo-v1')) { localStorage.setItem('niebo-v1', '1'); localStorage.setItem('motyw', 'sky'); } M = localStorage.getItem('motyw') || 'sky'; } catch (e) { M = 'sky'; }
   try { if (!top && parent.document.documentElement.dataset.theme) M = parent.document.documentElement.dataset.theme; } catch (e) {}
   if (M === 'sky') d.dataset.theme = 'sky';
