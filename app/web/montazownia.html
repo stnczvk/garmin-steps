@@ -279,14 +279,14 @@ i.ti,button i.ti,.btn i.ti,h2 i.ti,i i.ti{display:inline-block!important;positio
 .tgrip{position:absolute;top:50%;transform:translateY(-50%);width:12px;height:46px;border-radius:7px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:none}.tgrip:before{content:'';position:absolute;left:5px;top:14px;width:2px;height:18px;border-radius:2px;background:#1c1a4a}
 .kbd{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}.kb{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.08);color:#d9d6ff;white-space:nowrap}.kb i.ti{font-size:12px!important}.kb.k{background:rgba(246,180,138,.2);color:#ffd2b3}.kb.g{background:rgba(123,224,168,.18);color:#9be8bd}.kb.p{background:rgba(255,111,111,.16);color:#ffb0b0}.kb.c{background:rgba(255,194,75,.16);color:#ffd68a}.kb.w{background:rgba(139,124,255,.22);color:#d4ccff}.kb-r{font:600 11px inherit;padding:2px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.25);background:none;color:#fff;cursor:pointer}
 
-#tlsel .napk{margin-top:12px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:16px!important;padding:12px!important}
-#tlsel .napk-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:650;color:#eceafe;margin-bottom:8px}
+#tlsel .napk{margin-top:10px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:16px!important;padding:10px 12px!important}
+#tlsel .napk-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:650;color:#eceafe;margin-bottom:6px}
 #tlsel .napk-t{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.1);color:#d4d1f7}#tlsel .napk-t.r{background:rgba(185,169,255,.22);color:#e0d8ff}
-html.sky #tlsel #naptx,#tlsel #naptx{display:block;width:100%;box-sizing:border-box;height:auto;min-height:64px!important;max-height:200px;resize:none;overflow-y:auto;background:rgba(10,10,40,.35)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:12px!important;padding:10px 12px!important;color:#fff!important;font:15px/1.5 Geist,system-ui,sans-serif!important;scrollbar-width:none}
+html.sky #tlsel #naptx,#tlsel #naptx{display:block;width:100%;box-sizing:border-box;height:auto;min-height:56px!important;max-height:104px;resize:none;overflow-y:auto;background:rgba(10,10,40,.35)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:12px!important;padding:8px 11px!important;color:#fff!important;font:14px/1.45 Geist,system-ui,sans-serif!important;scrollbar-width:none}
 #tlsel #naptx:focus{outline:none;border-color:#8b7cff!important;box-shadow:0 0 0 3px rgba(139,124,255,.25)}
-#tlsel .napk-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}#tlsel .napk-f .mut{font-size:12px;margin-left:auto}
+#tlsel .napk-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}#tlsel .napk-f .btn{padding:7px 12px}#tlsel .napk-f .mut{font-size:12px;margin-left:auto}
 /* pasek przewijania w edytorze niepotrzebny – przewijanie zostaje, pasek znika */
-#edov,#edov *{scrollbar-width:none}#edov ::-webkit-scrollbar,#edov::-webkit-scrollbar{display:none;width:0;height:0}
+#edov *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}#edov ::-webkit-scrollbar{width:6px;height:6px}#edov ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:6px}#edov ::-webkit-scrollbar-track{background:transparent}#edov #naptx::-webkit-scrollbar{display:none}
 #edov #tl{scrollbar-width:thin}#edov #tl::-webkit-scrollbar{display:block;height:6px}
 </style>
 <style id="nox">/*nox-bar*/@media(max-width:900px){body{padding-bottom:calc(100px + var(--sab,0px))!important}}html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports (overflow:clip){html,body{overflow-x:clip}}img,video,iframe{max-width:100%}</style>
@@ -832,7 +832,7 @@ sc.style.display='block';
   <div class="napk"><div class="napk-h"><span><i class="ti ti-file-text"></i>Napisy klipu ${SEL+1}</span>${k.napisy_reczne?'<span class="napk-t r">poprawione ręcznie</span>':'<span class="napk-t">z automatu</span>'}</div>
    <textarea id="naptx" rows="3" spellcheck="false">${esc(k.napisy||k.tekst||'')}</textarea>
    <div class="napk-f"><button class="btn pri" data-t="napok"><i class="ti ti-device-floppy"></i>Zapisz napisy</button>${k.napisy_reczne?'<button class="btn" data-t="napauto"><i class="ti ti-refresh"></i>Przywróć automat</button>':''}<span class="mut">Zmiana wejdzie przy „Zmontuj ponownie”</span></div></div>`;
-  {const ta=$('naptx');if(ta){const fit=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+2,200)+'px'};fit();ta.addEventListener('input',fit)}}}
+  {const ta=$('naptx');if(ta){const fit=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+2,104)+'px'};fit();ta.addEventListener('input',fit)}}}
  $('tlsel').onclick=async e=>{const b=e.target.closest('[data-t]');if(!b)return;const a=b.dataset.t,k=K[SEL],c=C[SEL];
   if(a==='rec'){stop();G.ed=SEL;load(VA,SEL);front(VA);const [i,t]=at(T());if(i!==SEL)seekTo(SEL,L(SEL));return startRec(b,k.name)}
   if(a==='cut'){const [i,t]=at(T());if(i!==SEL){return toast('Ustaw suwak na wybranym klipie.')}const tt=Math.round(t*10)/10;if(wa==null)wa=tt;else if(tt>wa+.1){c.wytnij.push([wa,tt]);wa=null;save(SEL)}else return toast('Przewiń dalej niż początek wycinania.');return render()}
