@@ -758,7 +758,9 @@ sc.style.display='block';
  const gaSync=(i,t)=>{Object.entries(GAS).forEach(([j,a])=>+j!==i&&a.pause());GA=GAS[i]||null;clearTimeout(G.gt);if(G.AC||C[i].gv){if(GA)wzm(GA,C[i].gv);else wzm(v,C[i].gv)}if(!GA)return;
   const c=C[i],vo=c.vo||0,vd=c.vd??(K[i].glos_dur||99),o=t-(c.gs??c.od??0)-(c.gp||0);   // o = miejsce w nagraniu głosu
   GA.vd=vd;if(o>=vd)return;if(o>=vo){GA.currentTime=o;GA.play().catch(()=>{})}else{GA.currentTime=vo;G.gt=setTimeout(()=>PLAY&&GA&&GA.play().catch(()=>{}),(vo-o)*1000)}};
- let rq=0;tl.onscroll=()=>{if(PLAY||rq)return;rq=requestAnimationFrame(()=>{rq=0;const [i,t]=at(T());show(i,t)})};
+ let rq=0,fq=0;tl.onscroll=()=>{if(PLAY||rq)return;rq=requestAnimationFrame(()=>{rq=0;const [i,t]=at(T());show(i,t);
+  // przewijanie: zaznaczenie (podświetlenie, napisy, lista klipów) idzie za klipem pod suwakiem
+  clearTimeout(fq);if(i!==SEL&&!DRAG)fq=setTimeout(()=>{if(PLAY||DRAG)return;const [j]=at(T());if(j===SEL)return;const sl=tl.scrollLeft;SEL=G.sel=j;wa=null;render();tl.scrollLeft=sl},140)})};
  const seekTo=(i,t)=>{tl.scrollLeft=(S[i]+t-L(i))*P()};
  // odtwarzanie: tylko to, co zostaje (pomija przyciemnione i czerwone)
  const nextKeep=(i,t)=>{for(let j=i;j<K.length;j++){for(const [a,b] of keep(j)){if(j>i||b>t+.05)return [j,j>i?a:Math.max(a,t),b]}}return null};
