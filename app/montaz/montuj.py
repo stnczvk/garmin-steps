@@ -975,7 +975,7 @@ def build_captions(words, hide, work, granice=()):
     LACZ = SLOWA_STALE | {"tutaj", "będzie", "mamy", "oraz", "plus", "czyli", "też", "jeszcze", "który", "która", "które", "kcal", "kalorii", "g", "gram"}
     sl = lambda w: w.lower() in LACZ
     for i, wd in enumerate(words):
-        przerwa = cur and (wd[0] - cur[-1][1] > (0.3 if NAPISY_SLOWO_PO_SLOWIE else 0.6) or any(h0 <= wd[0] and cur[-1][0] < h0 for h0, _ in hide)
+        przerwa = cur and (wd[0] - cur[-1][1] > (0.25 if NAPISY_SLOWO_PO_SLOWIE else 0.6) or any(h0 <= wd[0] and cur[-1][0] < h0 for h0, _ in hide)
                            or gr_po(cur[0][0]) <= wd[0] + 0.01)
         pelny = cur and (len(cur) >= NAPISY_SLOW or sum(len(x[2]) + 1 for x in cur) + len(wd[2]) > 16)
         if przerwa:
@@ -993,7 +993,7 @@ def build_captions(words, hide, work, granice=()):
     n = 0
     for gi, g in enumerate(groups):
         nxt = groups[gi + 1][0][0] if gi + 1 < len(groups) else 1e9
-        g_end = min(min(g[-1][1], g[-1][0] + 1.2) + (0.2 if NAPISY_SLOWO_PO_SLOWIE else 0.35), nxt, gr_po(g[0][0]))   # po ostatnim słowie napis szybko znika (przerwa w mowie = pusto)
+        g_end = min(min(g[-1][1], g[-1][0] + 0.9) + (0.08 if NAPISY_SLOWO_PO_SLOWIE else 0.35), nxt, gr_po(g[0][0]))   # po ostatnim słowie napis szybko znika (przerwa w mowie = pusto)
         for h0, h1 in hide:
             if g[0][0] < h0 < g_end:
                 g_end = h0
