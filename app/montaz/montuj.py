@@ -82,7 +82,7 @@ EFEKTY_DZWIEKOWE = True    # „pop” przy karcie posiłku + „tik” przy lic
 PRZEJSCIA = True           # „drgnięcie” na każdym cięciu między klipami (własny styl, od 01.2027)
 KARTA_Z_GORY = True        # karta z Zjadai zjeżdża z góry jak powiadomienie i wyjeżdża do góry
 PLUS_KCAL = True           # „+812” nad kartą wlatuje w licznik kcal
-LOGO_START = "BARTUCHNO"   # logo na pierwsze 0,7 s ("" = bez)
+LOGO_START = ""            # logo na pierwsze 0,7 s ("" = bez) – wyłączone na życzenie
 ZNAK = "@bartuchno · masa 100 dni"   # mały podpis w lewym górnym rogu przez cały film ("" = bez)
 DZIEN_NR = None            # numer dnia (ustawiany w main) – pokazywany w liczniku kcal
 ZAPETLENIE = 0.5           # s: koniec filmu przenika w pierwszą klatkę (0 = wyłączone)
@@ -1037,39 +1037,36 @@ def draw_summary_png(d, out):
     img.save(out)
 
 
-LW, LH = 400, 200
+LW, LH = 330, 150
 
 
 def draw_counter(val, goal, out, hot=False):
-    """Licznik w prawym górnym rogu (szklana plakietka): „DZIEŃ N / 100”, kcal, czerwony pasek do celu, „cel 2500”.
-    hot=True – czerwona poświata (właśnie doszedł posiłek). Ponad cel: pełny pasek i „+X ponad cel”."""
+    """Licznik kcal w prawym górnym rogu: sama liczba kcal i czerwony pasek do celu (pełny ponad cel).
+    hot=True – czerwona poświata (właśnie doszedł posiłek)."""
     img = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
     Wd, Hd = LW - 30, LH - 30
     x0b, y0b = 15, 15
     sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle([x0b, y0b + 6, x0b + Wd, y0b + Hd + 6], 30, fill=(229, 35, 47, 170) if hot else (0, 0, 0, 95))
+    ImageDraw.Draw(sh).rounded_rectangle([x0b, y0b + 6, x0b + Wd, y0b + Hd + 6], 28, fill=(229, 35, 47, 170) if hot else (0, 0, 0, 95))
     img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12 if hot else 9)))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([x0b, y0b, x0b + Wd, y0b + Hd], 30, fill=(16, 16, 20, 168),
+    d.rounded_rectangle([x0b, y0b, x0b + Wd, y0b + Hd], 28, fill=(16, 16, 20, 168),
                         outline=(229, 35, 47, 255) if hot else (255, 255, 255, 60), width=3 if hot else 2)
-    fl, fn, fs, fc_ = font_napisy(30), font_napisy(84), font_napisy(40), font_napisy(28)
-    xr = x0b + Wd - 26
-    x0 = x0b + 26
-    if DZIEN_NR:
-        d.text((xr, y0b + 44), f"DZIEŃ {DZIEN_NR} / 100", font=fl, fill=(215, 215, 222), anchor="rs")
+    fn, fs = font_napisy(80), font_napisy(38)
+    x0, xr = x0b + 24, x0b + Wd - 24
     num, rest = f"{val:,}".replace(",", " "), " KCAL"
-    w2 = d.textlength(rest, font=fs)
-    d.text((xr - w2, y0b + 122), num, font=fn, fill=YELLOW if hot else (255, 255, 255), anchor="rs")
-    d.text((xr, y0b + 122), rest, font=fs, fill=(235, 235, 240), anchor="rs")
-    y = y0b + 136
-    d.rounded_rectangle([x0, y, xr, y + 10], 5, fill=(255, 255, 255, 55))
+    wn, w2 = d.textlength(num, font=fn), d.textlength(rest, font=fs)
+    while wn + w2 > xr - x0 and fn.size > 40:   # duża liczba (np. 10 000 przy wyzwaniu) – mniejsza czcionka, zawsze się mieści
+        fn = font_napisy(fn.size - 4); wn = d.textlength(num, font=fn)
+    xs = x0 + ((xr - x0) - (wn + w2)) / 2
+    d.text((xs, y0b + 84), num, font=fn, fill=YELLOW if hot else (255, 255, 255), anchor="ls")
+    d.text((xs + wn, y0b + 84), rest, font=fs, fill=(235, 235, 240), anchor="ls")
+    y = y0b + 96
+    d.rounded_rectangle([x0, y, xr, y + 9], 5, fill=(255, 255, 255, 55))
     if goal:
         p = max(0.0, min(1.0, val / goal))
         if p > 0.01:
-            d.rounded_rectangle([x0, y, x0 + max(10, int((xr - x0) * p)), y + 10], 5, fill=(229, 35, 47, 255))
-        extra = val - goal
-        d.text((xr, y + 42), f"+{extra:,} PONAD CEL".replace(",", " ") if extra > 0 else f"CEL {goal:,}".replace(",", " "),
-               font=fc_, fill=(255, 120, 125) if extra > 0 else (200, 200, 208), anchor="rs")
+            d.rounded_rectangle([x0, y, x0 + max(9, int((xr - x0) * p)), y + 9], 5, fill=(229, 35, 47, 255))
     img.save(out)
 
 
