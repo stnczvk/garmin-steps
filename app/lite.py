@@ -9,7 +9,7 @@ _lock, _busy = threading.Lock(), set()
 
 def _dst(src):
     st = os.stat(src)
-    return DIR / (hashlib.sha1(f"{src}|{st.st_mtime_ns}|{st.st_size}".encode()).hexdigest()[:16] + ".mp4")
+    return DIR / (hashlib.sha1(f"{src}|{st.st_mtime_ns}|{st.st_size}|v2".encode()).hexdigest()[:16] + ".mp4")
 
 
 def _build(src, dst):
@@ -20,8 +20,8 @@ def _build(src, dst):
             DIR.mkdir(parents=True, exist_ok=True)
             tmp = dst.with_suffix(".part.mp4")
             r = subprocess.run(["nice", "-n", "15", "ffmpeg", "-y", "-v", "error", "-i", str(src),
-                                "-vf", "scale='if(gt(iw,ih),-2,540)':'if(gt(iw,ih),540,-2)':flags=bicubic", "-c:v", "libx264", "-preset", "veryfast", "-crf", "27",
-                                "-maxrate", "2500k", "-bufsize", "5000k", "-pix_fmt", "yuv420p",
+                                "-vf", "scale='if(gt(iw,ih),-2,720)':'if(gt(iw,ih),720,-2)':flags=lanczos", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+                                "-maxrate", "5000k", "-bufsize", "10000k", "-pix_fmt", "yuv420p",
                                 "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(tmp)],
                                capture_output=True, timeout=1800)
             if r.returncode == 0:
