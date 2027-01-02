@@ -532,7 +532,10 @@ def font_napisy(size):
         return font(size, 850)
 
 
-def draw_caption(words, active, out, scale=1.0):
+NAPISY_SLOWO_PO_SLOWIE = True   # słowa pojawiają się dokładnie wtedy, gdy je mówisz (układ grupy stały)
+
+
+def draw_caption(words, active, out, scale=1.0, swiezy=False):
     size = int(NAPISY_SIZE * 1.18)   # wąska czcionka – większy stopień, ta sama szerokość
     while True:
         f = font_napisy(int(size * scale))
@@ -548,8 +551,17 @@ def draw_caption(words, active, out, scale=1.0):
     x = (W - total) / 2
     sw = max(2, int(3 * scale))   # cienki obrys + mocniejszy cień (jak grafika z transmisji), czytelne też na jasnym jedzeniu
     for i, (w, ww) in enumerate(zip(words, widths)):
-        d.text((x, 160), w, font=f, anchor="lm", fill=NAPISY_AKCENT if re.search(r"\d", w) else (255, 255, 255),   # liczby na czerwono
-               stroke_width=sw, stroke_fill=(10, 10, 10))
+        if NAPISY_SLOWO_PO_SLOWIE and i > active:   # jeszcze niewypowiedziane – miejsce zostaje, napis się nie przesuwa
+            x += ww + space
+            continue
+        kol = NAPISY_AKCENT if re.search(r"\d", w) else (255, 255, 255)
+        if swiezy and i == active:   # pierwsza klatka nowego słowa: półprzezroczyste i lekko niżej – „dochodzi” płynnie
+            lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+            ImageDraw.Draw(lay).text((x, 168), w, font=f, anchor="lm", fill=kol, stroke_width=sw, stroke_fill=(10, 10, 10))
+            lay.putalpha(lay.getchannel("A").point(lambda v: int(v * 0.45)))
+            img.alpha_composite(lay)
+        else:
+            d.text((x, 160), w, font=f, anchor="lm", fill=kol, stroke_width=sw, stroke_fill=(10, 10, 10))
         x += ww + space
     sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
     sh.putalpha(img.getchannel("A").point(lambda v: int(v * 0.8)).filter(ImageFilter.GaussianBlur(12)))
@@ -991,7 +1003,12 @@ def build_captions(words, hide, work, granice=()):
             en = g[i + 1][0] if i + 1 < len(g) else g_end
             if en - st < 0.04:
                 continue
-            if i == 0 and en - st > 0.15:      # „wskoczenie” całej grupy
+            if NAPISY_SLOWO_PO_SLOWIE and en - st > 0.12:   # nowe słowo „dochodzi” przez 2 klatki
+                png = work / f"nap_{n}.png"; n += 1
+                draw_caption(texts, i, png, swiezy=True)
+                events.append((st, st + 0.066, png))
+                st += 0.066
+            elif i == 0 and en - st > 0.15:      # „wskoczenie” całej grupy
                 png = work / f"nap_{n}.png"; n += 1
                 draw_caption(texts, i, png, 0.86)
                 events.append((st, st + 0.07, png))
