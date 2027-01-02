@@ -54,7 +54,7 @@ TITLE_SECONDS = 3.5        # jak długo tytuł jest na ekranie na początku
 TITLE_FONT_SIZE = 78
 PLAKIETKA = "CHALLENGE 10 000 ZŁ"   # żółta plakietka nad tytułem w serii 100 dni (pusta = wyłączona)
 TITLE_TOP = 300            # odległość tytułu od górnej krawędzi (px) – cały tytuł w kadrze 3:4 widocznym na siatce profilu (okładka)
-YELLOW = (229, 35, 47)   # akcent marki: czerwony (dawniej żółty, nazwa zostaje)
+YELLOW = (143, 120, 255)   # akcent marki: fiolet (dawniej żółty/czerwony, nazwa zostaje)
 
 CZYSTY_GLOS = True         # lekkie odszumienie (lodówka, okap), bez dudnienia, delikatna kompresja – głos równy w każdym klipie
 GLOS_CZYSTY = "highpass=f=80,afftdn=nf=-28:nr=10:tn=1,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=150:makeup=2,"
@@ -522,7 +522,7 @@ def _clean(word):
 
 
 NAPISY_FONT = HERE / "fonts" / "BarlowCondensed-ExtraBold.ttf"   # styl „transmisja sportowa”: wąskie, grube, wielkie litery
-NAPISY_AKCENT = YELLOW   # liczby w napisach na czerwono (kolor marki)
+NAPISY_AKCENT = YELLOW   # liczby w napisach w kolorze marki (fiolet)
 
 
 def font_napisy(size):
@@ -1064,11 +1064,11 @@ def draw_counter(val, goal, out, hot=False):
     Wd, Hd = LW - 30, LH - 30
     x0b, y0b = 15, 15
     sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle([x0b, y0b + 6, x0b + Wd, y0b + Hd + 6], 28, fill=(229, 35, 47, 170) if hot else (0, 0, 0, 95))
+    ImageDraw.Draw(sh).rounded_rectangle([x0b, y0b + 6, x0b + Wd, y0b + Hd + 6], 28, fill=(143, 120, 255, 170) if hot else (0, 0, 0, 95))
     img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12 if hot else 9)))
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([x0b, y0b, x0b + Wd, y0b + Hd], 28, fill=(16, 16, 20, 168),
-                        outline=(229, 35, 47, 255) if hot else (255, 255, 255, 60), width=3 if hot else 2)
+                        outline=(143, 120, 255, 255) if hot else (255, 255, 255, 60), width=3 if hot else 2)
     fn, fs = font_napisy(80), font_napisy(38)
     x0, xr = x0b + 24, x0b + Wd - 24
     num, rest = f"{val:,}".replace(",", " "), " KCAL"
@@ -1083,7 +1083,7 @@ def draw_counter(val, goal, out, hot=False):
     if goal:
         p = max(0.0, min(1.0, val / goal))
         if p > 0.01:
-            d.rounded_rectangle([x0, y, x0 + max(9, int((xr - x0) * p)), y + 9], 5, fill=(229, 35, 47, 255))
+            d.rounded_rectangle([x0, y, x0 + max(9, int((xr - x0) * p)), y + 9], 5, fill=(143, 120, 255, 255))
     img.save(out)
 
 
@@ -1108,9 +1108,19 @@ def draw_plus(k, out):
 def draw_znak(out):
     f = font_napisy(34)
     tw = int(ImageDraw.Draw(Image.new("RGBA", (8, 8))).textlength(ZNAK.upper(), font=f)) + 20
-    img = Image.new("RGBA", (tw, 56), (0, 0, 0, 0))
+    tw_ = HERE / "twarz.png"   # twarz z dziar (rysunek) przed podpisem
+    tz = None
+    if tw_.exists():
+        tz = Image.open(tw_).convert("RGBA"); tz = tz.crop(tz.getbbox())
+        tz = tz.resize((int(tz.width * 62 / tz.height), 62), Image.LANCZOS)
+    ox = tz.width + 12 if tz else 0
+    img = Image.new("RGBA", (tw + ox, 66), (0, 0, 0, 0))
+    if tz:
+        sh = Image.new("RGBA", img.size, (0, 0, 0, 0)); a = tz.split()[3].point(lambda v: int(v * .55))
+        sh.paste((0, 0, 0, 255), (10, 2), a); sh = sh.filter(ImageFilter.GaussianBlur(3)); img.alpha_composite(sh)
+        img.alpha_composite(tz, (8, 2))
     d = ImageDraw.Draw(img)
-    d.text((10, 28), ZNAK.upper(), font=f, fill=(255, 255, 255, 215), anchor="lm", stroke_width=2, stroke_fill=(0, 0, 0, 150))
+    d.text((10 + ox, 33), ZNAK.upper(), font=f, fill=(255, 255, 255, 215), anchor="lm", stroke_width=2, stroke_fill=(0, 0, 0, 150))
     img.save(out)
 
 
@@ -1120,7 +1130,7 @@ def draw_logo(out):
     bw, bh = tw + 80, 190
     img = Image.new("RGBA", (bw + 30, bh + 30), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.rectangle([22, 22, 22 + bw, 22 + bh], fill=(229, 35, 47))   # czerwony „cień” przesunięty
+    d.rectangle([22, 22, 22 + bw, 22 + bh], fill=YELLOW)   # czerwony „cień” przesunięty
     d.rectangle([0, 0, bw, bh], fill=(255, 255, 255))
     d.text((bw / 2, bh / 2 + 6), LOGO_START, font=f, fill=(11, 11, 11), anchor="mm")
     img.save(out)
@@ -2061,7 +2071,7 @@ def draw_dzien(n, tot, out):
     d.text((x0 + w1, y0 + 58), t2, font=f2, fill=(255, 255, 255, 190), anchor="ls")
     y = y0 + 78
     d.rounded_rectangle([x0, y, x0 + bw, y + 11], 5, fill=(255, 255, 255, 70))
-    d.rounded_rectangle([x0, y, x0 + max(11, int(bw * min(1, n / tot))), y + 11], 5, fill=(229, 35, 47, 255))
+    d.rounded_rectangle([x0, y, x0 + max(11, int(bw * min(1, n / tot))), y + 11], 5, fill=(143, 120, 255, 255))
     img.save(out)
 
 
@@ -2152,7 +2162,7 @@ def finalize(segments, total, workdir, music, out_path, captions=None, summary_p
             fc.append(f"[{last}][q{n}]overlay=0:0:enable='gte(t,{st:.3f})'[c{n}]")
         last, n = f"c{n}", n + 1
     if PASEK_POSTEPU:
-        inputs += ["-f", "lavfi", "-i", f"color=c=0xE5232F:s={W}x10:r={FPS}:d={total + 1:.3f}"]
+        inputs += ["-f", "lavfi", "-i", f"color=c=0x8F78FF:s={W}x10:r={FPS}:d={total + 1:.3f}"]
         fc.append(f"[{last}]drawbox=x=0:y=0:w=iw:h=10:color=black@0.35:t=fill[pb{n}]")
         fc.append(f"[pb{n}][{n}:v]overlay=x='-w+w*t/{total:.3f}':y=0:shortest=1[c{n}]")
         last, n = f"c{n}", n + 1

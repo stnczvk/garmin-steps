@@ -311,7 +311,7 @@ def render(day, out, seconds, jutro=None):
 
 
 def _koniec(img, cx, cy, jutro):
-    """„DZIEŃ N ✓” (znaczek na czerwono) i czerwona belka „JUTRO DZIEŃ N+1” – czcionka jak w napisach."""
+    """„DZIEŃ N ✓” (znaczek w kolorze marki) i fioletowa belka „JUTRO DZIEŃ N+1” – czcionka jak w napisach."""
     fp = HERE / "fonts" / "BarlowCondensed-ExtraBold.ttf"
     f1 = ImageFont.truetype(str(fp), 118); f2 = ImageFont.truetype(str(fp), 56)
     d = ImageDraw.Draw(img)
@@ -323,11 +323,11 @@ def _koniec(img, cx, cy, jutro):
     w1, w2 = d.textlength(t1, font=f1), d.textlength(t2, font=fcheck)
     x = cx - (w1 + w2) / 2
     d.text((x, cy), t1, font=f1, fill=(255, 255, 255), anchor="lm")
-    d.text((x + w1, cy + 4), t2, font=fcheck, fill=(229, 35, 47), anchor="lm")
+    d.text((x + w1, cy + 4), t2, font=fcheck, fill=(143, 120, 255), anchor="lm")
     t3 = f"JUTRO DZIEŃ {jutro}"
     w3 = d.textlength(t3, font=f2)
     y3 = cy + 120
-    d.rectangle([cx - w3 / 2 - 24, y3 - 40, cx + w3 / 2 + 24, y3 + 38], fill=(229, 35, 47))
+    d.rectangle([cx - w3 / 2 - 24, y3 - 40, cx + w3 / 2 + 24, y3 + 38], fill=(143, 120, 255))
     d.text((cx, y3), t3, font=f2, fill=(255, 255, 255), anchor="mm")
 
 

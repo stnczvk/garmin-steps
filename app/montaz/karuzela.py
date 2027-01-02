@@ -30,7 +30,7 @@ sys.path.insert(0, str(HERE))
 from montuj import FONT_PATH  # noqa: E402
 
 W, H = 1080, 1350
-YEL = (229, 35, 47)   # akcent marki: czerwony
+YEL = (143, 120, 255)   # akcent marki: fiolet
 INK = (17, 17, 17)
 
 

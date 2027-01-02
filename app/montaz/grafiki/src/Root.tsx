@@ -10,7 +10,7 @@ type ObrazProps = Size & {src: string; style: 'karta' | 'naklejka'; imgW: number
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
-const YEL = 'rgb(229,35,47)'; // akcent marki: czerwony
+const YEL = 'rgb(143,120,255)'; // akcent marki: fiolet
 
 // tytuł: linijki na białych / żółtych paskach (jak w przepisach), wskakują po kolei, lekko przechylone
 const Tytul: React.FC<TytulProps> = ({lines, size, top, font, badge}) => {
