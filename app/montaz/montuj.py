@@ -79,7 +79,12 @@ LICZNIK_Y = 138           # na wysokości „DZIEŃ N / 100”, po prawej
 KARTY_Z_DZIENNIKA = False # karta posiłku rysowana z danych dziennika (zamiast screena)
 KOLORY = False             # korekcja kolorów wyłączona (17.12: wyglądało nienaturalnie) – kolory jak z telefonu
 EFEKTY_DZWIEKOWE = True    # „pop” przy karcie posiłku + „tik” przy liczeniu kcal, „pyk” przy liczniku
-PRZEJSCIA = True           # szybki „swipe” na cięciu, gdy zaczyna się nowy posiłek
+PRZEJSCIA = True           # „drgnięcie” na każdym cięciu między klipami (własny styl, od 01.2027)
+KARTA_Z_GORY = True        # karta z Zjadai zjeżdża z góry jak powiadomienie i wyjeżdża do góry
+PLUS_KCAL = True           # „+812” nad kartą wlatuje w licznik kcal
+LOGO_START = "BARTUCHNO"   # logo na pierwsze 0,7 s ("" = bez)
+ZNAK = "@bartuchno · masa 100 dni"   # mały podpis w lewym górnym rogu przez cały film ("" = bez)
+DZIEN_NR = None            # numer dnia (ustawiany w main) – pokazywany w liczniku kcal
 ZAPETLENIE = 0.5           # s: koniec filmu przenika w pierwszą klatkę (0 = wyłączone)
 OKLADKA = True             # gotowe/<film>_okladka.jpg – klatka z tytułem „Dzień N” (okładka na IG)
 PASEK_POSTEPU = False      # cienki żółty pasek na górze, rośnie przez cały film
@@ -401,7 +406,7 @@ def anim_job(png, seconds, style, work):
 
 
 def title_job(lines, png, work, badge=None):
-    shutil.copy(FONT_PATH, work / "font_tytul.ttf")
+    shutil.copy(NAPISY_FONT if NAPISY_FONT.exists() else FONT_PATH, work / "font_tytul.ttf")   # tytuł tą samą czcionką co napisy
     size = TITLE_FONT_SIZE   # za długa linijka (np. „w domu rodzinnym przed świętami”) – mniejszy tytuł, żeby nie wychodził poza kadr
     for i, line in enumerate(lines):
         r = 1.0 if i == 0 else 0.78
@@ -426,12 +431,27 @@ def _wjazd_x(x, start):
     return f"'{x}+{W}*(1-(1+1.9*pow({p}-1,3)+0.9*pow({p}-1,2)))'"
 
 
+def _wjazd_y(y, h, start, end):
+    """y karty zjeżdżającej z góry (jak powiadomienie) i wyjeżdżającej do góry na końcu."""
+    dist = y + h + 60
+    pin = f"clip((t-{start:.3f})/0.42,0,1)"
+    pout = f"clip((t-{end - 0.32:.3f})/0.32,0,1)"
+    return f"'{y}-{dist}*(1-(1+1.5*pow({pin}-1,3)+0.5*pow({pin}-1,2)))-{dist}*pow({pout},2)'"
+
+
 def overlay_input(png, start, x, y, n, last, slide=False):
     """Animowany klip zamiast PNG (jeśli jest): (wejścia, filtry) albo None. slide=True: karta wjeżdża z boku."""
     a = ANIM.get(str(png))
     if not a:
         return None
     mov, dx, dy = a
+    if slide and KARTA_Z_GORY:
+        try:
+            hh = Image.open(png).size[1]
+        except Exception:
+            hh = 900
+        return (["-i", mov], [f"[{n}:v]setpts=PTS+{start:.3f}/TB[s{n}]",
+                              f"[{last}][s{n}]overlay=x={x + dx}:y={_wjazd_y(y + dy, hh - 2 * dy, start, start + SHOT_SECONDS)}:eof_action=pass[v{n}]"])
     xs = _wjazd_x(x + dx, start) if slide else str(x + dx)
     return (["-i", mov], [f"[{n}:v]setpts=PTS+{start:.3f}/TB[s{n}]",
                           f"[{last}][s{n}]overlay=x={xs}:y={y + dy}:eof_action=pass[v{n}]"])
@@ -501,10 +521,21 @@ def _clean(word):
     return re.sub(r"(?<!\d)[.,;:…!]+|[.,;:…!]+(?!\d)", "", w).strip()   # kropki i przecinki w napisach precz (zostają tylko w liczbach: 56,7)
 
 
+NAPISY_FONT = HERE / "fonts" / "BarlowCondensed-ExtraBold.ttf"   # styl „transmisja sportowa”: wąskie, grube, wielkie litery
+NAPISY_AKCENT = YELLOW   # liczby w napisach na czerwono (kolor marki)
+
+
+def font_napisy(size):
+    try:
+        return ImageFont.truetype(str(NAPISY_FONT), size)
+    except Exception:
+        return font(size, 850)
+
+
 def draw_caption(words, active, out, scale=1.0):
-    size = NAPISY_SIZE
+    size = int(NAPISY_SIZE * 1.18)   # wąska czcionka – większy stopień, ta sama szerokość
     while True:
-        f = font(int(size * scale), 850)
+        f = font_napisy(int(size * scale))
         d = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
         space = d.textlength(" ", font=f)
         widths = [d.textlength(w, font=f) for w in words]
@@ -515,13 +546,13 @@ def draw_caption(words, active, out, scale=1.0):
     img = Image.new("RGBA", (W, 320), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     x = (W - total) / 2
-    sw = max(3, int(5 * scale))   # cieńszy obrys – spokojniej, bardziej jak napisy z telefonu
+    sw = max(2, int(3 * scale))   # cienki obrys + mocniejszy cień (jak grafika z transmisji), czytelne też na jasnym jedzeniu
     for i, (w, ww) in enumerate(zip(words, widths)):
-        d.text((x, 160), w, font=f, anchor="lm", fill=YELLOW if re.search(r"\d", w) else (255, 255, 255),   # na czerwono tylko liczby
-               stroke_width=sw, stroke_fill=(0, 0, 0))
+        d.text((x, 160), w, font=f, anchor="lm", fill=NAPISY_AKCENT if re.search(r"\d", w) else (255, 255, 255),   # liczby na czerwono
+               stroke_width=sw, stroke_fill=(10, 10, 10))
         x += ww + space
     sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    sh.putalpha(img.getchannel("A").point(lambda v: int(v * 0.55)).filter(ImageFilter.GaussianBlur(10)))
+    sh.putalpha(img.getchannel("A").point(lambda v: int(v * 0.8)).filter(ImageFilter.GaussianBlur(12)))
     sh = Image.composite(Image.new("RGBA", img.size, (0, 0, 0, 255)), sh, sh.getchannel("A"))
     base = Image.new("RGBA", img.size, (0, 0, 0, 0))
     base.alpha_composite(sh, (0, 6))
@@ -1006,31 +1037,78 @@ def draw_summary_png(d, out):
     img.save(out)
 
 
-LW, LH = 380, 160
+LW, LH = 400, 200
 
 
 def draw_counter(val, goal, out, hot=False):
-    """Licznik zjedzonych kcal w prawym górnym rogu (styl jak „DZIEŃ N / 100”): „zjedzone”, liczba, zielona kreska do celu."""
+    """Licznik w prawym górnym rogu (szklana plakietka): „DZIEŃ N / 100”, kcal, czerwony pasek do celu, „cel 2500”.
+    hot=True – czerwona poświata (właśnie doszedł posiłek). Ponad cel: pełny pasek i „+X ponad cel”."""
     img = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
-    Wd, Hd = LW - 24, LH - 24
-    sh = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle([12, 16, 12 + Wd, 16 + Hd], 26, fill=(0, 0, 0, 90))
-    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
+    Wd, Hd = LW - 30, LH - 30
+    x0b, y0b = 15, 15
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([x0b, y0b + 6, x0b + Wd, y0b + Hd + 6], 30, fill=(229, 35, 47, 170) if hot else (0, 0, 0, 95))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12 if hot else 9)))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([12, 12, 12 + Wd, 12 + Hd], 26, fill=(10, 10, 12, 165))
-    px, py = 28, 18
-    x0, y0, x1 = 12 + px, 12 + py, 12 + Wd - px
-    d.text((x0, y0 + 22), "zjedzone", font=font(28, 700), fill=(255, 255, 255, 175), anchor="ls")
-    fn, fs = font(64, 900), font(36, 700)
-    num, rest = f"{val:,}".replace(",", " "), " kcal"
-    w1, w2 = d.textlength(num, font=fn), d.textlength(rest, font=fs)
-    d.text((x0, y0 + 80), num, font=fn, fill=YELLOW if hot else (255, 255, 255), anchor="ls")
-    d.text((x0 + w1, y0 + 80), rest, font=fs, fill=(255, 255, 255, 190), anchor="ls")
-    y = y0 + 92
-    d.rounded_rectangle([x0, y, x1, y + 11], 5, fill=(255, 255, 255, 70))
+    d.rounded_rectangle([x0b, y0b, x0b + Wd, y0b + Hd], 30, fill=(16, 16, 20, 168),
+                        outline=(229, 35, 47, 255) if hot else (255, 255, 255, 60), width=3 if hot else 2)
+    fl, fn, fs, fc_ = font_napisy(30), font_napisy(84), font_napisy(40), font_napisy(28)
+    xr = x0b + Wd - 26
+    x0 = x0b + 26
+    if DZIEN_NR:
+        d.text((xr, y0b + 44), f"DZIEŃ {DZIEN_NR} / 100", font=fl, fill=(215, 215, 222), anchor="rs")
+    num, rest = f"{val:,}".replace(",", " "), " KCAL"
+    w2 = d.textlength(rest, font=fs)
+    d.text((xr - w2, y0b + 122), num, font=fn, fill=YELLOW if hot else (255, 255, 255), anchor="rs")
+    d.text((xr, y0b + 122), rest, font=fs, fill=(235, 235, 240), anchor="rs")
+    y = y0b + 136
+    d.rounded_rectangle([x0, y, xr, y + 10], 5, fill=(255, 255, 255, 55))
     if goal:
         p = max(0.0, min(1.0, val / goal))
         if p > 0.01:
-            d.rounded_rectangle([x0, y, x0 + max(11, int((x1 - x0) * p)), y + 11], 5, fill=(95, 212, 154, 255))
+            d.rounded_rectangle([x0, y, x0 + max(10, int((xr - x0) * p)), y + 10], 5, fill=(229, 35, 47, 255))
+        extra = val - goal
+        d.text((xr, y + 42), f"+{extra:,} PONAD CEL".replace(",", " ") if extra > 0 else f"CEL {goal:,}".replace(",", " "),
+               font=fc_, fill=(255, 120, 125) if extra > 0 else (200, 200, 208), anchor="rs")
+    img.save(out)
+
+
+def draw_plus(k, out):
+    """„+812” – wyskakuje nad kartą i wlatuje w licznik."""
+    f = font_napisy(96)
+    txt = f"+{k}"
+    tw = int(ImageDraw.Draw(Image.new("RGBA", (8, 8))).textlength(txt, font=f)) + 40
+    img = Image.new("RGBA", (tw, 130), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.text((tw / 2, 66), txt, font=f, fill=(255, 255, 255), anchor="mm", stroke_width=4, stroke_fill=(10, 10, 10))
+    d.text((tw / 2 - d.textlength(txt, font=f) / 2 + d.textlength("+", font=f), 66), str(k), font=f, fill=YELLOW, anchor="lm",
+           stroke_width=4, stroke_fill=(10, 10, 10))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    sh.putalpha(img.getchannel("A").point(lambda v: int(v * 0.7)).filter(ImageFilter.GaussianBlur(10)))
+    base = Image.new("RGBA", img.size, (0, 0, 0, 0)); base.alpha_composite(Image.composite(Image.new("RGBA", img.size, (0, 0, 0, 255)), sh, sh.getchannel("A")), (0, 6))
+    base.alpha_composite(img)
+    base.save(out)
+    return tw
+
+
+def draw_znak(out):
+    f = font_napisy(34)
+    tw = int(ImageDraw.Draw(Image.new("RGBA", (8, 8))).textlength(ZNAK.upper(), font=f)) + 20
+    img = Image.new("RGBA", (tw, 56), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.text((10, 28), ZNAK.upper(), font=f, fill=(255, 255, 255, 215), anchor="lm", stroke_width=2, stroke_fill=(0, 0, 0, 150))
+    img.save(out)
+
+
+def draw_logo(out):
+    f = font_napisy(150)
+    tw = int(ImageDraw.Draw(Image.new("RGBA", (8, 8))).textlength(LOGO_START, font=f))
+    bw, bh = tw + 80, 190
+    img = Image.new("RGBA", (bw + 30, bh + 30), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([22, 22, 22 + bw, 22 + bh], fill=(229, 35, 47))   # czerwony „cień” przesunięty
+    d.rectangle([0, 0, bw, bh], fill=(255, 255, 255))
+    d.text((bw / 2, bh / 2 + 6), LOGO_START, font=f, fill=(11, 11, 11), anchor="mm")
     img.save(out)
 
 
@@ -1923,7 +2001,11 @@ def _render_segment_raw(video, shots, title_png, workdir, idx, keep=None, tail=0
         else:
             inputs += ["-loop", "1", "-t", f"{total:.3f}", "-i", str(png)]
             fc.append(f"[{n}:v]format=rgba,fade=t=in:st={s:.3f}:d=0.2:alpha=1[s{n}]")
-            fc.append(f"[{last}][s{n}]overlay=x={_wjazd_x(x, s)}:y={y}:enable='between(t,{s:.3f},{e:.3f})'[v{n}]")
+            if KARTA_Z_GORY:
+                hh = Image.open(png).size[1]
+                fc.append(f"[{last}][s{n}]overlay=x={x}:y={_wjazd_y(y, hh, s, e)}:enable='between(t,{s:.3f},{e:.3f})'[v{n}]")
+            else:
+                fc.append(f"[{last}][s{n}]overlay=x={_wjazd_x(x, s)}:y={y}:enable='between(t,{s:.3f},{e:.3f})'[v{n}]")
         last, n = f"v{n}", n + 1
         start = e
 
@@ -1970,17 +2052,20 @@ def draw_dzien(n, tot, out):
 
 
 def finalize(segments, total, workdir, music, out_path, captions=None, summary_png=None, counter=None,
-             koniec_png=None, sfx=(), dzien=None, wykres=None, przejscia=()):
+             koniec_png=None, sfx=(), dzien=None, wykres=None, przejscia=(), plusy=(), d_end=None):
     lst = workdir / "lista.txt"
     lst.write_text("".join(f"file '{s}'\n" for s in segments))
     joined = workdir / "polaczone.mp4"
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(joined)])
 
     inputs, fc, last, n = ["-i", str(joined)], [], "0:v", 1
-    if przejscia:   # „swipe” między posiłkami: 0,15 s poziomego rozmycia ruchu na cięciu (czas filmu bez zmian)
-        en = "+".join(f"between(t,{t - 0.07:.3f},{t + 0.08:.3f})" for t in przejscia)
-        fc.append(f"[0:v]split[pa][pb];[pb]crop=iw*0.94:ih:iw*0.03:0,scale=iw/0.94:ih,gblur=sigma=45:sigmaV=0.5:steps=2,"
-                  f"setsar=1[pc];[pa][pc]overlay=0:0:enable='{en}'[sw]")
+    if przejscia:   # „drgnięcie” na cięciu: obraz podskakuje w pionie z rozmyciem ruchu (~0,16 s, czas filmu bez zmian)
+        e1 = "+".join(f"between(t,{t - 0.08:.3f},{t:.3f})" for t in przejscia)
+        e2 = "+".join(f"between(t,{t:.3f},{t + 0.09:.3f})" for t in przejscia)
+        fc.append(f"[0:v]split=3[pa][pb][pd];"
+                  f"[pb]crop=iw:ih*0.92:0:ih*0.08,scale=iw:ih/0.92,gblur=sigma=0.5:sigmaV=38:steps=2,setsar=1[pc];"
+                  f"[pd]crop=iw:ih*0.93:0:0,scale=iw:ih/0.93,gblur=sigma=0.5:sigmaV=30:steps=2,setsar=1[pe];"
+                  f"[pa][pc]overlay=0:0:enable='{e1}'[sw0];[sw0][pe]overlay=0:0:enable='{e2}'[sw]")
         last = "sw"
     if captions:
         inputs += ["-f", "concat", "-safe", "0", "-i", str(captions)]
@@ -1989,6 +2074,31 @@ def finalize(segments, total, workdir, music, out_path, captions=None, summary_p
     if counter:
         inputs += ["-f", "concat", "-safe", "0", "-i", str(counter)]
         fc.append(f"[{last}][{n}:v]overlay={W - LW - 10}:{LICZNIK_Y}:eof_action=pass[c{n}]")
+        last, n = f"c{n}", n + 1
+    for k_i, (t, k) in enumerate(plusy or ()):   # „+812”: wyskakuje nad kartą, chwilę stoi i wlatuje w licznik kcal
+        pp = workdir / f"plus_{k_i}.png"
+        pw = draw_plus(k, pp)
+        x0, y0 = (W - pw) / 2, 250
+        x1, y1 = W - LW / 2 - pw / 2 - 10, LICZNIK_Y + 40
+        q = f"clip((t-{t + 0.35:.3f})/0.38,0,1)"
+        inputs += ["-loop", "1", "-t", f"{t + 1.2:.3f}", "-i", str(pp)]
+        fc.append(f"[{n}:v]format=rgba,fade=t=in:st={t:.3f}:d=0.12:alpha=1,fade=t=out:st={t + 0.62:.3f}:d=0.12:alpha=1[pl{n}]")
+        fc.append(f"[{last}][pl{n}]overlay=x='{x0:.0f}+({x1 - x0:.0f})*pow({q},2)':y='{y0}+({y1 - y0:.0f})*pow({q},2)-40*(1-clip((t-{t:.3f})/0.2,0,1))':"
+                  f"enable='between(t,{t:.3f},{t + 0.75:.3f})'[c{n}]")
+        last, n = f"c{n}", n + 1
+    if ZNAK:   # mały podpis @bartuchno w lewym górnym rogu (do podsumowania)
+        zp = workdir / "znak.png"; draw_znak(zp)
+        zend = d_end if d_end else total
+        inputs += ["-loop", "1", "-t", f"{total:.3f}", "-i", str(zp)]
+        fc.append(f"[{last}][{n}:v]overlay=36:150:enable='between(t,0.8,{zend:.3f})'[c{n}]")
+        last, n = f"c{n}", n + 1
+    if LOGO_START:   # logo na start: wskakuje, stoi chwilę, znika
+        lp = workdir / "logo.png"; draw_logo(lp)
+        lw_, lh_ = Image.open(lp).size
+        inputs += ["-loop", "1", "-t", "1.0", "-i", str(lp)]
+        fc.append(f"[{n}:v]format=rgba,scale=w='{lw_}*(0.7+0.3*min(1,t/0.12))':h=-1:eval=frame,"
+                  f"fade=t=out:st=0.55:d=0.15:alpha=1[lg{n}]")
+        fc.append(f"[{last}][lg{n}]overlay=x='(W-w)/2':y='(H-h)/2-120':enable='lte(t,0.7)':eof_action=pass[c{n}]")
         last, n = f"c{n}", n + 1
     if dzien:   # licznik dni: po tytule, do podsumowania
         dpng, d0, d1 = dzien
@@ -2211,6 +2321,7 @@ def main():
     work = Path(tempfile.mkdtemp(prefix="montuj_"))
     try:
         m_n0 = re.search(r"dzie[nń]\s*(\d+)", " ".join(title), re.I)
+        globals()["DZIEN_NR"] = int(m_n0.group(1)) if m_n0 else None   # numer dnia w liczniku kcal
         import datetime as _dt
         _t = " ".join(title).lower() if title else ""
         forma_start = ("100 dni na masie" in _t and bool(re.match(r"dzie[nń] 1$", (title[0] if title else "").strip(), re.I))) or \
@@ -2477,7 +2588,7 @@ def main():
                     adds.append((total + card_at + 0.3, licz[video.name]))
             if prepared and EFEKTY_DZWIEKOWE:
                 sfx_at.append((total + card_at, "whoosh"))
-            if prepared and segments[:-1] and PRZEJSCIA:   # nowy posiłek – szybki „swipe” na cięciu
+            if segments[:-1] and PRZEJSCIA:   # każde cięcie między klipami – „drgnięcie”
                 przejscia.append(total)
             if prepared and not str(prepared[0][0]).endswith("_dane.png") \
                     and not (shots and all(Path(x).name.startswith(".zj_") for x in shots)):   # karta z danych / z Zjadai stoi nad napisami – napisy zostają
@@ -2513,9 +2624,13 @@ def main():
             hide.append((total - end_extra, total + 1))
         captions = build_captions(cap_words, hide, work, granice) if cap_words else None
         counter = None
+        plusy = []
         if adds:
             end = total - (PODSUMOWANIE_SECONDS if summary else 0) - end_extra
             adds = [(max(t, TITLE_SECONDS + 0.2), k) for t, k in adds]
+            plusy = [(t, k) for t, k in adds if t < end - 1.0] if PLUS_KCAL else []
+            if PLUS_KCAL:
+                adds = [(t + 0.75, k) for t, k in adds]   # licznik rośnie, gdy „+812” do niego doleci
             counter = build_counter(adds, summary.get("goal"), po_wstepie or TITLE_SECONDS, end, work)
         sfx = []
         if sfx_at:
@@ -2529,7 +2644,7 @@ def main():
         dzien = None
         try:
             _nd = re.search(r"dzie[nń]\s*(\d+)", title[0] if title else "", re.I)
-            if DZIEN_LICZNIK and _nd and (_dt.date.today() >= _dt.date(2026, 12, 11)) and int(_nd.group(1)) <= 100:
+            if DZIEN_LICZNIK and not counter and _nd and (_dt.date.today() >= _dt.date(2026, 12, 11)) and int(_nd.group(1)) <= 100:
                 draw_dzien(int(_nd.group(1)), 100, work / "dzien.png")
                 d_end = total - (PODSUMOWANIE_SECONDS if summary_png else 0) - (KONIEC_SECONDS if koniec_png else 0) - (WAGA_SECONDS if wykres else 0)
                 d0 = po_wstepie + (0.3 if po_wstepie else TITLE_SECONDS + 0.3)
@@ -2539,7 +2654,8 @@ def main():
         except Exception as e:
             print(f"licznik dni: {e}", flush=True)
         finalize(segments, total, work, None, out_path,
-                 captions, summary_png, counter, koniec_png, sfx, dzien, tuple(wykres) if wykres else None, przejscia)
+                 captions, summary_png, counter, koniec_png, sfx, dzien, tuple(wykres) if wykres else None, przejscia,
+                 plusy=plusy, d_end=total - (PODSUMOWANIE_SECONDS if summary_png else 0) - end_extra)
         if OKLADKA:
             try:
                 ok = Path(out_path).with_name(Path(out_path).stem + "_okladka.jpg")

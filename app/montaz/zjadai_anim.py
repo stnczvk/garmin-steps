@@ -266,8 +266,7 @@ def render(day, out, seconds, jutro=None):
     cb, pola = przygotuj(src, info)
     sc0 = min(960 / sw, (1250 if jutro else 1500) / sh)
     up = 150 if jutro else 0   # miejsce na „jutro dzień N” pod zrzutem
-    tlo = src.resize((W, H)).filter(ImageFilter.GaussianBlur(40))
-    tlo = Image.blend(tlo, Image.new("RGB", (W, H), (0, 0, 0)), 0.45)
+    tlo = Image.new("RGB", (W, H), (11, 11, 11))   # koniec na czarnym: Zjadai u góry, „Dzień N ✓ / Jutro dzień N+1” pod spodem
     boxes = [info["kcal_box"]] + info["mak_box"]
     def maska(size, r):
         m = Image.new("L", size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, size[0] - 1, size[1] - 1], r, fill=255); return m
@@ -302,14 +301,34 @@ def render(day, out, seconds, jutro=None):
             q = _ease((t - 1.7) / 0.5)
             if q > 0:
                 ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-                yb = int(H / 2 - sh * sc0 / 2 - up + sh * sc0) + 175 + int((1 - q) * 30)
-                _pill(ov, W // 2, yb, f"jutro dzień {jutro}", 70, (255, 255, 255), (0, 0, 0, 220))
-                _pill(ov, W // 2, yb + 125, "obserwuj, żeby nie przegapić", 42, (255, 255, 255), (229, 35, 47, 235), medium=True)
+                yb = int(H / 2 - sh * sc0 / 2 - up + sh * sc0) + 150 + int((1 - q) * 30)
+                _koniec(ov, W // 2, yb, jutro)
                 ov.putalpha(ov.getchannel("A").point(lambda v: int(v * q)))
                 im = im.convert("RGBA"); im.alpha_composite(ov); im = im.convert("RGB")
         p.stdin.write(im.tobytes())
     p.stdin.close(); p.wait()
     return out if p.returncode == 0 and Path(out).exists() else None
+
+
+def _koniec(img, cx, cy, jutro):
+    """„DZIEŃ N ✓” (znaczek na czerwono) i czerwona belka „JUTRO DZIEŃ N+1” – czcionka jak w napisach."""
+    fp = HERE / "fonts" / "BarlowCondensed-ExtraBold.ttf"
+    f1 = ImageFont.truetype(str(fp), 118); f2 = ImageFont.truetype(str(fp), 56)
+    d = ImageDraw.Draw(img)
+    t1, t2 = f"DZIEŃ {jutro - 1} ", "✓"
+    try:
+        fcheck = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 100)
+    except Exception:
+        fcheck = f1
+    w1, w2 = d.textlength(t1, font=f1), d.textlength(t2, font=fcheck)
+    x = cx - (w1 + w2) / 2
+    d.text((x, cy), t1, font=f1, fill=(255, 255, 255), anchor="lm")
+    d.text((x + w1, cy + 4), t2, font=fcheck, fill=(229, 35, 47), anchor="lm")
+    t3 = f"JUTRO DZIEŃ {jutro}"
+    w3 = d.textlength(t3, font=f2)
+    y3 = cy + 120
+    d.rectangle([cx - w3 / 2 - 24, y3 - 40, cx + w3 / 2 + 24, y3 + 38], fill=(229, 35, 47))
+    d.text((cx, y3), t3, font=f2, fill=(255, 255, 255), anchor="mm")
 
 
 def _pill(img, cx, cy, txt, size, fg, bg, medium=False):

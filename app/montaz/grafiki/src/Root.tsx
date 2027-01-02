@@ -32,7 +32,7 @@ const Tytul: React.FC<TytulProps> = ({lines, size, top, font, badge}) => {
             transform: `scale(${(0.5 + 0.5 * s) * (0.9 + 0.1 * o)}) rotate(${1.2 * (1 - s) + 1}deg)`}}>{badge}</div>;
         })() : null}
         {lines.map((l, i) => {
-          const s = spring({frame: f - 2 - i * 5, fps, config: {damping: 11, stiffness: 170, mass: 0.8}});
+          const s = spring({frame: f - 3 - i * 4, fps, config: {damping: 15, stiffness: 260, mass: 0.7}});   // linijka „wbija się” z góry (3A)
           const ai = lines.findIndex((x, k) => k > 0 && /kcal|\d ?cm/i.test(x));
           const kcal = i === (ai >= 0 ? ai : (lines.length > 1 ? lines.length - 1 : -1));   // czerwony akcent: linijka z kcal/cm, inaczej ostatnia
           const big = i === 0;
@@ -43,7 +43,7 @@ const Tytul: React.FC<TytulProps> = ({lines, size, top, font, badge}) => {
               fontFamily: 'T', fontWeight: 800, fontSize: big ? size : Math.round(size * 0.78), lineHeight: 1.12,
               color: kcal ? '#fff' : '#111', background: kcal ? YEL : '#fff', padding: big ? '12px 34px 16px' : '8px 28px 12px',
               borderRadius: 18, whiteSpace: 'nowrap', boxShadow: '0 16px 44px rgba(0,0,0,0.45)',
-              opacity: Math.min(1, s * 1.6) * o, transform: `scale(${(0.55 + 0.45 * s) * (0.9 + 0.1 * o)}) rotate(${rot}deg)`,
+              opacity: Math.min(1, s * 2.2) * o, transform: `scale(${(2.2 - 1.2 * s) * (0.9 + 0.1 * o)}) rotate(${rot}deg)`,
             }}>{l}</div>
           );
         })}
