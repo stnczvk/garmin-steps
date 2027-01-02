@@ -536,7 +536,7 @@ NAPISY_SLOWO_PO_SLOWIE = True   # słowa pojawiają się dokładnie wtedy, gdy j
 
 
 def draw_caption(words, active, out, scale=1.0, swiezy=False):
-    size = int(NAPISY_SIZE * 1.18)   # wąska czcionka – większy stopień, ta sama szerokość
+    size = int(NAPISY_SIZE * 1.42)   # wąska czcionka – duży stopień (czytelność na jasnym jedzeniu)
     while True:
         f = font_napisy(int(size * scale))
         d = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
@@ -549,7 +549,7 @@ def draw_caption(words, active, out, scale=1.0, swiezy=False):
     img = Image.new("RGBA", (W, 320), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     x = (W - total) / 2
-    sw = max(2, int(3 * scale))   # cienki obrys + mocniejszy cień (jak grafika z transmisji), czytelne też na jasnym jedzeniu
+    sw = max(3, int(7 * scale))   # grubszy czarny obrys + cień – czytelne na każdym tle
     for i, (w, ww) in enumerate(zip(words, widths)):
         if NAPISY_SLOWO_PO_SLOWIE and i > active:   # jeszcze niewypowiedziane – miejsce zostaje, napis się nie przesuwa
             x += ww + space
